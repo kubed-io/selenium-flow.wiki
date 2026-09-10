@@ -1,6 +1,6 @@
 # selenium-flow
 
-One browser, many calls. Drive a real Chrome on Selenium Grid from an agent over MCP, or from anything else over plain HTTP — same actions, same server, one browser that stays where you left it.
+One browser, many calls. Drive a real Chrome or Firefox on Selenium Grid from an agent over MCP, or from anything else over plain HTTP — same actions, same server, one browser that stays where you left it.
 
 The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the manual.
 

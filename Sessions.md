@@ -53,6 +53,11 @@ The Grid reaps idle browsers on its own timeout, so a remembered id can name one
 that is already gone. The next call notices, reopens, and returns to the page it
 was last on with the same settings — the refresh is invisible.
 
+"The same settings" includes **which browser it was**. That is why the choice is
+stored as a setting rather than beside them: a Firefox session that came back as
+Chrome would be exactly the silent change of shape the stored settings exist to
+prevent. `session://current` reports it as `browser`.
+
 There is one distinction that matters here, because getting it wrong strands
 browsers. A session that fails to answer is not necessarily gone:
 
