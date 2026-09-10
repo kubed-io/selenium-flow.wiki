@@ -14,6 +14,8 @@ For Tab, Escape, Enter, arrows and similar. Known keys: add, alt, arrow_down, ar
 
 Not a reliable way to scroll - page_down only moves the page when focus happens to be on the scrollable container. Use execute_script to scroll.
 
+To aim the key at an element, pass xpath or css; with neither, it goes wherever focus already is.
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
@@ -21,6 +23,7 @@ Not a reliable way to scroll - page_down only moves the page when focus happens 
 | `key` | string | **yes** | — |  |
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
 

@@ -16,11 +16,14 @@ Use `content` (base64) only for binary, and `path` only for a file already on th
 
 The page reads the file's type from the **filename extension**, so name it `report.csv` rather than `report`. If you give a name without an extension, `mime_type` is used to pick one.
 
+Address the input with EITHER xpath OR css, never both and never neither.
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `xpath` | string | **yes** | — |  |
+| `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `text` | string | no | — |  |
 | `filename` | string | no | — |  |
 | `mime_type` | string | no | — |  |
@@ -47,7 +50,7 @@ refuses. Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-upload_file(xpath="…")
+upload_file()
 ```
 
 **HTTP**
@@ -57,8 +60,7 @@ curl -X POST $SELENIUM_FLOW/browser/upload \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
-    "xpath": "…"
+    "session_id": "…"
   }'
 ```
 

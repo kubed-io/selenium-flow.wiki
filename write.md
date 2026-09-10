@@ -12,12 +12,15 @@
 
 Set submit to press Enter afterwards, which fills and submits a search box in one call. Returns the field's value read back off the element, so you can confirm the text actually landed.
 
+Address the field with EITHER xpath OR css, never both and never neither.
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `xpath` | string | **yes** | — |  |
 | `text` | string | **yes** | — |  |
+| `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `clear` | boolean | no | `true` |  |
@@ -40,7 +43,7 @@ refuses. Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-write(xpath="…", text="…")
+write(text="…")
 ```
 
 **HTTP**
@@ -51,7 +54,6 @@ curl -X POST $SELENIUM_FLOW/browser/write \
   -H 'Content-Type: application/json' \
   -d '{
     "session_id": "…",
-    "xpath": "…",
     "text": "…"
   }'
 ```

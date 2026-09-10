@@ -10,7 +10,7 @@
 | **MCP tool** | `screenshot` |
 | **HTTP** | `POST /browser/screenshot` |
 
-Three modes: pass xpath for one element, full_page for the whole scrollable page, or neither for the visible viewport.
+Three modes: pass xpath (or css) for one element, full_page for the whole scrollable page, or none of them for the visible viewport.
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
@@ -23,6 +23,7 @@ Set save to also keep it with the session's files, where it gets a URL that open
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `full_page` | boolean | no | `false` |  |
 | `width` | integer | no | — |  |
 | `height` | integer | no | — |  |

@@ -10,13 +10,16 @@
 | **MCP tool** | `extract` |
 | **HTTP** | `POST /browser/extract` |
 
-The primary way to read a page — prefer it over a screenshot, which costs far more. //body reads everything, but a narrower XPath keeps the result small.
+The primary way to read a page — prefer it over a screenshot, which costs far more. //body reads everything, but a narrower selector keeps the result small.
+
+Address the element with EITHER xpath OR css, never both and never neither.
 
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `xpath` | string | **yes** | — |  |
+| `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
@@ -38,7 +41,7 @@ refuses. Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-extract(xpath="…")
+extract()
 ```
 
 **HTTP**
@@ -48,8 +51,7 @@ curl -X POST $SELENIUM_FLOW/browser/extract \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
-    "xpath": "…"
+    "session_id": "…"
   }'
 ```
 

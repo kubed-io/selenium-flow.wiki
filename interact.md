@@ -16,12 +16,15 @@ click is the common case. hover opens menus that only appear on mouse-over. righ
 
 Returns the URL and title *after* the action, so any navigation it caused is visible in the result.
 
+Address the element with EITHER xpath OR css, never both and never neither - e.g. xpath="//button[@type='submit']" or css="button[type=submit]".
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `action` | string | **yes** | — |  |
-| `xpath` | string | **yes** | — |  |
+| `xpath` | string | no | — |  |
+| `css` | string | no | — |  |
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
@@ -42,7 +45,7 @@ refuses. Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-interact(action="…", xpath="…")
+interact(action="…")
 ```
 
 **HTTP**
@@ -53,8 +56,7 @@ curl -X POST $SELENIUM_FLOW/browser/interact \
   -H 'Content-Type: application/json' \
   -d '{
     "session_id": "…",
-    "action": "…",
-    "xpath": "…"
+    "action": "…"
   }'
 ```
 
