@@ -12,6 +12,8 @@
 
 Use this when layout matters and the browser was opened for you, or when you need a different size partway through. The headless default is small and varies between Grid nodes, so set it explicitly before judging anything visual.
 
+The new size sticks to the session, so a browser the Grid reaps and reopens comes back the size you last set rather than the size it was opened at.
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
