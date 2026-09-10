@@ -78,9 +78,29 @@ server knows about the subset it opened, so each row says which it is:
 The name comes from a join against the session store, not from the Grid — the
 Grid has never heard of your names.
 
+Each row is also marked with the browser it is running — 🟢 Chrome, 🦊 Firefox —
+read from the capabilities the Grid reports, so it is the browser actually
+running rather than the one that was asked for.
+
 The list **pushes its own updates** over Server-Sent Events, so there is no
 refresh button. One poll loop on the server feeds every open page, rather than
 each tab polling on its own.
+
+### Ending one by hand
+
+Every row carries an **End** button, and a session's detail view carries
+**End session**. Both quit the browser and give its Grid slot back immediately.
+
+You do not have to. An abandoned session expires on its own: the Grid reaps it
+after `SE_NODE_SESSION_TIMEOUT` seconds idle (300 by default), and where the
+browser nodes autoscale, the node then scales back to zero. The button is for
+not waiting out those minutes while a slot sits held — the Grid runs a handful
+of browsers in total, so a stale one is capacity somebody else needs.
+
+It is destructive and it asks first. Whatever the browser was holding — a login,
+a half-filled form, an unsaved page — is gone. A caller whose saved session you
+end is not stranded: its next call finds the browser missing and transparently
+reopens where it left off.
 
 ### Endpoints behind it
 
@@ -89,6 +109,7 @@ each tab polling on its own.
 | `GET /admin` | none — it is the sign-in form | the page |
 | `GET /admin/sessions` | bearer | the list, plus a signed `events_url` |
 | `GET /admin/events` | signature | the list again, whenever it changes |
+| `DELETE /admin/sessions/{id}` | bearer | ends that browser, freeing its slot |
 | `GET|DELETE /admin/sessions/{id}/files` | bearer | one session's files, or clears them |
 | `GET /files/{session}/{name}` | signature | the file itself |
 
