@@ -58,6 +58,25 @@ stored as a setting rather than beside them: a Firefox session that came back as
 Chrome would be exactly the silent change of shape the stored settings exist to
 prevent. `session://current` reports it as `browser`.
 
+## A session is not a browser
+
+The session outlives the browsers it holds. `session_id` is empty when it holds
+none — after the Grid reaps one, or an operator ends one from the admin UI — and
+that is an ordinary state.
+
+What survives is the context: the browser choice, the window, the last page. So
+the recovery is always the same one call:
+
+```
+open_session()      # same browser, same window, back where you were
+```
+
+Which is also why you are never told "your browser was taken". You are told you
+have no browser, which is the branch you already handle.
+
+Sessions themselves expire on `SESSION_TTL`, slid forward on every use — a day
+by default. Nothing else removes one.
+
 There is one distinction that matters here, because getting it wrong strands
 browsers. A session that fails to answer is not necessarily gone:
 

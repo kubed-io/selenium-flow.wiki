@@ -12,6 +12,8 @@
 
 This is the only place a browser is created, and the only place its settings can be chosen, so it is never done implicitly for you.
 
+Called with nothing, it carries on where this session left off: the same browser, the same window, back to the page it was last on. So after a browser is reaped or ended, a bare open_session() is usually right.
+
 browser is "chrome" (the default) or "firefox". Every other tool works the same on either, so pick Firefox only when the task is about Firefox — checking a rendering difference, or a site that treats the two differently. A session cannot change browser later: open another one.
 
 Set width and height when layout matters — the headless default is narrow and varies between Grid nodes. page_load_timeout bounds how long a navigation may hang; without one a stuck page holds a scarce Grid slot until the Grid reaps it.

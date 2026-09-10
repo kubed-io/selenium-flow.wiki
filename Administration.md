@@ -66,17 +66,28 @@ identity system would only be one more thing to get wrong. It is kept in
 
 ### What the list tells you
 
-The Grid is the superset — it runs every browser on it, whoever asked. This
-server knows about the subset it opened, so each row says which it is:
+These are **flow sessions**, not Grid sessions. The Grid is the superset — it
+runs browsers put there by anything at all — and those are deliberately not
+listed: showing them would present somebody else's work as though it were ours.
+The Grid console tab is there if you want to see the Grid itself.
+
+A flow session is a caller and its context. It may or may not be holding a
+browser right now:
 
 | Row shows | Means |
 |---|---|
-| a **name** | opened through this server with `?session=<name>` or `X-Session-Key` |
-| *mcp client* | opened through this server, keyed on a negotiated transport id |
-| *not opened through this server* | somebody else's browser on the same Grid |
+| a **name** | keyed with `?session=<name>` or `X-Session-Key` |
+| *mcp client* | keyed on a negotiated transport id |
+| *stateless* | a caller with nothing stable to key on, recorded under its browser |
+| **live** | a browser is attached and the Grid still has it |
+| **idle** | no browser attached — reaped, or ended here |
 
-The name comes from a join against the session store, not from the Grid — the
-Grid has never heard of your names.
+An **idle** session is not broken. It kept the browser it was using and the page
+it was on, so its caller's next `open_session` picks all of that back up.
+
+Sessions expire on `SESSION_TTL`, slid forward on every use — a day by default.
+One in daily use never goes; one abandoned yesterday is already gone. There is
+no delete button on purpose.
 
 Each row is also marked with the browser it is running — 🟢 Chrome, 🦊 Firefox —
 read from the capabilities the Grid reports, so it is the browser actually
@@ -86,21 +97,29 @@ The list **pushes its own updates** over Server-Sent Events, so there is no
 refresh button. One poll loop on the server feeds every open page, rather than
 each tab polling on its own.
 
-### Ending one by hand
+### Ending a browser by hand
 
-Every row carries an **End** button, and a session's detail view carries
-**End session**. Both quit the browser and give its Grid slot back immediately.
+Rows holding a browser carry an **End** button, and the detail view carries
+**End browser**. Both quit the browser and give its Grid slot back immediately.
 
-You do not have to. An abandoned session expires on its own: the Grid reaps it
-after `SE_NODE_SESSION_TIMEOUT` seconds idle (300 by default), and where the
-browser nodes autoscale, the node then scales back to zero. The button is for
-not waiting out those minutes while a slot sits held — the Grid runs a handful
-of browsers in total, so a stale one is capacity somebody else needs.
+**It does not delete the session.** The record stays, with its browser choice
+and last page, and the row goes *idle*. That is the difference that makes this
+safe to click: the caller loses the browser's live state — a login, a
+half-filled form — but not its place, and its next `open_session` carries on.
 
-It is destructive and it asks first. Whatever the browser was holding — a login,
-a half-filled form, an unsaved page — is gone. A caller whose saved session you
-end is not stranded: its next call finds the browser missing and transparently
-reopens where it left off.
+You do not have to click it at all. An abandoned browser expires on its own: the
+Grid reaps it after `SE_NODE_SESSION_TIMEOUT` seconds idle (300 by default), and
+where the browser nodes autoscale, the node then scales back to zero. The button
+is for not waiting out those minutes while a slot sits held — the Grid runs a
+handful of browsers in total, so a stale one is capacity somebody else needs.
+
+### The MCP surface has none of this
+
+An MCP client gets `open_session` and `close_session`, and can only ever touch
+its own session. Nothing there lists sessions, because a listing would hand any
+client somebody else's browser id — which is the whole credential for driving
+that browser. This page describes the *admin* surface: HTTP and UI, gated on the
+server token.
 
 ### Endpoints behind it
 
@@ -109,8 +128,8 @@ reopens where it left off.
 | `GET /admin` | none — it is the sign-in form | the page |
 | `GET /admin/sessions` | bearer | the list, plus a signed `events_url` |
 | `GET /admin/events` | signature | the list again, whenever it changes |
-| `DELETE /admin/sessions/{id}` | bearer | ends that browser, freeing its slot |
-| `GET|DELETE /admin/sessions/{id}/files` | bearer | one session's files, or clears them |
+| `DELETE /admin/sessions/{key}` | bearer | ends its browser; the session is kept |
+| `GET|DELETE /admin/sessions/{key}/files` | bearer | one session's files, or clears them |
 | `GET /files/{session}/{name}` | signature | the file itself |
 
 ---
