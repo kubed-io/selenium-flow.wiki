@@ -14,7 +14,7 @@ action is one of: switch, parent, default. Use switch with an xpath (or index) t
 
 Selenium does not look inside frames: an element in one is invisible to every locator until you switch in. **The switch sticks** — every later call stays in that frame until you switch back, so if a locator that should work is failing, check session://current for in_frame.
 
-Address the element with EITHER xpath OR css, never both and never neither - e.g. xpath="//button[@type='submit']" or css="button[type=submit]".
+Name the frame with xpath, css or index — one of the three, not two. parent and default take none of them.
 
 ## Parameters
 
