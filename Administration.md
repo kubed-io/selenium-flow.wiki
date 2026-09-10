@@ -119,7 +119,7 @@ handful of browsers in total, so a stale one is capacity somebody else needs.
 
 ### The MCP surface has none of this
 
-An MCP client gets `open_session` and `close_session`, and can only ever touch
+An MCP client gets `open_session` and `end_browser`, and can only ever touch
 its own session. Nothing there lists sessions, because a listing would hand any
 client somebody else's browser id — which is the whole credential for driving
 that browser. This page describes the *admin* surface: HTTP and UI, gated on the

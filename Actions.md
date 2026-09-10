@@ -21,7 +21,7 @@ test fails the build if one exists without the other.
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt dialog. |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input. |
-| [`close_session`](close_session) | `POST /browser/close` | Quit the browser session and free its Grid slot. |
+| [`end_browser`](end_browser) | `POST /browser/end` | Quit the browser and free its Grid slot. Do this when finished. |
 
 Over HTTP `session_id` is always required. Over MCP it depends on whether the
 server can identify you — see [Sessions](Sessions).

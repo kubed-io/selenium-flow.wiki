@@ -104,7 +104,7 @@ store expires its own keys.
 
 ## Always close
 
-[`close_session`](close_session) frees the slot, and slots are the scarce
+[`end_browser`](end_browser) frees the slot, and slots are the scarce
 resource: the Grid runs a handful of browsers in total and an abandoned one holds
 its place until it is reaped. Close on failure paths too.
 

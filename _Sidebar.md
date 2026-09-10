@@ -11,7 +11,7 @@
 
 *Lifecycle*
 - [`open_session`](open_session)
-- [`close_session`](close_session)
+- [`end_browser`](end_browser)
 
 *Going places*
 - [`navigate`](navigate)
