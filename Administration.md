@@ -99,8 +99,12 @@ each tab polling on its own.
 
 ### Ending a browser by hand
 
-Rows holding a browser carry an **End** button, and the detail view carries
-**End browser**. Both quit the browser and give its Grid slot back immediately.
+Click into a session and its toolbar carries **End browser**, beside Clear
+files. It quits the browser and gives its Grid slot back immediately, and is
+unavailable when the session is already idle.
+
+The list rows carry no buttons on purpose: an action inside a card sits next to
+the status pill and makes that pill look clickable too.
 
 **It does not delete the session.** The record stays, with its browser choice
 and last page, and the row goes *idle*. That is the difference that makes this
