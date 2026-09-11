@@ -28,13 +28,14 @@ To type a secret, pass value_from={"secret": {"name": ..., "key": ...}} instead 
 | `clear` | boolean | no | `true` |  |
 | `submit` | boolean | no | `false` |  |
 | `wait_timeout` | integer | no | `30` |  |
-| `value_from` | object | no | — |  |
+| `value_from` | any | no | — |  |
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
-| `value` | string | The field's value read back off the element, so a caller can confirm the text landed. |
+| `value` | string | The field's value read back off the element, so a caller can confirm the text landed. Null for a write whose value came from a secret — that read is not performed at all, so the credential is never returned. |
+| `value_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 
