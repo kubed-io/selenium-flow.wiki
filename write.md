@@ -28,7 +28,7 @@ To type a secret, pass value_from={"secret": {"name": ..., "key": ...}} instead 
 | `clear` | boolean | no | `true` |  |
 | `submit` | boolean | no | `false` |  |
 | `wait_timeout` | integer | no | `30` |  |
-| `value_from` | any | no | — |  |
+| `value_from` | ValueFrom | no | — |  |
 
 ## Returns
 
