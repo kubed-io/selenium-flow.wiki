@@ -14,11 +14,13 @@ Set submit to press Enter afterwards, which fills and submits a search box in on
 
 Address the field with EITHER xpath OR css, never both and never neither.
 
+To type a secret, pass value_from={"secret": {"name": ..., "key": ...}} instead of text. list_secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
+
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `text` | string | **yes** | — |  |
+| `text` | string | no | — |  |
 | `xpath` | string | no | — |  |
 | `css` | string | no | — |  |
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
@@ -26,6 +28,7 @@ Address the field with EITHER xpath OR css, never both and never neither.
 | `clear` | boolean | no | `true` |  |
 | `submit` | boolean | no | `false` |  |
 | `wait_timeout` | integer | no | `30` |  |
+| `value_from` | object | no | — |  |
 
 ## Returns
 
@@ -43,7 +46,7 @@ refuses. Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-write(text="…")
+write()
 ```
 
 **HTTP**
@@ -53,8 +56,7 @@ curl -X POST $SELENIUM_FLOW/browser/write \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
-    "text": "…"
+    "session_id": "…"
   }'
 ```
 
