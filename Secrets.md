@@ -65,10 +65,15 @@ Five rules, each refused rather than guessed at:
   to put one. It is the action that types a value into a field and does nothing
   else with it.
 - **A secret is never part of a string.** Flow parameters are written `${name}`
-  into any argument; a secret is not, and could not be. That is not a
-  restriction to work around — it is why a secret cannot end up in a URL, where
-  it would be in the browser history, in the referer of every request the page
-  then makes, and in the Grid's logs, none of which this server can scrub.
+  into any argument; a secret is not, and could not be. So no flow can *send*
+  one somewhere by writing it into a URL or a script — a secret reaches exactly
+  one place, the field it is typed into.
+
+  That is not the same as the value being safe once typed, and the difference
+  is worth knowing. A `write` with `submit: true` can land the browser on
+  `?q=<what was typed>`, which is why the server scrubs a typed secret out of
+  every report and error and refuses to store that page as somewhere to return
+  to. See *What this does not protect*.
 - **A secret's name may not come from a parameter.** `secret: {name: ${which}}`
   is refused: choosing *which* credential gets typed is not a decision a
   caller's parameters may make.
