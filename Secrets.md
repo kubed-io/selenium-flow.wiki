@@ -61,7 +61,11 @@ report reads `text=<hidden>`.
 Three rules, each refused rather than guessed at:
 
 - **Only `write` takes a secret.** It is the one action that types a value into
-  a field and does nothing else with it.
+  a field and does nothing else with it. Other actions accept a `value_from`
+  naming a **parameter** — [`navigate`](navigate) takes one for its `url` — and
+  that is not the same permission: a secret in a URL is in the browser history,
+  in the referer of every request the page then makes, and in the Grid's logs,
+  none of which this server can scrub.
 - **Exactly one source**, and never `text` as well.
 - **Navigate first, in its own step.** A `write` binding a secret may not also
   take a `url`, because the site check reads the page the browser is on *at the

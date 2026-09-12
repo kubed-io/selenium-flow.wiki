@@ -77,7 +77,18 @@ Then `run_flow(name="sign-up", params={"email": "a@example.com"})`.
 
 There is **no templating**. Nothing like `{{email}}` is ever substituted into a
 string: a value arrives through `value_from` or not at all, and `value_from`
-names exactly one source. Only [`write`](write) takes one today.
+names exactly one source.
+
+An action opens exactly one argument to a binding — the one the step is *about*:
+
+| Action | Fills |
+|---|---|
+| [`write`](write) | `text` |
+| [`navigate`](navigate) | `url` |
+| [`upload_file`](upload_file) | `path` |
+
+A binding satisfies that argument, so giving it literally as well is refused
+rather than one of the two quietly winning.
 
 Mark a parameter `writeOnly: true` when the caller supplies it but it must not
 come back out — it is typed as usual and hidden from the report.
@@ -135,8 +146,14 @@ the first failing step unless that step says `onError: continue`, and says which
 step stopped it, the error, and the page it was on — so check that page with
 [`extract`](extract) before deciding the selector is wrong.
 
-Pass `verbose` for every step's full result, or mark the one step you care about
-with `return: true` rather than reading them all.
+**A run answers with the steps that said they were the answer.** Mark each one
+`return: true` — any number may, and nothing else in the report carries a
+result. A flow whose point is its closing `extract` needs the flag on that
+extract; without it the step is reported as having run and its result is
+discarded.
+
+Running a flow you cannot edit — one from the shared library — pass `verbose`
+and read every step instead.
 
 `url_redacted: true` means the page it ended on carried a guarded value, so the
 URL shown is scrubbed and is not a real address. Do not navigate back to it.

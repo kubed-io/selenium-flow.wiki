@@ -34,7 +34,6 @@ Every step, in order, server-side, against the browser named by session_id. Stop
 | `steps` | array |  |
 | `url` | string |  |
 | `title` | string |  |
-| `result` | object | The last step's result. |
 
 ## Errors
 
