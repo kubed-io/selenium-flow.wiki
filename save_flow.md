@@ -46,7 +46,7 @@ Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-save_flow(name="…", steps=[{"tool": "navigate", "params": {"url": "https://example.com"}}])
+save_flow(name="…", steps=[{"tool": "navigate", "args": {"url": "https://example.com"}}])
 ```
 
 **HTTP**
@@ -61,7 +61,7 @@ curl -X POST $SELENIUM_FLOW/flows/save \
     "steps": [
       {
         "tool": "navigate",
-        "params": {
+        "args": {
           "url": "https://example.com"
         }
       }

@@ -48,25 +48,32 @@ sites. Never values.
 
 ## Binding one
 
-Give [`write`](write) a `value_from` **instead of** `text`:
+Give [`write`](write) a `secret` **instead of** `text`:
 
 ```
-write(css="#password", value_from={"secret": {"name": "nextcloud", "key": "password"}})
+write(css="#password", secret={"name": "nextcloud", "key": "password"})
 ```
 
-The result carries `"value_from": "secret"` and no value. The same thing goes in
-a flow step's `params` — see [Flows](Flows) — where the step's line in the
+The result carries `"text_from": "secret"` and no value. The same argument goes
+in a flow step's `args` — see [Flows](Flows) — where the step's line in the
 report reads `text=<hidden>`.
 
-Three rules, each refused rather than guessed at:
+Five rules, each refused rather than guessed at:
 
-- **Only `write` takes a secret.** It is the one action that types a value into
-  a field and does nothing else with it. Other actions accept a `value_from`
-  naming a **parameter** — [`navigate`](navigate) takes one for its `url` — and
-  that is not the same permission: a secret in a URL is in the browser history,
-  in the referer of every request the page then makes, and in the Grid's logs,
-  none of which this server can scrub.
-- **Exactly one source**, and never `text` as well.
+- **Only `write` takes a secret**, and the rule is structural rather than
+  written down: no other action *has* a `secret` argument, so there is nowhere
+  to put one. It is the action that types a value into a field and does nothing
+  else with it.
+- **A secret is never part of a string.** Flow parameters are written `${name}`
+  into any argument; a secret is not, and could not be. That is not a
+  restriction to work around — it is why a secret cannot end up in a URL, where
+  it would be in the browser history, in the referer of every request the page
+  then makes, and in the Grid's logs, none of which this server can scrub.
+- **A secret's name may not come from a parameter.** `secret: {name: ${which}}`
+  is refused: choosing *which* credential gets typed is not a decision a
+  caller's parameters may make.
+- **Never `text` as well.** Two values, one field, and picking one would be a
+  guess that is wrong silently.
 - **Navigate first, in its own step.** A `write` binding a secret may not also
   take a `url`, because the site check reads the page the browser is on *at the
   moment of typing* — a `write` that navigated would be checked against the page

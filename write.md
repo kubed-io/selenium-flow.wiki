@@ -14,7 +14,7 @@ Set submit to press Enter afterwards, which fills and submits a search box in on
 
 Address the field with EITHER xpath OR css, never both and never neither.
 
-To type a secret, pass value_from={"secret": {"name": ..., "key": ...}} instead of text. list_secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
+To type a secret, pass secret={"name": ..., "key": ...} instead of text. list_secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
 
 ## Parameters
 
@@ -28,14 +28,14 @@ To type a secret, pass value_from={"secret": {"name": ..., "key": ...}} instead 
 | `clear` | boolean | no | `true` |  |
 | `submit` | boolean | no | `false` |  |
 | `wait_timeout` | integer | no | `30` |  |
-| `value_from` | ValueFrom | no | — |  |
+| `secret` | SecretRef | no | — |  |
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `value` | string | The field's value read back off the element, so a caller can confirm the text landed. Null for a write whose value came from a secret — that read is not performed at all, so the credential is never returned. |
-| `value_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
+| `text_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 

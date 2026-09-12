@@ -17,24 +17,24 @@ name: sign-up
 description: Create an account on the demo site
 steps:
 - tool: navigate
-  params:
+  args:
     url: https://demo.example.com/join
 - tool: write
   id: email
-  params:
+  args:
     css: "#email"
     text: a@example.com
 - tool: interact
-  params:
+  args:
     action: click
     css: button[type=submit]
 - tool: extract
-  params:
+  args:
     css: h1
   return: true
 ```
 
-`params` is **exactly** the arguments you would pass that tool directly.
+`args` is **exactly** the arguments you would pass that tool directly.
 Nothing is renamed and nothing is added. A step may also carry:
 
 | Key | Does |
@@ -57,61 +57,68 @@ rather than halfway through a form.
 
 ## Parameters: what varies between runs
 
-Declare them as JSON Schema and point a step at one with `value_from`:
+Declare them as JSON Schema and write `${name}` where the value goes:
 
 ```yaml
 parameters:
   type: object
-  required: [email]
+  required: [site, email]
   properties:
+    site: {type: string}
     email: {type: string}
 steps:
+- tool: navigate
+  args:
+    url: ${site}/join
 - tool: write
-  params:
+  args:
     css: "#email"
-    value_from:
-      param: email
+    text: ${email}
 ```
 
-Then `run_flow(name="sign-up", params={"email": "a@example.com"})`.
+Then `run_flow(name="sign-up", params={"site": "https://demo.example.com", "email": "a@example.com"})`.
 
-There is **no templating**. Nothing like `{{email}}` is ever substituted into a
-string: a value arrives through `value_from` or not at all, and `value_from`
-names exactly one source.
+A parameter is **text**, and `${name}` may sit anywhere in any argument of any
+step — including in the middle of a longer string, as `${site}/join` is.
 
-An action opens exactly one argument to a binding — the one the step is *about*:
+Three rules worth knowing:
 
-| Action | Fills |
-|---|---|
-| [`write`](write) | `text` |
-| [`navigate`](navigate) | `url` |
-| [`upload_file`](upload_file) | `path` |
+- **Single pass.** A value you supply is never re-scanned, so passing
+  `"${admin}"` as a parameter types that text and resolves nothing.
+- **`$${` is a literal `${`**, for a page that genuinely wants one.
+- **A name you did not declare is refused when the flow is saved**, not at step
+  nine with a form half filled. At run time an unsupplied reference is left
+  exactly as written rather than blanked, so a script holding a JavaScript
+  template literal survives.
 
-A binding satisfies that argument, so giving it literally as well is refused
-rather than one of the two quietly winning.
-
-Mark a parameter `writeOnly: true` when the caller supplies it but it must not
-come back out — it is typed as usual and hidden from the report.
+**A parameter is never secret.** Everything you pass may appear in the report —
+a step's summary shows a parameter's *length*, `text=18 chars`, where a secret
+shows `text=<hidden>`. For a password, do not use a parameter at all.
 
 ## Typing a secret you are never shown
 
-For a password, do not use a parameter at all. Name a secret where the value
-would go, and the server reads it and types it:
+For a password, name a secret. `write` takes a `secret` argument instead of
+`text`, and the server reads it and types it:
 
 ```yaml
 - tool: write
-  params:
+  args:
     css: "#password"
-    value_from:
-      secret:
-        name: the-internet
-        key: password
+    secret:
+      name: the-internet
+      key: password
 ```
 
 The value never passes through the caller, and the step's line in the report
-reads `text=<hidden>` rather than the characters. A parameter shows its
-*length* instead — `text=18 chars` — which is the difference between a value
-that is merely varying and one that is guarded. See [Secrets](Secrets).
+reads `text=<hidden>`.
+
+**A secret is structural and is never written into a string.** It is the exact
+opposite of a parameter in every respect: the caller never sees it, it reaches
+exactly one sink, and it is checked against the page about to receive it. Only
+`write` has a `secret` argument — so there is nowhere to put one on any other
+action — and a secret's *name* may not come from a parameter either, because
+choosing which credential gets typed is not a decision a caller may make. See
+[Secrets](Secrets).
 
 ## Whose flows you see
 
