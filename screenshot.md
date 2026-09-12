@@ -14,7 +14,7 @@ Three modes: pass xpath (or css) for one element, full_page for the whole scroll
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
-Set save to also keep it with the session's files, where it gets a URL that opens in a browser. Worth doing whenever a person will look at it: many clients cannot display an image returned by a tool, and every one of them can follow a link. session_files lists what has been kept.
+Set save to also keep it with the session's files, where it gets a URL that opens in a browser. Worth doing whenever a person will look at it: many clients cannot display an image returned by a tool, and every one of them can follow a link. Saving also returns the file's name, which is what keep_file and session_files take.
 
 ## Parameters
 
