@@ -6,6 +6,10 @@
 Every action is an MCP tool **and** an HTTP endpoint with the same parameters. A
 test fails the build if one exists without the other.
 
+## Browser actions
+
+Everything you can do to a page.
+
 | Tool | Endpoint | Does |
 |---|---|---|
 | [`open_session`](open_session) | `POST /browser/open` | Start a browser session. Do this first. |
@@ -22,6 +26,28 @@ test fails the build if one exists without the other.
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input. |
 | [`end_browser`](end_browser) | `POST /browser/end` | Quit the browser and free its Grid slot. Do this when finished. |
+
+## Flows
+
+A sequence of the actions above, saved under a name and run in one call. See [Flows](Flows) for what a flow document looks like.
+
+| Tool | Endpoint | Does |
+|---|---|---|
+| [`list_flows`](list_flows) | `POST /flows/list` | Every flow this session can run. |
+| [`get_flow`](get_flow) | `POST /flows/get` | One saved flow, with its steps. |
+| [`flow_schema`](flow_schema) | `POST /flows/schema` | The shape of a flow document. |
+| [`save_flow`](save_flow) | `POST /flows/save` | Create or replace a flow. |
+| [`run_flow`](run_flow) | `POST /flows/run` | Run a saved flow. |
+| [`delete_flow`](delete_flow) | `POST /flows/delete` | Delete one of this session's flows. |
+
+## Files
+
+What a session has produced, and how to keep one past the browser that made it. See [Files](Files).
+
+| Tool | Endpoint | Does |
+|---|---|---|
+| [`session_files`](session_files) | `POST /files/list` | Every file this session has. |
+| [`keep_file`](keep_file) | `POST /files/keep` | Keep one download beyond its browser. |
 
 Over HTTP `session_id` is always required. Over MCP it depends on whether the
 server can identify you — see [Sessions](Sessions).

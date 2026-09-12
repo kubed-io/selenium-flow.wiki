@@ -29,8 +29,17 @@ This is the browser's own print output, so text stays selectable and the whole d
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 
-Errors are `400` for a bad argument, `401` without a token, `500` when the Grid
-refuses. Over MCP the same failures arrive as a tool error.
+## Errors
+
+| Status | Means |
+|---|---|
+| `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
+| `401` | Missing or wrong bearer token. |
+| `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
+| `500` | Something failed that this server did not expect. |
+| `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
+
+Over MCP the same failures arrive as a tool error.
 
 ## Example
 

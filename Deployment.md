@@ -23,6 +23,8 @@ environment variables and developers reach for flags.
 | `SESSION_TTL` | — | `3600` | Seconds a caller's mapping is kept |
 | `STATELESS_HTTP` | `--stateless` | `false` | Drop MCP transport sessions. Required for more than one replica |
 | `PUBLIC_BASE_URL` | — | unset | Externally reachable root. Needed for absolute file links and the MCP app CSP |
+| `FLOW_DATA_DIR` | — | unset | Where saved [flows](Flows) and [kept files](Files) live. Unset turns both off |
+| `SECRETS_DIRS` | — | unset | Directories of [secrets](Secrets), separated like `PATH`. Unset turns them off |
 | `GRID_CONSOLE_URL` | — | `/` | Where the admin UI frames the Grid console from |
 | `APPS_ENABLED` | `--no-apps` | `true` | Offer the MCP Apps components |
 | `SKILL_ENABLED` | `--no-skill` | `true` | Serve the embedded Agent Skill |

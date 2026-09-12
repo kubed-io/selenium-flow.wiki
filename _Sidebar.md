@@ -7,6 +7,11 @@
 - [Sessions](Sessions)
 - [Administration](Administration)
 
+**Guides**
+- [Flows](Flows)
+- [Secrets](Secrets)
+- [Files](Files)
+
 **[Actions](Actions)**
 
 *Lifecycle*
@@ -30,6 +35,18 @@
 - [`screenshot`](screenshot)
 - [`save_pdf`](save_pdf)
 - [`execute_script`](execute_script)
+
+**[Flows](Flows)**
+- [`list_flows`](list_flows)
+- [`get_flow`](get_flow)
+- [`flow_schema`](flow_schema)
+- [`save_flow`](save_flow)
+- [`run_flow`](run_flow)
+- [`delete_flow`](delete_flow)
+
+**[Files](Files)**
+- [`session_files`](session_files)
+- [`keep_file`](keep_file)
 
 ---
 
