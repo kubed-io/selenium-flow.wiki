@@ -10,7 +10,9 @@
 | **MCP tool** | `save_pdf` |
 | **HTTP** | `POST /browser/pdf` |
 
-This is the browser's own print output, so text stays selectable and the whole document is included rather than just the viewport. Returns the stored file; session_files gives it a link.
+This is the browser's own print output, so text stays selectable and the whole document is included rather than just the viewport.
+
+Returns the stored file. **Give a person its absolute_url** - a signed link that opens in any browser and needs no token. That is how somebody reads the PDF; nothing else in this result is any use to them.
 
 ## Parameters
 
@@ -24,7 +26,7 @@ This is the browser's own print output, so text stays selectable and the whole d
 
 | Field | Type | Notes |
 |---|---|---|
-| `file` | object | The stored file, as the Grid's download store lists it. |
+| `file` | object | The stored file. name is what keep_file takes; absolute_url is the signed link to hand a person, present when the server knows its public base. |
 | `bytes` | integer | Size of the PDF in bytes. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |

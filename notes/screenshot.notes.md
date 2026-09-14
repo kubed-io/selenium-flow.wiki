@@ -19,4 +19,6 @@ it grows the window to the document height for the capture and puts it back.
 image content block, and Claude Code and Claude Desktop render it. Several
 clients do not, and n8n's agent cannot see one at all — the base64 rides along in
 the tool message costing ~18k tokens for nothing. When a person will look at the
-result, pass `save=true` and give them the link.
+result, give them the saved file's `absolute_url` — it opens in any browser and
+needs no token. Every screenshot is saved, so the link is always in the result;
+`save=false` opts out.
