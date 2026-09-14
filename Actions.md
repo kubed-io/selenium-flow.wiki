@@ -18,6 +18,7 @@ Everything you can do to a page.
 | [`write`](write) | `POST /browser/write` | Type text into an input, textarea or contenteditable. |
 | [`press_key`](press_key) | `POST /browser/press-key` | Press a key, at an element or wherever focus currently is. |
 | [`extract`](extract) | `POST /browser/extract` | Read an element's visible text and innerHTML. |
+| [`assert`](assert) | `POST /browser/assert` | Assert that the page is what you expect, with JavaScript that must return true. |
 | [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the page and return it as an image you can see. |
 | [`save_pdf`](save_pdf) | `POST /browser/pdf` | Print the current page to PDF and keep it with the session's files. |
 | [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return its result. |

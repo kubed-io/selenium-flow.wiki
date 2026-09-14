@@ -32,6 +32,7 @@
 
 *Getting things out*
 - [`extract`](extract)
+- [`assert`](assert)
 - [`screenshot`](screenshot)
 - [`save_pdf`](save_pdf)
 - [`execute_script`](execute_script)
