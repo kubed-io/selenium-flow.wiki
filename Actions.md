@@ -16,7 +16,7 @@ Everything you can do to a page.
 | [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the resulting URL and page title. |
 | [`interact`](interact) | `POST /browser/interact` | Perform a mouse action on an element. |
 | [`write`](write) | `POST /browser/write` | Type text into an input, textarea or contenteditable. |
-| [`press_key`](press_key) | `POST /browser/press-key` | Press a named key, at an element or wherever focus currently is. |
+| [`press_key`](press_key) | `POST /browser/press-key` | Press a key, at an element or wherever focus currently is. |
 | [`extract`](extract) | `POST /browser/extract` | Read an element's visible text and innerHTML. |
 | [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the page and return it as an image you can see. |
 | [`save_pdf`](save_pdf) | `POST /browser/pdf` | Print the current page to PDF and keep it with the session's files. |

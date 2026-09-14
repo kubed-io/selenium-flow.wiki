@@ -10,7 +10,9 @@
 | **MCP tool** | `execute_script` |
 | **HTTP** | `POST /browser/script` |
 
-The escape hatch for anything the other tools do not cover: scrolling (window.scrollTo(0, 2000)), drag and drop, computed styles, direct DOM access. Use `return` to send a value back.
+Check the other tools first: reaching for a script usually means a cheaper one exists. interact clicks, double-clicks, right-clicks, hovers and scrolls to an element - and only its hover opens a menu that appears on :hover, because a script's synthetic events never set :hover. Every tool that names an element already waits for it.
+
+What is left is this: scrolling the page (window.scrollTo(0, 2000)), drag and drop, computed styles, reading many things at once, direct DOM access. Use `return` to send a value back.
 
 ## Parameters
 

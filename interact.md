@@ -12,7 +12,7 @@
 
 action is one of: click, double_click, right_click, hover, scroll_to.
 
-click is the common case. hover opens menus that only appear on mouse-over. right_click opens context menus. scroll_to brings an off-screen element into view, which is often what a click on a long page needs first.
+click is the common case. hover opens menus that only appear on mouse-over, and leaves the pointer there, so such a menu stays open for the next call: hover it, then click the item inside. right_click opens context menus. scroll_to brings an off-screen element into view, which is often what a click on a long page needs first.
 
 Returns the URL and title *after* the action, so any navigation it caused is visible in the result.
 
@@ -54,7 +54,7 @@ Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-interact(action="…")
+interact(action="click")
 ```
 
 **HTTP**
@@ -65,7 +65,7 @@ curl -X POST $SELENIUM_FLOW/browser/interact \
   -H 'Content-Type: application/json' \
   -d '{
     "session_id": "…",
-    "action": "…"
+    "action": "click"
   }'
 ```
 

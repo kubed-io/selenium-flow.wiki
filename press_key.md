@@ -3,14 +3,14 @@
 
 # `press_key`
 
-> Press a named key, at an element or wherever focus currently is.
+> Press a key, at an element or wherever focus currently is.
 
 |  |  |
 |---|---|
 | **MCP tool** | `press_key` |
 | **HTTP** | `POST /browser/press-key` |
 
-For Tab, Escape, Enter, arrows and similar. Known keys: add, alt, arrow_down, arrow_left, arrow_right, arrow_up, back_space, backspace, cancel, clear, command, control, decimal, delete, divide, down, end, enter, equals, escape, f1, f10, f11, f12, f2, f3, f4, f5, f6, f7, f8, f9, help, home, insert, left, left_alt, left_command, left_control, left_meta, left_option, left_shift, meta, multiply, null, numpad0, numpad1, numpad2, numpad3, numpad4, numpad5, numpad6, numpad7, numpad8, numpad9, page_down, page_up, pause, return, right, right_alt, right_control, right_meta, right_option, right_shift, semicolon, separator, shift, space, subtract, tab, up, zenkaku_hankaku.
+key is a name, one character, or a combination joined with +. Names take the browser's spelling or Selenium's, in any case: Enter, Tab, Escape, Backspace, ArrowLeft, PageDown, F5 - or enter, arrow_left, page_down. A combination holds each modifier for the keys after it: Control+a, Shift+Tab. Every name: add, alt, arrow_down, arrow_left, arrow_right, arrow_up, backspace, cancel, clear, control, decimal, delete, divide, end, enter, equals, escape, f1, f10, f11, f12, f2, f3, f4, f5, f6, f7, f8, f9, help, home, insert, meta, multiply, null, numpad0, numpad1, numpad2, numpad3, numpad4, numpad5, numpad6, numpad7, numpad8, numpad9, page_down, page_up, pause, return, right_alt, right_control, right_meta, right_shift, semicolon, separator, shift, space, subtract, tab, zenkaku_hankaku.
 
 Not a reliable way to scroll - page_down only moves the page when focus happens to be on the scrollable container. Use execute_script to scroll.
 
