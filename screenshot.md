@@ -18,6 +18,8 @@ Every screenshot is also kept with the session's files, where it has a URL that 
 
 **To show a person what you saw, give them the file's absolute_url.** It opens in any browser, needs no token, and is the only form of this they can actually look at - do not paste the image back into your reply and do not describe it instead. Markdown works too: ![](absolute_url).
 
+A server that has not been told its public address has no absolute_url to give: the file carries a relative url instead, which needs the address you reached this server on.
+
 Those files die with the browser. keep_file(name) is what makes one outlive it. Pass save=false for a capture nobody should even be able to look at later - a flow taking thirty frames it will never reopen.
 
 ## Parameters

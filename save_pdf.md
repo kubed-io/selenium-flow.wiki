@@ -12,7 +12,7 @@
 
 This is the browser's own print output, so text stays selectable and the whole document is included rather than just the viewport.
 
-Returns the stored file. **Give a person its absolute_url** - a signed link that opens in any browser and needs no token. That is how somebody reads the PDF; nothing else in this result is any use to them.
+Returns the stored file. **Give a person its absolute_url** - a signed link that opens in any browser and needs no token. That is how somebody reads the PDF; nothing else in this result is any use to them. Without a public address configured the file carries a relative url instead.
 
 ## Parameters
 
