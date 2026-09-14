@@ -14,7 +14,11 @@ Three modes: pass xpath (or css) for one element, full_page for the whole scroll
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
-Set save to also keep it with the session's files, where it gets a URL that opens in a browser. Worth doing whenever a person will look at it: many clients cannot display an image returned by a tool, and every one of them can follow a link. Saving also returns the file's name, which is what keep_file and session_files take.
+Every screenshot is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result carries the file's name, which is what keep_file and session_files take.
+
+**To show a person what you saw, give them the file's absolute_url.** It opens in any browser, needs no token, and is the only form of this they can actually look at - do not paste the image back into your reply and do not describe it instead. Markdown works too: ![](absolute_url).
+
+Those files die with the browser. keep_file(name) is what makes one outlive it. Pass save=false for a capture nobody should even be able to look at later - a flow taking thirty frames it will never reopen.
 
 ## Parameters
 
@@ -28,7 +32,7 @@ Set save to also keep it with the session's files, where it gets a URL that open
 | `width` | integer | no | — |  |
 | `height` | integer | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
-| `save` | boolean | no | `false` |  |
+| `save` | boolean | no | `true` |  |
 | `filename` | string | no | — |  |
 
 ## Returns
@@ -39,7 +43,8 @@ Set save to also keep it with the session's files, where it gets a URL that open
 | `width` | integer | Image width in pixels. |
 | `height` | integer | Image height in pixels. |
 | `bytes` | integer | Decoded size. A value near zero means a blank capture. |
-| `file` | object | The stored file, as the Grid's download store lists it. |
+| `file` | object | The stored file. name is what keep_file takes; absolute_url is the signed link to hand a person, present when the server knows its public base. |
+| `file_error` | string | Present instead of file when the capture could not be stored. The image is still returned. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 
