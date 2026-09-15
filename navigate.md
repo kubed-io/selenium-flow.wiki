@@ -14,10 +14,12 @@ Use this to move somewhere unconditionally. To act on a page in one step, prefer
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `url` | string | **yes** | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `url` | string | **yes** | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -51,9 +53,9 @@ navigate(url="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/navigate \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "url": "…"
   }'
 ```

@@ -8,7 +8,7 @@
 |  |  |
 |---|---|
 | **MCP tool** | `interact` |
-| **HTTP** | `POST /browser/interact` |
+| **HTTP** | `POST /browser/interact/{action}` |
 
 action is one of: click, double_click, right_click, hover, scroll_to.
 
@@ -22,15 +22,17 @@ Address the element with EITHER xpath OR css, never both and never neither - e.g
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `action` | string | **yes** | — |  |
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `glide` | boolean | no | `false` |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `action` | string | **yes** | — |
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `url` | string | no | — |
+| `wait_timeout` | integer | no | `30` |
+| `glide` | boolean | no | `false` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -66,11 +68,11 @@ interact(action="click")
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/browser/interact \
+curl -X POST $SELENIUM_FLOW/browser/interact/click \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "action": "click"
   }'
 ```

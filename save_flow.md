@@ -8,19 +8,21 @@
 |  |  |
 |---|---|
 | **MCP tool** | `save_flow` |
-| **HTTP** | `POST /flows/save` |
+| **HTTP** | `PUT /flows/{name}` |
 
 The same name updates, a new one creates. Always writes to this session's own library, never the shared one — so `session` is required in practice: the shared `global` library is read-only, because every session lists and runs what is in it. The document is validated against the live tools and a refusal lists every problem at once.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session` | string | no | — | Whose library to write to. Needed unless the request names a session another way, with the X-Session-Key header: the shared 'global' library is read-only, so a write that resolves to it is refused rather than defaulted. |
-| `name` | string | **yes** | — |  |
-| `description` | string | no | — |  |
-| `parameters` | object | no | — |  |
-| `steps` | array | **yes** | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `name` | string | **yes** | — |
+| `description` | string | no | — |
+| `parameters` | object | no | — |
+| `steps` | array | **yes** | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -53,11 +55,11 @@ save_flow(name="…", steps=[{"tool": "navigate", "args": {"url": "https://examp
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/flows/save \
+curl -X PUT $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "name": "…",
     "steps": [
       {

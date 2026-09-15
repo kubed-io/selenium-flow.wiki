@@ -18,17 +18,19 @@ To type a secret, pass secret={"name": ..., "key": ...} instead of text. list_se
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `text` | string | no | — |  |
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `clear` | boolean | no | `true` |  |
-| `submit` | boolean | no | `false` |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `secret` | SecretRef | no | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `text` | string | no | — |
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `url` | string | no | — |
+| `clear` | boolean | no | `true` |
+| `submit` | boolean | no | `false` |
+| `wait_timeout` | integer | no | `30` |
+| `secret` | SecretRef | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -64,10 +66,7 @@ write()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/write \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

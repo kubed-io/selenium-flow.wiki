@@ -8,7 +8,7 @@
 |  |  |
 |---|---|
 | **MCP tool** | `run_flow` |
-| **HTTP** | `POST /flows/run` |
+| **HTTP** | `POST /flows/{name}/runs` |
 
 Every step, in order, server-side, against the browser named by session_id. Stops at the first failing step unless that step says onError: continue, and reports which step stopped it and what page the browser was on. Returns a line per step; pass verbose for every step's full result.
 
@@ -16,11 +16,12 @@ Every step, in order, server-side, against the browser named by session_id. Stop
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `session` | string | no | — | Whose library. Defaults to the caller's session name if the request carries one, else the shared 'global' library. |
 | `name` | string | **yes** | — |  |
-| `session_id` | string | **yes** over HTTP | — | The browser to run in. Required: this surface is always explicit, so open one with /browser/open first. |
 | `params` | object | no | — | The values this flow declares. |
 | `verbose` | boolean | no | `false` |  |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -57,11 +58,11 @@ run_flow(name="…")
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/flows/run \
+curl -X POST $SELENIUM_FLOW/flows/my-flow/runs \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "name": "…"
   }'
 ```

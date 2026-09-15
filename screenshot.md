@@ -26,18 +26,20 @@ Those files die with the browser. keep_file(name) is what makes one outlive it. 
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `full_page` | boolean | no | `false` |  |
-| `width` | integer | no | — |  |
-| `height` | integer | no | — |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `save` | boolean | no | `true` |  |
-| `filename` | string | no | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `url` | string | no | — |
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `full_page` | boolean | no | `false` |
+| `width` | integer | no | — |
+| `height` | integer | no | — |
+| `wait_timeout` | integer | no | `30` |
+| `save` | boolean | no | `true` |
+| `filename` | string | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -77,10 +79,7 @@ screenshot()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/screenshot \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 

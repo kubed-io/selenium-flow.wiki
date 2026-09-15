@@ -8,15 +8,16 @@
 |  |  |
 |---|---|
 | **MCP tool** | `list_flows` |
-| **HTTP** | `POST /flows/list` |
+| **HTTP** | `GET /flows` |
 
 Its own, plus the shared global library. A flow of its own wins a name collision, and each entry says which library it came from.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session` | string | no | — | Whose library. Defaults to the caller's session name if the request carries one, else the shared 'global' library. |
+_This action takes no parameters._
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -47,12 +48,9 @@ list_flows()
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/flows/list \
+curl -X GET $SELENIUM_FLOW/flows \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

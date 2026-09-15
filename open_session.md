@@ -3,12 +3,14 @@
 
 # `open_session`
 
-> Start a browser session. Do this first.
+> Open this session's browser, or pick up the one it was using.
 
 |  |  |
 |---|---|
 | **MCP tool** | `open_session` |
-| **HTTP** | `POST /browser/open` |
+| **HTTP** | `POST /browser` |
+
+Start a browser session. Do this first.
 
 This is the only place a browser is created, and the only place its settings can be chosen, so it is never done implicitly for you.
 
@@ -22,7 +24,7 @@ Set width and height when layout matters — the headless default is narrow and 
 
 fresh=true opens on about:blank instead of going back to the page this session was last on. Use it to run something from a known start — a login flow you want to exercise signed out. It keeps the browser and window this session was using; only the page is dropped.
 
-The returned session_id is what a stateless caller passes to every later call. If this server is holding the browser for you, it is returned for information and you should NOT pass it back — read the session://current resource if you are unsure which of the two you are.
+Returns the session name and the settings the browser was opened with. There is no browser id to keep: every later call is about this session because of how you named yourself, not because of anything you pass.
 
 ## Parameters
 
@@ -34,6 +36,10 @@ The returned session_id is what a stateless caller passes to every later call. I
 | `height` | integer | no | — |
 | `page_load_timeout` | integer | no | — |
 | `script_timeout` | integer | no | — |
+| `fresh` | boolean | no | `false` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -51,10 +57,8 @@ The returned session_id is what a stateless caller passes to every later call. I
 
 | Status | Means |
 |---|---|
-| `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
+| `400` | The request cannot succeed as sent — no session named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
-| `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
-| `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
 
 Over MCP the same failures arrive as a tool error.
@@ -70,12 +74,9 @@ open_session()
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/browser/open \
+curl -X POST $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 

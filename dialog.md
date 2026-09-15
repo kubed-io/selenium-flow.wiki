@@ -16,12 +16,14 @@ An open dialog blocks every other command, so if a call fails complaining about 
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `action` | string | no | `accept` |  |
-| `text` | string | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `wait_timeout` | integer | no | `10` |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `action` | string | no | `accept` |
+| `text` | string | no | — |
+| `wait_timeout` | integer | no | `10` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -57,10 +59,7 @@ dialog()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/dialog \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

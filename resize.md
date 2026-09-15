@@ -16,11 +16,13 @@ The new size sticks to the session, so a browser the Grid reaps and reopens come
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `width` | integer | no | — |  |
-| `height` | integer | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `width` | integer | no | — |
+| `height` | integer | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -56,10 +58,7 @@ resize()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/resize \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

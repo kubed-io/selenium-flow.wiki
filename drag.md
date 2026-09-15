@@ -18,18 +18,20 @@ This drives pointer events, and on Chrome that is also enough for native HTML5 d
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `to_xpath` | string | no | — |  |
-| `to_css` | string | no | — |  |
-| `by_x` | integer | no | — |  |
-| `by_y` | integer | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `glide` | boolean | no | `true` |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `to_xpath` | string | no | — |
+| `to_css` | string | no | — |
+| `by_x` | integer | no | — |
+| `by_y` | integer | no | — |
+| `url` | string | no | — |
+| `wait_timeout` | integer | no | `30` |
+| `glide` | boolean | no | `true` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -67,10 +69,7 @@ drag()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/drag \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

@@ -8,16 +8,18 @@
 |  |  |
 |---|---|
 | **MCP tool** | `delete_flow` |
-| **HTTP** | `POST /flows/delete` |
+| **HTTP** | `DELETE /flows/{name}` |
 
 Deleting one that is not there is not an error. A flow in the shared `global` library is not yours to delete — every session runs those, so one vanishing mid-run would break somebody else's work — and asking is refused rather than silently ignored.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session` | string | no | — | Whose library to write to. Needed unless the request names a session another way, with the X-Session-Key header: the shared 'global' library is read-only, so a write that resolves to it is refused rather than defaulted. |
-| `name` | string | **yes** | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `name` | string | **yes** | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -48,11 +50,11 @@ delete_flow(name="…")
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/flows/delete \
+curl -X DELETE $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "name": "…"
   }'
 ```

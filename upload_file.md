@@ -22,20 +22,21 @@ Address the input with EITHER xpath OR css, never both and never neither.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `text` | string | no | — |  |
-| `filename` | string | no | — |  |
-| `mime_type` | string | no | — |  |
-| `content` | string | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `path` | string | no | — |  |
-| `url` | string | no | — |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `kept` | string | no | — |  |
-| `session` | string | no | — | Which flow library `kept` names a file in — the same selector /files/keep and /files/list take. Over MCP the caller's own session answers this and the argument does not exist; here the surface is always explicit, and without it a kept file is looked for in the shared `global` library. |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `text` | string | no | — |
+| `filename` | string | no | — |
+| `mime_type` | string | no | — |
+| `content` | string | no | — |
+| `path` | string | no | — |
+| `url` | string | no | — |
+| `wait_timeout` | integer | no | `30` |
+| `kept` | string | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -71,10 +72,7 @@ upload_file()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/upload \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

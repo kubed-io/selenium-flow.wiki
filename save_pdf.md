@@ -16,11 +16,13 @@ Returns the stored file. **Give a person its absolute_url** - a link that opens 
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `filename` | string | no | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `url` | string | no | — |
+| `filename` | string | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -56,10 +58,7 @@ save_pdf()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/pdf \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

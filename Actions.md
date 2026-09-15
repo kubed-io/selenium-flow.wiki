@@ -12,9 +12,10 @@ Everything you can do to a page.
 
 | Tool | Endpoint | Does |
 |---|---|---|
-| [`open_session`](open_session) | `POST /browser/open` | Start a browser session. Do this first. |
+| [`open_session`](open_session) | `POST /browser` | Open this session's browser, or pick up the one it was using. |
+| [`current_session`](current_session) | `GET /browser` | What this session is, and whether it holds a browser. |
 | [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the resulting URL and page title. |
-| [`interact`](interact) | `POST /browser/interact` | Perform a mouse action on an element. |
+| [`interact`](interact) | `POST /browser/interact/{action}` | Perform a mouse action on an element. |
 | [`drag`](drag) | `POST /browser/drag` | Drag one element onto another, or by an offset in pixels. |
 | [`write`](write) | `POST /browser/write` | Type text into an input, textarea or contenteditable. |
 | [`press_key`](press_key) | `POST /browser/press-key` | Press a key, at an element or wherever focus currently is. |
@@ -28,7 +29,7 @@ Everything you can do to a page.
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt dialog. |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input. |
-| [`end_browser`](end_browser) | `POST /browser/end` | Quit the browser and free its Grid slot. Do this when finished. |
+| [`end_browser`](end_browser) | `DELETE /browser` | Quit the browser, keeping the session and its context. |
 
 ## Flows
 
@@ -36,12 +37,12 @@ A sequence of the actions above, saved under a name and run in one call. See [Fl
 
 | Tool | Endpoint | Does |
 |---|---|---|
-| [`list_flows`](list_flows) | `POST /flows/list` | Every flow this session can run. |
-| [`get_flow`](get_flow) | `POST /flows/get` | One saved flow, with its steps. |
-| [`flow_schema`](flow_schema) | `POST /flows/schema` | The shape of a flow document. |
-| [`save_flow`](save_flow) | `POST /flows/save` | Create or replace a flow. |
-| [`run_flow`](run_flow) | `POST /flows/run` | Run a saved flow. |
-| [`delete_flow`](delete_flow) | `POST /flows/delete` | Delete one of this session's flows. |
+| [`list_flows`](list_flows) | `GET /flows` | Every flow this session can run. |
+| [`get_flow`](get_flow) | `GET /flows/{name}` | One saved flow, with its steps. |
+| [`flow_schema`](flow_schema) | `GET /schemas/flow` | The shape of a flow document. |
+| [`save_flow`](save_flow) | `PUT /flows/{name}` | Create or replace a flow. |
+| [`run_flow`](run_flow) | `POST /flows/{name}/runs` | Run a saved flow. |
+| [`delete_flow`](delete_flow) | `DELETE /flows/{name}` | Delete one of this session's flows. |
 
 ## Files
 
@@ -49,8 +50,8 @@ What a session has produced, and how to keep one past the browser that made it. 
 
 | Tool | Endpoint | Does |
 |---|---|---|
-| [`session_files`](session_files) | `POST /files/list` | Every file this session has. |
-| [`keep_file`](keep_file) | `POST /files/keep` | Keep one download beyond its browser. |
+| [`session_files`](session_files) | `GET /files` | Every file this session has. |
+| [`keep_file`](keep_file) | `PUT /files/{name}/kept` | Keep one download beyond its browser. |
 
 Over HTTP `session_id` is always required. Over MCP it depends on whether the
 server can identify you — see [Sessions](Sessions).

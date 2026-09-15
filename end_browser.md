@@ -3,22 +3,25 @@
 
 # `end_browser`
 
-> Quit the browser and free its Grid slot. Do this when finished.
+> Quit the browser, keeping the session and its context.
 
 |  |  |
 |---|---|
 | **MCP tool** | `end_browser` |
-| **HTTP** | `POST /browser/end` |
+| **HTTP** | `DELETE /browser` |
+
+Quit the browser and free its Grid slot. Do this when finished.
 
 Ends the *browser*, not your session. The session keeps the browser choice and the page you were on, so a later open_session() with no arguments picks up exactly where this left off — and any files the browser had are gone with it, because the Grid keeps them per browser.
 
-Call it on failure paths too. Browsers are scarce and an abandoned one holds a Grid slot until it is reaped. Omit session_id to end the one this client has been using.
+Call it on failure paths too. Browsers are scarce and an abandoned one holds a Grid slot until it is reaped.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
+_This action takes no parameters._
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -31,10 +34,8 @@ Call it on failure paths too. Browsers are scarce and an abandoned one holds a G
 
 | Status | Means |
 |---|---|
-| `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
+| `400` | The request cannot succeed as sent — no session named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
-| `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
-| `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
 
 Over MCP the same failures arrive as a tool error.
@@ -50,12 +51,9 @@ end_browser()
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/browser/end \
+curl -X DELETE $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

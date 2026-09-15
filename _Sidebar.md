@@ -16,6 +16,7 @@
 
 *Lifecycle*
 - [`open_session`](open_session)
+- [`current_session`](current_session)
 - [`end_browser`](end_browser)
 
 *Going places*

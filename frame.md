@@ -18,14 +18,16 @@ Name the frame with xpath, css or index — one of the three, not two. parent an
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `action` | string | no | `switch` |  |
-| `xpath` | string | no | — |  |
-| `css` | string | no | — |  |
-| `index` | integer | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `wait_timeout` | integer | no | `30` |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `action` | string | no | `switch` |
+| `xpath` | string | no | — |
+| `css` | string | no | — |
+| `index` | integer | no | — |
+| `wait_timeout` | integer | no | `30` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -61,10 +63,7 @@ frame()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/frame \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

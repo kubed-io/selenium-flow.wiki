@@ -8,13 +8,16 @@
 |  |  |
 |---|---|
 | **MCP tool** | `flow_schema` |
-| **HTTP** | `POST /flows/schema` |
+| **HTTP** | `GET /schemas/flow` |
 
 Every tool that may be a step and the parameters each takes, derived from the live tools — so it cannot describe a step that would not run.
 
 ## Parameters
 
 _This action takes no parameters._
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -41,12 +44,9 @@ flow_schema()
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/flows/schema \
+curl -X GET $SELENIUM_FLOW/schemas/flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

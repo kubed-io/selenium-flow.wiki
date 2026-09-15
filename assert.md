@@ -22,14 +22,16 @@ Use it to make a flow say what must be true: the page it landed on, that a form 
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `script` | string | **yes** | — |  |
-| `message` | string | no | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
-| `wait_timeout` | integer | no | `30` |  |
-| `stable_for` | number | no | `0` |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `script` | string | **yes** | — |
+| `message` | string | no | — |
+| `url` | string | no | — |
+| `wait_timeout` | integer | no | `30` |
+| `stable_for` | number | no | `0` |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -66,9 +68,9 @@ assert(script="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/assert \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "script": "…"
   }'
 ```

@@ -8,16 +8,16 @@
 |  |  |
 |---|---|
 | **MCP tool** | `session_files` |
-| **HTTP** | `POST /files/list` |
+| **HTTP** | `GET /files` |
 
 The browser's downloads and the session's kept files as one list, newest first, each entry saying which it is. A name in both resolves to the kept one. Works after the browser is gone, returning the kept files alone.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session` | string | no | — | Whose kept files. Defaults to the caller's session name if the request carries one, else the shared 'global' session. |
-| `session_id` | string | **yes** over HTTP | — | Omit over MCP when the server is holding your browser. |
+_This action takes no parameters._
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -52,12 +52,9 @@ session_files()
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/files/list \
+curl -X GET $SELENIUM_FLOW/files \
   -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "session_id": "…"
-  }'
+-H "X-Session-Key: $SESSION"
 ```
 
 ---

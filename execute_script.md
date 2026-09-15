@@ -18,11 +18,13 @@ Not drag and drop - `drag` does that with real pointer input, which a script can
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `script` | string | **yes** | — |  |
-| `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
-| `url` | string | no | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `script` | string | **yes** | — |
+| `url` | string | no | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -57,9 +59,9 @@ execute_script(script="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/script \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "script": "…"
   }'
 ```

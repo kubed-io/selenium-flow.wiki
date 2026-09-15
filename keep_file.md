@@ -8,17 +8,18 @@
 |  |  |
 |---|---|
 | **MCP tool** | `keep_file` |
-| **HTTP** | `POST /files/keep` |
+| **HTTP** | `PUT /files/{name}/kept` |
 
 Copies the file out of the Grid's store onto the server, where it survives the browser. Keeping a name that is already kept replaces it. The original download stays: the Grid offers no way to remove one file.
 
 ## Parameters
 
-| Name | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `session` | string | no | — | Whose kept files. Defaults to the caller's session name if the request carries one, else the shared 'global' session. |
-| `session_id` | string | **yes** over HTTP | — | The browser holding the file to copy. |
-| `name` | string | **yes** | — |  |
+| Name | Type | Required | Default |
+|---|---|---|---|
+| `name` | string | **yes** | — |
+
+Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
+Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
@@ -53,11 +54,11 @@ keep_file(name="…")
 **HTTP**
 
 ```bash
-curl -X POST $SELENIUM_FLOW/files/keep \
+curl -X PUT $SELENIUM_FLOW/files/my-flow/kept \
   -H "Authorization: Bearer $TOKEN" \
+-H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "session_id": "…",
     "name": "…"
   }'
 ```
