@@ -136,8 +136,9 @@ for clients that cannot express a scheme.
 ## Checking it worked
 
 ```bash
-curl https://selenium.example.com/health
+curl https://selenium.example.com/ready
 ```
 
-`/health` needs no credentials and reports the Grid as well as the process — a
+`/ready` needs no credentials and reports the Grid as well as the process — a
 server that cannot see a Grid is not actually ready, and says so with a 503.
+`/health` only says the process is up.
