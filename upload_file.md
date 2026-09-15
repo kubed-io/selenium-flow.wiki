@@ -35,6 +35,7 @@ Address the input with EITHER xpath OR css, never both and never neither.
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
 | `kept` | string | no | — |  |
+| `session` | string | no | — | Which flow library `kept` names a file in — the same selector /files/keep and /files/list take. Over MCP the caller's own session answers this and the argument does not exist; here the surface is always explicit, and without it a kept file is looked for in the shared `global` library. |
 
 ## Returns
 
