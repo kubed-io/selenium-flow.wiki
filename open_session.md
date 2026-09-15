@@ -96,8 +96,8 @@ difference, or a site that treats the two differently. Otherwise leave it alone.
 
 Three things worth knowing:
 
-- **A session cannot switch browser.** To compare the two, open one session per
-  browser and keep both ids. `session://current` reports which browser the
+- **A session cannot switch browser.** To compare the two, use two session
+  names, one per browser. `session://current` reports which browser the
   session you are holding is running.
 - **The Grid has to offer it.** With no Firefox node registered, a Firefox
   request sits in the Grid's session queue until it times out — which looks like

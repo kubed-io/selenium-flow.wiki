@@ -49,10 +49,10 @@ docker compose up --build
 That starts the server *and* a Grid for it to drive, with auth off. Then:
 
 ```bash
-curl -X POST localhost:8000/browser/open \
-  -H 'Content-Type: application/json' \
+curl -X POST localhost:8000/browser \
+  -H 'X-Session-Key: demo' -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com", "width": 1280, "height": 800}'
 ```
 
 Point an MCP client at `http://localhost:8000/mcp`, open the admin UI at
-`localhost:8000/admin`, and watch the browser work at `localhost:7900`.
+`localhost:8000`, and watch the browser work at `localhost:7900`.

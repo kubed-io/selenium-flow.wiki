@@ -66,7 +66,7 @@ MCP_AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
 **On more than one replica**, set `STATELESS_HTTP=true`. MCP transport sessions
 otherwise live in one process's memory, and a client whose next request lands on
 another pod is told its session does not exist. The browser is unaffected either
-way — it lives on the Grid and the caller carries its id.
+way — it lives on the Grid and the session name leads back to it.
 
 If you want saved sessions to survive a restart or be shared across replicas,
 point `SESSION_STORE=redis` at a Redis. The store only ever holds a
