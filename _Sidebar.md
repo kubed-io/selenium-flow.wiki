@@ -25,6 +25,7 @@
 
 *Doing things*
 - [`interact`](interact)
+- [`drag`](drag)
 - [`write`](write)
 - [`press_key`](press_key)
 - [`upload_file`](upload_file)

@@ -14,6 +14,8 @@ Like execute_script, except the answer has to be a boolean: return a comparison,
 
 It asks again until the answer is true or wait_timeout passes, so an assertion straight after a click does not have to know how long a route change takes. wait_timeout=0 asks once.
 
+**For a guard - something that must be true BEFORE the flow acts - set stable_for.** Asking until true means EVENTUALLY true, and an app that paints its signed-in shell for a moment before redirecting to the login page satisfies 'am I signed in' during that moment. stable_for=1 makes the answer hold for a second before it counts. Both it and wait_timeout are in seconds.
+
 Give message the sentence whoever reads the failure should see - in a flow it becomes the failing step's error, and a flow cannot continue past one. Without a message the failure names only the page it was false on.
 
 Use it to make a flow say what must be true: the page it landed on, that a form saved, or that it should not run at all because you are already signed in.
@@ -27,6 +29,7 @@ Use it to make a flow say what must be true: the page it landed on, that a form 
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
+| `stable_for` | number | no | `0` |  |
 
 ## Returns
 
@@ -34,6 +37,7 @@ Use it to make a flow say what must be true: the page it landed on, that a form 
 |---|---|---|
 | `asserted` | boolean | Always true: a false assertion is an error, not a result. |
 | `script` | string | The expression that was true. |
+| `stable_for` | number | Present when a hold was asked for: the seconds the answer had to stay true, and did. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 

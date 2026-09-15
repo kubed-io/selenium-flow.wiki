@@ -14,6 +14,8 @@ action is one of: click, double_click, right_click, hover, scroll_to.
 
 click is the common case. hover opens menus that only appear on mouse-over, and leaves the pointer there, so such a menu stays open for the next call: hover it, then click the item inside. right_click opens context menus. scroll_to brings an off-screen element into view, which is often what a click on a long page needs first.
 
+The pointer moves onto the element first, so after a click it is on what you clicked, the way a person's would be. That move is an instant jump unless you set glide=true, which sends many small moves instead - set it for an interface that watches movement rather than arrival: sliders, sortable lists, drag thresholds, and menus that track which way the pointer came from. To drag something, use drag.
+
 Returns the URL and title *after* the action, so any navigation it caused is visible in the result.
 
 Address the element with EITHER xpath OR css, never both and never neither - e.g. xpath="//button[@type='submit']" or css="button[type=submit]".
@@ -28,12 +30,16 @@ Address the element with EITHER xpath OR css, never both and never neither - e.g
 | `session_id` | string | **yes** over HTTP | — | The session_id returned by /browser/open. Required here. |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
+| `glide` | boolean | no | `false` |  |
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `action` | string | The gesture that was performed. |
+| `glided` | boolean | Whether the pointer travelled to the element in steps rather than jumping. Absent for scroll_to, which moves the page. |
+| `nudged` | boolean | Present when the pointer was already inside the target and had to step away first, so the move it was asked for was a move. |
+| `glide_note` | string | Why a requested glide was a jump instead. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 

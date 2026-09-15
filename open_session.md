@@ -20,6 +20,8 @@ browser is "chrome" (the default) or "firefox". Every other tool works the same 
 
 Set width and height when layout matters — the headless default is narrow and varies between Grid nodes. page_load_timeout bounds how long a navigation may hang; without one a stuck page holds a scarce Grid slot until the Grid reaps it.
 
+fresh=true opens on about:blank instead of going back to the page this session was last on. Use it to run something from a known start — a login flow you want to exercise signed out. It keeps the browser and window this session was using; only the page is dropped.
+
 The returned session_id is what a stateless caller passes to every later call. If this server is holding the browser for you, it is returned for information and you should NOT pass it back — read the session://current resource if you are unsure which of the two you are.
 
 ## Parameters

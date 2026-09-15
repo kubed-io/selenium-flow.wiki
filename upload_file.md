@@ -12,7 +12,9 @@
 
 For anything you wrote yourself — JSON, CSV, YAML, markdown, plain text — put it straight in `text` and give it a `filename`. There is no need to encode it; the server writes the real file and sends it to the browser, which runs on another machine.
 
-Use `content` (base64) only for binary, and `path` only for a file already on the server's filesystem. Pass exactly one of the three.
+`kept` takes the name of a file keep_file has kept, which is how you give a page back something a browser downloaded — an export from one site uploaded to another, without the bytes passing through you. session_files lists what is there.
+
+Use `content` (base64) only for binary, and `path` only for a file already on the server's filesystem. Pass exactly one of the four.
 
 The page reads the file's type from the **filename extension**, so name it `report.csv` rather than `report`. If you give a name without an extension, `mime_type` is used to pick one.
 
@@ -32,6 +34,7 @@ Address the input with EITHER xpath OR css, never both and never neither.
 | `path` | string | no | — |  |
 | `url` | string | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
+| `kept` | string | no | — |  |
 
 ## Returns
 

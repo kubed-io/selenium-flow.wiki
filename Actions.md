@@ -15,6 +15,7 @@ Everything you can do to a page.
 | [`open_session`](open_session) | `POST /browser/open` | Start a browser session. Do this first. |
 | [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the resulting URL and page title. |
 | [`interact`](interact) | `POST /browser/interact` | Perform a mouse action on an element. |
+| [`drag`](drag) | `POST /browser/drag` | Drag one element onto another, or by an offset in pixels. |
 | [`write`](write) | `POST /browser/write` | Type text into an input, textarea or contenteditable. |
 | [`press_key`](press_key) | `POST /browser/press-key` | Press a key, at an element or wherever focus currently is. |
 | [`extract`](extract) | `POST /browser/extract` | Read an element's visible text and innerHTML. |
