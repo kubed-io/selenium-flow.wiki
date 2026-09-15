@@ -45,7 +45,7 @@ Those files die with the browser. keep_file(name) is what makes one outlive it. 
 | `width` | integer | Image width in pixels. |
 | `height` | integer | Image height in pixels. |
 | `bytes` | integer | Decoded size. A value near zero means a blank capture. |
-| `file` | object | The stored file. name is what keep_file takes; absolute_url is the signed link to hand a person, present when the server knows its public base. |
+| `file` | FileEntry |  |
 | `file_error` | string | Present instead of file when the capture could not be stored. The image is still returned. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |

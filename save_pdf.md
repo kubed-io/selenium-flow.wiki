@@ -26,7 +26,7 @@ Returns the stored file. **Give a person its absolute_url** - a signed link that
 
 | Field | Type | Notes |
 |---|---|---|
-| `file` | object | The stored file. name is what keep_file takes; absolute_url is the signed link to hand a person, present when the server knows its public base. |
+| `file` | FileEntry |  |
 | `bytes` | integer | Size of the PDF in bytes. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
