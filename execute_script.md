@@ -12,7 +12,9 @@
 
 Check the other tools first: reaching for a script usually means a cheaper one exists. interact clicks, double-clicks, right-clicks, hovers and scrolls to an element - and only its hover opens a menu that appears on :hover, because a script's synthetic events never set :hover. Every tool that names an element already waits for it.
 
-What is left is this: scrolling the page (window.scrollTo(0, 2000)), drag and drop, computed styles, reading many things at once, direct DOM access. Use `return` to send a value back.
+What is left is this: scrolling the page (window.scrollTo(0, 2000)), computed styles, reading many things at once, direct DOM access, setting a value on an input `write` cannot reach. Use `return` to send a value back.
+
+Not drag and drop - `drag` does that with real pointer input, which a script cannot produce.
 
 ## Parameters
 
