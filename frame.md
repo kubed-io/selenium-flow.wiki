@@ -10,19 +10,18 @@
 | **MCP tool** | `frame` |
 | **HTTP** | `POST /browser/frame` |
 
-action is one of: switch, parent, default. Use switch with an xpath (or index) to go into a frame, parent to go up one level, and default to return to the main page.
+action is one of: switch, parent, default. Use switch with an a selector (or index) to go into a frame, parent to go up one level, and default to return to the main page.
 
 Selenium does not look inside frames: an element in one is invisible to every locator until you switch in. **The switch sticks** — every later call stays in that frame until you switch back, so if a locator that should work is failing, check session://current for in_frame.
 
-Name the frame with xpath, css or index — one of the three, not two. parent and default take none of them.
+Name the frame with a selector or an index — one of the two, not both. parent and default take none of them.
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
 | `action` | string | no | `switch` |
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `index` | integer | no | — |
 | `wait_timeout` | integer | no | `30` |
 

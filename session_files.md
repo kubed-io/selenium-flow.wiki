@@ -24,8 +24,7 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `component` | string |  |
-| `session_id` | string | The browser these downloads belong to, if any. |
-| `session` | string | The session whose kept files these are. |
+| `session` | string | The session these files belong to. |
 | `count` | integer |  |
 | `files` | array |  |
 

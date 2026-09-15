@@ -53,8 +53,8 @@ What a session has produced, and how to keep one past the browser that made it. 
 | [`session_files`](session_files) | `GET /files` | Every file this session has. |
 | [`keep_file`](keep_file) | `PUT /files/{name}/kept` | Keep one download beyond its browser. |
 
-Over HTTP `session_id` is always required. Over MCP it depends on whether the
-server can identify you — see [Sessions](Sessions).
+Every call names its session — an `X-Session-Key` header or `?session=` on the
+URL. There is no session id anywhere; see [Sessions](Sessions).
 
 ---
 

@@ -10,7 +10,7 @@
 | **MCP tool** | `screenshot` |
 | **HTTP** | `POST /browser/screenshot` |
 
-Three modes: pass xpath (or css) for one element, full_page for the whole scrollable page, or none of them for the visible viewport.
+Three modes: pass a selector for one element, full_page for the whole scrollable page, or none of them for the visible viewport.
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
@@ -29,8 +29,7 @@ Those files die with the browser. keep_file(name) is what makes one outlive it. 
 | Name | Type | Required | Default |
 |---|---|---|---|
 | `url` | string | no | — |
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `full_page` | boolean | no | `false` |
 | `width` | integer | no | — |
 | `height` | integer | no | — |

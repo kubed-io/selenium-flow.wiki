@@ -18,14 +18,13 @@ Use `content` (base64) only for binary, and `path` only for a file already on th
 
 The page reads the file's type from the **filename extension**, so name it `report.csv` rather than `report`. If you give a name without an extension, `mime_type` is used to pick one.
 
-Address the input with EITHER xpath OR css, never both and never neither.
+Address the input with a selector: exactly one of xpath or css.
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `text` | string | no | — |
 | `filename` | string | no | — |
 | `mime_type` | string | no | — |

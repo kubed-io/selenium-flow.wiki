@@ -14,7 +14,7 @@ This is how you find selectors - not by reading HTML with extract, and not by wr
 
 visible says whether it can be used now, and reason says what is in the way when it cannot: hidden (an ancestor is display:none - often a menu that opens on hover), covered (blocked_by names what is on top), zero_size, offscreen, disabled.
 
-Scope it with xpath or css to one part of the page, filter by text to find one thing by its label, and raise limit when 50 entries are not enough. interactive=false includes every element rather than only the ones you can act on.
+Scope it with a selector to one part of the page, filter by text to find one thing by its label, and raise limit when 50 entries are not enough. interactive=false includes every element rather than only the ones you can act on.
 
 Read it before acting, and again after a page changes under a flow you are repairing.
 
@@ -22,8 +22,7 @@ Read it before acting, and again after a page changes under a flow you are repai
 
 | Name | Type | Required | Default |
 |---|---|---|---|
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `text` | string | no | — |
 | `limit` | integer | no | `50` |
 | `interactive` | boolean | no | `true` |

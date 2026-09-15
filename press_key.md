@@ -14,15 +14,14 @@ key is a name, one character, or a combination joined with +. Names take the bro
 
 Not a reliable way to scroll - page_down only moves the page when focus happens to be on the scrollable container. Use execute_script to scroll.
 
-To aim the key at an element, pass xpath or css; with neither, it goes wherever focus already is.
+To aim the key at an element, pass a selector; with neither, it goes wherever focus already is.
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
 | `key` | string | **yes** | — |
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 

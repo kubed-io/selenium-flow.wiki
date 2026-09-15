@@ -10,7 +10,7 @@ The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the
 |---|---|
 | Connect a client — Claude, VS Code, n8n, Cursor, curl | **[Installing](Installing)** |
 | Run the server — stdio, HTTP, Docker, Kubernetes | **[Deployment](Deployment)** |
-| Understand whether you pass `session_id` | **[Sessions](Sessions)** |
+| Name a session, or recover a dead browser | **[Sessions](Sessions)** |
 | Make a token, use the admin UI, share a file | **[Administration](Administration)** |
 | Look up one action's parameters | **[Actions](Actions)** |
 | Save a sequence and replay it in one call | **[Flows](Flows)** |

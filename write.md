@@ -12,7 +12,7 @@
 
 Set submit to press Enter afterwards, which fills and submits a search box in one call. Returns the field's value read back off the element, so you can confirm the text actually landed.
 
-Address the field with EITHER xpath OR css, never both and never neither.
+Address the field with a selector: exactly one of xpath or css.
 
 To type a secret, pass secret={"name": ..., "key": ...} instead of text. list_secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
 
@@ -21,8 +21,7 @@ To type a secret, pass secret={"name": ..., "key": ...} instead of text. list_se
 | Name | Type | Required | Default |
 |---|---|---|---|
 | `text` | string | no | — |
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `url` | string | no | — |
 | `clear` | boolean | no | `true` |
 | `submit` | boolean | no | `false` |

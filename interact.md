@@ -18,15 +18,14 @@ The pointer moves onto the element first, so after a click it is on what you cli
 
 Returns the URL and title *after* the action, so any navigation it caused is visible in the result.
 
-Address the element with EITHER xpath OR css, never both and never neither - e.g. xpath="//button[@type='submit']" or css="button[type=submit]".
+Address the element with a selector: {"xpath": "//button[@type='submit']"} or {"css": "button[type=submit]"} - exactly one of the two, never both and never neither.
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
 | `action` | string | **yes** | — |
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 | `glide` | boolean | no | `false` |

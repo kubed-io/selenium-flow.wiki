@@ -28,7 +28,7 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `success` | boolean |  |
-| `session_id` | string |  |
+| `session` | string |  |
 
 ## Errors
 

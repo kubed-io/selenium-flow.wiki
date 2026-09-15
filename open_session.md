@@ -45,7 +45,7 @@ Sending both is refused. See [Sessions](Sessions).
 
 | Field | Type | Notes |
 |---|---|---|
-| `session_id` | string | Pass this to every other call. |
+| `session` | string | The session this browser belongs to — the name you called with. There is no browser id to keep. |
 | `browser` | string | The browser this session is running. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |

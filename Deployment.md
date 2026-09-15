@@ -18,7 +18,6 @@ environment variables and developers reach for flags.
 | `ROUTE_PREFIX` | `--route-prefix` | `/browser` | Path prefix for the HTTP endpoints |
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` / `PORT` | `--host` / `--port` | `0.0.0.0` / `8000` | |
-| `SAVED_SESSIONS` | `--no-saved-sessions` | `true` | Let MCP callers omit `session_id`. Never affects HTTP |
 | `SESSION_STORE` | — | `memory` | `memory` or `redis`. Any `REDIS_*` setting implies `redis` |
 | `SESSION_TTL` | — | `3600` | Seconds a caller's mapping is kept |
 | `STATELESS_HTTP` | `--stateless` | `false` | Drop MCP transport sessions. Required for more than one replica |
@@ -50,7 +49,7 @@ TRANSPORT=stdio GRID_URL=http://grid:4444 selenium-flow
 
 There is no token here and none is needed: whoever can start the process is
 already inside the trust boundary. Saved sessions work and are keyed on the
-process, so `session_id` is optional throughout.
+process, so its session is named `stdio` and needs no configuration.
 
 The admin UI, the signed file links and MCP Apps all need HTTP, so none of them
 exist in this mode.

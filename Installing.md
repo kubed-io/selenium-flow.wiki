@@ -17,7 +17,7 @@ setting inside a credential and a caller cannot override it.
 
 | Parameter | Header | Does |
 |---|---|---|
-| `?session=<name>` | `X-Session-Key` | Names your saved session, so `session_id` becomes optional. See [Sessions](Sessions) |
+| `?session=<name>` | `X-Session-Key` | Names your session. Required — see [Sessions](Sessions) |
 | `?resources=off` | `X-MCP-Resources` | Declares that you cannot read MCP resources, so the mirroring tools appear |
 | `?width=`, `?height=`, `?page_load_timeout=`, `?script_timeout=` | `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout` | Per-client defaults for new sessions |
 
@@ -126,7 +126,8 @@ token.
 curl -X POST https://selenium.example.com/browser/extract \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"session_id": "…", "xpath": "//h1"}'
+  -H "X-Session-Key: my-session" \\
+  -d '{"selector": {"xpath": "//h1"}}'
 ```
 
 The HTTP surface also accepts the bare token as the whole `Authorization` value,

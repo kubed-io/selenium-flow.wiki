@@ -12,14 +12,13 @@
 
 The primary way to read a page — prefer it over a screenshot, which costs far more. //body reads everything, but a narrower selector keeps the result small.
 
-Address the element with EITHER xpath OR css, never both and never neither.
+Address the element with a selector: exactly one of xpath or css.
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
-| `xpath` | string | no | — |
-| `css` | string | no | — |
+| `selector` | Selector | no | — |
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 

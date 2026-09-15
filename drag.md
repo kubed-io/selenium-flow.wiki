@@ -10,7 +10,7 @@
 | **MCP tool** | `drag` |
 | **HTTP** | `POST /browser/drag` |
 
-Address the thing being dragged with EITHER xpath OR css. Say where it goes with EITHER to_xpath/to_css - a destination element - OR by_x and by_y, a distance from where it started. A range slider is the by_x case; a card into a column is the element case.
+Address the thing being dragged with selector. Say where it goes with EITHER to - a destination element - OR by_x and by_y, a distance from where it started. A range slider is the by_x case; a card into a column is the element case.
 
 The pointer presses, travels and releases, holding briefly at each end because several drag libraries arm on a delay rather than on the press. glide defaults to true here: incremental movement is most of what a drag is for, and a library watching pointermove sees nothing without it.
 
@@ -20,10 +20,8 @@ This drives pointer events, and on Chrome that is also enough for native HTML5 d
 
 | Name | Type | Required | Default |
 |---|---|---|---|
-| `xpath` | string | no | — |
-| `css` | string | no | — |
-| `to_xpath` | string | no | — |
-| `to_css` | string | no | — |
+| `selector` | Selector | no | — |
+| `to` | Selector | no | — |
 | `by_x` | integer | no | — |
 | `by_y` | integer | no | — |
 | `url` | string | no | — |

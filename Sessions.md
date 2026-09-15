@@ -1,6 +1,41 @@
 # Sessions
 
-Whether you pass `session_id`, and what happens when you get it wrong.
+Name your session, and the browser that belongs to that name is yours.
+
+## Every session is named, by you
+
+There is no session id anywhere in this API. No tool takes one, no endpoint
+takes one, no result carries one. You say who you are and the server hands you
+the browser that name is holding.
+
+| How to name it | Looks like | Use it when |
+|---|---|---|
+| a URL parameter | `…/mcp?session=research-bot` | the usual case — one credential, each caller named in its own URL |
+| a header | `X-Session-Key: research-bot` | an operator pins one session to one credential |
+| stdio | nothing to do | one process serves one client, and it is named `stdio` |
+
+**Sending both is a 400.** Not a precedence one of them wins: a request carrying
+two names has two ideas about who is calling, and quietly picking one hides that
+from whoever wired it up.
+
+**Sending neither is a 400** on anything touching a browser, with a message
+saying how to fix it. The one exception is the flow library, which falls back to
+the shared `global` library — which everyone may read and run, and nobody may
+write.
+
+The name has to be usable as a directory name, because it *is* one: it is where
+your flows and your kept files live. Letters, digits, dots, dashes and
+underscores, starting with a letter or digit, 64 characters at most. `stdio` and
+`global` are reserved.
+
+> **n8n opens a new MCP transport for every tool call**, so nothing the transport
+> negotiates is ever the same twice. Name the session in the URL and it simply
+> works. See [Installing](Installing).
+
+> **A session name is a credential.** The bearer token is the only thing guarding
+> it, so anyone who can call this server can name your session and drive your
+> browser. Sharing one is deliberate and by name; doing it by accident is now
+> easy, which is worth knowing.
 
 ## `open_session` always comes first
 
@@ -8,44 +43,18 @@ Nothing opens a browser implicitly. That is deliberate: `open_session` is the
 only place a window size and the timeouts can be chosen, and hiding the call
 hid the settings with it.
 
-## Two modes, and they are exclusive
+Call it again later with the same name — after a reconnect, a client restart, a
+week — and you are back on the same browser at the same page.
 
-| Mode | When | The rule |
-|---|---|---|
-| **saved** | the server can identify you | **never** pass `session_id` — it is not even advertised |
-| **stateless** | it cannot, or you are on `/browser/*` | `session_id` is **required** on every call |
+## Where am I?
 
-Using the wrong one fails every call the same way, so do not guess: read
-`session://current`, which reports the mode and links the reference that
-applies. Reading it never opens a browser — a null `session_id` means nothing is
-held yet.
+`session://current` reports the session name, which browser it is running, the
+page it is on, whether one is open at all (`live`), whether you are inside a
+frame, and the window size. Reading it never opens a browser.
 
 If your client cannot read MCP resources, the `current_session` tool returns the
-same object. Add `?resources=off` to make it visible.
-
-Over the HTTP surface it is always session in, session out. That is its whole
-contract, so a workflow owns its session outright and can pass the id between
-steps.
-
-## How the server works out who you are
-
-It takes the first of these it finds, and **never invents one** — a caller it
-cannot identify is stateless, not quietly handed somebody's browser.
-
-| Key | How it is set | How stable |
-|---|---|---|
-| a name you choose | `X-Session-Key` header, else `?session=<name>` on the MCP URL | survives a client restart or reconnect |
-| the MCP transport session | the negotiated `Mcp-Session-Id` | lasts the connection; a reconnect is a new key |
-| stdio | one process, one client | lasts the process |
-
-The header wins over the query parameter. That ordering is a permission
-boundary, not a preference: the header is set inside a credential, which an
-administrator controls, while the query parameter is written by whoever wires up
-the call. Leaving the header unset delegates the choice to the implementor.
-
-> **n8n opens a new MCP transport for every tool call**, so the negotiated id is
-> never the same twice and a saved session keyed on it can never be found. Name
-> the session in the URL. See [Installing](Installing).
+same object. Add `?resources=off` to make it visible. Over HTTP it is
+`GET /browser`.
 
 ## What happens when the browser goes away
 
@@ -60,9 +69,9 @@ prevent. `session://current` reports it as `browser`.
 
 ## A session is not a browser
 
-The session outlives the browsers it holds. `session_id` is empty when it holds
-none — after the Grid reaps one, or an operator ends one from the admin UI — and
-that is an ordinary state.
+The session outlives the browsers it holds. `live` is false when it holds none —
+after the Grid reaps one, or an operator ends one from the admin UI — and that is
+an ordinary state.
 
 What survives is the context: the browser choice, the window, the last page. So
 the recovery is always the same one call:
@@ -96,7 +105,7 @@ leaks its slot.
 | | Who owns it | Typical |
 |---|---|---|
 | how long a browser lives | the Grid — `SE_NODE_SESSION_TIMEOUT` | 300s idle |
-| how long a caller is remembered | `SESSION_TTL` | 3600s, slid forward on every call |
+| how long a session is remembered | `SESSION_TTL` | 3600s, slid forward on every call |
 | where that is remembered | `SESSION_STORE` | `memory`, or `redis` to share it |
 
 Nothing runs a cleanup loop, and nothing should — the Grid expires browsers, the

@@ -10,7 +10,7 @@
 | **MCP tool** | `run_flow` |
 | **HTTP** | `POST /flows/{name}/runs` |
 
-Every step, in order, server-side, against the browser named by session_id. Stops at the first failing step unless that step says onError: continue, and reports which step stopped it and what page the browser was on. Returns a line per step; pass verbose for every step's full result.
+Every step, in order, server-side, against this session's browser. Stops at the first failing step unless that step says onError: continue, and reports which step stopped it and what page the browser was on. Returns a line per step; pass verbose for every step's full result.
 
 ## Parameters
 
