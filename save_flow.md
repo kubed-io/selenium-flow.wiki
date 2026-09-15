@@ -29,6 +29,7 @@ The same name updates, a new one creates. Always writes to this session's own li
 | `saved` | boolean |  |
 | `session` | string |  |
 | `name` | string |  |
+| `warnings` | array | Things that are valid and probably not what was meant — a flow whose first step acts on whatever page the browser happens to be on. Present only when there are any; the flow is saved either way. |
 | `steps` | array |  |
 
 ## Errors
