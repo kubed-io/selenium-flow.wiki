@@ -14,9 +14,11 @@ Three modes: pass xpath (or css) for one element, full_page for the whole scroll
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
-Every screenshot is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result carries the file's name, which is what keep_file and session_files take.
+By default it is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result then carries the file's name, which is what keep_file and session_files take.
 
-**To show a person what you saw, give them the file's absolute_url.** It opens in any browser, needs no token, and is the only form of this they can actually look at - do not paste the image back into your reply and do not describe it instead. Markdown works too: ![](absolute_url).
+When it could not be stored - a page the browser will not download from, say - the result carries file_error instead of file, and the image still comes back. There is no name to keep in that case.
+
+**To show a person what you saw, give them the file's absolute_url.** It opens in any browser, needs no bearer token, and is the only form of this they can actually look at - do not paste the image back into your reply and do not describe it instead. Markdown works: ![](absolute_url). The link is signed and time-limited when this server has a token; with authentication off there is nothing to sign and the plain path is the answer.
 
 A server that has not been told its public address has no absolute_url to give: the file carries a relative url instead, which needs the address you reached this server on.
 
