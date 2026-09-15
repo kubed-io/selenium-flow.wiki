@@ -57,7 +57,8 @@ exist in this mode.
 ## HTTP
 
 The normal way to run it. One process serves any number of clients over
-Streamable HTTP at `/mcp` and JSON at `/browser/*`.
+Streamable HTTP at `/mcp` and JSON at `/browser/*`, both under `ROUTE_PREFIX`
+when it is set.
 
 ```bash
 MCP_AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
