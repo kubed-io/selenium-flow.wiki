@@ -20,5 +20,7 @@ image content block, and Claude Code and Claude Desktop render it. Several
 clients do not, and n8n's agent cannot see one at all — the base64 rides along in
 the tool message costing ~18k tokens for nothing. When a person will look at the
 result, give them the saved file's `absolute_url` — it opens in any browser and
-needs no token. Every screenshot is saved, so the link is always in the result;
-`save=false` opts out.
+needs no bearer token, and it is signed and time-limited when the server has a
+token to sign with. Screenshots are saved by default, so the link is normally
+there; `save=false` opts out, and a page the browser refuses to download from
+returns `file_error` and the image instead.

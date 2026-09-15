@@ -29,6 +29,7 @@ Every step, in order, server-side, against the browser named by session_id. Stop
 | `flow` | string |  |
 | `session` | string |  |
 | `status` | string |  |
+| `hint` | object | On a failed run: where to read about this kind of failure and which prompt repairs it. `read` is absent when the skill is not being served. |
 | `steps_run` | integer |  |
 | `steps_total` | integer |  |
 | `steps` | array |  |
