@@ -59,7 +59,7 @@ extract()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/extract \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 

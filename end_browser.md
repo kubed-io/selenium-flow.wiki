@@ -53,7 +53,7 @@ end_browser()
 ```bash
 curl -X DELETE $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

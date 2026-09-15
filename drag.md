@@ -67,7 +67,7 @@ drag()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/drag \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

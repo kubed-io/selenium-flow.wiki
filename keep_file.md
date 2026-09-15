@@ -56,11 +56,7 @@ keep_file(name="…")
 ```bash
 curl -X PUT $SELENIUM_FLOW/files/my-flow/kept \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "name": "…"
-  }'
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

@@ -53,11 +53,7 @@ get_flow(name="…")
 ```bash
 curl -X GET $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "name": "…"
-  }'
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

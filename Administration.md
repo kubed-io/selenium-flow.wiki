@@ -56,7 +56,7 @@ and a contract you must authenticate to read is needlessly awkward.
 
 ## The admin UI
 
-`GET /admin` — the browsers the Grid is running, what each has downloaded, and
+`GET /` — the browsers the Grid is running, what each has downloaded, and
 the Grid's own console framed as a second tab.
 
 There are no accounts. The sign-in box asks for the server's token, because
@@ -129,7 +129,7 @@ server token.
 
 | Route | Auth | Returns |
 |---|---|---|
-| `GET /admin` | none — it is the sign-in form | the page |
+| `GET /` | none — it is the sign-in form | the page (`/admin` redirects here) |
 | `GET /admin/sessions` | bearer | the list, plus a signed `events_url` |
 | `GET /admin/events` | signature | the list again, whenever it changes |
 | `DELETE /admin/sessions/{key}` | bearer | ends its browser; the session is kept |

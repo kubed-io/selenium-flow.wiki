@@ -59,7 +59,7 @@ execute_script(script="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/script \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
+  -H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
     "script": "…"

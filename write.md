@@ -65,7 +65,7 @@ write()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/write \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

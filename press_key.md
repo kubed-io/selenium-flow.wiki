@@ -61,7 +61,7 @@ press_key(key="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/press-key \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
+  -H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
     "key": "…"

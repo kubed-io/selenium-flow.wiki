@@ -46,7 +46,7 @@ flow_schema()
 ```bash
 curl -X GET $SELENIUM_FLOW/schemas/flow \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

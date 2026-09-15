@@ -15,7 +15,7 @@ environment variables and developers reach for flags.
 |---|---|---|---|
 | `GRID_URL` | `--grid-url` | the in-cluster Grid Service | Selenium Grid hub |
 | `MCP_AUTH_TOKEN` | `--auth-token` | unset | Bearer token for both surfaces. Unset disables auth |
-| `ROUTE_PREFIX` | `--route-prefix` | `/browser` | Path prefix for the HTTP endpoints |
+| `ROUTE_PREFIX` | `--route-prefix` | `/` | Where the **whole server** is mounted. Every tree is fixed beneath it; `/health`, `/started`, `/ready` and `/info` also answer at the root |
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` / `PORT` | `--host` / `--port` | `0.0.0.0` / `8000` | |
 | `SESSION_STORE` | — | `memory` | `memory` or `redis`. Any `REDIS_*` setting implies `redis` |
@@ -78,7 +78,7 @@ key → session-id mapping; the browser is on the Grid regardless.
 standalone Grid, with auth off:
 
 - server on `localhost:8000`
-- admin UI on `localhost:8000/admin`
+- admin UI on `localhost:8000`
 - the Grid's noVNC view on `localhost:7900`, where you can watch it work
 
 For your own compose file, the published image is
@@ -167,9 +167,18 @@ console's live browser view needs no cross-origin exception. Longest path wins i
 Traefik, so `/flow` is matched before the Grid's catch-all, and `StripPrefix`
 passes a path that does not carry the prefix through untouched.
 
-With the prefix stripped, the server still serves `/mcp` and `/admin`
-internally and knows nothing about being mounted — which is why
-`PUBLIC_BASE_URL` has to be told: `https://selenium.example.com/flow`.
+There are now two ways to do this, and the second is the tidier one:
+
+- **Strip at the ingress**, as above. The server runs at the root, knows nothing
+  about being mounted, and `PUBLIC_BASE_URL` has to be told where it really
+  lives: `https://selenium.example.com/flow`.
+- **Tell the server instead**: `ROUTE_PREFIX=/flow`, and drop `StripPrefix`. The
+  served paths and the public URL then agree, which is what makes a link the
+  server hands out work without a second setting to keep in sync.
+
+Either way the admin UI is fine: it derives everything from its own path, so it
+does not need to be told. `/health`, `/started`, `/ready` and `/info` answer at
+the root as well as under the prefix, so a probe never depends on that choice.
 
 ### Session lifetime is the Grid's job
 

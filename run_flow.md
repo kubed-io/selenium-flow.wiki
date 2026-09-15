@@ -60,11 +60,7 @@ run_flow(name="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/flows/my-flow/runs \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "name": "…"
-  }'
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

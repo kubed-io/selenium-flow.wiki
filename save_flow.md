@@ -57,10 +57,9 @@ save_flow(name="…", steps=[{"tool": "navigate", "args": {"url": "https://examp
 ```bash
 curl -X PUT $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
+  -H "X-Session-Key: $SESSION" \
   -H 'Content-Type: application/json' \
   -d '{
-    "name": "…",
     "steps": [
       {
         "tool": "navigate",

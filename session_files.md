@@ -53,7 +53,7 @@ session_files()
 ```bash
 curl -X GET $SELENIUM_FLOW/files \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

@@ -50,7 +50,7 @@ list_flows()
 ```bash
 curl -X GET $SELENIUM_FLOW/flows \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

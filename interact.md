@@ -69,11 +69,7 @@ interact(action="click")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/interact/click \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "action": "click"
-  }'
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---

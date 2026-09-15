@@ -25,7 +25,18 @@ Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
-_An object._
+| Field | Type | Notes |
+|---|---|---|
+| `session` | string | The name you called with. |
+| `named_by` | string | Which mechanism supplied the name. |
+| `browser` | string |  |
+| `url` | string | The page it is on. |
+| `live` | boolean | Whether a browser is open for this session. |
+| `in_frame` | boolean |  |
+| `window` | string | Window size as WxH, when one is known. |
+| `store` | string |  |
+| `settings` | object |  |
+| `guidance` | string | The skill reference that explains sessions. |
 
 ## Errors
 
@@ -49,7 +60,7 @@ current_session()
 ```bash
 curl -X GET $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
--H "X-Session-Key: $SESSION"
+  -H "X-Session-Key: $SESSION"
 ```
 
 ---
