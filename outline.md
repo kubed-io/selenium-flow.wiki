@@ -14,7 +14,7 @@ This is how you find selectors - not by reading HTML with extract, and not by wr
 
 visible says whether it can be used now, and reason says what is in the way when it cannot: hidden (an ancestor is display:none - often a menu that opens on hover), covered (blocked_by names what is on top), zero_size, offscreen, disabled.
 
-Scope it with a selector to one part of the page, filter by text to find one thing by its label, and raise limit when 50 entries are not enough. interactive=false includes every element rather than only the ones you can act on.
+The page's content is listed before its navigation, header, footer and sidebars, and region names the landmark each entry is in. total counts every match, so a total above count means the list was cut: scope it with a selector to one part of the page, filter by text to find one thing by its label, or raise limit. interactive=false includes every element rather than only the ones you can act on.
 
 Read it before acting, and again after a page changes under a flow you are repairing.
 
@@ -37,7 +37,8 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `count` | integer | How many elements are listed. |
-| `elements` | array | What is on the page, in document order. |
+| `total` | integer | How many matched before limit cut the list. More than count means scope it with selector, filter by text, or raise limit. |
+| `elements` | array | What is on the page: its content first, then its navigation, banner, footer and sidebars, each in document order. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 
