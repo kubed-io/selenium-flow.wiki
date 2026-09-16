@@ -14,12 +14,13 @@ The same name updates, a new one creates. Always writes to this session's own li
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `name` | string | **yes** | — |
-| `description` | string | no | — |
-| `parameters` | object | no | — |
-| `steps` | array | **yes** | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `name` | string | **yes** | — |  |
+| `description` | string | no | — |  |
+| `parameters` | object | no | — |  |
+| `timeout` | integer | no | — | Seconds the whole run may take before no further step starts. Defaults to 300; a step already running is bounded by its own wait_timeout. |
+| `steps` | array | **yes** | — |  |
 
 Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
 Sending both is refused. See [Sessions](Sessions).
