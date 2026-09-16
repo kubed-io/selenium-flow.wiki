@@ -23,7 +23,7 @@ The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the
    agent  ──── MCP  /mcp ─────▶  ┌───────────────┐        ┌───────────────┐
                                  │ selenium-flow │ ─────▶ │ Selenium Grid │ ──▶ 🌐
 workflow  ──── HTTP /browser ──▶ └───────────────┘        └───────────────┘
-                                    stateless               the browser
+                                  holds no browser          the browser
                                                             lives here
 ```
 

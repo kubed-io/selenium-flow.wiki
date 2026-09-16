@@ -77,8 +77,7 @@ browser right now:
 | Row shows | Means |
 |---|---|
 | a **name** | keyed with `?session=<name>` or `X-Session-Key` |
-| *mcp client* | keyed on a negotiated transport id |
-| *stateless* | a caller with nothing stable to key on, recorded under its browser |
+| *stdio* | the one client of a stdio server, which names nothing |
 | **live** | a browser is attached and the Grid still has it |
 | **idle** | no browser attached — reaped, or ended here |
 
@@ -169,7 +168,7 @@ authorised by signature instead:
 
 The signature covers **that exact path and that expiry**, so a link grants one
 file for an hour rather than access to the API, and a recipient cannot extend
-their own link by editing the query. `session_files` and the admin UI both hand
+their own link by editing the query. `session://files` and the admin UI both hand
 these out already signed; nothing needs to construct one.
 
 Three ways this is normally used:

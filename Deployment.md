@@ -20,7 +20,6 @@ environment variables and developers reach for flags.
 | `HOST` / `PORT` | `--host` / `--port` | `0.0.0.0` / `8000` | |
 | `SESSION_STORE` | — | `memory` | `memory` or `redis`. Any `REDIS_*` setting implies `redis` |
 | `SESSION_TTL` | — | `3600` | Seconds a caller's mapping is kept |
-| `STATELESS_HTTP` | `--stateless` | `false` | Drop MCP transport sessions. Required for more than one replica |
 | `PUBLIC_BASE_URL` | — | unset | Externally reachable root. Needed for absolute file links and the MCP app CSP |
 | `FLOW_DATA_DIR` | — | unset | Where saved [flows](Flows) and [kept files](Files) live. Unset turns both off |
 | `SECRETS_DIRS` | — | unset | Directories of [secrets](Secrets), separated like `PATH`. Unset turns them off |
@@ -64,13 +63,13 @@ when it is set.
 MCP_AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
 ```
 
-**On more than one replica**, set `STATELESS_HTTP=true`. MCP transport sessions
-otherwise live in one process's memory, and a client whose next request lands on
-another pod is told its session does not exist. The browser is unaffected either
-way — it lives on the Grid and the session name leads back to it.
+**Run one replica.** MCP transport sessions live in the process's memory, and a
+client's identity — which decides whether it is given `read_resource` — is
+remembered there. The browser is unaffected by a restart: it lives on the Grid
+and the session name leads back to it.
 
-If you want saved sessions to survive a restart or be shared across replicas,
-point `SESSION_STORE=redis` at a Redis. The store only ever holds a
+If you want sessions to survive a restart, point `SESSION_STORE=redis` at a
+Redis. The store only ever holds a
 key → session-id mapping; the browser is on the Grid regardless.
 
 ## Docker
@@ -109,7 +108,7 @@ services:
 
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want session files:
 without it the browser downloads into a directory nothing can reach, and
-`session_files`, `screenshot(save=true)` and `save_pdf` have nowhere to put
+`session://files`, `screenshot(save=true)` and `save_pdf` have nowhere to put
 anything. `shm_size` matters too — Chrome crashes under the default 64MB.
 
 ## Kubernetes

@@ -2,7 +2,7 @@
 
 A session produces files two ways: the site downloads them, or you save one
 yourself with `screenshot(save=true)` or [`save_pdf`](save_pdf).
-[`session_files`](session_files) lists both as one list.
+[`session://files`](list_files) lists both as one list.
 
 There are two kinds of file in it, and the difference is how long they live.
 
@@ -29,7 +29,7 @@ Keeping the same name again replaces it, so `keep_file` is safe to repeat.
 
 ## Getting the name
 
-`keep_file` takes the name exactly as `session_files` lists it. Chrome
+`keep_file` takes the name exactly as `session://files` lists it. Chrome
 deduplicates downloads, so a second `report.pdf` arrives as `report (1).pdf` and
 you cannot derive it — ask for the listing, or save the file yourself:
 `screenshot(save=true)` returns the name it used.

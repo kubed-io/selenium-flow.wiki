@@ -52,9 +52,8 @@ week — and you are back on the same browser at the same page.
 page it is on, whether one is open at all (`live`), whether you are inside a
 frame, and the window size. Reading it never opens a browser.
 
-If your client cannot read MCP resources, the `current_session` tool returns the
-same object. Add `?resources=off` to make it visible. Over HTTP it is
-`GET /browser`.
+A client whose model cannot read MCP resources reads it with
+`read_resource(uri="session://current")`. Over HTTP it is `GET /browser`.
 
 ## What happens when the browser goes away
 

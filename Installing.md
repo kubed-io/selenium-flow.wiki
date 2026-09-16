@@ -18,7 +18,7 @@ setting inside a credential and a caller cannot override it.
 | Parameter | Header | Does |
 |---|---|---|
 | `?session=<name>` | `X-Session-Key` | Names your session. Required — see [Sessions](Sessions) |
-| `?resources=off` | `X-MCP-Resources` | Declares that you cannot read MCP resources, so the mirroring tools appear |
+| `?resources=off` or `on` | `X-MCP-Resources` | Whether you are given `list_resources` and `read_resource`. Unset, VS Code is and other clients are not |
 | `?width=`, `?height=`, `?page_load_timeout=`, `?script_timeout=` | `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout` | Per-client defaults for new sessions |
 
 Prefer the query parameter when one credential is shared between callers: each
@@ -44,12 +44,12 @@ Add it to `.mcp.json` in the project, or use `claude mcp add`:
 ```
 
 Claude Code reads MCP resources, so `session://current`, `session://files` and
-the embedded skill all arrive without a tool call, and the mirroring tools stay
+the embedded skill all arrive without a tool call, and `read_resource` stays
 hidden. It also renders images returned by a tool, so `screenshot` is directly
 useful there.
 
-It does **not** implement MCP Apps, so `session_files` renders as JSON rather
-than a thumbnail grid. Use the signed URLs in that JSON, or the admin UI.
+It does **not** implement MCP Apps, so files arrive as the `session://files`
+listing rather than a thumbnail grid. Use the signed URLs in it, or the admin UI.
 
 ## Claude Desktop
 
@@ -82,6 +82,11 @@ file:
 }
 ```
 
+VS Code's model cannot read MCP resources, so the server recognises it and
+gives it `list_resources` and `read_resource(uri)` — no `?resources=off` needed.
+Resources are also browsable by you, with *MCP: Browse Resources*, and flow and
+file names complete in the picker.
+
 VS Code 1.109 and later implement MCP Apps, so the components render inline.
 For that to work the server needs `PUBLIC_BASE_URL` set — an app's iframe gets a
 deny-by-default CSP, and that variable is what admits the server's own images to
@@ -92,8 +97,10 @@ it.
 Use an **MCP Client Tool** node attached to an AI Agent, with an
 `httpBearerAuth` credential. Two things about n8n specifically:
 
-- **It has no notion of MCP resources.** Add `?resources=off` so the mirroring
-  tools appear; without it the agent is told to read resources it cannot fetch.
+- **It has no notion of MCP resources.** The intended shape is to leave
+  resources on here and read them through `mcp-kb`, which proxies them into one
+  catalogue with one `read_resource`. Until that is wired up, add
+  `?resources=off` so this server gives the agent `read_resource` itself.
 - **It opens a new MCP transport for every tool call.** The negotiated session
   id is therefore never the same twice, so a saved session keyed on it can never
   be found. Name the session in the URL: `?session=my-agent`.

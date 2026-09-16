@@ -31,13 +31,12 @@ allowed_urls:
 - https://nextcloud.example.com
 ```
 
-Unset `SECRETS_DIRS` means the feature is off, and `list_secrets` says so rather
+Unset `SECRETS_DIRS` means the feature is off, and `secret://secrets` says so rather
 than returning an empty list that looks like an empty catalogue.
 
 ## What a caller sees
 
-`list_secrets` — or the `secret://secrets` resource — returns names, keys and
-sites. Never values.
+The `secret://secrets` resource returns names, keys and sites. Never values.
 
 | Field | Means |
 |---|---|

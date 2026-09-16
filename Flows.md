@@ -49,7 +49,7 @@ A flow runs in the browser the caller already holds, which is what lets the same
 flow run on Firefox unedited. There is no `session_id` to put in a step: the run
 happens in the browser your session already holds.
 
-[`flow_schema`](flow_schema) lists every tool that may be a step and what each
+[`flow://schema`](flow_schema) lists every tool that may be a step and what each
 takes. It is derived from the live tools, so it cannot describe a step that
 would not run. [`save_flow`](save_flow) validates against the same schemas and
 reports every problem at once, so a broken flow is refused when you save it
@@ -140,7 +140,7 @@ So **name your session before you save anything**. Without a name you have no
 library of your own, and `save_flow` says so rather than writing somewhere you
 would never look again.
 
-Where a name exists in both, yours wins, and [`list_flows`](list_flows) marks
+Where a name exists in both, yours wins, and [`flow://flows`](list_flows) marks
 each entry `shared: true` or `false` so you can tell which one will run.
 
 ## Running one
