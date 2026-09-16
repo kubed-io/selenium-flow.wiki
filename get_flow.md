@@ -28,6 +28,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `name` | string |  |
 | `description` | string |  |
 | `parameters` | object | JSON Schema for the values a run accepts. |
+| `timeout` | integer | Seconds the whole run may take before no further step starts. Defaults to 300; a step already running is bounded by its own wait_timeout. |
 | `steps` | array |  |
 
 ## Errors
