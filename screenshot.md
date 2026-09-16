@@ -14,7 +14,7 @@ Three modes: pass a selector for one element, full_page for the whole scrollable
 
 Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
 
-By default it is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result then carries the file's name, which is what keep_file and session_files take.
+By default it is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result then carries the file's name, which is what keep_file takes and session://files lists.
 
 When it could not be stored - a page the browser will not download from, say - the result carries file_error instead of file, and the image still comes back. There is no name to keep in that case.
 

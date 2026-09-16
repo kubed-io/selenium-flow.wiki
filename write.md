@@ -14,7 +14,7 @@ Set submit to press Enter afterwards, which fills and submits a search box in on
 
 Address the field with a selector: exactly one of xpath or css.
 
-To type a secret, pass secret={"name": ..., "key": ...} instead of text. list_secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
+To type a secret, pass secret={"name": ..., "key": ...} instead of text. secret://secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
 
 ## Parameters
 

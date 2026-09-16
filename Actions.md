@@ -3,17 +3,19 @@
 
 # Actions
 
-Every action is an MCP tool **and** an HTTP endpoint with the same parameters. A
-test fails the build if one exists without the other.
+Every action is an MCP tool **and** an HTTP endpoint with the same parameters,
+and every read is an MCP resource **and** an HTTP endpoint. A test fails the
+build if one exists without the other. A client that cannot read resources reads
+the same URIs with `read_resource`.
 
 ## Browser actions
 
 Everything you can do to a page.
 
-| Tool | Endpoint | Does |
+| MCP | Endpoint | Does |
 |---|---|---|
 | [`open_session`](open_session) | `POST /browser` | Open this session's browser, or pick up the one it was using. |
-| [`current_session`](current_session) | `GET /browser` | What this session is, and whether it holds a browser. |
+| [`session://current`](current_session) | `GET /browser` | What this session is, and whether it holds a browser. |
 | [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the resulting URL and page title. |
 | [`interact`](interact) | `POST /browser/interact/{action}` | Perform a mouse action on an element. |
 | [`drag`](drag) | `POST /browser/drag` | Drag one element onto another, or by an offset in pixels. |
@@ -35,11 +37,11 @@ Everything you can do to a page.
 
 A sequence of the actions above, saved under a name and run in one call. See [Flows](Flows) for what a flow document looks like.
 
-| Tool | Endpoint | Does |
+| MCP | Endpoint | Does |
 |---|---|---|
-| [`list_flows`](list_flows) | `GET /flows` | Every flow this session can run. |
-| [`get_flow`](get_flow) | `GET /flows/{name}` | One saved flow, with its steps. |
-| [`flow_schema`](flow_schema) | `GET /schemas/flow` | The shape of a flow document. |
+| [`flow://flows`](list_flows) | `GET /flows` | Every flow this session can run. |
+| [`flow://flows/{name}`](get_flow) | `GET /flows/{name}` | One saved flow, with its steps. |
+| [`flow://schema`](flow_schema) | `GET /schemas/flow` | The shape of a flow document. |
 | [`save_flow`](save_flow) | `PUT /flows/{name}` | Create or replace a flow. |
 | [`run_flow`](run_flow) | `POST /flows/{name}/runs` | Run a saved flow. |
 | [`delete_flow`](delete_flow) | `DELETE /flows/{name}` | Delete one of this session's flows. |
@@ -48,9 +50,9 @@ A sequence of the actions above, saved under a name and run in one call. See [Fl
 
 What a session has produced, and how to keep one past the browser that made it. See [Files](Files).
 
-| Tool | Endpoint | Does |
+| MCP | Endpoint | Does |
 |---|---|---|
-| [`session_files`](session_files) | `GET /files` | Every file this session has. |
+| [`session://files`](list_files) | `GET /files` | Every file this session has. |
 | [`keep_file`](keep_file) | `PUT /files/{name}/kept` | Keep one download beyond its browser. |
 
 Every call names its session — an `X-Session-Key` header or `?session=` on the
