@@ -26,6 +26,8 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `name` | string |  |
+| `session` | string | The library it was read from. |
+| `shared` | boolean | True when it came from the shared global library. |
 | `description` | string |  |
 | `parameters` | object | JSON Schema for the values a run accepts. |
 | `timeout` | integer | Seconds the whole run may take before no further step starts. Defaults to 300; a step already running is bounded by its own wait_timeout. |

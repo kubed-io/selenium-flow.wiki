@@ -32,6 +32,9 @@ Sending both is refused. See [Sessions](Sessions).
 | `saved` | boolean |  |
 | `session` | string |  |
 | `name` | string |  |
+| `description` | string |  |
+| `parameters` | object |  |
+| `timeout` | integer | Seconds the whole run may take before no further step starts. Defaults to 300; a step already running is bounded by its own wait_timeout. |
 | `warnings` | array | Things that are valid and probably not what was meant — a flow whose first step acts on whatever page the browser happens to be on. Present only when there are any; the flow is saved either way. |
 | `steps` | array |  |
 
