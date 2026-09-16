@@ -10,9 +10,7 @@
 | **MCP tool** | `resize` |
 | **HTTP** | `POST /browser/resize` |
 
-Use this when layout matters and the browser was opened for you, or when you need a different size partway through. The headless default is small and varies between Grid nodes, so set it explicitly before judging anything visual.
-
-The new size sticks to the session, so a browser the Grid reaps and reopens comes back the size you last set rather than the size it was opened at.
+Set a size before judging anything visual: the headless default is small and varies between Grid nodes. The size sticks to the session, so a browser reopened after the Grid reaps it comes back at this size.
 
 ## Parameters
 

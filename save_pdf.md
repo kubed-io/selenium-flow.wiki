@@ -3,16 +3,16 @@
 
 # `save_pdf`
 
-> Print the current page to PDF and keep it with the session's files.
+> Print the page to PDF and save it with the session's files. It is the
 
 |  |  |
 |---|---|
 | **MCP tool** | `save_pdf` |
 | **HTTP** | `POST /browser/pdf` |
 
-This is the browser's own print output, so text stays selectable and the whole document is included rather than just the viewport.
+browser's own print output, so the text stays selectable and the whole document is included.
 
-Returns the stored file. **Give a person its absolute_url** - a link that opens in any browser and needs no bearer token, signed and time-limited when this server has a token to sign with. That is how somebody reads the PDF; nothing else in this result is any use to them. Without a public address configured the file carries a relative url.
+To give it to a person, give them the file's absolute_url: it opens in any browser without a token. A server with no public address configured returns a relative url instead.
 
 ## Parameters
 

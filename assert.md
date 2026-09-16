@@ -3,22 +3,16 @@
 
 # `assert`
 
-> Assert that the page is what you expect, with JavaScript that must return true.
+> Check the page with JavaScript that must return true; otherwise the call fails. Return a boolean, not the thing itself: return !!document.querySelector('#total').
 
 |  |  |
 |---|---|
 | **MCP tool** | `assert` |
 | **HTTP** | `POST /browser/assert` |
 
-Like execute_script, except the answer has to be a boolean: return a comparison, not the thing itself - `return !!document.querySelector('#total')`, not the element. Anything else is refused.
+It asks again until the answer is true or wait_timeout passes (0 asks once), so it can follow a click without knowing how long the page takes. For a guard that must hold before acting, set stable_for: the answer has to stay true that many seconds, which catches a page that is true for a moment before it redirects.
 
-It asks again until the answer is true or wait_timeout passes, so an assertion straight after a click does not have to know how long a route change takes. wait_timeout=0 asks once.
-
-**For a guard - something that must be true BEFORE the flow acts - set stable_for.** Asking until true means EVENTUALLY true, and an app that paints its signed-in shell for a moment before redirecting to the login page satisfies 'am I signed in' during that moment. stable_for=1 makes the answer hold for a second before it counts. Both it and wait_timeout are in seconds.
-
-Give message the sentence whoever reads the failure should see - in a flow it becomes the failing step's error, and a flow cannot continue past one. Without a message the failure names only the page it was false on.
-
-Use it to make a flow say what must be true: the page it landed on, that a form saved, or that it should not run at all because you are already signed in.
+message is the sentence a failure shows, and in a flow it becomes the failing step's error.
 
 ## Parameters
 

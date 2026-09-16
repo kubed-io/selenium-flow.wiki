@@ -3,26 +3,18 @@
 
 # `screenshot`
 
-> Capture a PNG of the page and return it as an image you can see.
+> Capture a PNG of the viewport, of one element (selector), or of the whole
 
 |  |  |
 |---|---|
 | **MCP tool** | `screenshot` |
 | **HTTP** | `POST /browser/screenshot` |
 
-Three modes: pass a selector for one element, full_page for the whole scrollable page, or none of them for the visible viewport.
+page (full_page), returned as an image. Use it only when the look is the answer; extract reads content far more cheaply.
 
-Only reach for this when the *visual* result matters — layout, styling, a rendered chart. To read content, extract is far cheaper.
+By default the capture is also saved with the session's files. To show a person what you saw, give them the file's absolute_url: it opens in any browser without a token, and ![](absolute_url) works. Do not describe the image instead.
 
-By default it is also kept with the session's files, where it has a URL that opens in a browser and shows up in the admin page - so a person can see what you saw, whether or not your client can display an image. The result then carries the file's name, which is what keep_file takes and session://files lists.
-
-When it could not be stored - a page the browser will not download from, say - the result carries file_error instead of file, and the image still comes back. There is no name to keep in that case.
-
-**To show a person what you saw, give them the file's absolute_url.** It opens in any browser, needs no bearer token, and is the only form of this they can actually look at - do not paste the image back into your reply and do not describe it instead. Markdown works: ![](absolute_url). The link is signed and time-limited when this server has a token; with authentication off there is nothing to sign and the plain path is the answer.
-
-A server that has not been told its public address has no absolute_url to give: the file carries a relative url instead, which needs the address you reached this server on.
-
-Those files die with the browser. keep_file(name) is what makes one outlive it. Pass save=false for a capture nobody should even be able to look at later - a flow taking thirty frames it will never reopen.
+A saved capture goes with the browser unless keep_file keeps it. save=false stores nothing; file_error says why a save failed, and the image still comes back.
 
 ## Parameters
 

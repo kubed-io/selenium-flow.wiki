@@ -10,11 +10,9 @@
 | **MCP tool** | `end_browser` |
 | **HTTP** | `DELETE /browser` |
 
-Quit the browser and free its Grid slot. Do this when finished.
+Quit this session's browser and free its Grid slot.
 
-Ends the *browser*, not your session. The session keeps the browser choice and the page you were on, so a later open_session() with no arguments picks up exactly where this left off — and any files the browser had are gone with it, because the Grid keeps them per browser.
-
-Call it on failure paths too. Browsers are scarce and an abandoned one holds a Grid slot until it is reaped.
+Call it when finished, and on failure paths too: browsers are scarce, and an abandoned one holds its slot until the Grid reaps it. The session survives, so a later open_session() comes back to the same page. Files the browser had and you did not keep go with it.
 
 ## Parameters
 

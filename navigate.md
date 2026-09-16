@@ -3,14 +3,14 @@
 
 # `navigate`
 
-> Go to a URL. Returns the resulting URL and page title.
+> Go to a URL. Returns the URL and title the browser ended on.
 
 |  |  |
 |---|---|
 | **MCP tool** | `navigate` |
 | **HTTP** | `POST /browser/navigate` |
 
-Use this to move somewhere unconditionally. To act on a page in one step, prefer passing url to click, write, extract or screenshot.
+Every other action also takes url, and navigates there first only if the browser is somewhere else, so you rarely need this as a separate call.
 
 ## Parameters
 

@@ -16,21 +16,21 @@ Everything you can do to a page.
 |---|---|---|
 | [`open_session`](open_session) | `POST /browser` | Open this session's browser, or pick up the one it was using. |
 | [`session://current`](current_session) | `GET /browser` | What this session is, and whether it holds a browser. |
-| [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the resulting URL and page title. |
-| [`interact`](interact) | `POST /browser/interact/{action}` | Perform a mouse action on an element. |
-| [`drag`](drag) | `POST /browser/drag` | Drag one element onto another, or by an offset in pixels. |
-| [`write`](write) | `POST /browser/write` | Type text into an input, textarea or contenteditable. |
-| [`press_key`](press_key) | `POST /browser/press-key` | Press a key, at an element or wherever focus currently is. |
-| [`extract`](extract) | `POST /browser/extract` | Read an element's visible text and innerHTML. |
-| [`assert`](assert) | `POST /browser/assert` | Assert that the page is what you expect, with JavaScript that must return true. |
-| [`outline`](outline) | `POST /browser/outline` | Map what is on the page: every element worth acting on, with a selector for it and whether it can actually be used. |
-| [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the page and return it as an image you can see. |
-| [`save_pdf`](save_pdf) | `POST /browser/pdf` | Print the current page to PDF and keep it with the session's files. |
-| [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return its result. |
-| [`frame`](frame) | `POST /browser/frame` | Move into an iframe, or back out of it. |
-| [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt dialog. |
+| [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the URL and title the browser ended on. |
+| [`interact`](interact) | `POST /browser/interact/{action}` | A mouse action on an element: click, double_click, right_click, hover or scroll_to. |
+| [`drag`](drag) | `POST /browser/drag` | Drag an element onto another element (to), or by an offset in pixels (by_x, by_y); give one or the other. A range slider is by_x; a card into a column is to. |
+| [`write`](write) | `POST /browser/write` | Type into an input, textarea or contenteditable, and read the value back so |
+| [`press_key`](press_key) | `POST /browser/press-key` | Press a key or a combination, at an element (selector) or wherever focus already is. |
+| [`extract`](extract) | `POST /browser/extract` | Read an element's visible text and HTML. |
+| [`assert`](assert) | `POST /browser/assert` | Check the page with JavaScript that must return true; otherwise the call fails. Return a boolean, not the thing itself: return !!document.querySelector('#total'). |
+| [`outline`](outline) | `POST /browser/outline` | Map the page: the elements worth acting on, each with a selector checked to match exactly one element, and whether it can be used now. |
+| [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the viewport, of one element (selector), or of the whole |
+| [`save_pdf`](save_pdf) | `POST /browser/pdf` | Print the page to PDF and save it with the session's files. It is the |
+| [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return what it returns. |
+| [`frame`](frame) | `POST /browser/frame` | Move into an iframe (switch, with a selector or an index), up one level (parent), or back to the page (default). |
+| [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it). |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
-| [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input. |
+| [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input (selector). Give exactly one source: |
 | [`end_browser`](end_browser) | `DELETE /browser` | Quit the browser, keeping the session and its context. |
 
 ## Flows

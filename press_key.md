@@ -3,18 +3,16 @@
 
 # `press_key`
 
-> Press a key, at an element or wherever focus currently is.
+> Press a key or a combination, at an element (selector) or wherever focus already is.
 
 |  |  |
 |---|---|
 | **MCP tool** | `press_key` |
 | **HTTP** | `POST /browser/press-key` |
 
-key is a name, one character, or a combination joined with +. Names take the browser's spelling or Selenium's, in any case: Enter, Tab, Escape, Backspace, ArrowLeft, PageDown, F5 - or enter, arrow_left, page_down. A combination holds each modifier for the keys after it: Control+a, Shift+Tab. Every name: add, alt, arrow_down, arrow_left, arrow_right, arrow_up, backspace, cancel, clear, control, decimal, delete, divide, end, enter, equals, escape, f1, f10, f11, f12, f2, f3, f4, f5, f6, f7, f8, f9, help, home, insert, meta, multiply, null, numpad0, numpad1, numpad2, numpad3, numpad4, numpad5, numpad6, numpad7, numpad8, numpad9, page_down, page_up, pause, return, right_alt, right_control, right_meta, right_shift, semicolon, separator, shift, space, subtract, tab, zenkaku_hankaku.
+key is a name, a single character, or keys joined with +: Enter, Tab, Escape, ArrowLeft, PageDown, F5, Control+a, Shift+Tab. The browser's spelling (ArrowLeft) and Selenium's (arrow_left) both work, in any case.
 
-Not a reliable way to scroll - page_down only moves the page when focus happens to be on the scrollable container. Use execute_script to scroll.
-
-To aim the key at an element, pass a selector; with neither, it goes wherever focus already is.
+Not a reliable way to scroll: PageDown moves the page only when focus is on the thing that scrolls. Use execute_script to scroll.
 
 ## Parameters
 

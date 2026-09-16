@@ -3,18 +3,14 @@
 
 # `execute_script`
 
-> Run JavaScript in the page and return its result.
+> Run JavaScript in the page and return what it returns.
 
 |  |  |
 |---|---|
 | **MCP tool** | `execute_script` |
 | **HTTP** | `POST /browser/script` |
 
-Check the other tools first: reaching for a script usually means a cheaper one exists. interact clicks, double-clicks, right-clicks, hovers and scrolls to an element - and only its hover opens a menu that appears on :hover, because a script's synthetic events never set :hover. Every tool that names an element already waits for it.
-
-What is left is this: scrolling the page (window.scrollTo(0, 2000)), computed styles, reading many things at once, direct DOM access, setting a value on an input `write` cannot reach. Use `return` to send a value back.
-
-Not drag and drop - `drag` does that with real pointer input, which a script cannot produce.
+Check the other tools first: interact, write, extract and outline cover most needs, and only interact's hover opens a menu that appears on :hover, which script events never trigger. Use this for what is left: scrolling (window.scrollTo), computed styles, reading many values at once, direct DOM work. Not for drag and drop; drag uses real pointer input.
 
 ## Parameters
 

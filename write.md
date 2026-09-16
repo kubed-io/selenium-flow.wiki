@@ -3,18 +3,16 @@
 
 # `write`
 
-> Type text into an input, textarea or contenteditable.
+> Type into an input, textarea or contenteditable, and read the value back so
 
 |  |  |
 |---|---|
 | **MCP tool** | `write` |
 | **HTTP** | `POST /browser/write` |
 
-Set submit to press Enter afterwards, which fills and submits a search box in one call. Returns the field's value read back off the element, so you can confirm the text actually landed.
+you can see it landed. clear (default true) replaces what is there; submit=true presses Enter afterwards.
 
-Address the field with a selector: exactly one of xpath or css.
-
-To type a secret, pass secret={"name": ..., "key": ...} instead of text. secret://secrets shows what there is. You never see the value: the server reads it and types it, and the result comes back with value: null. A secret may only be used on the sites its owner allowed, checked against the page you are on, so navigate there first.
+To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret://secrets lists them. The server types it and you never see it: value comes back null. A secret works only on the sites it allows, checked against the page you are on, so navigate there first.
 
 ## Parameters
 

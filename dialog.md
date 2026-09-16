@@ -3,16 +3,14 @@
 
 # `dialog`
 
-> Answer a native alert, confirm or prompt dialog.
+> Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it).
 
 |  |  |
 |---|---|
 | **MCP tool** | `dialog` |
 | **HTTP** | `POST /browser/dialog` |
 
-action is one of: accept, dismiss, read, send_text. Use read to see the message without answering, accept to confirm, dismiss to cancel, and send_text with text to fill a prompt and accept it.
-
-An open dialog blocks every other command, so if a call fails complaining about an unexpected alert, this is how you clear it.
+An open dialog blocks every other command, so if a call fails on an unexpected alert, clear it here.
 
 ## Parameters
 

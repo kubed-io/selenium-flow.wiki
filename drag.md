@@ -3,18 +3,14 @@
 
 # `drag`
 
-> Drag one element onto another, or by an offset in pixels.
+> Drag an element onto another element (to), or by an offset in pixels (by_x, by_y); give one or the other. A range slider is by_x; a card into a column is to.
 
 |  |  |
 |---|---|
 | **MCP tool** | `drag` |
 | **HTTP** | `POST /browser/drag` |
 
-Address the thing being dragged with selector. Say where it goes with EITHER to - a destination element - OR by_x and by_y, a distance from where it started. A range slider is the by_x case; a card into a column is the element case.
-
-The pointer presses, travels and releases, holding briefly at each end because several drag libraries arm on a delay rather than on the press. glide defaults to true here: incremental movement is most of what a drag is for, and a library watching pointermove sees nothing without it.
-
-This drives pointer events, and on Chrome that is also enough for native HTML5 drag-and-drop (dragstart through drop). On Firefox the native drop does not complete - measured, not assumed - so a draggable=true element there may need the page's own fallback.
+The pointer presses, glides and releases with short holds at each end, which drag libraries need. On Chrome this also completes native HTML5 drag-and-drop; on Firefox it does not, so a draggable=true element there may need the page's own fallback.
 
 ## Parameters
 

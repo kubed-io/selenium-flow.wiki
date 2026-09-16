@@ -3,20 +3,16 @@
 
 # `outline`
 
-> Map what is on the page: every element worth acting on, with a selector for it and whether it can actually be used.
+> Map the page: the elements worth acting on, each with a selector checked to match exactly one element, and whether it can be used now.
 
 |  |  |
 |---|---|
 | **MCP tool** | `outline` |
 | **HTTP** | `POST /browser/outline` |
 
-This is how you find selectors - not by reading HTML with extract, and not by writing a script to walk the DOM. Each entry carries one selector, checked to match exactly one element, as css where the page gives something stable and xpath by text where it does not.
+Use it to find selectors instead of reading HTML. When visible is false, reason says why: hidden (often a closed menu; revealed_by and open_with say what opens it), covered (blocked_by names what is on top), zero_size, offscreen or disabled.
 
-visible says whether it can be used now, and reason says what is in the way when it cannot: hidden (an ancestor is display:none - often a menu that opens on hover), covered (blocked_by names what is on top), zero_size, offscreen, disabled.
-
-The page's content is listed before its navigation, header, footer and sidebars, and region names the landmark each entry is in. total counts every match, so a total above count means the list was cut: scope it with a selector to one part of the page, filter by text to find one thing by its label, or raise limit. interactive=false includes every element rather than only the ones you can act on.
-
-Read it before acting, and again after a page changes under a flow you are repairing.
+Content is listed before navigation, header, footer and sidebars, and region names each entry's landmark. A total above count means the list was cut: scope it with selector, filter by text, or raise limit. interactive=false lists every element.
 
 ## Parameters
 

@@ -10,21 +10,11 @@
 | **MCP tool** | `open_session` |
 | **HTTP** | `POST /browser` |
 
-Start a browser session. Do this first.
+Start this session's browser, or come back to the one it had. Call it before anything else: nothing opens a browser for you.
 
-This is the only place a browser is created, and the only place its settings can be chosen, so it is never done implicitly for you.
+With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Called with nothing, it carries on where this session left off: the same browser, the same window, back to the page it was last on. So after a browser is reaped or ended, a bare open_session() is usually right.
-
-Safe to call while you already have a browser: the one you are holding is ended for you first, so you never need to close before opening. That is how you switch browser — open_session(browser="firefox") — and the files the old browser had go with it, because the Grid keeps them per browser and deletes them with it.
-
-browser is "chrome" (the default) or "firefox". Every other tool works the same on either, so pick Firefox only when the task is about Firefox — checking a rendering difference, or a site that treats the two differently. A session cannot change browser later: open another one.
-
-Set width and height when layout matters — the headless default is narrow and varies between Grid nodes. page_load_timeout bounds how long a navigation may hang; without one a stuck page holds a scarce Grid slot until the Grid reaps it.
-
-fresh=true opens on about:blank instead of going back to the page this session was last on. Use it to run something from a known start — a login flow you want to exercise signed out. It keeps the browser and window this session was using; only the page is dropped.
-
-Returns the session name and the settings the browser was opened with. There is no browser id to keep: every later call is about this session because of how you named yourself, not because of anything you pass.
+Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. page_load_timeout bounds a navigation that hangs.
 
 ## Parameters
 

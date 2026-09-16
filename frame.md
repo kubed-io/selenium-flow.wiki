@@ -3,18 +3,14 @@
 
 # `frame`
 
-> Move into an iframe, or back out of it.
+> Move into an iframe (switch, with a selector or an index), up one level (parent), or back to the page (default).
 
 |  |  |
 |---|---|
 | **MCP tool** | `frame` |
 | **HTTP** | `POST /browser/frame` |
 
-action is one of: switch, parent, default. Use switch with an a selector (or index) to go into a frame, parent to go up one level, and default to return to the main page.
-
-Selenium does not look inside frames: an element in one is invisible to every locator until you switch in. **The switch sticks** — every later call stays in that frame until you switch back, so if a locator that should work is failing, check session://current for in_frame.
-
-Name the frame with a selector or an index — one of the two, not both. parent and default take none of them.
+Elements inside a frame are invisible to every tool until you switch in, and the switch sticks for every later call. If a selector that should work keeps failing, read session://current: in_frame says where you are.
 
 ## Parameters
 

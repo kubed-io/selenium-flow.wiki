@@ -3,16 +3,14 @@
 
 # `extract`
 
-> Read an element's visible text and innerHTML.
+> Read an element's visible text and HTML.
 
 |  |  |
 |---|---|
 | **MCP tool** | `extract` |
 | **HTTP** | `POST /browser/extract` |
 
-The primary way to read a page — prefer it over a screenshot, which costs far more. //body reads everything, but a narrower selector keeps the result small.
-
-Address the element with a selector: exactly one of xpath or css.
+The cheapest way to read a page; prefer it to a screenshot. //body reads everything, and a narrower selector keeps the result small. To find a selector, use outline.
 
 ## Parameters
 

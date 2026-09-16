@@ -3,22 +3,18 @@
 
 # `interact`
 
-> Perform a mouse action on an element.
+> A mouse action on an element: click, double_click, right_click, hover or scroll_to.
 
 |  |  |
 |---|---|
 | **MCP tool** | `interact` |
 | **HTTP** | `POST /browser/interact/{action}` |
 
-action is one of: click, double_click, right_click, hover, scroll_to.
+hover leaves the pointer where it put it, so a menu that opens on hover stays open for the next call: hover it, then click inside. scroll_to brings an off-screen element into view.
 
-click is the common case. hover opens menus that only appear on mouse-over, and leaves the pointer there, so such a menu stays open for the next call: hover it, then click the item inside. right_click opens context menus. scroll_to brings an off-screen element into view, which is often what a click on a long page needs first.
+The pointer jumps onto the element unless glide=true, which moves it in small steps, for interfaces that react to movement: sliders, sortable lists, menus that track direction. To drag something, use drag.
 
-The pointer moves onto the element first, so after a click it is on what you clicked, the way a person's would be. That move is an instant jump unless you set glide=true, which sends many small moves instead - set it for an interface that watches movement rather than arrival: sliders, sortable lists, drag thresholds, and menus that track which way the pointer came from. To drag something, use drag.
-
-Returns the URL and title *after* the action, so any navigation it caused is visible in the result.
-
-Address the element with a selector: {"xpath": "//button[@type='submit']"} or {"css": "button[type=submit]"} - exactly one of the two, never both and never neither.
+Returns the URL and title after the action, so a navigation it caused shows.
 
 ## Parameters
 
