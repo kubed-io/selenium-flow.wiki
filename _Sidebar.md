@@ -52,6 +52,9 @@
 - [`session://files`](list_files)
 - [`keep_file`](keep_file)
 
+**[Secrets](Secrets)**
+- [`secret://secrets`](list_secrets)
+
 ---
 
 [Repository](https://github.com/kubed-io/selenium-flow) · [Docker Hub](https://hub.docker.com/r/kubed/selenium-flow)

@@ -55,6 +55,14 @@ What a session has produced, and how to keep one past the browser that made it. 
 | [`session://files`](list_files) | `GET /files` | Every file this session has. |
 | [`keep_file`](keep_file) | `PUT /files/{name}/kept` | Keep one download beyond its browser. |
 
+## Secrets
+
+The secrets a caller may type into a field without ever seeing them. See [Secrets](Secrets).
+
+| MCP | Endpoint | Does |
+|---|---|---|
+| [`secret://secrets`](list_secrets) | `GET /secrets` | The secrets this caller may bind. |
+
 Every call names its session — an `X-Session-Key` header or `?session=` on the
 URL. There is no session id anywhere; see [Sessions](Sessions).
 
