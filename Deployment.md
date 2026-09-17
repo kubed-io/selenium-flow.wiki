@@ -25,6 +25,7 @@ environment variables and developers reach for flags.
 | `SECRETS_DIRS` | — | unset | Directories of [secrets](Secrets), separated like `PATH`. Unset turns them off |
 | `GRID_CONSOLE_URL` | — | `/` | Where the admin UI frames the Grid console from |
 | `APPS_ENABLED` | `--no-apps` | `true` | Offer the MCP Apps components |
+| `ALLOW_INSECURE_CONTENT` | `--allow-insecure-content` | `false` | Let Chrome keep files saved from plain-http pages. https pages may then load http scripts, which could read a typed secret — turn it on only where browsers reach your own http apps |
 | `SKILL_ENABLED` | `--no-skill` | `true` | Serve the embedded Agent Skill |
 | `WINDOW_WIDTH` / `WINDOW_HEIGHT` | — | node default | Default window size for new sessions |
 | `PAGE_LOAD_TIMEOUT` | — | unbounded | Seconds a navigation may take. **Worth setting** |

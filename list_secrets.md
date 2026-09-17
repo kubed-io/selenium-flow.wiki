@@ -37,8 +37,9 @@ Sending both is refused. See [Sessions](Sessions).
 
 | Status | Means |
 |---|---|
-| `400` | This server was started with no SECRETS_DIRS, so there are no secrets to list. |
+| `400` | No session named, two names given, or a server started with no SECRETS_DIRS, so there are no secrets to list. |
 | `401` | Missing or wrong bearer token. |
+| `500` | Something failed that this server did not expect. |
 
 Over MCP the same failures arrive as a tool error.
 
