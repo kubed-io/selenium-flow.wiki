@@ -14,7 +14,7 @@ Start this session's browser, or come back to the one it had. Call it before any
 
 With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. page_load_timeout bounds a navigation that hangs.
+Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate and lets Chrome keep files saved from plain-http pages; it also lets https pages load http scripts, so use it only for a site you know needs it.
 
 ## Parameters
 
@@ -26,6 +26,7 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `height` | integer | no | — |
 | `page_load_timeout` | integer | no | — |
 | `script_timeout` | integer | no | — |
+| `insecure` | boolean | no | — |
 | `fresh` | boolean | no | `false` |
 
 Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
