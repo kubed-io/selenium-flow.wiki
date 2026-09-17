@@ -12,9 +12,9 @@
 
 page (full_page), returned as an image. Use it only when the look is the answer; extract reads content far more cheaply.
 
-By default the capture is also saved with the session's files. To show a person what you saw, give them the file's absolute_url: it opens in any browser without a token, and ![](absolute_url) works. Do not describe the image instead.
+By default the capture is also kept with the session's files. To show a person what you saw, give them the file's absolute_url: it opens in any browser without a token, and ![](absolute_url) works. Do not describe the image instead.
 
-A saved capture goes with the browser unless keep_file keeps it. save=false stores nothing; file_error says why a save failed, and the image still comes back.
+save=false stores nothing; file_error says why a save failed, and the image still comes back.
 
 ## Parameters
 
@@ -41,7 +41,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `height` | integer | Image height in pixels. |
 | `bytes` | integer | Decoded size. A value near zero means a blank capture. |
 | `file` | FileEntry |  |
-| `file_error` | string | Present instead of file when the capture could not be stored. The image is still returned. |
+| `file_error` | string | Present instead of file when the capture could not be kept. The image is still returned. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 
@@ -97,8 +97,8 @@ clients do not, and n8n's agent cannot see one at all — the base64 rides along
 the tool message costing ~18k tokens for nothing. When a person will look at the
 result, give them the saved file's `absolute_url` — it opens in any browser and
 needs no bearer token, and it is signed and time-limited when the server has a
-token to sign with. Screenshots are saved by default, so the link is normally
-there; `save=false` opts out, and a page the browser refuses to download from
+token to sign with. Screenshots are kept by default, on any page, so the link is
+normally there; `save=false` opts out, and a server with no `FLOW_DATA_DIR`
 returns `file_error` and the image instead.
 
 ---

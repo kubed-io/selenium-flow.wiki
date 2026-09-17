@@ -25,7 +25,7 @@ Everything you can do to a page.
 | [`assert`](assert) | `POST /browser/assert` | Check the page with JavaScript that must return true; otherwise the call fails. Return a boolean, not the thing itself: return !!document.querySelector('#total'). |
 | [`outline`](outline) | `POST /browser/outline` | Map the page: the elements worth acting on, each with a selector checked to match exactly one element, and whether it can be used now. |
 | [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the viewport, of one element (selector), or of the whole |
-| [`save_pdf`](save_pdf) | `POST /browser/pdf` | Print the page to PDF and save it with the session's files. It is the |
+| [`print`](print) | `POST /browser/print` | Print the page into the session's files, kept past the browser. |
 | [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return what it returns. |
 | [`frame`](frame) | `POST /browser/frame` | Move into an iframe (switch, with a selector or an index), up one level (parent), or back to the page (default). |
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it). |

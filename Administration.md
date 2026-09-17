@@ -139,18 +139,15 @@ server token.
 
 ## Session files
 
-Everything a session downloads is kept **by the Grid**, in a per-session store
-on the node beside the browser. It is created with the session and deleted with
-it, so there is nothing to clean up and nothing accumulating on this server's
-disk.
-
-Two kinds of file land there, and they are not distinguished — to you they are
-the same thing, files this browsing session produced:
+Two kinds of file are listed together, and to you they are the same thing,
+files this browsing session produced:
 
 - whatever the **site** served to a download: a click on *Export CSV*, a PDF,
-  an installer
-- whatever **you** kept: [`screenshot(save=true)`](screenshot),
-  [`save_pdf`](save_pdf)
+  an installer. Those are kept **by the Grid**, in a per-session store on the
+  node beside the browser, and deleted with it.
+- whatever this server made: [`screenshot`](screenshot) and [`print`](print).
+  Those are written straight to `FLOW_DATA_DIR` and outlive the browser, like
+  anything kept with [`keep_file`](keep_file).
 
 This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node. Without it
 the browser downloads somewhere nothing can reach.
@@ -183,6 +180,6 @@ Rotating `MCP_AUTH_TOKEN` invalidates all of them at once.
 
 ### Later
 
-Files live and die with their session, which is right for a screenshot and
-wrong for anything you meant to keep. A WebDAV backend behind the same interface
-is the intended answer and is not built yet.
+Kept files live on `FLOW_DATA_DIR` until an operator deletes one. A WebDAV
+backend behind the same interface is the intended answer for somewhere else to
+keep them, and is not built yet.
