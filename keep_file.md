@@ -10,7 +10,7 @@
 | **MCP tool** | `keep_file` |
 | **HTTP** | `PUT /files/{folder}/{name}/kept` |
 
-The folder and name are both in the path — a screenshot moves out of its folder, a download is copied because the Grid offers no way to remove one file. A clash with a name already in Files lands beside it as name (1).
+The folder and name are both in the path — a screenshot moves out of its folder, a download is copied because the Grid offers no way to remove one file. A clash with a name already in Files lands beside it as name (1) for a screenshot; a download REPLACES it.
 
 ## Parameters
 
@@ -50,7 +50,7 @@ Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-keep_file(folder="…", name="…")
+keep_file(folder="screenshots", name="…")
 ```
 
 **HTTP**

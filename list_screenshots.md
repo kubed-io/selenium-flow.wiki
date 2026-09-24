@@ -3,7 +3,7 @@
 
 # `session://files/screenshots`
 
-> This session's saved screenshots and PDFs.
+> This session's saved screenshots, not yet kept.
 
 |  |  |
 |---|---|
