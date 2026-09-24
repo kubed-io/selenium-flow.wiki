@@ -11,8 +11,9 @@
 | **HTTP** | `POST /browser/upload` |
 
 - text, for anything you wrote (JSON, CSV, markdown), with a filename;
-- kept, the name of a file keep_file kept, to upload a download without its
-  bytes passing through you (session://files lists them);
+- file, any file this session has, by its uri from session://files — a
+  screenshot, a download or a file in Files — without its bytes passing
+  through you;
 - content, base64, for other binary;
 - path, a file already on the server.
 
@@ -30,7 +31,7 @@ The page reads the type from the filename's extension, so name it report.csv, no
 | `path` | string | no | — |
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
-| `kept` | string | no | — |
+| `file` | string | no | — |
 
 Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
 Sending both is refused. See [Sessions](Sessions).

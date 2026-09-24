@@ -3,14 +3,14 @@
 
 # `session://files`
 
-> Every file this session has.
+> Files' own listing, and its two folders.
 
 |  |  |
 |---|---|
 | **MCP resource** | `session://files` |
 | **HTTP** | `GET /files` |
 
-The browser's downloads and the session's kept files as one list, newest first, each entry saying which it is. A name in both resolves to the kept one. Works after the browser is gone, returning the kept files alone.
+Everything kept in Files, newest first, plus a count for session://files/screenshots and session://files/downloads — each its own listing, fetched separately so a caller who only wants to know whether there is anything to look at need not pay for either.
 
 ## Parameters
 
@@ -23,10 +23,10 @@ Sending both is refused. See [Sessions](Sessions).
 
 | Field | Type | Notes |
 |---|---|---|
-| `component` | string |  |
 | `session` | string | The session these files belong to. |
 | `count` | integer |  |
 | `files` | array |  |
+| `folders` | array |  |
 
 ## Errors
 

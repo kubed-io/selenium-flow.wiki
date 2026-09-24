@@ -52,8 +52,10 @@ What a session has produced, and how to keep one past the browser that made it. 
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`session://files`](list_files) | `GET /files` | Every file this session has. |
-| [`keep_file`](keep_file) | `PUT /files/{name}/kept` | Keep one download beyond its browser. |
+| [`session://files`](list_files) | `GET /files` | Files' own listing, and its two folders. |
+| [`session://files/screenshots`](list_screenshots) | `GET /files/screenshots` | This session's saved screenshots and PDFs. |
+| [`session://files/downloads`](list_downloads) | `GET /files/downloads` | This session's browser downloads. |
+| [`keep_file`](keep_file) | `PUT /files/{folder}/{name}/kept` | Moves a screenshot into Files, or copies a download there. |
 
 ## Secrets
 

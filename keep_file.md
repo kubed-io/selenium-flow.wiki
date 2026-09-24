@@ -3,19 +3,20 @@
 
 # `keep_file`
 
-> Keep one download beyond its browser.
+> Moves a screenshot into Files, or copies a download there.
 
 |  |  |
 |---|---|
 | **MCP tool** | `keep_file` |
-| **HTTP** | `PUT /files/{name}/kept` |
+| **HTTP** | `PUT /files/{folder}/{name}/kept` |
 
-Copies the file out of the Grid's store onto the server, where it survives the browser. Keeping a name that is already kept replaces it. The original download stays: the Grid offers no way to remove one file.
+The folder and name are both in the path — a screenshot moves out of its folder, a download is copied because the Grid offers no way to remove one file. A clash with a name already in Files lands beside it as name (1).
 
 ## Parameters
 
 | Name | Type | Required | Default |
 |---|---|---|---|
+| `folder` | string | **yes** | — |
 | `name` | string | **yes** | — |
 
 Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
@@ -26,10 +27,11 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `kept` | boolean |  |
-| `session` | string |  |
+| `from` | string | The uri it was kept from. |
+| `uri` | string | Its new address, in Files. |
 | `name` | string |  |
 | `size` | integer |  |
-| `creationTime` | integer |  |
+| `created` | integer |  |
 
 ## Errors
 
@@ -48,16 +50,31 @@ Over MCP the same failures arrive as a tool error.
 **MCP**
 
 ```
-keep_file(name="…")
+keep_file(folder="…", name="…")
 ```
 
 **HTTP**
 
 ```bash
-curl -X PUT $SELENIUM_FLOW/files/my-flow/kept \
+curl -X PUT $SELENIUM_FLOW/files/screenshots/my-flow/kept \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Session-Key: $SESSION"
 ```
+
+
+## Over MCP it is one argument, `uri`
+
+The example above is generated from the HTTP path, which needs the folder and
+the name apart to route the request — that is what the two path segments are
+for. The tool itself takes the composed address instead:
+
+```
+keep_file(uri="session://files/screenshots/hangar-check.png")
+```
+
+Every listing already hands you this `uri` on each entry, so there is nothing
+to build by hand. A URI that already names a file in Files is accepted too —
+`keep_file` then answers with that file, unchanged.
 
 ---
 
