@@ -1,48 +1,84 @@
 # Files
 
-A session produces files two ways: the site downloads them, or you make one
-with [`screenshot`](screenshot) or [`print`](print).
-[`session://files`](list_files) lists both as one list.
+A session produces files three ways: the **site** downloads one, you make one
+with [`screenshot`](screenshot) or [`print`](print), or you `keep_file` one.
+They never merge into one list — [`session://files`](list_files) is Files'
+own listing, and it names two folders beside it,
+[`session://files/screenshots`](list_screenshots) and
+[`session://files/downloads`](list_downloads), each with its own listing.
 
-There are two kinds of file in it, and the difference is how long they live.
-
-| | Belongs to | Survives the browser | Deleted by |
+| Section | Belongs to | Survives the browser | Cleared |
 |---|---|---|---|
-| **download** | the browser | no | the Grid, with the browser |
-| **kept** | the session | yes | an operator, in the admin UI |
+| **Downloads** | the browser — the Grid's own store | no | wholesale, by an operator |
+| **Screenshots** | the session, from the moment it is taken | yes | wholesale, by an operator — or kept out one at a time with `keep_file` |
+| **Files** | the session, put there on purpose | yes | one at a time, by an operator |
 
-A screenshot or a print is **kept from the start**. Those bytes are this
-server's, so they are written straight to the session's files rather than
-handed to the browser as a download — which Chrome refuses on plain-http pages
-and on pages with no origin.
+A screenshot or a print is **kept from the start** — those bytes are this
+server's, so they are written straight into the session's own storage rather
+than handed to the browser as a download, which Chrome refuses on plain-http
+pages and on pages with no origin. A print lands directly in Files; a
+screenshot lands in Screenshots until it is kept or cleared.
 
-## Why keeping is a copy
+## Why a download is different
 
 The Grid's file API is **list, read-one, delete-all**. There is no write and no
-per-file delete. Every rule here falls out of that:
+per-file delete, and every rule about Downloads falls out of that:
 
-- [`keep_file`](keep_file) **copies** the file to the server, because the
-  original cannot be moved or removed. The download stays where it is.
-- Only a kept file can be deleted individually, because only a kept file is
-  ours.
-- **Clearing the downloads is therefore safe**: kept files are somewhere else by
-  definition. That is the whole reason the admin UI can offer that button.
-- Clearing removes the Grid's *whole* store — including the original of a file
-  you kept. The kept copy is untouched, so nothing you kept is lost.
+- `keep_file` **copies** a download into Files, because the original cannot be
+  moved or removed — it stays on the Grid until the browser ends or an
+  operator clears Downloads.
+- Only Files ever offers a per-file delete, because only Files is a store this
+  server actually owns.
+- Clearing Downloads is therefore safe: anything you kept is somewhere else by
+  definition, which is the whole reason the admin UI can offer that button —
+  see [Administration](Administration).
 
-Keeping the same name again replaces it, so `keep_file` is safe to repeat. A
-screenshot or print never replaces one: a second `page.pdf` is kept as
-`page (1).pdf`.
+## `keep_file(uri)`
 
-## Getting the name
+Takes the `uri` an entry already carries — from `session://files`,
+`session://files/screenshots` or `session://files/downloads` — and:
 
-`keep_file` takes the name exactly as `session://files` lists it. Chrome
-deduplicates downloads, so a second `report.pdf` arrives as `report (1).pdf` and
-you cannot derive it — ask for the listing. `screenshot` and `print` return the
-name they used.
+- a **screenshot's** uri: **moves** it into Files;
+- a **download's** uri: **copies** it into Files, leaving the original on the
+  Grid;
+- a **Files** uri: answers with that file, unchanged.
 
-A kept file can be attached to a page in a *later* session with
-`upload_file(path=...)`, which is the main reason to keep one.
+A name already in Files is never overwritten: the incoming file lands beside
+it as `name (1)`, `name (2)`, and so on — except keeping a **download** under a
+name already in Files, which replaces it, the way a second `report.pdf`
+replaces the first one you kept from the same site. `screenshots` and
+`downloads` are themselves reserved names inside Files: a file that would
+arrive under either one lands as `screenshots (1)` or `downloads (1)` instead,
+because those two path segments already mean the folders.
+
+`keep_file` is **not idempotent** — a second call moves or copies again — and
+there is no tool to undo it. Removing a file, or clearing a whole section, is
+an operator action in the admin UI; no agent tool clears or deletes anything.
+
+## `upload_file(file=uri)`
+
+Attaches any file this session has — a screenshot, a download, or a file
+already in Files — to a page's file input, addressed the same way you keep
+one: by its `uri`. The bytes never pass through you. A kept file can also be
+attached in a *later* session, which is the main reason to keep one rather
+than just letting a screenshot sit in Screenshots.
+
+## Every address
+
+| Read it as | URI |
+|---|---|
+| a resource | `session://files` — Files' own listing, plus a count for each folder |
+| a resource | `session://files/{name}` — one file in Files, as bytes |
+| a resource | `session://files/screenshots` — the listing |
+| a resource | `session://files/screenshots/{name}` — one screenshot, as bytes |
+| a resource | `session://files/downloads` — the listing |
+| a resource | `session://files/downloads/{name}` — one download, as bytes, while the browser is open |
+
+The same three listings and the two item folders are mirrored as JSON over
+HTTP: `GET /files`, `GET /files/screenshots`, `GET /files/downloads`, and
+`PUT /files/screenshots/{name}/kept` or `PUT /files/downloads/{name}/kept` to
+keep one. Every call names its session: an `X-Session-Key` header, or
+`?session=<name>`.
 
 ## Links
 
@@ -51,10 +87,19 @@ screenshot can be shown to someone rather than described. The signature covers
 that one path and an expiry; rotating the server's token revokes every link at
 once. Set `PUBLIC_BASE_URL` for absolute links — see [Deployment](Deployment).
 
-Kept files need somewhere to live. Set `FLOW_DATA_DIR`, the same directory that
-turns on [Flows](Flows); without it `print` is refused and a screenshot comes
-back with `file_error`. Nothing reaps them: a kept file stays until an operator
-deletes it, so that directory only grows — screenshots included.
+The three sections are signed over three different routes, because they are
+keyed by different things: `/files/{session_id}/{name}` for a download,
+keyed by the Grid's browser id; `/screenshots/{session}/{name}` and
+`/kept/{session}/{name}` for Screenshots and Files, keyed by the session name
+that outlives any browser. `session://files` and the admin UI hand these out
+already signed — nothing needs to construct one.
+
+Screenshots and Files need somewhere to live. Set `FLOW_DATA_DIR`, the same
+directory that turns on [Flows](Flows); without it `print` is refused and a
+screenshot comes back with `file_error`. Downloads need
+`SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node instead — see
+[Deployment](Deployment). Nothing reaps Screenshots or Files on its own: they
+stay until kept, cleared or deleted by an operator.
 
 ---
 

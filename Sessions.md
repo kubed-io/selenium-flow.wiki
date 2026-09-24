@@ -24,9 +24,9 @@ the shared `global` library — which everyone may read and run, and nobody may
 write.
 
 The name has to be usable as a directory name, because it *is* one: it is where
-your flows and your kept files live. Letters, digits, dots, dashes and
-underscores, starting with a letter or digit, 64 characters at most. `stdio` and
-`global` are reserved.
+your flows, your screenshots and your Files live — see [Files](Files). Letters,
+digits, dots, dashes and underscores, starting with a letter or digit, 64
+characters at most. `stdio` and `global` are reserved.
 
 > **n8n opens a new MCP transport for every tool call**, so nothing the transport
 > negotiates is ever the same twice. Name the session in the URL and it simply

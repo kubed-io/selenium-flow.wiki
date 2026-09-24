@@ -21,7 +21,7 @@ environment variables and developers reach for flags.
 | `SESSION_STORE` | — | `memory` | `memory` or `redis`. Any `REDIS_*` setting implies `redis` |
 | `SESSION_TTL` | — | `3600` | Seconds a caller's mapping is kept |
 | `PUBLIC_BASE_URL` | — | unset | Externally reachable root. Needed for absolute file links and the MCP app CSP |
-| `FLOW_DATA_DIR` | — | unset | Where saved [flows](Flows) and [kept files](Files) live. Unset turns both off |
+| `FLOW_DATA_DIR` | — | unset | Where saved [flows](Flows) and Screenshots and [Files](Files) live. Unset turns both off |
 | `SECRETS_DIRS` | — | unset | Directories of [secrets](Secrets), separated like `PATH`. Unset turns them off |
 | `GRID_CONSOLE_URL` | — | `/` | Where the admin UI frames the Grid console from |
 | `APPS_ENABLED` | `--no-apps` | `true` | Offer the MCP Apps components |
@@ -108,8 +108,9 @@ services:
 
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want what a site
 downloads: without it the browser saves into a directory nothing can reach, and
-`session://files` never lists it. Screenshots and prints do not need it; they
-need `FLOW_DATA_DIR`. `shm_size` matters too — Chrome crashes under the default 64MB.
+`session://files/downloads` never lists it. Screenshots and prints do not need
+it; they need `FLOW_DATA_DIR`. `shm_size` matters too — Chrome crashes under the
+default 64MB.
 
 ## Kubernetes
 

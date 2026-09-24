@@ -56,8 +56,8 @@ and a contract you must authenticate to read is needlessly awkward.
 
 ## The admin UI
 
-`GET /` — the browsers the Grid is running, what each has downloaded, and
-the Grid's own console framed as a second tab.
+`GET /` — three tabs: **Sessions**, with each one's Files and Flows; **Secrets**,
+read-only; and the Grid's own console, framed alongside the other two.
 
 There are no accounts. The sign-in box asks for the server's token, because
 anyone holding it can already drive every browser through the API; a second
@@ -98,9 +98,10 @@ each tab polling on its own.
 
 ### Ending a browser by hand
 
-Click into a session and its toolbar carries **End browser**, beside Clear
-files. It quits the browser and gives its Grid slot back immediately, and is
-unavailable when the session is already idle.
+Click into a session and its toolbar carries **End browser**. It quits the
+browser and gives its Grid slot back immediately, and is unavailable when the
+session is already idle. Clearing files is a separate action, one button per
+section inside the Files tab below — see [Files and Flows](#files-and-flows).
 
 The list rows carry no buttons on purpose: an action inside a card sits next to
 the status pill and makes that pill look clickable too.
@@ -132,39 +133,72 @@ server token.
 | `GET /admin/sessions` | bearer | the list, plus a signed `events_url` |
 | `GET /admin/events` | signature | the list again, whenever it changes |
 | `DELETE /admin/sessions/{key}` | bearer | ends its browser; the session is kept |
-| `GET|DELETE /admin/sessions/{key}/files` | bearer | one session's files, or clears them |
-| `GET /files/{session}/{name}` | signature | the file itself |
+| `GET /admin/sessions/{key}/files` | bearer | the three sections at once: Downloads, Screenshots, Files |
+| `POST /admin/sessions/{key}/files/{screenshots\|downloads}/{name}/keep` | bearer | moves or copies one into Files |
+| `DELETE /admin/sessions/{key}/files/downloads` | bearer | clears Downloads — the Grid's whole store |
+| `DELETE /admin/sessions/{key}/files/screenshots` | bearer | clears Screenshots |
+| `DELETE /admin/sessions/{key}/files/{name}` | bearer | deletes one file from Files |
+| `GET /admin/secrets` | bearer | the secrets catalogue, with the flows using each one |
+| `GET /files/{session_id}/{name}` | signature | one download, keyed by the browser's own id |
+| `GET /screenshots/{session}/{name}` | signature | one screenshot, keyed by the session name |
+| `GET /kept/{session}/{name}` | signature | one file in Files, keyed by the session name |
+
+`DELETE .../files/{name}` is the one route two things happen behind: `name`
+being the literal `downloads` or `screenshots` clears that whole section,
+anything else deletes that one file from Files — because those two words are
+themselves reserved names Files can never hold, the same rule
+[`keep_file`](keep_file) follows (§F4.6).
 
 ---
 
-## Session files
+## Files and Flows
 
-Two kinds of file are listed together, and to you they are the same thing,
-files this browsing session produced:
+Opening a session shows its **Files** tab by default, with **Flows** beside
+it — the hash records which one, `#/sessions/<key>` and
+`#/sessions/<key>/flows`, so either is a link you can send someone.
 
-- whatever the **site** served to a download: a click on *Export CSV*, a PDF,
-  an installer. Those are kept **by the Grid**, in a per-session store on the
-  node beside the browser, and deleted with it.
-- whatever this server made: [`screenshot`](screenshot) and [`print`](print).
-  Those are written straight to `FLOW_DATA_DIR` and outlive the browser, like
-  anything kept with [`keep_file`](keep_file).
+Files is three rows, in a fixed order, each cleared the way that fits what it
+holds — see [Files](Files) for the full shape of the three:
 
-This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node. Without it
-the browser downloads somewhere nothing can reach.
+- **Downloads** — whatever the *site* served. **Clear downloads** deletes the
+  Grid's whole store for this browser, and is disabled unless the browser is
+  **live**: a merely-attached session has nothing left on the Grid to clear.
+  Every tile also carries a keep button, visible on hover, that **copies** it
+  into Files — the original stays on the Grid.
+- **Screenshots** — every [`screenshot`](screenshot), newest first. **Clear
+  screenshots** deletes all of them in one step; anything already kept is in
+  Files and is untouched. Its tiles carry the same keep button, and here it
+  **moves** the file into Files instead.
+- **Files** — prints, and anything kept from the two rows above. No clear
+  button: everything here was put there on purpose, so there is only a
+  per-file delete, on each tile.
+
+This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node for
+Downloads, and `FLOW_DATA_DIR` for Screenshots and Files — see
+[Deployment](Deployment).
+
+### The lightbox
+
+Clicking a tile's thumbnail opens a lightbox over that row's own grid rather
+than a merge of all three, with **‹ Prev** and **Next ›**, the same through the
+◀ / ▶ arrow keys, disabled at either end, and Esc to close. Keep, inside the
+lightbox, moves straight on to the next screenshot rather than closing —
+useful for working through a whole batch without reopening it each time.
 
 ### Sharing one
 
 A file is often wanted somewhere that cannot present a token: an `<img>` tag, a
 markdown image in a chat transcript, a link to a colleague. Browsers do not
 attach an `Authorization` header to an image request, so those URLs are
-authorised by signature instead:
+authorised by signature instead, one route per section — see the endpoint
+table above:
 
 ```
-/files/{session}/{name}?exp=1788931047&sig=f2235d5d072cea12…
+/kept/{session}/{name}?exp=1788931047&sig=f2235d5d072cea12…
 ```
 
 The signature covers **that exact path and that expiry**, so a link grants one
-file for an hour rather than access to the API, and a recipient cannot extend
+file for a while rather than access to the API, and a recipient cannot extend
 their own link by editing the query. `session://files` and the admin UI both hand
 these out already signed; nothing needs to construct one.
 
@@ -173,13 +207,25 @@ Three ways this is normally used:
 - an agent that cannot display an image returns the link, and a chat that
   renders markdown shows the picture
 - the admin UI uses them as `<img src>` for thumbnails, and opens images and
-  PDFs in a lightbox rather than a new tab
+  PDFs in the lightbox rather than a new tab
 - you paste one to somebody who has no token at all
 
 Rotating `MCP_AUTH_TOKEN` invalidates all of them at once.
 
 ### Later
 
-Kept files live on `FLOW_DATA_DIR` until an operator deletes one. A WebDAV
-backend behind the same interface is the intended answer for somewhere else to
-keep them, and is not built yet.
+Screenshots and Files live on `FLOW_DATA_DIR` until kept, cleared or deleted by
+an operator. A WebDAV backend behind the same interface is the intended answer
+for somewhere else to keep them, and is not built yet.
+
+## Secrets
+
+The **Secrets** tab (`#/secrets`) is read-only: a card per secret with its
+keys and where it may be used — an allow-list of sites, or "any site" — and
+**never a value**, because the server has none to send. Each card also lists
+the stored flows that type it, with a link to the one that is somebody's own
+rather than the shared library's.
+
+A flow that names a secret the catalogue has no entry for shows up too, under
+its own heading, so an operator can see it will fail at the step that types it
+before a caller ever runs it.

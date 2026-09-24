@@ -50,6 +50,8 @@
 
 **[Files](Files)**
 - [`session://files`](list_files)
+- [`session://files/screenshots`](list_screenshots)
+- [`session://files/downloads`](list_downloads)
 - [`keep_file`](keep_file)
 
 **[Secrets](Secrets)**

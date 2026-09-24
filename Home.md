@@ -15,7 +15,7 @@ The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the
 | Look up one action's parameters | **[Actions](Actions)** |
 | Save a sequence and replay it in one call | **[Flows](Flows)** |
 | Type a password nothing ever shows you | **[Secrets](Secrets)** |
-| Keep a download past the browser that made it | **[Files](Files)** |
+| See what a session has, and keep a download or a screenshot past the browser that made it | **[Files](Files)** |
 
 ## The shape of it
 
