@@ -84,21 +84,14 @@ Where secrets are read from.
 |---|---|---|---|---|
 | `secrets.dirs` | `SECRETS_DIRS` | `--secrets-dirs` | — | Directories of secrets. First match wins. |
 
-## skill
+## mcp
 
-The embedded agent skill.
-
-| File | Env | Flag | Default | What |
-|---|---|---|---|---|
-| `skill.enabled` | `SKILL_ENABLED` | `--skill-enabled` | `true` | Serve the agent skill as resources. |
-
-## apps
-
-MCP Apps views, for hosts that draw them.
+What MCP clients are offered beyond tools.
 
 | File | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `apps.enabled` | `APPS_ENABLED` | `--apps-enabled` | `true` | Offer MCP Apps views. |
+| `mcp.skill` | `MCP_SKILL` | `--mcp-skill` | `true` | Serve the agent skill as resources. |
+| `mcp.apps` | `MCP_APPS` | `--mcp-apps` | `true` | Offer MCP Apps views. |
 
 ---
 
