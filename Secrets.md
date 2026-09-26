@@ -91,6 +91,55 @@ A restricted secret is typed only when the browser is on one of its
 `http://`. A refusal names the page the browser was on and the sites it would
 have accepted.
 
+## Secrets in the config
+
+The config file's `secrets.entries` is a second source, merged **over** what
+`secrets.dirs` collects — not a replacement. It can add a description or a
+leash to a directory's secret, add or replace one of its keys, or define a
+whole secret with no directory behind it at all. See
+[Configuration](Configuration) for the file itself.
+
+| Field | If the config sets it | If it does not |
+|---|---|---|
+| `description` | replaces the directory's | the directory's, if any |
+| `allowed_urls` | replaces the directory's leash **entirely**, a broken line included | the directory's leash, if any |
+| `keys` | added; a key with the same name as a directory file **replaces** it for this key | the directory's keys |
+
+A key reference is exactly one of three kinds:
+
+```yaml
+keys:
+  password: {file: /run/secrets/nextcloud/password}
+```
+
+```yaml
+keys:
+  token: {env: AUTH_TOKEN}
+```
+
+```yaml
+keys:
+  username: {value: demo}
+```
+
+The value is read at the moment it is bound, never cached: an `env:` key reads
+the environment then, a `file:` key reads the file then.
+
+The Secrets tab shows three warnings:
+
+- **`inline value`** — one of the secret's keys is `{value: …}`, written into
+  the config file itself rather than read from somewhere else.
+- **`key unresolved`** — an `{env: …}` variable is unset, or a `{file: …}` is
+  missing, right now. The secret stays in the catalogue — Kubernetes projects
+  secrets asynchronously — and binding that key refuses with the reason.
+- **a broken leash** — a directory's `_allowed_urls` file has a line that does
+  not parse as a bare origin. The secret cannot be used anywhere until it is
+  fixed. A config-declared `allowed_urls` cannot end up here: an unparseable
+  line there stops the server at boot instead.
+
+*Prefer `file:` or `env:`; `value:` writes the secret into the config file
+itself.*
+
 ## A parameter or a secret?
 
 **A parameter is for what varies between runs; a secret is for what must not be

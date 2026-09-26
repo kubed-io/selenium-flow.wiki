@@ -100,9 +100,10 @@ Three things worth knowing:
   does not silently drop you onto the default one.
 
 An explicit `browser` is validated strictly: `"chrom"` is an error rather than a
-quiet fall back to Chrome. The server-side default (`DEFAULT_BROWSER`) and the
-client-side one (`?browser=` / `X-Browser`) are lenient like every other
-setting, so a typo in a deployment's environment cannot stop a browser opening.
+quiet fall back to Chrome. The server-side default (`session.browser` /
+`SESSION_BROWSER`) and the client-side one (`?browser=` / `X-Browser`) are
+lenient like every other setting, so a typo in a deployment's environment
+cannot stop a browser opening.
 
 ---
 

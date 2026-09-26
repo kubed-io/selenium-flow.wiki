@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Installing](Installing)
 - [Deployment](Deployment)
+- [Configuration](Configuration)
 - [Sessions](Sessions)
 - [Administration](Administration)
 

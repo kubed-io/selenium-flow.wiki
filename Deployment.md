@@ -8,31 +8,9 @@ reaches that Grid.
 
 ## Configuration
 
-Every flag has an environment fallback, because containers are configured with
-environment variables and developers reach for flags.
-
-| Env | Flag | Default | Notes |
-|---|---|---|---|
-| `GRID_URL` | `--grid-url` | the in-cluster Grid Service | Selenium Grid hub |
-| `AUTH_TOKEN` | `--auth-token` | unset | Bearer token for both surfaces. Unset disables auth |
-| `ROUTE_PREFIX` | `--route-prefix` | `/` | Where the **whole server** is mounted. Every tree is fixed beneath it; `/health`, `/started`, `/ready` and `/info` also answer at the root |
-| `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
-| `HOST` / `PORT` | `--host` / `--port` | `0.0.0.0` / `8000` | |
-| `SESSION_STORE` | — | `memory` | `memory` or `redis`. Any `REDIS_*` setting implies `redis` |
-| `SESSION_TTL` | — | `3600` | Seconds a caller's mapping is kept |
-| `PUBLIC_BASE_URL` | — | unset | Externally reachable root. Needed for absolute file links and the MCP app CSP |
-| `FLOW_DATA_DIR` | — | unset | Where saved [flows](Flows) and Screenshots and [Files](Files) live. Unset turns both off |
-| `SECRETS_DIRS` | — | unset | Directories of [secrets](Secrets), separated like `PATH`. Unset turns them off |
-| `GRID_CONSOLE_URL` | — | `/` | Where the admin UI frames the Grid console from |
-| `APPS_ENABLED` | `--no-apps` | `true` | Offer the MCP Apps components |
-| `SKILL_ENABLED` | `--no-skill` | `true` | Serve the embedded Agent Skill |
-| `WINDOW_WIDTH` / `WINDOW_HEIGHT` | — | node default | Default window size for new sessions |
-| `PAGE_LOAD_TIMEOUT` | — | unbounded | Seconds a navigation may take. **Worth setting** |
-| `SCRIPT_TIMEOUT` | — | driver default | Seconds `execute_script` may take |
-| `LOG_LEVEL` | `--log-level` | `INFO` | `DEBUG` logs which session key each call resolved to |
-
-`PAGE_LOAD_TIMEOUT` deserves the emphasis: with no bound, one hung page holds a
-Grid slot until the Grid reaps it, and slots are the scarce resource.
+Every setting can come from a YAML config file, the environment, or a flag.
+See [Configuration](Configuration) for every one of them, in all three
+spellings.
 
 ---
 
@@ -91,7 +69,7 @@ services:
     environment:
       GRID_URL: http://selenium:4444
       AUTH_TOKEN: ${AUTH_TOKEN}
-      PAGE_LOAD_TIMEOUT: "30"
+      SESSION_PAGE_LOAD_TIMEOUT: "30"
     ports:
       - "8000:8000"
     depends_on:
@@ -123,7 +101,12 @@ The reference deployment lives in the cluster repo under
 | `components/mcp` | this server: Deployment, Service, ConfigMap, and its token |
 | `components/ingress` | one host for both halves, plus the certificate |
 
-Four details there are worth copying rather than rediscovering.
+Five details there are worth copying rather than rediscovering.
+
+**The config file is a ConfigMap.** `components/mcp` renders `config.yaml`
+with a `configMapGenerator` and mounts it at
+`/etc/selenium-flow/config.yaml`, with `CONFIG_FILE` set to that path in the
+container's env. See [Configuration](Configuration) for what goes in it.
 
 **The token is generated, never authored.** An External Secrets `Password`
 generator mints it and an `ExternalSecret` materialises it into a Secret the
@@ -141,6 +124,11 @@ silently, because the pods keep the old value until they restart.
 **Mount an emptyDir at `/tmp`** if the container runs with a read-only root
 filesystem. Uploads stage there, and without it they fail with
 *"No usable temporary directory"*.
+
+**`enableServiceLinks: false` on the pod.** Kubernetes otherwise injects a
+`<SERVICE>_PORT` variable for every Service in the namespace; the config's env
+source is lenient about these and drops what it does not know, and this is a
+second guard against one arriving at all.
 
 ### One host, two halves
 
