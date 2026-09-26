@@ -14,7 +14,7 @@ environment variables and developers reach for flags.
 | Env | Flag | Default | Notes |
 |---|---|---|---|
 | `GRID_URL` | `--grid-url` | the in-cluster Grid Service | Selenium Grid hub |
-| `MCP_AUTH_TOKEN` | `--auth-token` | unset | Bearer token for both surfaces. Unset disables auth |
+| `AUTH_TOKEN` | `--auth-token` | unset | Bearer token for both surfaces. Unset disables auth |
 | `ROUTE_PREFIX` | `--route-prefix` | `/` | Where the **whole server** is mounted. Every tree is fixed beneath it; `/health`, `/started`, `/ready` and `/info` also answer at the root |
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` / `PORT` | `--host` / `--port` | `0.0.0.0` / `8000` | |
@@ -60,7 +60,7 @@ Streamable HTTP at `/mcp` and JSON at `/browser/*`, both under `ROUTE_PREFIX`
 when it is set.
 
 ```bash
-MCP_AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
+AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
 ```
 
 **Run one replica.** MCP transport sessions live in the process's memory, and a
@@ -90,7 +90,7 @@ services:
     image: kubed/selenium-flow:latest
     environment:
       GRID_URL: http://selenium:4444
-      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      AUTH_TOKEN: ${AUTH_TOKEN}
       PAGE_LOAD_TIMEOUT: "30"
     ports:
       - "8000:8000"

@@ -4,7 +4,7 @@ The token, the admin UI, and the files a session leaves behind.
 
 ## The token
 
-Setting `MCP_AUTH_TOKEN` turns on authentication for both surfaces at once.
+Setting `AUTH_TOKEN` turns on authentication for both surfaces at once.
 Leave it unset and the server is open — correct for `docker compose up`, and the
 reason a real deployment always sets one.
 
@@ -28,7 +28,7 @@ read the current value:
 
 ```bash
 kubectl get secret selenium-flow-auth -n flow \
-  -o jsonpath='{.data.MCP_AUTH_TOKEN}' | base64 -d
+  -o jsonpath='{.data.AUTH_TOKEN}' | base64 -d
 ```
 
 ### Using it
@@ -210,7 +210,7 @@ Three ways this is normally used:
   PDFs in the lightbox rather than a new tab
 - you paste one to somebody who has no token at all
 
-Rotating `MCP_AUTH_TOKEN` invalidates all of them at once.
+Rotating `AUTH_TOKEN` invalidates all of them at once.
 
 ### Later
 
