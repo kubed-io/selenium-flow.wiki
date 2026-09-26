@@ -4,7 +4,7 @@
 
 # Configuration
 
-Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < file < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`.
+Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < config < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`.
 
 The file is named by `--config-file` or `CONFIG_FILE`. There is no default location. A file with an unknown key stops the server with the reason.
 
@@ -12,7 +12,7 @@ The file is named by `--config-file` or `CONFIG_FILE`. There is no default locat
 
 Where it listens, and where it lives.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `config_file` | `CONFIG_FILE` | `--config-file` | — | The YAML file read at start. |
 | `transport` | `TRANSPORT` | `--transport` | `http` | http, or stdio for one local client. |
@@ -26,7 +26,7 @@ Where it listens, and where it lives.
 
 The bearer token every request needs.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `auth.token` | `AUTH_TOKEN` | `--auth-token` | — | Bearer token for every request. Unset is open. **Sensitive.** |
 
@@ -34,7 +34,7 @@ The bearer token every request needs.
 
 The Selenium Grid it drives.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `grid.url` | `GRID_URL` | `--grid-url` | `http://selenium-grid-selenium-hub.flow.svc.cluster.local:4444` | The Selenium Grid hub. |
 | `grid.console_url` | `GRID_CONSOLE_URL` | `--grid-console-url` | `/` | Where the Grid console tab is framed from. |
@@ -43,7 +43,7 @@ The Selenium Grid it drives.
 
 How sessions are kept, and how new browsers open.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `session.store` | `SESSION_STORE` | `--session-store` | `memory` | memory; redis.host or redis.url switches it to redis. |
 | `session.ttl` | `SESSION_TTL` | `--session-ttl` | `86400` | Seconds a session is kept after its last use. |
@@ -57,7 +57,7 @@ How sessions are kept, and how new browsers open.
 
 The session store’s connection.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `redis.url` | `REDIS_URL` | `--redis-url` | — | A full Redis URL, instead of host and port. **Sensitive.** |
 | `redis.host` | `REDIS_HOST` | `--redis-host` | `localhost` | Redis host. |
@@ -72,7 +72,7 @@ The session store’s connection.
 
 Saved flows and kept files.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `flow.data_dir` | `FLOW_DATA_DIR` | `--flow-data-dir` | — | Where flows and kept files live. Unset turns flows off. |
 
@@ -80,7 +80,7 @@ Saved flows and kept files.
 
 Where secrets are read from.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `secrets.dirs` | `SECRETS_DIRS` | `--secrets-dirs` | — | Directories of secrets. First match wins. |
 
@@ -88,7 +88,7 @@ Where secrets are read from.
 
 What MCP clients are offered beyond tools.
 
-| File | Env | Flag | Default | What |
+| Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `mcp.skill` | `MCP_SKILL` | `--mcp-skill` | `true` | Serve the agent skill as resources. |
 | `mcp.apps` | `MCP_APPS` | `--mcp-apps` | `true` | Offer MCP Apps views. |
