@@ -45,7 +45,7 @@ How sessions are kept, and how new browsers open.
 
 | File | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `session.store` | `SESSION_STORE` | `--session-store` | `memory` | memory, or redis to survive restarts. |
+| `session.store` | `SESSION_STORE` | `--session-store` | `memory` | memory; redis.host or redis.url switches it to redis. |
 | `session.ttl` | `SESSION_TTL` | `--session-ttl` | `86400` | Seconds a session is kept after its last use. |
 | `session.browser` | `SESSION_BROWSER` | `--session-browser` | — | chrome or firefox, for new sessions. |
 | `session.width` | `SESSION_WIDTH` | `--session-width` | — | Window width for new sessions. |
@@ -131,6 +131,15 @@ until the Grid reaps it.
 An environment variable the server does not know is ignored: Kubernetes
 injects `<SERVICE>_PORT` variables into every pod. A key the file does not
 know stops the boot, because it is a typo.
+
+The exception: a Kubernetes Service literally named `redis` injects
+`REDIS_PORT=tcp://…`, which *is* a known leaf and stops the boot on a value
+that was never meant as one. Hence `enableServiceLinks: false` on the pod.
+
+## Lists and booleans in env and flags
+
+`secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean
+setting accepts `true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
 
 ## Secrets
 

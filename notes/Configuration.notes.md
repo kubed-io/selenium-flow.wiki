@@ -28,6 +28,15 @@ An environment variable the server does not know is ignored: Kubernetes
 injects `<SERVICE>_PORT` variables into every pod. A key the file does not
 know stops the boot, because it is a typo.
 
+The exception: a Kubernetes Service literally named `redis` injects
+`REDIS_PORT=tcp://…`, which *is* a known leaf and stops the boot on a value
+that was never meant as one. Hence `enableServiceLinks: false` on the pod.
+
+## Lists and booleans in env and flags
+
+`secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean
+setting accepts `true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
+
 ## Secrets
 
 The file's `secrets.entries` section defines secrets. See [Secrets](Secrets).
