@@ -138,7 +138,7 @@ server token.
 | `DELETE /admin/sessions/{key}/files/downloads` | bearer | clears Downloads — the Grid's whole store |
 | `DELETE /admin/sessions/{key}/files/screenshots` | bearer | clears Screenshots |
 | `DELETE /admin/sessions/{key}/files/{name}` | bearer | deletes one file from Files |
-| `GET /admin/secrets` | bearer | the secrets catalogue, with the flows using each one |
+| `GET /admin/secrets` | bearer | the secrets catalogue |
 | `GET /files/{session_id}/{name}` | signature | one download, keyed by the browser's own id |
 | `GET /screenshots/{session}/{name}` | signature | one screenshot, keyed by the session name |
 | `GET /kept/{session}/{name}` | signature | one file in Files, keyed by the session name |
@@ -222,10 +222,4 @@ for somewhere else to keep them, and is not built yet.
 
 The **Secrets** tab (`#/secrets`) is read-only: a card per secret with its
 keys and where it may be used — an allow-list of sites, or "any site" — and
-**never a value**, because the server has none to send. Each card also lists
-the stored flows that type it, with a link to the one that is somebody's own
-rather than the shared library's.
-
-A flow that names a secret the catalogue has no entry for shows up too, under
-its own heading, so an operator can see it will fail at the step that types it
-before a caller ever runs it.
+**never a value**, because the server has none to send.
