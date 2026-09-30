@@ -21,6 +21,7 @@ Where it listens, and where it lives.
 | `log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
 | `route_prefix` | `ROUTE_PREFIX` | `--route-prefix` | `/` | Path the whole server is mounted under. |
 | `public_base_url` | `PUBLIC_BASE_URL` | `--public-base-url` | — | Where browsers reach this server, for links. |
+| `link_ttl` | `LINK_TTL` | `--link-ttl` | `3600` | Seconds a file link opens for, at least 60. |
 
 ## auth
 

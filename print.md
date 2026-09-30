@@ -12,7 +12,7 @@
 
 format="pdf" is the browser's own print: selectable text, the whole document. landscape turns the page and background keeps colours and images a print drops. format="html" is the page as it stands now, after its scripts ran.
 
-To give it to a person, give them the file's absolute_url: it opens in any browser without a token. A server with no public address configured returns a relative url instead.
+To give it to a person, give them the file's url: it opens in any browser without a token. A server with no public address configured returns it relative instead.
 
 ## Parameters
 

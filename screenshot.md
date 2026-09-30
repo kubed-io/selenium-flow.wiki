@@ -12,7 +12,7 @@
 
 page (full_page), returned as an image. Use it only when the look is the answer; extract reads content far more cheaply.
 
-By default the capture is also kept with the session's files. To show a person what you saw, give them the file's absolute_url: it opens in any browser without a token, and ![](absolute_url) works. Do not describe the image instead.
+By default the capture is also kept with the session's files. To show a person what you saw, give them the file's url: it opens in any browser without a token, and ![](url) works. Do not describe the image instead.
 
 save=false stores nothing; file_error says why a save failed, and the image still comes back.
 
@@ -95,7 +95,7 @@ it grows the window to the document height for the capture and puts it back.
 image content block, and Claude Code and Claude Desktop render it. Several
 clients do not, and n8n's agent cannot see one at all — the base64 rides along in
 the tool message costing ~18k tokens for nothing. When a person will look at the
-result, give them the saved file's `absolute_url` — it opens in any browser and
+result, give them the saved file's `url` — it opens in any browser and
 needs no bearer token, and it is signed and time-limited when the server has a
 token to sign with. Screenshots are kept by default, on any page, so the link is
 normally there; `save=false` opts out, and a server with no `FLOW_DATA_DIR`
