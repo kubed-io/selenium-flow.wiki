@@ -55,6 +55,11 @@
 - [`session://files/downloads`](list_downloads)
 - [`keep_file`](keep_file)
 
+**Site data**
+- [`save_site_data`](save_site_data)
+- [`session://site-data`](list_site_data)
+- [`session://site-data/{site}`](get_site_data)
+
 **[Secrets](Secrets)**
 - [`secret://secrets`](list_secrets)
 

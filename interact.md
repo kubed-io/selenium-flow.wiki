@@ -39,6 +39,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `glide_note` | string | Why a requested glide was a jump instead. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 
 ## Errors
 

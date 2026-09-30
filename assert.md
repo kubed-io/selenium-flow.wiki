@@ -36,6 +36,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `stable_for` | number | Present when a hold was asked for: the seconds the answer had to stay true, and did. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 
 ## Errors
 

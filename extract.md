@@ -31,6 +31,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `text` | string | Visible text of the element. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 
 ## Errors
 

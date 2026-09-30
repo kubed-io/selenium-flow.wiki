@@ -37,6 +37,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `elements` | array | What is on the page: its content first, then its navigation, banner, footer and sidebars, each in document order. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 
 ## Errors
 

@@ -37,6 +37,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `text_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 
 ## Errors
 

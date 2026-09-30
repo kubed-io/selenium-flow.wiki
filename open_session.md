@@ -14,7 +14,7 @@ Start this session's browser, or come back to the one it had. Call it before any
 
 With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one.
+Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one.
 
 ## Parameters
 
@@ -28,6 +28,7 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `script_timeout` | integer | no | — |
 | `insecure` | boolean | no | — |
 | `fresh` | boolean | no | `false` |
+| `restore_site_data` | boolean | no | `true` |
 
 Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
 Sending both is refused. See [Sessions](Sessions).
@@ -40,6 +41,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `browser` | string | The browser this session is running. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
+| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
 | `width` | integer | Window width in use. |
 | `height` | integer | Window height in use. |
 | `settings` | object | The settings this session actually opened with, after the server default / client default / explicit cascade. |
