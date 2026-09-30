@@ -84,7 +84,10 @@ what was saved, which is how you start as a new user.
 IndexedDB is not saved. An httpOnly cookie cannot be set from a script, so its
 value is restored through the browser's own channel and shown as `•••` on every
 surface. A save after signing out saves you signed out. Saved data lives with
-the session's record and expires with it; nothing is written to disk.
+the session's record and expires with it: never on this server's disk, and with
+the Redis store as durable as Redis. A site that stores what you typed — a
+token typed through a secret and kept in localStorage — makes it readable in
+site data; httpOnly cookies stay masked.
 
 ---
 
