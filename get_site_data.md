@@ -33,6 +33,8 @@ Sending both is refused. See [Sessions](Sessions).
 | `cookies` | array |  |
 | `local_storage` | object |  |
 | `session_storage` | object |  |
+| `own_cookies` | array | Cookies this site owns (host or .host): what Forget removes. |
+| `kept_shared` | array | Parent-domain cookies it only sits under: Forget keeps them. |
 | `secrets` | array |  |
 
 ## Errors
