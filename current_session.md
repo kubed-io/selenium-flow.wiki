@@ -36,6 +36,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `window` | string | Window size as WxH, when one is known. |
 | `store` | string |  |
 | `settings` | object |  |
+| `site_data` | object | Present only when the session has saved site data. |
 | `guidance` | string | The skill reference that explains sessions. |
 
 ## Errors
