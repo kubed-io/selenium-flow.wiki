@@ -36,6 +36,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `steps` | array |  |
 | `url` | string |  |
 | `title` | string |  |
+| `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 
 ## Errors
 

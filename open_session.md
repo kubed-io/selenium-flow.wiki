@@ -41,7 +41,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `browser` | string | The browser this session is running. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
-| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
+| `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 | `width` | integer | Window width in use. |
 | `height` | integer | Window height in use. |
 | `settings` | object | The settings this session actually opened with, after the server default / client default / explicit cascade. |

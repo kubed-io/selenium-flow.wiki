@@ -44,7 +44,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `file_error` | string | Present instead of file when the capture could not be kept. The image is still returned. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
-| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
+| `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 
 ## Errors
 

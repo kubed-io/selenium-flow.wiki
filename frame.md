@@ -32,7 +32,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `in_frame` | boolean | Whether the session is now inside a frame. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
-| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
+| `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 
 ## Errors
 

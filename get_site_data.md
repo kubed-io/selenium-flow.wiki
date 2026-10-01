@@ -26,14 +26,11 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `site` | string |  |
-| `saved` | boolean |  |
-| `saved_at` | number |  |
 | `uri` | string |  |
 | `cookies` | array |  |
-| `storage` | array | localStorage and sessionStorage per origin: the same host on another port or scheme is another origin. |
+| `storage` | array | Per origin: the same host on another port or scheme is another origin. sessionStorage is the one tab's, for the page the save was made on. |
 | `own_cookies` | array | Cookies this site owns (host or .host): what Forget removes. |
 | `kept_shared` | array | Parent-domain cookies it only sits under: Forget keeps them. |
-| `secrets` | array |  |
 
 ## Errors
 

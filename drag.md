@@ -37,7 +37,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `clamped` | string | Present when the destination was outside the window, so the drag stopped at its edge. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
-| `site_data` | object | Present only when site data was restored, is waiting, or was forgotten in this call. |
+| `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 
 ## Errors
 

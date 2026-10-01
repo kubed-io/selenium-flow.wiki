@@ -10,7 +10,7 @@
 | **MCP resource** | `session://site-data` |
 | **HTTP** | `GET /site-data` |
 
-The sites this session has saved cookies or storage for: one entry per site with counts, never a value. Saved by save_site_data, and handed back to every browser this session opens.
+What this session's last save_site_data holds: one entry per site with counts, never a value, the sites it went to first. Every browser this session opens has it back before open_session returns.
 
 session://site-data/{site} shows one site in full. Reading this never opens a browser.
 
@@ -26,8 +26,7 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `sites` | array |  |
-| `saved_sites` | integer |  |
-| `unleashed_secrets` | integer |  |
+| `saved_at` | number | When the snapshot was saved, in epoch seconds. |
 | `uri` | string |  |
 
 ## Errors
