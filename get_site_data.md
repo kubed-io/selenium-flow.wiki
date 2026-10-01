@@ -10,7 +10,7 @@
 | **MCP resource** | `session://site-data/{site}` |
 | **HTTP** | `GET /site-data/{site}` |
 
-One site's saved data: its cookies and its localStorage and sessionStorage. An httpOnly cookie's value is shown as •••; nothing else is hidden. The site is a host from the session://site-data listing.
+One site's saved data: its cookies, and the localStorage and sessionStorage of each of its origins. An httpOnly cookie's value is shown as •••; nothing else is hidden. The site is a host from the session://site-data listing.
 
 ## Parameters
 
@@ -26,13 +26,11 @@ Sending both is refused. See [Sessions](Sessions).
 | Field | Type | Notes |
 |---|---|---|
 | `site` | string |  |
-| `origin` | string |  |
 | `saved` | boolean |  |
 | `saved_at` | number |  |
 | `uri` | string |  |
 | `cookies` | array |  |
-| `local_storage` | object |  |
-| `session_storage` | object |  |
+| `storage` | array | localStorage and sessionStorage per origin: the same host on another port or scheme is another origin. |
 | `own_cookies` | array | Cookies this site owns (host or .host): what Forget removes. |
 | `kept_shared` | array | Parent-domain cookies it only sits under: Forget keeps them. |
 | `secrets` | array |  |
