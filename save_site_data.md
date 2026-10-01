@@ -3,16 +3,16 @@
 
 # `save_site_data`
 
-> Save this session's site data: every cookie the browser holds, the
+> Save this session's site data, so a new browser comes back signed in.
 
 |  |  |
 |---|---|
 | **MCP tool** | `save_site_data` |
 | **HTTP** | `POST /browser/save-site-data` |
 
-localStorage of every site this session has been to, and the sessionStorage of the page it is on. Call it right after a sign-in is confirmed, and after changing a setting you want kept; never before checking you landed, or you keep a failed sign-in.
+It keeps every cookie the browser holds, the localStorage of the sites it has been to, and the sessionStorage of the page it is on. Call it right after a sign-in is confirmed, and after changing a setting you want kept; never before checking you landed, or you keep a failed sign-in.
 
-One save covers every site the sign-in touched. Each save replaces the last, so a save after signing out saves you signed out. Every browser opened for this session has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; session://site-data lists what is saved.
+One save covers every site a call ended on, while the session keeps its history (a day by default, 100 sites): one passed through inside a call is not read, and one last visited longer ago loses its storage at the next save, its cookies staying. Each save replaces the last, so a save after signing out saves you signed out. Every browser opened for this session has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; session://site-data lists what is saved.
 
 ## Parameters
 
@@ -66,9 +66,9 @@ curl -X POST $SELENIUM_FLOW/browser/save-site-data \
 
 Save once a sign-in is confirmed, not before: check the page shows you are in,
 then call `save_site_data`. One save keeps every cookie, the localStorage of
-every site the session has been to — read in a hidden tab that never loads the
-site — and the sessionStorage of the page it is on. Each save replaces the last,
-so a save after signing out saves you signed out.
+each site a call has ended on — read in a hidden tab that never loads the site —
+and the sessionStorage of the page it is on. Each save replaces the last, so a
+save after signing out saves you signed out.
 
 ## What restore does
 
@@ -82,13 +82,18 @@ user; where the session has been is kept.
 
 ## Limits
 
-IndexedDB is not saved, and sessionStorage only for the page saved on. A site
-whose service worker answers the hidden tab is not read there: it keeps its last
-saved storage, and a save made while on it reads it directly. An httpOnly cookie
+IndexedDB is not saved, and sessionStorage only for the page saved on. Only the
+sites in the session's history are read: a site passed through inside one call is
+not, and one last visited over a day ago, or beyond the newest 100, loses its
+saved storage at the next save while its cookies stay. A site whose service
+worker answers the hidden tab is not read there: it keeps its last saved
+storage, and a save made while on it reads it directly. An httpOnly cookie
 cannot be set from a script, so it is restored through the browser's own channel
 and shown as `•••` on every surface. Saved data lives with the session's record
 and expires with it: never on this server's disk, and with the Redis store as
-durable as Redis.
+durable as Redis. A site that stores what you typed — a token typed through a
+secret and kept in localStorage — makes it readable in site data; httpOnly
+cookies stay masked.
 
 ---
 

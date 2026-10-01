@@ -71,7 +71,7 @@ The cookies and storage a session keeps, so a browser that replaces another come
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this session's site data: every cookie the browser holds, the |
+| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this session's site data, so a new browser comes back signed in. |
 | [`session://site-data`](list_site_data) | `GET /site-data` | The sites this session has saved data for. |
 | [`session://site-data/{site}`](get_site_data) | `GET /site-data/{site}` | One site's saved cookies and storage. |
 
