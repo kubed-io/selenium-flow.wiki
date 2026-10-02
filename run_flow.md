@@ -36,6 +36,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `steps` | array |  |
 | `url` | string |  |
 | `title` | string |  |
+| `url_redacted` | boolean | Present, and true, only when the page the run ended on carried a value typed from a secret: `url` is scrubbed, is not a real address, and must not be navigated back to. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 
 ## Errors
