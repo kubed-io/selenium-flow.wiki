@@ -14,8 +14,7 @@
 - file, any file this session has, by its uri from session://files — a
   screenshot, a download or a file in Files — without its bytes passing
   through you;
-- content, base64, for other binary;
-- path, a file already on the server.
+- content, base64, for other binary.
 
 The page reads the type from the filename's extension, so name it report.csv, not report; without one, mime_type picks it.
 
@@ -28,7 +27,6 @@ The page reads the type from the filename's extension, so name it report.csv, no
 | `filename` | string | no | — |
 | `mime_type` | string | no | — |
 | `content` | string | no | — |
-| `path` | string | no | — |
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 | `file` | string | no | — |
