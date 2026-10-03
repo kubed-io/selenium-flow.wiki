@@ -44,6 +44,7 @@ Sending both is refused. See [Sessions](Sessions).
 |---|---|
 | `400` | The request cannot succeed as sent — an unusable name, a flow that does not exist, a document that would not run, or a write aimed at the read-only shared library. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
+| `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 
 Over MCP the same failures arrive as a tool error.

@@ -94,6 +94,14 @@ What MCP clients are offered beyond tools.
 | `mcp.skill` | `MCP_SKILL` | `--mcp-skill` | `true` | Serve the agent skill as resources. |
 | `mcp.apps` | `MCP_APPS` | `--mcp-apps` | `true` | Offer MCP Apps views. |
 
+## security
+
+Who may frame the admin page.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `security.frame_ancestors` | `SECURITY_FRAME_ANCESTORS` | `--security-frame-ancestors` | — | Origins allowed to frame the admin page, e.g. a Nextcloud or Grafana host; empty forbids framing. |
+
 ---
 
 ## One value in each place

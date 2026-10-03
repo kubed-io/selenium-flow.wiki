@@ -38,6 +38,7 @@ Sending both is refused. See [Sessions](Sessions).
 | `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
 | `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
+| `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
 

@@ -52,6 +52,7 @@ Sending both is refused. See [Sessions](Sessions).
 |---|---|
 | `400` | The request cannot succeed as sent — no session named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
+| `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
 
 Over MCP the same failures arrive as a tool error.
