@@ -31,6 +31,18 @@ The bearer token every request needs.
 |---|---|---|---|---|
 | `auth.token` | `AUTH_TOKEN` | `--auth-token` | — | Bearer token for every request. Unset is open. **Sensitive.** |
 
+## oidc
+
+Accept a JWT from an OIDC issuer beside the token.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `oidc.issuer` | `OIDC_ISSUER` | `--oidc-issuer` | — | The issuer a JWT must name; setting it turns OIDC on. |
+| `oidc.audience` | `OIDC_AUDIENCE` | `--oidc-audience` | — | The audience a JWT must include. |
+| `oidc.jwks_uri` | `OIDC_JWKS_URI` | `--oidc-jwks-uri` | — | Where the issuer publishes its signing keys. |
+| `oidc.roles` | `OIDC_ROLES` | `--oidc-roles` | — | A JWT must hold one of these roles; empty checks none. |
+| `oidc.roles_claim` | `OIDC_ROLES_CLAIM` | `--oidc-roles-claim` | `roles` | The claim holding the roles; dots walk into objects. |
+
 ## grid
 
 The Selenium Grid it drives.
