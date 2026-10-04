@@ -21,8 +21,8 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 | `index` | integer | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

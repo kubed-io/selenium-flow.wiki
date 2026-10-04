@@ -20,8 +20,8 @@ An open dialog blocks every other command, so if a call fails on an unexpected a
 | `text` | string | no | — |
 | `wait_timeout` | integer | no | `10` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

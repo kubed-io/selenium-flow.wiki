@@ -29,8 +29,8 @@ save=false stores nothing; file_error says why a save failed, and the image stil
 | `save` | boolean | no | `true` |
 | `filename` | string | no | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

@@ -18,8 +18,8 @@ One site's saved data: its cookies, and the localStorage and sessionStorage of e
 |---|---|---|---|---|
 | `site` | string | **yes** | — | A host from the listing, such as app.example.com. |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

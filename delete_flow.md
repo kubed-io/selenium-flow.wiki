@@ -18,8 +18,8 @@ Deleting one that is not there is not an error. A flow in the shared `global` li
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

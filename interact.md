@@ -26,8 +26,8 @@ Returns the URL and title after the action, so a navigation it caused shows.
 | `wait_timeout` | integer | no | `30` |
 | `glide` | boolean | no | `false` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

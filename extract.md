@@ -20,8 +20,8 @@ The cheapest way to read a page; prefer it to a screenshot. //body reads everyth
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

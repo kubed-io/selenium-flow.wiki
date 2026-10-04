@@ -30,8 +30,8 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

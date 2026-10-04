@@ -18,8 +18,8 @@ Falls back to the shared library when this session has no flow of that name.
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

@@ -19,8 +19,8 @@ Check the other tools first: interact, write, extract and outline cover most nee
 | `script` | string | **yes** | — |
 | `url` | string | no | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

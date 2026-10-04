@@ -24,8 +24,8 @@ message is the sentence a failure shows, and in a flow it becomes the failing st
 | `wait_timeout` | integer | no | `30` |
 | `stable_for` | number | no | `0` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

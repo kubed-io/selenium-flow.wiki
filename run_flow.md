@@ -20,8 +20,8 @@ Every step, in order, server-side, against this session's browser. Stops at the 
 | `params` | object | no | — | The values this flow declares. |
 | `verbose` | boolean | no | `false` |  |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

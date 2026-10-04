@@ -31,8 +31,8 @@ The page reads the type from the filename's extension, so name it report.csv, no
 | `wait_timeout` | integer | no | `30` |
 | `file` | string | no | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

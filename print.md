@@ -24,8 +24,8 @@ To give it to a person, give them the file's url: it opens in any browser withou
 | `landscape` | boolean | no | `false` |
 | `background` | boolean | no | `false` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

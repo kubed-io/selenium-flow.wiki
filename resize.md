@@ -19,8 +19,8 @@ Set a size before judging anything visual: the headless default is small and var
 | `width` | integer | no | — |
 | `height` | integer | no | — |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

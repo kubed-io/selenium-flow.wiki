@@ -23,8 +23,8 @@ Not a reliable way to scroll: PageDown moves the page only when focus is on the 
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 

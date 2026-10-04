@@ -18,8 +18,8 @@ Call it when finished, and on failure paths too: browsers are scarce, and an aba
 
 _This action takes no parameters._
 
-Every call names its session: an `X-Session-Key` header, or `?session=<name>`.
-Sending both is refused. See [Sessions](Sessions).
+Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
+`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
 
 ## Returns
 
