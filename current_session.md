@@ -29,6 +29,7 @@ Sending both is refused. See [Sessions](Sessions).
 |---|---|---|
 | `session` | string | The name you called with. |
 | `named_by` | string | Which mechanism supplied the name. |
+| `principal` | object | Who the credential says you are: kind admin or oidc, with subject and username for oidc. Null on an open server. |
 | `browser` | string |  |
 | `url` | string | The page it is on. |
 | `live` | boolean | Whether a browser is open for this session. |
