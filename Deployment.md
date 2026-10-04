@@ -169,6 +169,43 @@ Either way the admin UI is fine: it derives everything from its own path, so it
 does not need to be told. `/health`, `/started`, `/ready` and `/info` answer at
 the root as well as under the prefix, so a probe never depends on that choice.
 
+### Behind agentgateway
+
+An agentgateway in front of `/mcp` can register this server two ways. Set
+`mcp.provider` on neither: for Keycloak it makes the gateway rewrite the issuer,
+and RFC 9207 clients then reject it (agentgateway#3668). Send the session name
+as the `X-Session-Key` header; the gateway drops the query string, so
+`?session=` never arrives.
+
+**The gateway holds the token.** It validates the caller's Keycloak JWT and
+sends the server's own token to the backend as `Authorization: Bearer <value>`.
+The server sees the admin and needs no `oidc` settings:
+
+```yaml
+kind: AgentgatewayPolicy
+spec:
+  backend:
+    auth:
+      secretRef:
+        name: selenium-flow-token
+        key: AUTH_TOKEN
+```
+
+**The server verifies.** With `oidc.issuer`, `oidc.audience`, `oidc.jwks_uri`
+and `oidc.roles` set (see [Configuration](Configuration)), the gateway hands the
+caller's JWT on and the server checks it and sees who is calling:
+
+```yaml
+kind: AgentgatewayPolicy
+spec:
+  backend:
+    auth:
+      passthrough: {}
+```
+
+The REST routes, the admin API and signed links stay token-only; the gateway
+routes `/mcp` alone.
+
 ### Session lifetime is the Grid's job
 
 Nothing here runs a cleanup loop, and nothing should. The Grid expires idle

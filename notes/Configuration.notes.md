@@ -40,3 +40,8 @@ setting accepts `true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
 ## Secrets
 
 The file's `secrets.entries` section defines secrets. See [Secrets](Secrets).
+
+## OIDC needs the token
+
+`oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on
+dots: `realm_access.roles` reads `{"realm_access": {"roles": [...]}}`.
