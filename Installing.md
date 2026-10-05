@@ -54,7 +54,7 @@ listing rather than a thumbnail grid. Use the signed URLs in it, or the admin UI
 ## Claude Desktop
 
 Same shape, in `claude_desktop_config.json`. Claude Desktop *does* implement
-MCP Apps, so a `session_files` call draws the file grid inline — though inside a
+MCP Apps, so a `show` call draws the file grid inline — though inside a
 collapsed tool-result panel you may need to expand.
 
 ## VS Code — Copilot Chat
