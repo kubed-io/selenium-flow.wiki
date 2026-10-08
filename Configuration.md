@@ -81,13 +81,13 @@ The session store’s connection.
 | `redis.ssl` | `REDIS_SSL` | `--redis-ssl` | `false` | Connect to Redis over TLS. |
 | `redis.prefix` | `REDIS_PREFIX` | `--redis-prefix` | `selenium-flow:session:` | Prefix on every key, so a shared database is safe. |
 
-## flow
+## data
 
-Saved flows and kept files.
+Where sessions, their flows and files, and recordings live.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `flow.data_dir` | `FLOW_DATA_DIR` | `--flow-data-dir` | — | Where flows and kept files live. Unset turns flows off. |
+| `data.dir` | `DATA_DIR` | `--data-dir` | — | Where sessions and recordings live. Unset turns flows, kept files and recordings off. |
 
 ## secrets
 

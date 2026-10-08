@@ -34,7 +34,7 @@ Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
 
 | Status | Means |
 |---|---|
-| `400` | The request cannot succeed as sent — an unusable name, or a server with no FLOW_DATA_DIR to keep files in. Do not retry it unchanged. |
+| `400` | The request cannot succeed as sent — an unusable name, or a server with no DATA_DIR to keep files in. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
 | `404` | No such browser session, or no such file in it. It ended, the Grid reaped it, or the id was never real. |
 | `500` | Something failed that this server did not expect. |
