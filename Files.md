@@ -2,15 +2,18 @@
 
 A session produces files three ways: the **site** downloads one, you make one
 with [`screenshot`](screenshot) or [`print`](print), or you `keep_file` one.
+A browser opened with `open_session(record=true)` adds a fourth: its video.
 They never merge into one list — [`session://files`](list_files) is Files'
-own listing, and it names two folders beside it,
-[`session://files/screenshots`](list_screenshots) and
+own listing, and it names three folders beside it,
+[`session://files/screenshots`](list_screenshots),
+[`session://files/recordings`](list_recordings) and
 [`session://files/downloads`](list_downloads), each with its own listing.
 
 | Section | Belongs to | Survives the browser | Cleared |
 |---|---|---|---|
 | **Downloads** | the browser — the Grid's own store | no | wholesale, by an operator |
 | **Screenshots** | the session, from the moment it is taken | yes | wholesale, by an operator — or kept out one at a time with `keep_file` |
+| **Recordings** | the session, filed shortly after the browser ends | yes | wholesale, by an operator — or kept out one at a time with `keep_file` |
 | **Files** | the session, put there on purpose | yes | one at a time, by an operator |
 
 A screenshot or a print is **kept from the start** — those bytes are this
@@ -94,12 +97,22 @@ keyed by the Grid's browser id; `/screenshots/{session}/{name}` and
 that outlives any browser. `session://files` and the admin UI hand these out
 already signed — nothing needs to construct one.
 
-Screenshots and Files need somewhere to live. Set `FLOW_DATA_DIR`, the same
-directory that turns on [Flows](Flows); without it `print` is refused and a
-screenshot comes back with `file_error`. Downloads need
+Screenshots, Recordings and Files need somewhere to live. Set `DATA_DIR`, the
+same directory that turns on [Flows](Flows) — each session's folders are under
+`DATA_DIR/sessions/<name>/`; without it `print` is refused and a screenshot
+comes back with `file_error`. Downloads need
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node instead — see
-[Deployment](Deployment). Nothing reaps Screenshots or Files on its own: they
-stay until kept, cleared or deleted by an operator.
+[Deployment](Deployment). Nothing reaps Screenshots, Recordings or Files on
+its own: they stay until kept, cleared or deleted by an operator.
+
+## Recordings
+
+A recording is filed into the session's Recordings once the Grid's recorder
+has finished it — shortly after the browser ends or is reaped. Reading one, by
+its `session://files/recordings/<name>` uri or after `keep_file` has moved it
+into Files, answers its entry, never the video: its signed `url` plays it, from
+`/recordings/{session}/{name}`. Recording needs `RECORDING_ENABLED=true` and the
+Grid's videos delivered into `RECORDING_DIR` — see [Deployment](Deployment).
 
 ---
 

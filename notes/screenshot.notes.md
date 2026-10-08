@@ -22,5 +22,5 @@ the tool message costing ~18k tokens for nothing. When a person will look at the
 result, give them the saved file's `url` — it opens in any browser and
 needs no bearer token, and it is signed and time-limited when the server has a
 token to sign with. Screenshots are kept by default, on any page, so the link is
-normally there; `save=false` opts out, and a server with no `FLOW_DATA_DIR`
+normally there; `save=false` opts out, and a server with no `DATA_DIR`
 returns `file_error` and the image instead.

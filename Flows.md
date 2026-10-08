@@ -8,7 +8,8 @@ call instead of twelve, and it replays a sequence somebody already got right
 instead of re-deriving the selectors every time.
 
 Flows are off unless the server has somewhere to put them. Set
-`FLOW_DATA_DIR` — see [Deployment](Deployment).
+`DATA_DIR`; a session's flows live in `DATA_DIR/sessions/<name>/flows` — see
+[Deployment](Deployment).
 
 ## A step is a tool call
 

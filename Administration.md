@@ -157,8 +157,8 @@ Opening a session shows its **Files** tab by default, with **Flows** beside
 it — the hash records which one, `#/sessions/<key>` and
 `#/sessions/<key>/flows`, so either is a link you can send someone.
 
-Files is three rows, in a fixed order, each cleared the way that fits what it
-holds — see [Files](Files) for the full shape of the three:
+Files is four rows, in a fixed order, each cleared the way that fits what it
+holds — see [Files](Files) for the full shape of the four:
 
 - **Downloads** — whatever the *site* served. **Clear downloads** deletes the
   Grid's whole store for this browser, and is disabled unless the browser is
@@ -169,12 +169,16 @@ holds — see [Files](Files) for the full shape of the three:
   screenshots** deletes all of them in one step; anything already kept is in
   Files and is untouched. Its tiles carry the same keep button, and here it
   **moves** the file into Files instead.
-- **Files** — prints, and anything kept from the two rows above. No clear
+- **Recordings** — the video of each browser opened with `record=true`, filed
+  shortly after it ends. **Clear recordings** and the keep button work as they
+  do for Screenshots; a tile opens the video in the lightbox, and a browser
+  being recorded carries a REC mark in the list.
+- **Files** — prints, and anything kept from the three rows above. No clear
   button: everything here was put there on purpose, so there is only a
   per-file delete, on each tile.
 
 This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node for
-Downloads, and `FLOW_DATA_DIR` for Screenshots and Files — see
+Downloads, and `DATA_DIR` for Screenshots, Recordings and Files — see
 [Deployment](Deployment).
 
 ### The lightbox
@@ -214,8 +218,8 @@ Rotating `AUTH_TOKEN` invalidates all of them at once.
 
 ### Later
 
-Screenshots and Files live on `FLOW_DATA_DIR` until kept, cleared or deleted by
-an operator. A WebDAV backend behind the same interface is the intended answer
+Screenshots, Recordings and Files live under `DATA_DIR/sessions/<name>/` until
+kept, cleared or deleted by an operator. A WebDAV backend behind the same interface is the intended answer
 for somewhere else to keep them, and is not built yet.
 
 ## Secrets

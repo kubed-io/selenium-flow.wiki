@@ -87,8 +87,17 @@ services:
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want what a site
 downloads: without it the browser saves into a directory nothing can reach, and
 `session://files/downloads` never lists it. Screenshots and prints do not need
-it; they need `FLOW_DATA_DIR`. `shm_size` matters too — Chrome crashes under the
+it; they need `DATA_DIR`. `shm_size` matters too — Chrome crashes under the
 default 64MB.
+
+Recording (`open_session(record=true)`) needs `DATA_DIR` and
+`RECORDING_ENABLED=true` here, and the node's `/videos` delivered into
+`RECORDING_DIR` (default `$DATA_DIR/recordings`) — a shared volume, or rclone
+to the same storage. Keep `SE_NODE_MAX_SESSIONS=1` on recording nodes. In
+`docker-compose.yaml` it is opt-in: run
+`mkdir -p data/recordings && chmod -R 777 data` once (Docker creates a missing
+bind-mount folder as root, and the image runs as 65534), then uncomment the
+recording lines. The README's Recording section has the delivery options.
 
 ## Kubernetes
 
