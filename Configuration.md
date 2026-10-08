@@ -89,6 +89,18 @@ Where sessions, their flows and files, and recordings live.
 |---|---|---|---|---|
 | `data.dir` | `DATA_DIR` | `--data-dir` | — | Where sessions and recordings live. Unset turns flows, kept files and recordings off. |
 
+## recording
+
+Video of a browser's whole life, from the Grid's recorder.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `recording.enabled` | `RECORDING_ENABLED` | `--recording-enabled` | `false` | The Grid's recordings reach recording.dir. |
+| `recording.dir` | `RECORDING_DIR` | `--recording-dir` | — | Where the Grid's recordings arrive. Unset is data.dir/recordings. |
+| `recording.wait` | `RECORDING_WAIT` | `--recording-wait` | `600` | Seconds after a browser ends to wait for its recording. |
+| `recording.watch` | `RECORDING_WATCH` | `--recording-watch` | `auto` | auto, events or poll: how recording.dir is watched. |
+| `recording.poll` | `RECORDING_POLL` | `--recording-poll` | `1000` | Milliseconds between looks, when polling. |
+
 ## secrets
 
 Where secrets are read from.

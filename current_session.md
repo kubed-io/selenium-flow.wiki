@@ -33,6 +33,7 @@ Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
 | `browser` | string |  |
 | `url` | string | The page it is on. |
 | `live` | boolean | Whether a browser is open for this session. |
+| `recording` | boolean | Whether the browser this session holds is being recorded. |
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
 | `store` | string |  |
