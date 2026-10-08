@@ -3,14 +3,14 @@
 
 # `session://files`
 
-> Files' own listing, and its two folders.
+> Files' own listing, and its three folders.
 
 |  |  |
 |---|---|
 | **MCP resource** | `session://files` |
 | **HTTP** | `GET /files` |
 
-Everything kept in Files, newest first, plus a count for session://files/screenshots and session://files/downloads — each its own listing, fetched separately so a caller who only wants to know whether there is anything to look at need not pay for either.
+Everything kept in Files, newest first, plus a count for session://files/screenshots, session://files/recordings and session://files/downloads — each its own listing, fetched separately so a caller who only wants to know whether there is anything to look at need not pay for either.
 
 ## Parameters
 

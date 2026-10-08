@@ -3,7 +3,7 @@
 
 # `keep_file`
 
-> Moves a screenshot into Files, or copies a download there.
+> Moves a screenshot or a recording into Files, or copies a download there.
 
 |  |  |
 |---|---|
