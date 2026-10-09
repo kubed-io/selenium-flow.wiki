@@ -55,8 +55,11 @@ listing rather than a thumbnail grid. Use the signed URLs in it, or the admin UI
 ## Claude Desktop
 
 Same shape, in `claude_desktop_config.json`. Claude Desktop *does* implement
-MCP Apps, so a `show` call draws the file grid inline — though inside a
-collapsed tool-result panel you may need to expand.
+MCP Apps, so `show(uri)` draws any resource the server serves: your workspace,
+its files and any one of them (a screenshot, a recording you can play), the
+saved site data, the flows as cards, one flow, the secrets, the skill's pages
+and the flow schema, though inside a collapsed tool-result panel you may need
+to expand it.
 
 ## VS Code — Copilot Chat
 
