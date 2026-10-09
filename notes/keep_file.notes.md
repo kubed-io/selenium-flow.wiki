@@ -5,7 +5,7 @@ the name apart to route the request — that is what the two path segments are
 for. The tool itself takes the composed address instead:
 
 ```
-keep_file(uri="session://files/screenshots/hangar-check.png")
+keep_file(uri="workspace://files/screenshots/hangar-check.png")
 ```
 
 Every listing already hands you this `uri` on each entry, so there is nothing

@@ -3,7 +3,7 @@
 
 # `flow://flows`
 
-> Every flow this session can run.
+> Every flow this workspace can run.
 
 |  |  |
 |---|---|
@@ -16,14 +16,14 @@ Its own, plus the shared global library. A flow of its own wins a name collision
 
 _This action takes no parameters._
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
-| `session` | string |  |
+| `workspace` | string |  |
 | `count` | integer |  |
 | `flows` | array |  |
 
@@ -52,7 +52,7 @@ read_resource(uri="flow://flows")
 ```bash
 curl -X GET $SELENIUM_FLOW/flows \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

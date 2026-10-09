@@ -11,13 +11,14 @@ token. Where that token comes from is in [Administration](Administration).
 https://selenium.example.com/mcp
 ```
 
-Three query parameters change how the server treats you. All are optional, and
-each has a header form that **wins over it**, so an administrator can pin a
-setting inside a credential and a caller cannot override it.
+Three query parameters change how the server treats you. Each has a header
+form that **wins over it**, so an administrator can pin a setting inside a
+credential and a caller cannot override it — except the workspace, where
+sending both is refused rather than one winning.
 
 | Parameter | Header | Does |
 |---|---|---|
-| `?session=<name>` | `X-Session-Key` | Names your session. Required — see [Sessions](Sessions) |
+| `?workspace=<name>` | `X-Workspace` | Names your workspace. Required — see [Workspaces](Workspaces). The old `?session=` and `X-Session-Key` are refused |
 | `?resources=off` or `on` | `X-MCP-Resources` | Whether you are given `list_resources` and `read_resource`. Unset, VS Code is and other clients are not |
 | `?width=`, `?height=`, `?page_load_timeout=`, `?script_timeout=` | `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout` | Per-client defaults for new sessions |
 
@@ -43,12 +44,12 @@ Add it to `.mcp.json` in the project, or use `claude mcp add`:
 }
 ```
 
-Claude Code reads MCP resources, so `session://current`, `session://files` and
+Claude Code reads MCP resources, so `workspace://current`, `workspace://files` and
 the embedded skill all arrive without a tool call, and `read_resource` stays
 hidden. It also renders images returned by a tool, so `screenshot` is directly
 useful there.
 
-It does **not** implement MCP Apps, so files arrive as the `session://files`
+It does **not** implement MCP Apps, so files arrive as the `workspace://files`
 listing rather than a thumbnail grid. Use the signed URLs in it, or the admin UI.
 
 ## Claude Desktop
@@ -101,16 +102,16 @@ Use an **MCP Client Tool** node attached to an AI Agent, with an
   resources on here and read them through `mcp-kb`, which proxies them into one
   catalogue with one `read_resource`. Until that is wired up, add
   `?resources=off` so this server gives the agent `read_resource` itself.
-- **It opens a new MCP transport for every tool call.** The negotiated session
-  id is therefore never the same twice, so a saved session keyed on it can never
-  be found. Name the session in the URL: `?session=my-agent`.
+- **It opens a new MCP transport for every tool call.** The negotiated MCP
+  session id is therefore never the same twice, so anything keyed on it could
+  never be found again. Name the workspace in the URL: `?workspace=my-agent`.
 
 ```
-http://selenium-flow.flow.svc.cluster.local:8000/mcp?resources=off&session=my-agent
+http://selenium-flow.flow.svc.cluster.local:8000/mcp?resources=off&workspace=my-agent
 ```
 
 Put the name in the **URL, not the credential**, when that credential is shared
-with anything else — a session key in the credential silently binds every
+with anything else — an `X-Workspace` in the credential silently binds every
 consumer of it to one browser.
 
 n8n cannot display an image returned by a tool, and its agent cannot see one
@@ -133,7 +134,7 @@ token.
 curl -X POST https://selenium.example.com/browser/extract \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -H "X-Session-Key: my-session" \\
+  -H "X-Workspace: my-workspace" \\
   -d '{"selector": {"xpath": "//h1"}}'
 ```
 

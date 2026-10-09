@@ -10,7 +10,7 @@
 | **MCP tool** | `save_flow` |
 | **HTTP** | `PUT /flows/{name}` |
 
-The same name updates, a new one creates. Always writes to this session's own library, never the shared one — so `session` is required in practice: the shared `global` library is read-only, because every session lists and runs what is in it. The document is validated against the live tools and a refusal lists every problem at once.
+The same name updates, a new one creates. Always writes to this workspace's own library, never the shared one — so `workspace` is required in practice: the shared `global` library is read-only, because every workspace lists and runs what is in it. The document is validated against the live tools and a refusal lists every problem at once.
 
 ## Parameters
 
@@ -22,15 +22,15 @@ The same name updates, a new one creates. Always writes to this session's own li
 | `timeout` | integer | no | — | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `steps` | array | **yes** | — |  |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `saved` | boolean |  |
-| `session` | string |  |
+| `workspace` | string |  |
 | `name` | string |  |
 | `description` | string |  |
 | `parameters` | object |  |
@@ -62,7 +62,7 @@ save_flow(name="…", steps=[{"tool": "navigate", "args": {"url": "https://examp
 ```bash
 curl -X PUT $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION" \
+  -H "X-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "steps": [

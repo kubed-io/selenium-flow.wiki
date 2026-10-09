@@ -26,8 +26,8 @@ To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret:
 | `wait_timeout` | integer | no | `30` |
 | `secret` | SecretRef | no | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
@@ -65,7 +65,7 @@ write()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/write \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

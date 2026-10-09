@@ -8,7 +8,7 @@ call instead of twelve, and it replays a sequence somebody already got right
 instead of re-deriving the selectors every time.
 
 Flows are off unless the server has somewhere to put them. Set
-`DATA_DIR`; a session's flows live in `DATA_DIR/sessions/<name>/flows` — see
+`DATA_DIR`; a workspace's flows live in `DATA_DIR/workspaces/<name>/flows` — see
 [Deployment](Deployment).
 
 ## A step is a tool call
@@ -48,7 +48,7 @@ Nothing is renamed and nothing is added. A step may also carry:
 **Not steps:** [`open_session`](open_session) and [`end_browser`](end_browser).
 A flow runs in the browser the caller already holds, which is what lets the same
 flow run on Firefox unedited. There is no `session_id` to put in a step: the run
-happens in the browser your session already holds.
+happens in the browser your workspace already holds.
 
 [`flow://schema`](flow_schema) lists every tool that may be a step and what each
 takes. It is derived from the live tools, so it cannot describe a step that
@@ -123,21 +123,21 @@ choosing which credential gets typed is not a decision a caller may make. See
 
 ## Whose flows you see
 
-This depends on your session name, and it is not guessable from any schema.
+This depends on your workspace name, and it is not guessable from any schema.
 
 | You are | You save into | You can run |
 |---|---|---|
-| **named** (`?session=` / `X-Session-Key`) | your own library | yours, plus the shared library |
+| **named** (`?workspace=` / `X-Workspace`) | your own library | yours, plus the shared library |
 | **stdio** | its own library | its own, plus the shared library |
 | **unnamed**, or named `global` | nowhere — you cannot save | the shared library |
 
-**`global` is read-only.** Every session lists and runs what is in it and no
-session may change it: `save_flow` and `delete_flow` refuse. That is not
+**`global` is read-only.** Every workspace lists and runs what is in it and no
+workspace may change it: `save_flow` and `delete_flow` refuse. That is not
 tidiness — the shared library is *live*, so a flow one caller rewrote or deleted
 would change or vanish underneath another part-way through running it. Only an
 operator moves a flow into `global`, from the admin UI.
 
-So **name your session before you save anything**. Without a name you have no
+So **name your workspace before you save anything**. Without a name you have no
 library of your own, and `save_flow` says so rather than writing somewhere you
 would never look again.
 
@@ -168,4 +168,4 @@ URL shown is scrubbed and is not a real address. Do not navigate back to it.
 
 ---
 
-[Actions](Actions) · [Files](Files) · [Secrets](Secrets) · [Sessions](Sessions)
+[Actions](Actions) · [Files](Files) · [Secrets](Secrets) · [Workspaces](Workspaces)

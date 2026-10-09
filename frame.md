@@ -10,7 +10,7 @@
 | **MCP tool** | `frame` |
 | **HTTP** | `POST /browser/frame` |
 
-Elements inside a frame are invisible to every tool until you switch in, and the switch sticks for every later call. If a selector that should work keeps failing, read session://current: in_frame says where you are.
+Elements inside a frame are invisible to every tool until you switch in, and the switch sticks for every later call. If a selector that should work keeps failing, read workspace://current: in_frame says where you are.
 
 ## Parameters
 
@@ -21,8 +21,8 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 | `index` | integer | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
@@ -60,7 +60,7 @@ frame()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/frame \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

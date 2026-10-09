@@ -19,8 +19,8 @@ The folder and name are both in the path — a screenshot moves out of its folde
 | `folder` | string | **yes** | — |
 | `name` | string | **yes** | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
@@ -59,7 +59,7 @@ keep_file(folder="screenshots", name="…")
 ```bash
 curl -X PUT $SELENIUM_FLOW/files/screenshots/my-flow/kept \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 
@@ -70,7 +70,7 @@ the name apart to route the request — that is what the two path segments are
 for. The tool itself takes the composed address instead:
 
 ```
-keep_file(uri="session://files/screenshots/hangar-check.png")
+keep_file(uri="workspace://files/screenshots/hangar-check.png")
 ```
 
 Every listing already hands you this `uri` on each entry, so there is nothing

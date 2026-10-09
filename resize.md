@@ -10,7 +10,7 @@
 | **MCP tool** | `resize` |
 | **HTTP** | `POST /browser/resize` |
 
-Set a size before judging anything visual: the headless default is small and varies between Grid nodes. The size sticks to the session, so a browser reopened after the Grid reaps it comes back at this size.
+Set a size before judging anything visual: the headless default is small and varies between Grid nodes. The size sticks to the workspace, so a browser reopened after the Grid reaps it comes back at this size.
 
 ## Parameters
 
@@ -19,8 +19,8 @@ Set a size before judging anything visual: the headless default is small and var
 | `width` | integer | no | — |
 | `height` | integer | no | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
@@ -58,7 +58,7 @@ resize()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/resize \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

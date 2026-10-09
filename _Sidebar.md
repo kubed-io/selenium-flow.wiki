@@ -5,7 +5,7 @@
 - [Installing](Installing)
 - [Deployment](Deployment)
 - [Configuration](Configuration)
-- [Sessions](Sessions)
+- [Workspaces](Workspaces)
 - [Administration](Administration)
 
 **Guides**
@@ -17,7 +17,7 @@
 
 *Lifecycle*
 - [`open_session`](open_session)
-- [`session://current`](current_session)
+- [`workspace://current`](current_workspace)
 - [`end_browser`](end_browser)
 
 *Going places*
@@ -50,15 +50,15 @@
 - [`delete_flow`](delete_flow)
 
 **[Files](Files)**
-- [`session://files`](list_files)
-- [`session://files/screenshots`](list_screenshots)
-- [`session://files/downloads`](list_downloads)
+- [`workspace://files`](list_files)
+- [`workspace://files/screenshots`](list_screenshots)
+- [`workspace://files/downloads`](list_downloads)
 - [`keep_file`](keep_file)
 
 **Site data**
 - [`save_site_data`](save_site_data)
-- [`session://site-data`](list_site_data)
-- [`session://site-data/{site}`](get_site_data)
+- [`workspace://site-data`](list_site_data)
+- [`workspace://site-data/{site}`](get_site_data)
 
 **[Secrets](Secrets)**
 - [`secret://secrets`](list_secrets)

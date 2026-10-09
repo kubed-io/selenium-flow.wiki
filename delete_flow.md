@@ -3,14 +3,14 @@
 
 # `delete_flow`
 
-> Delete one of this session's flows.
+> Delete one of this workspace's flows.
 
 |  |  |
 |---|---|
 | **MCP tool** | `delete_flow` |
 | **HTTP** | `DELETE /flows/{name}` |
 
-Deleting one that is not there is not an error. A flow in the shared `global` library is not yours to delete — every session runs those, so one vanishing mid-run would break somebody else's work — and asking is refused rather than silently ignored.
+Deleting one that is not there is not an error. A flow in the shared `global` library is not yours to delete — every workspace runs those, so one vanishing mid-run would break somebody else's work — and asking is refused rather than silently ignored.
 
 ## Parameters
 
@@ -18,15 +18,15 @@ Deleting one that is not there is not an error. A flow in the shared `global` li
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `deleted` | boolean | False when there was no such flow, which is not an error. |
-| `session` | string |  |
+| `workspace` | string |  |
 | `name` | string |  |
 
 ## Errors
@@ -52,7 +52,7 @@ delete_flow(name="…")
 ```bash
 curl -X DELETE $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

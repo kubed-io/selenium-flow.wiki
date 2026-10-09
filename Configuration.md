@@ -52,14 +52,21 @@ The Selenium Grid it drives.
 | `grid.url` | `GRID_URL` | `--grid-url` | `http://selenium-grid-selenium-hub.flow.svc.cluster.local:4444` | The Selenium Grid hub. |
 | `grid.console_url` | `GRID_CONSOLE_URL` | `--grid-console-url` | `/` | Where the Grid console tab is framed from. |
 
-## session
+## workspace
 
-How sessions are kept, and how new browsers open.
+How workspaces are kept.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `session.store` | `SESSION_STORE` | `--session-store` | `memory` | memory; redis.host or redis.url switches it to redis. |
-| `session.ttl` | `SESSION_TTL` | `--session-ttl` | `86400` | Seconds a session is kept after its last use. |
+| `workspace.store` | `WORKSPACE_STORE` | `--workspace-store` | `memory` | memory; redis.host or redis.url switches it to redis. |
+| `workspace.ttl` | `WORKSPACE_TTL` | `--workspace-ttl` | `86400` | Seconds a workspace is kept after its last use. |
+
+## session
+
+How a session opens a browser.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
 | `session.browser` | `SESSION_BROWSER` | `--session-browser` | — | chrome or firefox, for new sessions. |
 | `session.width` | `SESSION_WIDTH` | `--session-width` | — | Window width for new sessions. |
 | `session.height` | `SESSION_HEIGHT` | `--session-height` | — | Window height for new sessions. |
@@ -68,7 +75,7 @@ How sessions are kept, and how new browsers open.
 
 ## redis
 
-The session store’s connection.
+The workspace store’s connection.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
@@ -79,15 +86,15 @@ The session store’s connection.
 | `redis.username` | `REDIS_USERNAME` | `--redis-username` | — | Redis username. |
 | `redis.password` | `REDIS_PASSWORD` | `--redis-password` | — | Redis password. **Sensitive.** |
 | `redis.ssl` | `REDIS_SSL` | `--redis-ssl` | `false` | Connect to Redis over TLS. |
-| `redis.prefix` | `REDIS_PREFIX` | `--redis-prefix` | `selenium-flow:session:` | Prefix on every key, so a shared database is safe. |
+| `redis.prefix` | `REDIS_PREFIX` | `--redis-prefix` | `selenium-flow:workspace:` | Prefix on every key, so a shared database is safe. |
 
 ## data
 
-Where sessions, their flows and files, and recordings live.
+Where workspaces, their flows and files, and recordings live.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `data.dir` | `DATA_DIR` | `--data-dir` | — | Where sessions and recordings live. Unset turns flows, kept files and recordings off. |
+| `data.dir` | `DATA_DIR` | `--data-dir` | — | Where workspaces and recordings live. Unset turns flows, kept files and recordings off. |
 
 ## recording
 
@@ -133,7 +140,7 @@ Who may frame the admin page.
 
 ```yaml
 # /etc/selenium-flow/config.yaml
-session:
+workspace:
   ttl: 86400
 redis:
   host: redis.data

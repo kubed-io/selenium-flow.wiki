@@ -10,12 +10,12 @@ The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the
 |---|---|
 | Connect a client — Claude, VS Code, n8n, Cursor, curl | **[Installing](Installing)** |
 | Run the server — stdio, HTTP, Docker, Kubernetes | **[Deployment](Deployment)** |
-| Name a session, or recover a dead browser | **[Sessions](Sessions)** |
+| Name a workspace, or recover a dead browser | **[Workspaces](Workspaces)** |
 | Make a token, use the admin UI, share a file | **[Administration](Administration)** |
 | Look up one action's parameters | **[Actions](Actions)** |
 | Save a sequence and replay it in one call | **[Flows](Flows)** |
 | Type a password nothing ever shows you | **[Secrets](Secrets)** |
-| See what a session has, and keep a download or a screenshot past the browser that made it | **[Files](Files)** |
+| See what a workspace has, and keep a download or a screenshot past the browser that made it | **[Files](Files)** |
 
 ## The shape of it
 
@@ -27,8 +27,8 @@ workflow  ──── HTTP /browser ──▶ └──────────
                                                             lives here
 ```
 
-The server holds no browser. A session lives on the Grid and the caller carries
-its id, so the server can restart, scale to zero, or sit behind several replicas
+The server holds no browser. The browser lives on the Grid, and the caller
+names the workspace that holds it, so the server can restart or scale to zero
 without anyone losing a tab.
 
 Two consequences worth knowing before you start:
@@ -50,7 +50,7 @@ That starts the server *and* a Grid for it to drive, with auth off. Then:
 
 ```bash
 curl -X POST localhost:8000/browser \
-  -H 'X-Session-Key: demo' -H 'Content-Type: application/json' \
+  -H 'X-Workspace: demo' -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com", "width": 1280, "height": 800}'
 ```
 

@@ -1,6 +1,6 @@
 # Administration
 
-The token, the admin UI, and the files a session leaves behind.
+The token, the admin UI, and the files a workspace keeps.
 
 ## The token
 
@@ -56,8 +56,9 @@ and a contract you must authenticate to read is needlessly awkward.
 
 ## The admin UI
 
-`GET /` — three tabs: **Sessions**, with each one's Files and Flows; **Secrets**,
-read-only; and the Grid's own console, framed alongside the other two.
+`GET /` — **Workspaces**, with each one's Files, Flows, History and Site data;
+**Secrets** and **Settings**, read-only; and the Grid's own console, framed
+alongside the others.
 
 There are no accounts. The sign-in box asks for the server's token, because
 anyone holding it can already drive every browser through the API; a second
@@ -66,25 +67,25 @@ identity system would only be one more thing to get wrong. It is kept in
 
 ### What the list tells you
 
-These are **flow sessions**, not Grid sessions. The Grid is the superset — it
+These are **workspaces**, not Grid sessions. The Grid is the superset — it
 runs browsers put there by anything at all — and those are deliberately not
 listed: showing them would present somebody else's work as though it were ours.
 The Grid console tab is there if you want to see the Grid itself.
 
-A flow session is a caller and its context. It may or may not be holding a
-browser right now:
+A workspace is a caller and its context. It may or may not have a session — a
+live browser — open right now:
 
 | Row shows | Means |
 |---|---|
-| a **name** | keyed with `?session=<name>` or `X-Session-Key` |
+| a **name** | keyed with `?workspace=<name>` or `X-Workspace` |
 | *stdio* | the one client of a stdio server, which names nothing |
-| **live** | a browser is attached and the Grid still has it |
-| **idle** | no browser attached — reaped, or ended here |
+| **live** | a session is open: a browser is attached and the Grid still has it |
+| **idle** | no session open — reaped, or ended here |
 
-An **idle** session is not broken. It kept the browser it was using and the page
+An **idle** workspace is not broken. It kept the browser it was using and the page
 it was on, so its caller's next `open_session` picks all of that back up.
 
-Sessions expire on `SESSION_TTL`, slid forward on every use — a day by default.
+Workspaces expire on `WORKSPACE_TTL`, slid forward on every use — a day by default.
 One in daily use never goes; one abandoned yesterday is already gone. There is
 no delete button on purpose.
 
@@ -96,17 +97,17 @@ The list **pushes its own updates** over Server-Sent Events, so there is no
 refresh button. One poll loop on the server feeds every open page, rather than
 each tab polling on its own.
 
-### Ending a browser by hand
+### Ending a session by hand
 
-Click into a session and its toolbar carries **End browser**. It quits the
-browser and gives its Grid slot back immediately, and is unavailable when the
-session is already idle. Clearing files is a separate action, one button per
+Click into a workspace and its toolbar carries **End browser**. It ends the
+session: quits the browser and gives its Grid slot back immediately, and is
+unavailable when the workspace is already idle. Clearing files is a separate action, one button per
 section inside the Files tab below — see [Files and Flows](#files-and-flows).
 
 The list rows carry no buttons on purpose: an action inside a card sits next to
 the status pill and makes that pill look clickable too.
 
-**It does not delete the session.** The record stays, with its browser choice
+**It does not delete the workspace.** The record stays, with its browser choice
 and last page, and the row goes *idle*. That is the difference that makes this
 safe to click: the caller loses the browser's live state — a login, a
 half-filled form — but not its place, and its next `open_session` carries on.
@@ -120,28 +121,28 @@ handful of browsers in total, so a stale one is capacity somebody else needs.
 ### The MCP surface has none of this
 
 An MCP client gets `open_session` and `end_browser`, and can only ever touch
-its own session. Nothing there lists sessions, because a listing would hand any
-client somebody else's browser id — which is the whole credential for driving
-that browser. This page describes the *admin* surface: HTTP and UI, gated on the
-server token.
+its own workspace. Nothing there lists workspaces, because a listing would hand
+any client the names of everybody else's — and a name is the address of a
+browser it could then drive with the same token. This page describes the
+*admin* surface: HTTP and UI, gated on the server token.
 
 ### Endpoints behind it
 
 | Route | Auth | Returns |
 |---|---|---|
 | `GET /` | none — it is the sign-in form | the page (`/admin` redirects here) |
-| `GET /admin/sessions` | bearer | the list, plus a signed `events_url` |
+| `GET /admin/workspaces` | bearer | the list, plus a signed `events_url` |
 | `GET /admin/events` | signature | the list again, whenever it changes |
-| `DELETE /admin/sessions/{key}` | bearer | ends its browser; the session is kept |
-| `GET /admin/sessions/{key}/files` | bearer | the three sections at once: Downloads, Screenshots, Files |
-| `POST /admin/sessions/{key}/files/{screenshots\|downloads}/{name}/keep` | bearer | moves or copies one into Files |
-| `DELETE /admin/sessions/{key}/files/downloads` | bearer | clears Downloads — the Grid's whole store |
-| `DELETE /admin/sessions/{key}/files/screenshots` | bearer | clears Screenshots |
-| `DELETE /admin/sessions/{key}/files/{name}` | bearer | deletes one file from Files |
+| `DELETE /admin/workspaces/{key}/session` | bearer | ends its session (the browser); the workspace is kept |
+| `GET /admin/workspaces/{key}/files` | bearer | the sections at once: Downloads, Screenshots, Recordings, Files |
+| `POST /admin/workspaces/{key}/files/{screenshots\|recordings\|downloads}/{name}/keep` | bearer | moves or copies one into Files |
+| `DELETE /admin/workspaces/{key}/files/downloads` | bearer | clears Downloads — the Grid's whole store |
+| `DELETE /admin/workspaces/{key}/files/screenshots` | bearer | clears Screenshots (`recordings` likewise) |
+| `DELETE /admin/workspaces/{key}/files/{name}` | bearer | deletes one file from Files |
 | `GET /admin/secrets` | bearer | the secrets catalogue |
 | `GET /files/{session_id}/{name}` | signature | one download, keyed by the browser's own id |
-| `GET /screenshots/{session}/{name}` | signature | one screenshot, keyed by the session name |
-| `GET /kept/{session}/{name}` | signature | one file in Files, keyed by the session name |
+| `GET /screenshots/{workspace}/{name}` | signature | one screenshot, keyed by the workspace name |
+| `GET /kept/{workspace}/{name}` | signature | one file in Files, keyed by the workspace name |
 
 `DELETE .../files/{name}` is the one route two things happen behind: `name`
 being the literal `downloads` or `screenshots` clears that whole section,
@@ -153,16 +154,16 @@ themselves reserved names Files can never hold, the same rule
 
 ## Files and Flows
 
-Opening a session shows its **Files** tab by default, with **Flows** beside
-it — the hash records which one, `#/sessions/<key>` and
-`#/sessions/<key>/flows`, so either is a link you can send someone.
+Opening a workspace shows its **Files** tab by default, with **Flows** beside
+it — the hash records which one, `#/workspaces/<key>` and
+`#/workspaces/<key>/flows`, so either is a link you can send someone.
 
 Files is four rows, in a fixed order, each cleared the way that fits what it
 holds — see [Files](Files) for the full shape of the four:
 
 - **Downloads** — whatever the *site* served. **Clear downloads** deletes the
   Grid's whole store for this browser, and is disabled unless the browser is
-  **live**: a merely-attached session has nothing left on the Grid to clear.
+  **live**: an idle workspace has nothing left on the Grid to clear.
   Every tile also carries a keep button, visible on hover, that **copies** it
   into Files — the original stays on the Grid.
 - **Screenshots** — every [`screenshot`](screenshot), newest first. **Clear
@@ -198,12 +199,12 @@ authorised by signature instead, one route per section — see the endpoint
 table above:
 
 ```
-/kept/{session}/{name}?exp=1788931047&sig=f2235d5d072cea12…
+/kept/{workspace}/{name}?exp=1788931047&sig=f2235d5d072cea12…
 ```
 
 The signature covers **that exact path and that expiry**, so a link grants one
 file for a while rather than access to the API, and a recipient cannot extend
-their own link by editing the query. `session://files` and the admin UI both hand
+their own link by editing the query. `workspace://files` and the admin UI both hand
 these out already signed; nothing needs to construct one.
 
 Three ways this is normally used:
@@ -218,7 +219,7 @@ Rotating `AUTH_TOKEN` invalidates all of them at once.
 
 ### Later
 
-Screenshots, Recordings and Files live under `DATA_DIR/sessions/<name>/` until
+Screenshots, Recordings and Files live under `DATA_DIR/workspaces/<name>/` until
 kept, cleared or deleted by an operator. A WebDAV backend behind the same interface is the intended answer
 for somewhere else to keep them, and is not built yet.
 

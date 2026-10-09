@@ -10,7 +10,7 @@
 | **MCP resource** | `flow://flows/{name}` |
 | **HTTP** | `GET /flows/{name}` |
 
-Falls back to the shared library when this session has no flow of that name.
+Falls back to the shared library when this workspace has no flow of that name.
 
 ## Parameters
 
@@ -18,15 +18,15 @@ Falls back to the shared library when this session has no flow of that name.
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `name` | string |  |
-| `session` | string | The library it was read from. |
+| `workspace` | string | The library it was read from. |
 | `shared` | boolean | True when it came from the shared global library. |
 | `description` | string |  |
 | `parameters` | object | JSON Schema for the values a run accepts. |
@@ -58,7 +58,7 @@ read_resource(uri="flow://flows/my-flow")
 ```bash
 curl -X GET $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

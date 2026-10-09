@@ -2,7 +2,7 @@
 
 ```yaml
 # /etc/selenium-flow/config.yaml
-session:
+workspace:
   ttl: 86400
 redis:
   host: redis.data

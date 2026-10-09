@@ -14,8 +14,8 @@ Everything you can do to a page.
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`open_session`](open_session) | `POST /browser` | Open this session's browser, or pick up the one it was using. |
-| [`session://current`](current_session) | `GET /browser` | What this session is, and whether it holds a browser. |
+| [`open_session`](open_session) | `POST /browser` | Open a session in this workspace, or pick up the one it was using. |
+| [`workspace://current`](current_workspace) | `GET /browser` | What this workspace is, and whether it holds a browser. |
 | [`navigate`](navigate) | `POST /browser/navigate` | Go to a URL. Returns the URL and title the browser ended on. |
 | [`interact`](interact) | `POST /browser/interact/{action}` | A mouse action on an element: click, double_click, right_click, hover or scroll_to. |
 | [`drag`](drag) | `POST /browser/drag` | Drag an element onto another element (to), or by an offset in pixels (by_x, by_y); give one or the other. A range slider is by_x; a card into a column is to. |
@@ -25,13 +25,13 @@ Everything you can do to a page.
 | [`assert`](assert) | `POST /browser/assert` | Check the page with JavaScript that must return true; otherwise the call fails. Return a boolean, not the thing itself: return !!document.querySelector('#total'). |
 | [`outline`](outline) | `POST /browser/outline` | Map the page: the elements worth acting on, each with a selector checked to match exactly one element, and whether it can be used now. |
 | [`screenshot`](screenshot) | `POST /browser/screenshot` | Capture a PNG of the viewport, of one element (selector), or of the whole |
-| [`print`](print) | `POST /browser/print` | Print the page into the session's files, kept past the browser. |
+| [`print`](print) | `POST /browser/print` | Print the page into the workspace's files, kept past the browser. |
 | [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return what it returns. |
 | [`frame`](frame) | `POST /browser/frame` | Move into an iframe (switch, with a selector or an index), up one level (parent), or back to the page (default). |
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it). |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input (selector). Give exactly one source: |
-| [`end_browser`](end_browser) | `DELETE /browser` | Quit the browser, keeping the session and its context. |
+| [`end_browser`](end_browser) | `DELETE /browser` | Quit the browser, keeping the workspace and its context. |
 
 ## Flows
 
@@ -39,23 +39,23 @@ A sequence of the actions above, saved under a name and run in one call. See [Fl
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`flow://flows`](list_flows) | `GET /flows` | Every flow this session can run. |
+| [`flow://flows`](list_flows) | `GET /flows` | Every flow this workspace can run. |
 | [`flow://flows/{name}`](get_flow) | `GET /flows/{name}` | One saved flow, with its steps. |
 | [`flow://schema`](flow_schema) | `GET /schemas/flow` | The shape of a flow document. |
 | [`save_flow`](save_flow) | `PUT /flows/{name}` | Create or replace a flow. |
 | [`run_flow`](run_flow) | `POST /flows/{name}/runs` | Run a saved flow. |
-| [`delete_flow`](delete_flow) | `DELETE /flows/{name}` | Delete one of this session's flows. |
+| [`delete_flow`](delete_flow) | `DELETE /flows/{name}` | Delete one of this workspace's flows. |
 
 ## Files
 
-What a session has produced, and how to keep one past the browser that made it. See [Files](Files).
+What a workspace's browsers have produced, and how to keep one past the browser that made it. See [Files](Files).
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`session://files`](list_files) | `GET /files` | Files' own listing, and its three folders. |
-| [`session://files/screenshots`](list_screenshots) | `GET /files/screenshots` | This session's saved screenshots, not yet kept. |
-| [`session://files/recordings`](list_recordings) | `GET /files/recordings` | This session's recordings, not yet kept. |
-| [`session://files/downloads`](list_downloads) | `GET /files/downloads` | This session's browser downloads. |
+| [`workspace://files`](list_files) | `GET /files` | Files' own listing, and its three folders. |
+| [`workspace://files/screenshots`](list_screenshots) | `GET /files/screenshots` | This workspace's saved screenshots, not yet kept. |
+| [`workspace://files/recordings`](list_recordings) | `GET /files/recordings` | This workspace's recordings, not yet kept. |
+| [`workspace://files/downloads`](list_downloads) | `GET /files/downloads` | The downloads of the session open in this workspace. |
 | [`keep_file`](keep_file) | `PUT /files/{folder}/{name}/kept` | Moves a screenshot or a recording into Files, or copies a download there. |
 
 ## Secrets
@@ -68,16 +68,16 @@ The secrets a caller may type into a field without ever seeing them. See [Secret
 
 ## Site data
 
-The cookies and storage a session keeps, so a browser that replaces another comes back signed in. See [Sessions](Sessions).
+The cookies and storage a workspace keeps, so a browser that replaces another comes back signed in. See [Workspaces](Workspaces).
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this session's site data, so a new browser comes back signed in. |
-| [`session://site-data`](list_site_data) | `GET /site-data` | The sites this session has saved data for. |
-| [`session://site-data/{site}`](get_site_data) | `GET /site-data/{site}` | One site's saved cookies and storage. |
+| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this workspace's site data, so a new browser comes back signed in. |
+| [`workspace://site-data`](list_site_data) | `GET /site-data` | The sites this workspace has saved data for. |
+| [`workspace://site-data/{site}`](get_site_data) | `GET /site-data/{site}` | One site's saved cookies and storage. |
 
-Every call names its session — an `X-Session-Key` (or `X-Workspace`) header or
-`?session=` on the URL. There is no session id anywhere; see [Sessions](Sessions).
+Every call names its workspace — an `X-Workspace` header or `?workspace=` on
+the URL. There is no session id anywhere; see [Workspaces](Workspaces).
 
 ---
 

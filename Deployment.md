@@ -17,16 +17,16 @@ spellings.
 ## stdio
 
 One process, one client, no network. The client launches the server and talks to
-it over pipes, which makes it the simplest option and the least shareable — the
-session lasts exactly as long as the process.
+it over pipes, which makes it the simplest option and the least shareable — with
+the default in-memory store, the workspace lasts exactly as long as the process.
 
 ```bash
 TRANSPORT=stdio GRID_URL=http://grid:4444 selenium-flow
 ```
 
 There is no token here and none is needed: whoever can start the process is
-already inside the trust boundary. Saved sessions work and are keyed on the
-process, so its session is named `stdio` and needs no configuration.
+already inside the trust boundary. One process is one client, so its workspace
+is named `stdio` and needs no configuration.
 
 The admin UI, the signed file links and MCP Apps all need HTTP, so none of them
 exist in this mode.
@@ -44,11 +44,12 @@ AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
 **Run one replica.** MCP transport sessions live in the process's memory, and a
 client's identity — which decides whether it is given `read_resource` — is
 remembered there. The browser is unaffected by a restart: it lives on the Grid
-and the session name leads back to it.
+and the workspace name leads back to it.
 
-If you want sessions to survive a restart, point `SESSION_STORE=redis` at a
-Redis. The store only ever holds a
-key → session-id mapping; the browser is on the Grid regardless.
+If you want workspaces to survive a restart, set `WORKSPACE_STORE=redis` and
+point it at a Redis. The store holds each workspace's record — its context and
+the Grid id of its open session; the browser is on the Grid regardless. Keys
+are prefixed `selenium-flow:workspace:` unless `REDIS_PREFIX` says otherwise.
 
 ## Docker
 
@@ -86,7 +87,7 @@ services:
 
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want what a site
 downloads: without it the browser saves into a directory nothing can reach, and
-`session://files/downloads` never lists it. Screenshots and prints do not need
+`workspace://files/downloads` never lists it. Screenshots and prints do not need
 it; they need `DATA_DIR`. `shm_size` matters too — Chrome crashes under the
 default 64MB.
 
@@ -182,9 +183,9 @@ the root as well as under the prefix, so a probe never depends on that choice.
 
 An agentgateway in front of `/mcp` can register this server two ways. Set
 `mcp.provider` on neither: for Keycloak it makes the gateway rewrite the issuer,
-and RFC 9207 clients then reject it (agentgateway#3668). Send the session name
-as the `X-Session-Key` header; the gateway drops the query string, so
-`?session=` never arrives.
+and RFC 9207 clients then reject it (agentgateway#3668). Send the workspace name
+as the `X-Workspace` header; the gateway drops the query string, so
+`?workspace=` never arrives.
 
 **The gateway holds the token.** It validates the caller's Keycloak JWT and
 sends the server's own token to the backend as `Authorization: Bearer <value>`.
@@ -215,9 +216,9 @@ spec:
 The REST routes, the admin API and signed links stay token-only; the gateway
 routes `/mcp` alone.
 
-### Session lifetime is the Grid's job
+### A session's lifetime is the Grid's job
 
 Nothing here runs a cleanup loop, and nothing should. The Grid expires idle
-browsers on `SE_NODE_SESSION_TIMEOUT` and the session store expires its own
-keys. If the Grid reaped a browser this server remembered, the next call notices
+browsers on `SE_NODE_SESSION_TIMEOUT` and the workspace store expires its own
+keys on `WORKSPACE_TTL`. If the Grid reaped a browser this server remembered, the next call notices
 and reopens it at the page it was last on, with the same settings.

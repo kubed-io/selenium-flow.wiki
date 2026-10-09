@@ -22,22 +22,22 @@ A secret listing allowed_urls may only be used on those sites. One that is not r
 
 _This action takes no parameters._
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `count` | integer |  |
-| `session` | string |  |
+| `workspace` | string |  |
 | `secrets` | array |  |
 
 ## Errors
 
 | Status | Means |
 |---|---|
-| `400` | No session named, two names given, or a server started with no secrets.dirs and no secrets.entries, so there are no secrets to list. |
+| `400` | No workspace named, two names given, or a server started with no secrets.dirs and no secrets.entries, so there are no secrets to list. |
 | `401` | Missing or wrong bearer token. |
 | `500` | Something failed that this server did not expect. |
 
@@ -58,7 +58,7 @@ read_resource(uri="secret://secrets")
 ```bash
 curl -X GET $SELENIUM_FLOW/secrets \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

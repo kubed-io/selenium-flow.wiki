@@ -12,7 +12,7 @@
 
 page (full_page), returned as an image. Use it only when the look is the answer; extract reads content far more cheaply.
 
-By default the capture is also kept with the session's files. To show a person what you saw, give them the file's url: it opens in any browser without a token, and ![](url) works. Do not describe the image instead.
+By default the capture is also kept with the workspace's files. To show a person what you saw, give them the file's url: it opens in any browser without a token, and ![](url) works. Do not describe the image instead.
 
 save=false stores nothing; file_error says why a save failed, and the image still comes back.
 
@@ -29,8 +29,8 @@ save=false stores nothing; file_error says why a save failed, and the image stil
 | `save` | boolean | no | `true` |
 | `filename` | string | no | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
@@ -72,7 +72,7 @@ screenshot()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/screenshot \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 

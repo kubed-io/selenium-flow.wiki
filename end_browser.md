@@ -3,36 +3,36 @@
 
 # `end_browser`
 
-> Quit the browser, keeping the session and its context.
+> Quit the browser, keeping the workspace and its context.
 
 |  |  |
 |---|---|
 | **MCP tool** | `end_browser` |
 | **HTTP** | `DELETE /browser` |
 
-Quit this session's browser and free its Grid slot.
+Quit this workspace's browser and free its Grid slot.
 
-Call it when finished, and on failure paths too: browsers are scarce, and an abandoned one holds its slot until the Grid reaps it. The session survives, so a later open_session() comes back to the same page. Files the browser had and you did not keep go with it.
+Call it when finished, and on failure paths too: browsers are scarce, and an abandoned one holds its slot until the Grid reaps it. The workspace survives, so a later open_session() comes back to the same page. Files the browser had and you did not keep go with it.
 
 ## Parameters
 
 _This action takes no parameters._
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `success` | boolean |  |
-| `session` | string |  |
+| `workspace` | string |  |
 
 ## Errors
 
 | Status | Means |
 |---|---|
-| `400` | The request cannot succeed as sent — no session named, two names given, or a setting that was rejected. |
+| `400` | The request cannot succeed as sent — no workspace named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
@@ -52,7 +52,7 @@ end_browser()
 ```bash
 curl -X DELETE $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 ---

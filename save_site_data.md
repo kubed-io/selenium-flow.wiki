@@ -3,7 +3,7 @@
 
 # `save_site_data`
 
-> Save this session's site data, so a new browser comes back signed in.
+> Save this workspace's site data, so a new browser comes back signed in.
 
 |  |  |
 |---|---|
@@ -12,7 +12,7 @@
 
 It keeps every cookie the browser holds, the localStorage of the sites it has been to, and the sessionStorage of the page it is on. Call it right after a sign-in is confirmed, and after changing a setting you want kept; never before checking you landed, or you keep a failed sign-in.
 
-One save covers every site a call ended on, while the session keeps its history (a day by default, 100 sites): one passed through inside a call is not read, and one last visited longer ago loses its storage at the next save, its cookies staying. Each save replaces the last, so a save after signing out saves you signed out. Every browser opened for this session has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; session://site-data lists what is saved.
+One save covers every site a call ended on, while the workspace keeps its history (a day by default, 100 sites): one passed through inside a call is not read, and one last visited longer ago loses its storage at the next save, its cookies staying. Each save replaces the last, so a save after signing out saves you signed out. Every browser opened for this workspace has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; workspace://site-data lists what is saved.
 
 ## Parameters
 
@@ -20,15 +20,15 @@ One save covers every site a call ended on, while the session keeps its history 
 |---|---|---|---|
 | `url` | string | no | — |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `saved` | object | What this save kept, in place of the last. Never a value. |
-| `uri` | string | session://site-data, which lists what is saved. |
+| `uri` | string | workspace://site-data, which lists what is saved. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
@@ -59,7 +59,7 @@ save_site_data()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/save-site-data \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 
@@ -73,24 +73,24 @@ save after signing out saves you signed out.
 
 ## What restore does
 
-Every browser opened for the session has it all back before `open_session`
+Every browser opened in the workspace has it all back before `open_session`
 returns, including the one that replaces a reaped browser: cookies first, then
 each site's storage, then the page's sessionStorage, then the first page.
 `open_session` names the sites in `site_data`; after a silent reopen, the call
 that noticed carries that report once. `open_session(restore_site_data=false)`
 opens with nothing and deletes what was saved, which is how you start as a new
-user; where the session has been is kept.
+user; where the workspace has been is kept.
 
 ## Limits
 
 IndexedDB is not saved, and sessionStorage only for the page saved on. Only the
-sites in the session's history are read: a site passed through inside one call is
+sites in the workspace's history are read: a site passed through inside one call is
 not, and one last visited over a day ago, or beyond the newest 100, loses its
 saved storage at the next save while its cookies stay. A site whose service
 worker answers the hidden tab is not read there: it keeps its last saved
 storage, and a save made while on it reads it directly. An httpOnly cookie
 cannot be set from a script, so it is restored through the browser's own channel
-and shown as `•••` on every surface. Saved data lives with the session's record
+and shown as `•••` on every surface. Saved data lives with the workspace's record
 and expires with it: never on this server's disk, and with the Redis store as
 durable as Redis. A site that stores what you typed — a token typed through a
 secret and kept in localStorage — makes it readable in site data; httpOnly

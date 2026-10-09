@@ -3,18 +3,18 @@
 
 # `open_session`
 
-> Open this session's browser, or pick up the one it was using.
+> Open a session in this workspace, or pick up the one it was using.
 
 |  |  |
 |---|---|
 | **MCP tool** | `open_session` |
 | **HTTP** | `POST /browser` |
 
-Start this session's browser, or come back to the one it had. Call it before anything else: nothing opens a browser for you.
+Start a session in this workspace, or come back to the one it had. Call it before anything else: nothing opens a browser for you.
 
 With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one. An insecure browser gets no saved site data. record=true films this browser's whole life as a video, from now until it ends; it appears under session://files/recordings shortly after. A person watches it, so only when one will — it costs the Grid. Not inherited: ask again for the next browser.
+Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one. An insecure browser gets no saved site data. record=true films this browser's whole life as a video, from now until it ends; it appears under workspace://files/recordings shortly after. A person watches it, so only when one will — it costs the Grid. Not inherited: ask again for the next browser.
 
 ## Parameters
 
@@ -31,14 +31,14 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
-Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
-`?session=<name>`. Sending both is refused. See [Sessions](Sessions).
+Every call names its workspace: an `X-Workspace` header, or
+`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
-| `session` | string | The session this browser belongs to — the name you called with. There is no browser id to keep. |
+| `workspace` | string | The workspace this browser belongs to — the name you called with. There is no browser id to keep. |
 | `browser` | string | The browser this session is running. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
@@ -53,7 +53,7 @@ Every call names its session: an `X-Session-Key` header (or `X-Workspace`), or
 
 | Status | Means |
 |---|---|
-| `400` | The request cannot succeed as sent — no session named, two names given, or a setting that was rejected. |
+| `400` | The request cannot succeed as sent — no workspace named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
@@ -73,7 +73,7 @@ open_session()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Session-Key: $SESSION"
+  -H "X-Workspace: $WORKSPACE"
 ```
 
 
@@ -93,16 +93,17 @@ difference, or a site that treats the two differently. Otherwise leave it alone.
 
 Three things worth knowing:
 
-- **A session cannot switch browser.** To compare the two, use two session
-  names, one per browser. `session://current` reports which browser the
-  session you are holding is running.
+- **A workspace holds one session at a time.** Calling `open_session` with the
+  other browser ends the one you hold first; to compare the two side by side,
+  use two workspace names, one per browser. `workspace://current` reports which
+  browser the session you are holding is running.
 - **The Grid has to offer it.** With no Firefox node registered, a Firefox
   request sits in the Grid's session queue until it times out — which looks like
   a slow open, not an error. That is Grid capacity, not a server setting. Where
   the browser nodes scale from zero, the first open of a browser also pays a
   cold start while a node boots.
 - **A reaped session comes back as the same browser.** The choice is stored with
-  the session, so the transparent reopen after the Grid expires an idle browser
+  the workspace, so the transparent reopen after the Grid expires an idle browser
   does not silently drop you onto the default one.
 
 An explicit `browser` is validated strictly: `"chrom"` is an error rather than a
