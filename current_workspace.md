@@ -14,6 +14,8 @@ The workspace this client named, and the session (browser) open in it.
 
 Returns the workspace name, which browser it is, the page it is on, the window size as WxH, whether it is inside a frame, and whether a session is currently open (live). Read it before judging anything about layout — the window is not a fixed size and is what decides whether something is off-screen.
 
+grid_timeout is how many seconds the Grid lets a session in this workspace sit idle before it ends it; every call starts that clock again.
+
 Reading this never opens a browser: live is false when no session is open.
 
 ## Parameters
@@ -36,6 +38,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `recording` | boolean | Whether the browser this workspace holds is being recorded. |
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
+| `grid_timeout` | integer | Seconds the Grid lets a session in this workspace sit idle before it ends it, read from its node at the last open. Null when the Grid did not say. |
 | `store` | string |  |
 | `settings` | object |  |
 | `site_data` | object | Present only when the workspace has saved site data. |
