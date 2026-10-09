@@ -129,7 +129,7 @@ An MCP client gets `open_session` and `end_browser`, and can only ever touch
 its own workspace. Nothing there lists workspaces, because a listing would hand
 any client the names of everybody else's — and a name is the address of a
 browser it could then drive with the same token. This page describes the
-*admin* surface: HTTP and UI, gated on the server token.
+*admin* surface: HTTP and UI, gated on the server token, or an admin-UI sign-in.
 
 ### Endpoints behind it
 
