@@ -65,6 +65,11 @@ anyone holding it can already drive every browser through the API; a second
 identity system would only be one more thing to get wrong. It is kept in
 `sessionStorage`, so it does not outlive the tab you typed it into.
 
+With `oidc.client_id` set, the card also offers **Sign in with OIDC**: the page
+signs in with the issuer itself and keeps the tokens in memory, so a reload
+signs in again, silently while the issuer's session lasts. It needs an admin
+role (`oidc.admin_roles`). Inside a frame the button opens the UI in a new tab.
+
 ### What the list tells you
 
 These are **workspaces**, not Grid sessions. The Grid is the superset — it

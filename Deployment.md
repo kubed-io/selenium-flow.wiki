@@ -213,8 +213,18 @@ spec:
       passthrough: {}
 ```
 
-The REST routes, the admin API and signed links stay token-only; the gateway
-routes `/mcp` alone.
+**The admin UI signs in with the issuer.** Add a client for it in the realm:
+`selenium-flow-admin`, *Client authentication* off (public), *Standard flow*
+only, PKCE `S256`, *Valid redirect URIs* the UI's own URL
+(`https://selenium.example.com/flow/`), *Web origins* `+`, and the client scope
+that puts the MCP audience and the `roles` claim in a token as a **default**
+scope. Then set `oidc.client_id: selenium-flow-admin` and
+`oidc.admin_roles: [admin]`. The page shows *Sign in with OIDC* under the token
+field; a person without an admin role is told so. Do not set `oidc.audience` to
+the client id: the admin door would then accept an ID token.
+
+The REST routes and signed links stay token-only; the gateway routes `/mcp`
+alone.
 
 ### A session's lifetime is the Grid's job
 

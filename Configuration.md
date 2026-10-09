@@ -33,7 +33,7 @@ The bearer token every request needs.
 
 ## oidc
 
-Accept a JWT from an OIDC issuer beside the token.
+Accept a JWT from an OIDC issuer beside the token, on /mcp and in the admin UI.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
@@ -42,6 +42,8 @@ Accept a JWT from an OIDC issuer beside the token.
 | `oidc.jwks_uri` | `OIDC_JWKS_URI` | `--oidc-jwks-uri` | — | Where the issuer publishes its signing keys. |
 | `oidc.roles` | `OIDC_ROLES` | `--oidc-roles` | — | A JWT must hold one of these roles; empty checks none. |
 | `oidc.roles_claim` | `OIDC_ROLES_CLAIM` | `--oidc-roles-claim` | `roles` | The claim holding the roles; dots walk into objects. |
+| `oidc.client_id` | `OIDC_CLIENT_ID` | `--oidc-client-id` | — | The admin UI's public client; setting it offers Sign in with OIDC. |
+| `oidc.admin_roles` | `OIDC_ADMIN_ROLES` | `--oidc-admin-roles` | — | A JWT from the admin UI holding one of these is the admin. |
 
 ## grid
 
