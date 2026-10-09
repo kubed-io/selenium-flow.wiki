@@ -100,6 +100,7 @@ Video of a browser's whole life, from the Grid's recorder.
 | `recording.wait` | `RECORDING_WAIT` | `--recording-wait` | `600` | Seconds after a browser ends to wait for its recording. |
 | `recording.watch` | `RECORDING_WATCH` | `--recording-watch` | `auto` | auto, events or poll: how recording.dir is watched. |
 | `recording.poll` | `RECORDING_POLL` | `--recording-poll` | `1000` | Milliseconds between looks, when polling. |
+| `recording.settle` | `RECORDING_SETTLE` | `--recording-settle` | `10` | Seconds a finished recording sits unchanged before it is filed, so its transport is done with it. |
 
 ## secrets
 
