@@ -33,6 +33,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
+| `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
 
 ## Errors
 

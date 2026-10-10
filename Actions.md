@@ -76,6 +76,14 @@ The cookies and storage a workspace keeps, so a browser that replaces another co
 | [`workspace://site-data`](list_site_data) | `GET /site-data` | The sites this workspace has saved data for. |
 | [`workspace://site-data/{site}`](get_site_data) | `GET /site-data/{site}` | One site's saved cookies and storage. |
 
+## Console and network
+
+What a page logged and fetched, kept when a session is opened with `capture=true`. The lists are the resources `workspace://console` and `workspace://network`.
+
+| MCP | Endpoint | Does |
+|---|---|---|
+| [`network_body`](network_body) | `POST /browser/network-body` | Fetch the response body of one request the page made, by its id from |
+
 Every call names its workspace — an `X-Workspace` header or `?workspace=` on
 the URL. There is no session id anywhere; see [Workspaces](Workspaces).
 

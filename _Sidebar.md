@@ -60,6 +60,9 @@
 - [`workspace://site-data`](list_site_data)
 - [`workspace://site-data/{site}`](get_site_data)
 
+**Console and network**
+- [`network_body`](network_body)
+
 **[Secrets](Secrets)**
 - [`secret://secrets`](list_secrets)
 

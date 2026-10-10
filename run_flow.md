@@ -38,6 +38,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `title` | string |  |
 | `url_redacted` | boolean | Present, and true, only when the page the run ended on carried a value typed from a secret: `url` is scrubbed, is not a real address, and must not be navigated back to. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
+| `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
 
 ## Errors
 

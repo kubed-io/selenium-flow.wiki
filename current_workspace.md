@@ -16,6 +16,8 @@ Returns the workspace name, which browser it is, the page it is on, the window s
 
 grid_timeout is how many seconds the Grid lets a session in this workspace sit idle before it ends it; every call starts that clock again.
 
+capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation.
+
 Reading this never opens a browser: live is false when no session is open.
 
 ## Parameters
@@ -36,6 +38,9 @@ Every call names its workspace: an `X-Workspace` header, or
 | `url` | string | The page it is on. |
 | `live` | boolean | Whether a session is open in this workspace. |
 | `recording` | boolean | Whether the browser this workspace holds is being recorded. |
+| `capture` | boolean | Whether this workspace opens its browsers with capture on. |
+| `capturing` | boolean | Whether the console and network are being captured right now; false while capture is paused. |
+| `captured` | object | What was captured since the last navigation. |
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
 | `grid_timeout` | integer | Seconds the Grid lets a session in this workspace sit idle before it ends it, read from its node at the last open. Null when the Grid did not say. |

@@ -111,6 +111,14 @@ Video of a browser's whole life, from the Grid's recorder.
 | `recording.poll` | `RECORDING_POLL` | `--recording-poll` | `1000` | Milliseconds between looks, when polling. |
 | `recording.settle` | `RECORDING_SETTLE` | `--recording-settle` | `10` | Seconds a finished recording sits unchanged before it is filed, so its transport is done with it. |
 
+## capture
+
+Console and network capture, for open_session(capture=true).
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `capture.ttl` | `CAPTURE_TTL` | `--capture-ttl` | `10800` | Seconds captured console and network entries are kept after the last one arrived. |
+
 ## secrets
 
 Where secrets are read from.

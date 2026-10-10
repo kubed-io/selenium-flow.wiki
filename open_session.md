@@ -14,7 +14,7 @@ Start a session in this workspace, or come back to the one it had. Call it befor
 
 With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one. An insecure browser gets no saved site data. record=true films this browser's whole life as a video, from now until it ends; it appears under workspace://files/recordings shortly after. A person watches it, so only when one will — it costs the Grid. Not inherited: ask again for the next browser.
+Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one. An insecure browser gets no saved site data. record=true films this browser's whole life as a video, from now until it ends; it appears under workspace://files/recordings shortly after. A person watches it, so only when one will — it costs the Grid. Not inherited: ask again for the next browser. capture=true keeps what the page logs and fetches — workspace://console and workspace://network — and a call that caused a page error says so in its result. Off by default and not inherited: ask again for the next browser.
 
 ## Parameters
 
@@ -28,6 +28,7 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `script_timeout` | integer | no | — |
 | `insecure` | boolean | no | — |
 | `record` | boolean | no | — |
+| `capture` | boolean | no | — |
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
@@ -47,6 +48,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `height` | integer | Window height in use. |
 | `settings` | object | The settings this session actually opened with, after the server default / client default / explicit cascade. |
 | `recording` | boolean | Whether this browser is being recorded. |
+| `capture` | boolean | Whether this browser's console and network are being captured. |
 | `recording_error` | string | Why this recording cannot be filed, when it cannot. |
 
 ## Errors
