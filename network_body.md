@@ -28,8 +28,8 @@ Every call names its workspace: an `X-Workspace` header, or
 | `id` | string | The request id that was asked for. |
 | `uri` | string | workspace://network/{id}, which shows the request itself. |
 | `mime` | string | The response's content type. |
-| `size` | integer | Bytes of the body as the browser handed it back, before any cut; not the request row's transfer size. |
-| `binary` | boolean | True for a body that is not text: only its size comes back. |
+| `size` | integer | Bytes of a text body as the browser handed it back, before any cut. A binary body is never fetched, so its size is the request row's; null when that is unknown. |
+| `binary` | boolean | True for a body that is not text: it is not fetched, and only its type and size come back. |
 | `text` | string | The text, up to 100 000 bytes; null for a binary body. |
 | `truncated` | boolean | True when the text was cut at 100 000 bytes. |
 | `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
@@ -40,7 +40,7 @@ Every call names its workspace: an `X-Workspace` header, or
 |---|---|
 | `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
-| `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
+| `404` | No such body. The browser that made this request has ended, or no longer holds its body. A new browser cannot return it, so do not retry; and opening one without capture forgets what was captured. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
