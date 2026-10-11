@@ -157,6 +157,39 @@ costs if wrong.
     of dropping nothing (Verify first 4); E4's metrics watch it.
 20. Claude, PR review: **the admin bundle budget is 50 KB**, from 45, for the
     Console and Network tabs.
+21. Claude, 2026-10-11, from the spotless review; for Dr K: **the credentials
+    a request carries are learned, and masked wherever a page echoes them,
+    within per-session budgets.**
+    - *What is learned*: an `Authorization` or `Proxy-Authorization` token
+      (after its scheme, 8 to 16 384 characters, `AUTH_MAX`: Entra ID's run to
+      5–10 kB) and a cookie value (BiDi `cookies`, `Cookie`, `Set-Cookie`; 16
+      to 4 096, the browser's own limit), never only letters or only digits,
+      never holding a NUL. Each is kept with every spelling an echo gives it
+      (its forms), a cookie's percent-decoded spelling too. One too long is
+      counted once, as `unmasked` beside `dropped`.
+    - *Budgets*: two tiers of 32 kB of form characters each. Tokens, 16 forms,
+      least recently sent going first, which cookies cannot evict; of one
+      request's two, `Authorization` is kept, since a proxy strips the other.
+      Cookies, 48 forms.
+    - *The cookie tier is ranked*: a session-like name (`sid`, `token`,
+      `csrf`…) over any other, a tracker's spelt whole as its vendor spells it
+      (`_ga`, `_hjSessionUser_1`) under all; then the distinct characters of
+      its first 64, its length, the value. One not sent for 64 events ranks
+      below every one that was. Each cookie domain (its BiDi `domain`, else
+      the request's host) is sure of half the tier: its highest values up to
+      half (its core) always displace another domain's overflow, and overflow
+      competes only with overflow. What a full tier holds is the same
+      whatever order the cookies arrive in, and a settled page builds nothing.
+    - *Per event*, forms are built for at most the 8 highest-ranked new cookies
+      (`COOKIE_TAKES`), and what is held is ordered once: a page rotating its
+      cookies cost 5–8 ms an event on the shared loop before, under 1.5 ms now.
+    - *Cost if wrong*: a credential not learned is shown wherever it is
+      echoed; a budget too large costs every masked text a scan per form.
+    - *Parked*: two or more hostile cookie domains (two subdomains will do)
+      fill both halves and compete with a first party by rank, so can evict
+      its session; so can a first party's own cookies. Grouping by
+      registrable domain, which needs the Public Suffix List, is the fix if
+      that matters.
 
 ## Goal
 
@@ -266,7 +299,8 @@ params)` is the monitor's `on_bidi`.
 - **Masking** (ruling 13) by one `Masker` the buffer and the tail share; the
   catalogue values bound in the workspace come from the secrets binding, in
   every spelling a URL, a JSON or an HTML echo gives them, and carry to the
-  session that replaces one. A session still held is never evicted; an idle
+  session that replaces one, as do the credentials learned from its requests
+  (ruling 21). A session still held is never evicted; an idle
   one evicted is parked, secrets and all, and a hold again takes it back.
 - **Store**: per workspace, a `cachetools.TTLCache`-backed holder of two
   `collections.deque(maxlen=1000)`, counts, marks and the index; TTL slides on
