@@ -186,10 +186,13 @@ costs if wrong.
       first, then the one served longest ago, each giving its highest-ranked.
       Within an event of 8 domains or fewer, a sibling rotating strong
       cookies on a parent domain cannot starve a first party's new session:
-      it is learned in the first event. Past 8, each domain waits about a
-      round of events, one per 8 domains (measured with a first party that
-      outranks them: 9 domains, event 1; 20, event 2; 50, event 6; 100,
-      event 12). A request carries cookies only of its host's own domain and
+      it is learned in the first event. Past 8, a domain holding no more
+      than the others waits about a round of events, one per 8 domains
+      (measured with a first party that holds nothing yet and outranks them:
+      9 domains, event 1; 20, event 2; 50, event 6; 100, event 12); one
+      that already holds more goes after them, since the domain holding
+      least is served first, and waits longer (a first party holding 8
+      already, against 8 to 20 rotating domains: event 6 to 12). A request carries cookies only of its host's own domain and
       its ancestors, so more than 8 in one request needs a host 10 labels
       deep. A first party that ranks below the siblings is a different
       matter: past about 48 rotating sibling domains their cores fill the
