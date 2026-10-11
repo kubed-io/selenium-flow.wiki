@@ -182,11 +182,21 @@ costs if wrong.
       competes only with overflow. What a full tier holds is the same
       whatever order the cookies arrive in, and a settled page builds nothing.
     - *Per event*, forms are built for at most 8 new cookies (`COOKIE_TAKES`),
-      taken round the domains, one each a turn, the domain holding least
-      first, each giving its highest-ranked, so a sibling rotating strong
-      cookies on a parent domain cannot starve a first party's new session;
-      a Cookie-header pair the same request's BiDi cookies named keeps that
-      domain. What is held is ordered once.
+      taken round the domains, one each a turn: the domain holding least
+      first, then the one served longest ago, each giving its highest-ranked.
+      Within an event of 8 domains or fewer, a sibling rotating strong
+      cookies on a parent domain cannot starve a first party's new session:
+      it is learned in the first event. Past 8, each domain waits about a
+      round of events, one per 8 domains (measured with a first party that
+      outranks them: 9 domains, event 1; 20, event 2; 50, event 6; 100,
+      event 12). A request carries cookies only of its host's own domain and
+      its ancestors, so more than 8 in one request needs a host 10 labels
+      deep. A first party that ranks below the siblings is a different
+      matter: past about 48 rotating sibling domains their cores fill the
+      tier and it is refused by rank (*Parked*, below). A Cookie-header
+      pair the same request's BiDi cookies named keeps that domain, read
+      alike on both sides (a quoted value's quotes stripped). What is held
+      is ordered once.
     - *Measured cost of a hostile page* (one request event, Python 3.13, this
       machine): 180 cookies rotating every event, 0.7 ms (80 characters) to
       1.5 ms (4 kB), from 5–8 ms before the cap; a rotating token, 0.4 ms for
