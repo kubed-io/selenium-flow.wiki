@@ -161,8 +161,9 @@ costs if wrong.
     a request carries are learned, and masked wherever a page echoes them,
     within per-session budgets.**
     - *What is learned*: an `Authorization` or `Proxy-Authorization` token
-      (after its scheme, 8 to 16 384 characters, `AUTH_MAX`: Entra ID's run to
-      5–10 kB) and a cookie value (BiDi `cookies`, `Cookie`, `Set-Cookie`; 16
+      (after its scheme, 8 to 4 096 characters; up to 16 384, `AUTH_MAX`,
+      when it is RFC 6750 `b64token` characters, as a JWT is: Entra ID's run
+      to 5–10 kB) and a cookie value (BiDi `cookies`, `Cookie`, `Set-Cookie`; 16
       to 4 096, the browser's own limit), never only letters or only digits,
       never holding a NUL. Each is kept with every spelling an echo gives it
       (its forms), a cookie's percent-decoded spelling too. One too long is
@@ -180,9 +181,18 @@ costs if wrong.
       half (its core) always displace another domain's overflow, and overflow
       competes only with overflow. What a full tier holds is the same
       whatever order the cookies arrive in, and a settled page builds nothing.
-    - *Per event*, forms are built for at most the 8 highest-ranked new cookies
-      (`COOKIE_TAKES`), and what is held is ordered once: a page rotating its
-      cookies cost 5–8 ms an event on the shared loop before, under 1.5 ms now.
+    - *Per event*, forms are built for at most 8 new cookies (`COOKIE_TAKES`),
+      taken round the domains, one each a turn, the domain holding least
+      first, each giving its highest-ranked, so a sibling rotating strong
+      cookies on a parent domain cannot starve a first party's new session;
+      a Cookie-header pair the same request's BiDi cookies named keeps that
+      domain. What is held is ordered once.
+    - *Measured cost of a hostile page* (one request event, Python 3.13, this
+      machine): 180 cookies rotating every event, 0.7 ms (80 characters) to
+      1.5 ms (4 kB), from 5–8 ms before the cap; a rotating token, 0.4 ms for
+      a 16 kB JWT and 0.8 ms median, 2.4 ms max, for a 4 kB token of
+      characters every spelling escapes differently; a longer one of those is
+      counted, not learned (0.01 ms).
     - *Cost if wrong*: a credential not learned is shown wherever it is
       echoed; a budget too large costs every masked text a scan per form.
     - *Parked*: two or more hostile cookie domains (two subdomains will do)
