@@ -446,13 +446,15 @@ each ended in a `finally` by the server's `DELETE /browser` or the Grid's own
    | `session.status` RTT p50 / max, flood | 1.4–30 / 48–146 ms | 1.7–2.7 / 88–127 ms |
    | Site-data save, idle → flood | 0.06–0.12 → 1.6–1.8 s | 0.21–0.38 → 0.49–0.68 s |
 
-   Replies were never queued behind capture: the RTT tracks the browser's own
-   load, and the save during a flood most likely waits on the page's busy main
-   thread for its classic `execute_script` (not isolated here). But the capture
-   queue itself overflowed. Handling an event costs well under 0.1 ms, so the
-   live pass's hypothesis was that the queue fills because the reader routes a
-   whole buffered burst before the subscriber's task gets a turn, not because
-   capture is slow. The final review confirmed it on a loopback probe
+   No reply waits in capture's queue: each subscriber has its own, and the
+   reader only routes (ruling 8). That the RTT tracks the browser's own load is
+   our reading of these numbers, not isolated here, and so is the save during a
+   flood most likely waiting on the page's busy main thread for its classic
+   `execute_script`. But the capture queue itself overflowed. The live pass
+   estimated, without measuring it, that handling an event costs well under
+   0.1 ms, and so supposed the queue fills because the reader routes a whole
+   buffered burst before the subscriber's task gets a turn, not because capture
+   is slow. **The final review confirmed that cause** on a loopback probe
    (`websockets` reads a buffered burst without suspending, while the
    subscriber handled one event per turn): of 5 000 frames, 3 998 were dropped
    as built and 0 with both fixes below, at 5 000 and 20 000. A dropped
@@ -477,14 +479,16 @@ each ended in a `finally` by the server's `DELETE /browser` or the Grid's own
    | Site-data save, idle → flood | 0.06–0.10 → 1.5–2.1 s | 0.21–0.38 → 0.52–1.04 s |
    | The fetches' `took_ms` p50 / max | 111–209 / 199–389 ms, none 0 or unknown | 35–188 / 65–209 ms |
 
-   Every event of every flood was handled. The lag is now short because the
-   reader no longer reads ahead of the subscriber: the wait has moved into the
-   socket, and a reply sent behind thousands of events waits until they are
-   handled, so the RTT's maximum during a flood rose (Chrome 513 ms against 146
-   before; Firefox 323 against 127), well inside the 5 s reply timeout. For E4
-   this says what to watch: `dropped` and `peak` per subscriber, and the RTT
-   under load. Firefox's `took_ms` is now network time, as DevTools shows it,
-   rather than the event stamps' 128–147 ms, which included delivering the body.
+   Every event of every flood was handled. The lag is now short, most likely
+   because the reader no longer reads ahead of the subscriber: the wait would
+   then have moved into the socket, a reply sent behind thousands of events
+   waiting until they are handled — which fits the RTT's maximum during a
+   flood rising (Chrome 513 ms against 146 before; Firefox 323 against 127),
+   well inside the 5 s reply timeout, though neither was isolated. For E4 this
+   says what to watch: `dropped` and `peak` per subscriber, and the RTT under
+   load. Firefox's `took_ms` is now network time, as DevTools shows it, rather
+   than the event stamps' 128–147 ms, which most likely included delivering
+   the body (not isolated).
 5. **Live pass** — over HTTP and the admin API, per browser, page
    `https://example.com/`:
    - **Open**: `POST /browser {"capture": true}` answered `capture: true`; `GET
@@ -525,9 +529,11 @@ each ended in a `finally` by the server's `DELETE /browser` or the Grid's own
    **Also measured: the deadline close is activity.** A session with only a
    held connection (subscribed, one collector), closed clean at 240 s — the
    monitor's deadline close, `session.unsubscribe` and
-   `network.removeDataCollector` — was reaped **306 s after the close** on both
-   browsers (Chrome 545.8 s, Firefox 547.5 s after opening), not at ~330 s. So
-   closing at the deadline gives the browser one more idle timeout.
+   `network.removeDataCollector` — was reaped **about 306 s after the close**
+   on both browsers, not at ~330 s: Chrome closed at 240.4 s and was gone at
+   545.8 s after opening (305.4 s after), Firefox closed at 241.0 s and was
+   gone at 547.5 s (306.5 s after). So closing at the deadline gives the
+   browser one more idle timeout.
 
    **Open, for the controller** (found here; the first three, and the admin's
    console source and muted tabs, were fixed in the final review's wave):
@@ -547,11 +553,12 @@ each ended in a `finally` by the server's `DELETE /browser` or the Grid's own
      streak, but the streak ends at the next event accepted, so a saturated
      queue logged it 114 (Chrome) and 288 (Firefox) times in six floods.
      *Fixed:* a streak ends only once the queue has drained to empty.
-   - **Ending a captured Firefox logs a failed hold.** Firefox closes the held
-     socket when its session is deleted, so the monitor tries to hold again
-     before the end reaches it and logs `no BiDi connection … trying again`
-     (6 of 6 captured Firefox ends; never on Chrome, whose socket stays open).
-     Nothing leaks: the end drops the watch a moment later.
+   - **Ending a captured Firefox logs a failed hold**: `no BiDi connection …
+     trying again`, on 6 of 6 captured Firefox ends and never on Chrome. The
+     likely cause, not isolated: Firefox closes the held socket when its
+     session is deleted (Chrome's stays open), so the monitor tries to hold
+     again before the end reaches it. Nothing leaks: the end drops the watch a
+     moment later.
 
    **Also changed in the final review's wave** (the controller's rulings, for
    Dr K; §2, §4 and §7 above now describe the design after them, and after
