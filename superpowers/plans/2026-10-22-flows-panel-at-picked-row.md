@@ -36,7 +36,7 @@
 **How the scroll works.**
 - Two plain `let` markers in `FlowsPane.svelte`, neither of them reactive:
   - `linked`: the flow already scrolled to.
-  - `clicked`: the name `choose()` last picked.
+  - `clicked`: the name `choose()` last picked, recorded only when it differs from `flowName`. A click on the flow already open changes nothing the effect would see, so it records nothing: a marker left behind would swallow the next back, forward or edited hash to that flow.
 - An `$effect.pre` reads `flowName` and `data.flows`. Then:
   - If `flowName` is null, both markers reset. The next link counts as new, even to the same flow.
   - If the row is not in the listing yet, or `flowName === linked`, it returns.
@@ -62,14 +62,14 @@
 
 - `FlowsPane.svelte` markup keeps no whitespace between sibling tags (see its own comment). New attributes go inside the existing tags.
 - No new integration flow. A unit test covers this (AGENTS.md, "Integration tests: less is more").
-- Changelog: one short line per entry, only under `[Unreleased]`, saying what a user can now do. Fix 1 goes under `Changed` and fix 2 under `Fixed`.
+- Changelog: one short line per entry, only under `[Unreleased]`, saying what a user can now do. `[Unreleased]` is a flat list with no headings, so each line is a plain bullet, a fix prefixed `Fixed:` as the section already does (ruling in the PR, over the `### Changed` / `### Fixed` headings the steps below name).
 - The Python checks are what `test.yml` runs: `ruff check .` and `pytest`.
 - The UI checks are what `ui.yml` runs: `npm --prefix ui ci`, `npm --prefix ui run lint`, `npm --prefix ui run check`, `npm --prefix ui test` and `npm --prefix ui run build`.
 - Never commit `kubed/selenium_flow/http/static/`.
 
 ## Review Focus
 
-1. **A click on the flow already open, then the flow closes, then a link to that flow arrives.** `choose()` set `clicked`, but `flowName` never changed, so nothing consumed it. The link must still scroll, because clearing `flowName` resets `clicked`. Task 3 tests this.
+1. **A click on the flow already open, then a link to that flow arrives later** (after it closes, or by back or forward from another flow). The click never changed `flowName`, so it must leave no `clicked` behind, or the link would read as that click and not scroll. Task 3 tests both orders.
 2. **A heartbeat that reloads the listing while a linked flow is open.** It must not scroll again. Task 3 tests this.
 3. **A tall flow picked from the last row.** The panel grows the section, and the rows above keep their 2px spacing. jsdom cannot measure layout, so check it by eye in `npm --prefix ui run dev`. Task 2's last step does this.
 4. **A narrow window with a flow picked low in the list.** The panel goes below the whole list, not beside or inside it. The override that puts it back is `grid-row: auto` in the 680px query. This is also checked by eye in Task 2.
@@ -86,7 +86,7 @@
 
 **Interfaces:** It uses `content_type(name) -> str` (line 169) and `read_file(...) -> tuple[str, bytes]` (line 606) as they are. Nothing new is exported.
 
-- [ ] **Step 1: Write the failing test** in `tests/test_file_surfaces.py`
+- [x] **Step 1: Write the failing test** in `tests/test_file_surfaces.py`
 
 ```python
 @pytest.mark.parametrize("folder", ["files", "screenshots", "downloads"])
@@ -115,12 +115,12 @@ def test_a_file_read_carries_its_own_media_type(srv, folder, name, expected):
 
 Add `import base64` at the top.
 
-- [ ] **Step 2: Run it and check that it fails**
+- [x] **Step 2: Run it and check that it fails**
 
 Run: `pytest tests/test_file_surfaces.py::test_a_file_read_carries_its_own_media_type -v`
 Expected: the `image/png` cases FAIL with `'application/octet-stream' == 'image/png'`, and the `dump.zzz` cases pass.
 
-- [ ] **Step 3: Make the bytes branch of `read(name) -> ResourceResult` return a typed result**
+- [x] **Step 3: Make the bytes branch of `read(name) -> ResourceResult` return a typed result**
 
 ```python
 leaf, data = read_file(actions, workspaces, store, uri_of(which, name), clients.caller().name)
@@ -133,18 +133,18 @@ Reword `ITEM_DESCRIPTION[FILES]` to exactly:
 
 > `"One file from Files, as bytes, carrying its own media type. The name comes from the {ROOT_URI} listing. A video (a kept recording) answers its entry instead, as JSON: its url plays it."`
 
-- [ ] **Step 4: Run the file and resource suites, then the whole suite**
+- [x] **Step 4: Run the file and resource suites, then the whole suite**
 
 Run: `pytest tests/test_file_surfaces.py tests/test_resources.py tests/test_show_inventory.py tests/test_kept_files.py tests/test_screenshot_saving.py tests/test_wiki.py -v`
 Expected: all pass. That includes `test_an_image_comes_back_as_an_image` and `test_any_other_binary_is_described_not_dumped` in `test_resources.py`: the mirror now receives a declared type.
 
 Then run `ruff check .` and `pytest`. Expected: clean, all pass. If a golden moves, that is unexpected: stop and read the diff, and do not regenerate it blind.
 
-- [ ] **Step 5: Add the changelog line** under `[Unreleased]` → `### Fixed`:
+- [x] **Step 5: Add the changelog line** under `[Unreleased]` → `### Fixed`:
 
 > `- Reading a file from a workspace returns its real media type, so a client shows an image as one.`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add kubed/selenium_flow/http/files.py tests/test_file_surfaces.py CHANGELOG.md
@@ -167,7 +167,7 @@ git commit -m "Files: a read carries the file's own media type (#80)"
   - `--at` on `#flowpanel`: the picked row's 1-based index, or `1` when nothing in the listing is picked.
 - Task 3 relies on `#flowlist > .item[aria-selected=true]` still being the picked row.
 
-- [ ] **Step 1: Write the failing test** in `FlowsPane.test.ts`
+- [x] **Step 1: Write the failing test** in `FlowsPane.test.ts`
 
 ```ts
 test('the panel starts on the picked flow’s row, and at the top with none picked (#80)', async () => {
@@ -194,19 +194,19 @@ test('a deep link the listing lacks leaves the panel at the top (#80)', async ()
 })
 ```
 
-- [ ] **Step 2: Run them and check that they fail**
+- [x] **Step 2: Run them and check that they fail**
 
 Run: `npm --prefix ui test -- FlowsPane`
 Expected: both FAIL, because `getPropertyValue('--n')` and `getPropertyValue('--at')` return `''`.
 
-- [ ] **Step 3: Implement it in `FlowsPane.svelte`**
+- [x] **Step 3: Implement it in `FlowsPane.svelte`**
 - `const rows = $derived(data.flows || [])`
 - `const at = $derived(Math.max(rows.findIndex((x) => x.name === flowName), 0) + 1)`
 - Add `style:--n={rows.length}` to `<div class="flows">`.
 - Add `style:--at={at}` to `<div id="flowpanel">`.
 - Leave `{#each data.flows || [] …}` alone, or point it at `rows`. Either is fine, as long as no whitespace enters between the tags.
 
-- [ ] **Step 4: Replace the flows rules in `app.css`**
+- [x] **Step 4: Replace the flows rules in `app.css`**
 
 ```css
 .flows { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; grid-template-rows: repeat(var(--n, 1), auto) 1fr; column-gap: var(--gap); row-gap: 2px; align-items: start; }
@@ -225,23 +225,23 @@ Add a paragraph to the section comment saying three things:
 - The panel spans from the picked row to a last `1fr` track. That track takes the panel's height past the list, so no flow row stretches.
 - Under 680px, the panel goes back below the list.
 
-- [ ] **Step 5: Run the UI suite, then lint and types**
+- [x] **Step 5: Run the UI suite, then lint and types**
 
 Run: `npm --prefix ui test`, `npm --prefix ui run lint` and `npm --prefix ui run check`
 Expected: all pass. That includes `WorkspaceDetail.test.ts` and every existing `.flowlist .item` and `#flowpanel` query.
 
-- [ ] **Step 6: Check the layout by eye.** Run `npm --prefix ui run dev` and the server, then open a workspace with 12 flows.
+- [x] **Step 6: Check the layout by eye.** Run `npm --prefix ui run dev` and the server, then open a workspace with 12 flows. (Done as measurements in real Chrome on the Grid, with this task's CSS: no browser could reach a dev server on the runner.)
 - Pick the 10th flow at full width. Its row and the panel share a top edge, and the section grows to fit the panel.
 - The rows keep their 2px spacing.
 - At 600px wide, the panel is below the whole list.
 
 Compare this with the design, `workspace://files/flows-picked-low.png`. After Task 1, that file reads back as `image/png`.
 
-- [ ] **Step 7: Add the changelog line** under `[Unreleased]` → `### Changed`:
+- [x] **Step 7: Add the changelog line** under `[Unreleased]` → `### Changed`:
 
 > `- The Flows tab opens a flow's panel beside the flow you picked, and a link to a flow scrolls to it.`
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add ui/src/admin/FlowsPane.svelte ui/src/app.css ui/src/admin/FlowsPane.test.ts CHANGELOG.md
@@ -261,7 +261,7 @@ git commit -m "Flows tab: the panel opens level with the picked flow (#80)"
 - Uses the existing `flowName` prop and `data`.
 - Copies the pattern in `ui/src/admin/SiteDataPane.svelte:34-44`.
 
-- [ ] **Step 1: Write the failing tests** in `FlowsPane.test.ts`
+- [x] **Step 1: Write the failing tests** in `FlowsPane.test.ts`
 
 Stub the scroll per test with `const scrolled = vi.fn(); Element.prototype.scrollIntoView = scrolled`. jsdom has no `scrollIntoView`. Delete the stub in an `afterEach`.
 
@@ -303,14 +303,26 @@ test('a click on the open flow does not swallow the next link to it once it clos
   await rerender({ flow: 'login' })                                          // the fake listing still has it
   await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(2))
 })
+
+test('a click on the open flow leaves nothing behind to swallow a later link (#80)', async () => {
+  const { container, rerender } = setup({
+    'GET /admin/workspaces/k/flows/shared-one': { body: { name: 'shared-one', shared: true, steps: [] } },
+  })
+  await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(1))
+  await fireEvent.click(container.querySelectorAll('.flowlist .item')[0])     // the open one: flowName unchanged
+  await rerender({ flow: 'shared-one' })
+  await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(2))
+  await rerender({ flow: 'login' })                                          // back to it
+  await vi.waitFor(() => expect(scrolled).toHaveBeenCalledTimes(3))
+})
 ```
 
-- [ ] **Step 2: Run them and check that they fail**
+- [x] **Step 2: Run them and check that they fail**
 
 Run: `npm --prefix ui test -- FlowsPane`
-Expected: the first two FAIL with `scrolled` called 0 times. The third fails the same way at its first `waitFor`.
+Expected: the first two FAIL with `scrolled` called 0 times. The third fails the same way at its first `waitFor`. The fourth fails with 2 calls, not 3, until `choose()` has the guard in step 3.
 
-- [ ] **Step 3: Implement the markers and the effect in `FlowsPane.svelte`**
+- [x] **Step 3: Implement the markers and the effect in `FlowsPane.svelte`**
 
 ```ts
 // A link to a flow brings it into view, once per link; a click is not a link.
@@ -326,14 +338,14 @@ $effect.pre(() => {
 })
 ```
 
-`choose(name)` sets `clicked = name` before it calls `onpick(name)`.
+`choose(name)` sets `clicked = name` before it calls `onpick(name)`, and only when `name !== flowName`: `if (name !== flowName) clicked = name`.
 
-- [ ] **Step 4: Run the UI suite, then lint and types**
+- [x] **Step 4: Run the UI suite, then lint and types**
 
 Run: `npm --prefix ui test`, `npm --prefix ui run lint` and `npm --prefix ui run check`
 Expected: all pass, with `svelte-check` showing no warnings (it runs with `--fail-on-warnings`).
 
-- [ ] **Step 5: Run the full check set for the branch**
+- [x] **Step 5: Run the full check set for the branch**
 
 Run, in order:
 1. `ruff check .`
@@ -346,7 +358,7 @@ Run, in order:
 
 Expected: all pass. `kubed/selenium_flow/http/static/` is untracked, so leave it out of the commit.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add ui/src/admin/FlowsPane.svelte ui/src/admin/FlowsPane.test.ts
