@@ -303,7 +303,7 @@ def not_created(said: str, built: Built) -> Exception | None
 
 The `POST /browser` descriptions for `open_session` only: the 400 adds "a capability selenium-flow controls, a vendor block of the wrong shape, or a browser a Grid node refused for a capability or version you asked for"; the 503 adds "no node took the browser before the Grid's queue timed out, or a node could not start it". `end_browser` keeps today's text.
 
-- [ ] **Step 1: Write the failing tests.** In `tests/test_session_caps.py`:
+- [x] **Step 1: Write the failing tests.** In `tests/test_session_caps.py`:
 
 ```python
 def test_the_grid_strings_are_pinned():
@@ -337,19 +337,19 @@ def test_no_message_quotes_a_vendor_block_or_a_proxy():               # Review F
 
 In `tests/test_errors.py`: `NoNodeTook` is 503; `NodeRefused(blamed=True)` is 400; `NodeRefused(blamed=False)` is 503; a bare `SessionNotCreatedException` is still 503.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_session_caps.py tests/test_errors.py -v`
 Expected: FAIL, the names do not exist.
 
-- [ ] **Step 3: Implement** the faults, `asked`, `not_created`, the `errors.py` mapping and the descriptions.
+- [x] **Step 3: Implement** the faults, `asked`, `not_created`, the `errors.py` mapping and the descriptions.
 
-- [ ] **Step 4: Run them, then regenerate the goldens**
+- [x] **Step 4: Run them, then regenerate the goldens**
 
 Run: `pytest tests/test_session_caps.py tests/test_errors.py -v && GOLDEN_UPDATE=1 pytest tests/test_golden.py && git diff tests/golden/`
 Expected: PASS. The golden diff shows only the new error rows and the two descriptions.
 
-- [ ] **Step 5: Commit** the code, then the goldens on their own: `feat: say why a session was not created, and whose fault it was`; `test: goldens for the session-not-created answers`.
+- [x] **Step 5: Commit** the code, then the goldens on their own: `feat: say why a session was not created, and whose fault it was`; `test: goldens for the session-not-created answers`.
 
 ---
 
