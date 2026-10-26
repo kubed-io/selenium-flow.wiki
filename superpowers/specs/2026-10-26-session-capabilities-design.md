@@ -2,8 +2,9 @@
 
 **Status: SETTLED 2026-10-26, issue #82 / PR #87.** Rulings 1–22 were read by
 Dr K against the thread on #82 and found matching. Rulings 23–31 are the plan
-agent's calls, made checking this spec against the code on PR #87. One
-question is open; see *Open*. The plan is
+agent's calls, made checking this spec against the code on PR #87, and were
+read right on the pull request. Ruling 23's open question was answered there
+(Dr K, 10-26), and nothing is open. The plan is
 `docs/superpowers/plans/2026-10-26-session-capabilities.md`. It builds on the
 workspaces rename (`2026-10-09-workspaces-rename-design.md`) and the session
 monitor (`2026-10-09-session-monitor-design.md`). #86 (headless) and #83 (live
@@ -112,20 +113,30 @@ It came out of a Chrome 156 crash hunt, which raised three feature requests:
     `browserVersion` is an owned key.
 22. **The ENDED wording and the skill's layout** are the agent's calls; Dr K
     delegated both. See *Admin API and UI* and *The skill*.
-23. **The sent set is exactly what the builder returns** (agent's call, PR
-    #87; one part is *Open*). Selenium's Options objects add keys of their own
-    today, so the Capabilities section would otherwise not be the truth:
+23. **The sent set is exactly what the builder returns, and `insecure` owns
+    `acceptInsecureCerts`** (agent's call, PR #87; the `insecure` half is Dr
+    K's, 10-26). Selenium's Options objects add keys of their own today, so
+    the Capabilities section would otherwise not be the truth:
     - `pageLoadStrategy: normal` on both browsers. It is not sent any more.
       Absent, W3C's default is the same `normal`, and a raw `pageLoadStrategy`
       is then an ordinary raw key (ruling 6 keeps it unnamed).
     - On Firefox, `acceptInsecureCerts: true` and `moz:debuggerAddress: true`,
-      from `DesiredCapabilities.FIREFOX`. So **every Firefox browser accepts
-      any certificate today, whatever `insecure` says**, and an insecure
-      Firefox browser still gets saved site data, which `open_session` exists
-      to prevent. Not sending them is the fix: `acceptInsecureCerts` comes
-      from `insecure` only, and `moz:debuggerAddress` (a CDP address, which
-      AGENTS.md rules out) is not sent. The effect on users is the open
-      question below.
+      from `DesiredCapabilities.FIREFOX`. So **every Firefox browser accepted
+      any certificate, whatever `insecure` said**, and an insecure Firefox
+      browser still got saved site data, which `open_session` exists to
+      prevent. The bug was that `insecure` only ever sent `true` and left the
+      rest to Selenium's default.
+    - **The fix** (Dr K): `insecure` always sends `acceptInsecureCerts`
+      explicitly, `true` or `false`, on every browser, with the source
+      `option`. It is a standard W3C capability, so the option needs no
+      per-browser translation (unlike `headless`). Firefox then follows
+      `insecure` exactly as Chrome does, and the site-data rule holds on both.
+      Anything browser-specific still goes through raw `capabilities`.
+    - `moz:debuggerAddress` (a CDP address, which AGENTS.md rules out) is not
+      sent.
+    - A Firefox user driving a self-signed site now needs `insecure=true`, as
+      on Chrome. There is one user, so there is no compatibility shim; a
+      `Fixed:` changelog line says it.
 24. **Grid-side failures are told apart by message** (agent's call, PR #87),
     answering the question this spec left to the plan. The router's own
     `SessionNotCreatedException` messages (checked in the 4.48.0 source):
@@ -311,7 +322,8 @@ The layers are applied in this order:
 2. **option**: what a named option produces.
    - `browserName` from `browser`, always.
    - `browserVersion` from `version`, unless it is unset or `latest`.
-   - `acceptInsecureCerts: true` from `insecure`, only when it is on.
+   - `acceptInsecureCerts` from `insecure`, always, `true` or `false`
+     (ruling 23).
    - `se:recordVideo` and `se:videoName` from `record`.
    - A vendor arg from `headless`, which #86 adds through `option_args`.
 3. **config**: `session.capabilities`.
@@ -333,7 +345,7 @@ The layers are applied in this order:
 | `webSocketUrl` | site data, capture and the monitor need it; it cannot be set |
 | `browserName` | use `browser=` |
 | `browserVersion` | use `version=` |
-| `acceptInsecureCerts` | use `insecure=true` |
+| `acceptInsecureCerts` | use `insecure=` (`true` or `false`) |
 | `se:recordVideo`, `se:videoName` | use `record=true` |
 | `timeouts` | use `page_load_timeout=` / `script_timeout=` |
 | the headless flag in a vendor block's args | use `headless=true` (#86 adds this row) |
@@ -531,21 +543,14 @@ changes its URL (ruling 31).
 
 **One CHANGELOG line**, for example: "`open_session` takes `version` and raw
 `capabilities`, and the admin UI's new Session tab shows what was sent and
-what the Grid gave." Ruling 23 adds a `Fixed:` line, worded once the open
-question is answered.
+what the Grid gave." Ruling 23 adds a `Fixed:` line: "Firefox accepts a
+self-signed certificate only with `insecure=true`, like Chrome."
 
 ## Open
 
-1. **Firefox and certificates (ruling 23).** Today every Firefox browser
-   accepts any certificate, because Selenium's Firefox defaults send
-   `acceptInsecureCerts: true` whatever `insecure` says. Sending only what the
-   builder says fixes that, and a Firefox user driving a self-signed site
-   without `insecure=true` then gets a certificate error where it used to
-   work. The plan does the fix, with a `Fixed:` line saying Firefox needs
-   `insecure=true` for a self-signed site like Chrome. The alternative is to
-   keep today's behaviour by sending `acceptInsecureCerts: true` from `flow`
-   on Firefox, and say so in the Capabilities section. That would keep the
-   site-data guard broken on Firefox. **Dr K to choose.**
+Nothing is open. The last question, whether Firefox keeps accepting every
+certificate, was answered by Dr K on PR #87 (ruling 23): fix it, with
+`insecure` always sending `acceptInsecureCerts`.
 
 ## Where the code is (checked on PR #87, 2026-10-26)
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, Selenium 4.48+, pydantic 2 (`JsonValue`), pydantic-settings, FastMCP 4, pytest; Svelte 5 runes and Vitest with jsdom in `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-10-26-session-capabilities-design.md`, finished on this branch rather than replaced. Rulings 1–22 are #82's, read by Dr K. This round added rulings 23–31, from checking the spec against the code at the head of `issue-82`, and one open question for Dr K (*Open* 1, Firefox and certificates). The plan does ruling 23's fix; if Dr K chooses the other way, only Task 1's flow layer and Task 9's changelog line change.
+**Spec:** `docs/superpowers/specs/2026-10-26-session-capabilities-design.md`, finished on this branch rather than replaced. Rulings 1–22 are #82's, read by Dr K. Round 1 added rulings 23–31, from checking the spec against the code at the head of `issue-82`; they were read right on the pull request. Round 2 settled ruling 23's open question (Dr K): `insecure` always sends `acceptInsecureCerts`, `true` or `false`, on every browser, with the source `option`. Nothing is open.
 
 ## Design
 
@@ -40,7 +40,7 @@ The spec is the design. What this plan settles beyond it:
 
 ## Review Focus
 
-1. **A Firefox browser on a self-signed site without `insecure=true`.** After ruling 23 it gets a certificate error where it used to load, and an insecure Firefox browser no longer gets saved site data. A person expects Firefox to behave like Chrome here. Task 2 pins that `_options(build("firefox")).to_capabilities()` carries no `acceptInsecureCerts`, no `moz:debuggerAddress` and no `pageLoadStrategy`. The decision itself is Dr K's (*Open* 1).
+1. **A Firefox browser, with `insecure` on or off.** Selenium's Firefox default used to send `acceptInsecureCerts: true` whatever `insecure` said. A person expects Firefox to follow `insecure` exactly as Chrome does, and an insecure browser of either kind to get no saved site data. Task 1 pins `acceptInsecureCerts` as `False` by default and `True` with `insecure`, on both browsers, with the source `option`. Task 2 pins that `_options(build("firefox")).to_capabilities()` carries `acceptInsecureCerts: False` and no `moz:debuggerAddress` or `pageLoadStrategy`.
 2. **A raw `capabilities` carrying a credential**: a cloud vendor's options with an access key, or a `proxy` with a password. A person expects it never in a log and never in an error a model reads. Task 3 tests that the 503 and the node-refusal 400 quote neither a vendor block nor `proxy`.
 3. **A remembered raw key that an upgrade makes owned**, met at a silent reopen after a reap. A person expects their call to fail with words that say how to fix it, not a browser of a different shape. Task 6 tests that the reopen raises the 400 with `open_session(capabilities={})` in it.
 4. **A typo in a raw vendor block**, such as `"args": "--lang=fr"` as a string. A person expects a 400 saying what shape it must be, before their held browser is ended. Task 1 tests the refusal; Task 6 tests that the held browser survives it.
@@ -87,6 +87,8 @@ The flow layer's values move here from `Grid._options`, with their comments, whi
 - Chrome's block: `args` `["--no-sandbox", "--disable-dev-shm-usage"]`; `prefs` `profile.default_content_setting_values.automatic_downloads: 1`, `credentials_enable_service: False`, `profile.password_manager_enabled: False`, `profile.password_manager_leak_detection: False`.
 - Firefox's block: `prefs` `browser.download.folderList: 2`, `browser.download.useDownloadDir: True`, `browser.helperApps.neverAsk.saveToDisk: "application/pdf,image/png,application/octet-stream"`, `pdfjs.disabled: True`, `signon.rememberSignons: False`.
 
+The option layer, with the source `option`: `browserName` always; `browserVersion` unless `version` is unset or `latest`; `acceptInsecureCerts` always, `bool(insecure)`, on every browser (ruling 23, Dr K); `se:recordVideo: True` and `se:videoName` when `record` is on; `option_args` into the browser's own vendor block.
+
 The refusal copy is `f"{key} cannot be sent in {where}: {OWNED[key]}"`, plus `"; this workspace remembers it, so clear it with open_session(capabilities={})"` when `remembered`. `OWNED`:
 
 | Key | Value |
@@ -96,7 +98,7 @@ The refusal copy is `f"{key} cannot be sent in {where}: {OWNED[key]}"`, plus `";
 | `webSocketUrl` | `site data, capture and the monitor need it` |
 | `browserName` | `use browser= instead` |
 | `browserVersion` | `use version= instead` |
-| `acceptInsecureCerts` | `use insecure=true instead` |
+| `acceptInsecureCerts` | `use insecure=true or insecure=false instead` |
 | `se:recordVideo`, `se:videoName` | `use record=true instead` |
 | `timeouts` | `use page_load_timeout= and script_timeout= instead` |
 
@@ -118,12 +120,18 @@ def test_flow_sends_its_three_keys_and_its_block_on_both_browsers():
 def test_nothing_selenium_adds_on_its_own_is_sent():                  # ruling 23
     for name in ("chrome", "firefox"):
         send = build(name).send
-        assert not {"pageLoadStrategy", "acceptInsecureCerts", "moz:debuggerAddress"} & send.keys()
+        assert not {"pageLoadStrategy", "moz:debuggerAddress"} & send.keys()
+
+@pytest.mark.parametrize("name", ["chrome", "firefox"])
+def test_insecure_always_sends_accept_insecure_certs(name):           # ruling 23, Dr K
+    assert build(name).send["acceptInsecureCerts"] is False
+    assert build(name, insecure=False).send["acceptInsecureCerts"] is False
+    assert build(name, insecure=True).send["acceptInsecureCerts"] is True
+    assert source(build(name), "acceptInsecureCerts") == ["option"]
 
 def test_options_produce_their_keys_with_the_option_source():
     built = build("firefox", version="142", insecure=True, record=True, video_name="w")
     assert built.send["browserVersion"] == "142"
-    assert built.send["acceptInsecureCerts"] is True
     assert built.send["se:recordVideo"] is True and built.send["se:videoName"] == "w"
     assert source(built, "browserVersion") == ["option"]
 
@@ -179,7 +187,7 @@ def test_a_vendor_block_of_the_wrong_shape_is_refused(block):        # ruling 27
 
 def test_sent_follows_the_design_order():
     keys = [e["key"] for e in build("firefox", version="142", config={"kubed:pool": "d"}).sent]
-    assert keys == ["browserName", "browserVersion", "kubed:pool", "moz:firefoxOptions",
+    assert keys == ["browserName", "browserVersion", "acceptInsecureCerts", "kubed:pool", "moz:firefoxOptions",
                     "unhandledPromptBehavior", "se:downloadsEnabled", "webSocketUrl"]
 
 def test_build_never_mutates_its_inputs():
@@ -231,7 +239,8 @@ def test_what_is_sent_is_exactly_what_was_built(name):
 
 def test_firefox_no_longer_accepts_every_certificate():               # ruling 23
     caps = Grid("http://grid.invalid")._options(build("firefox")).to_capabilities()
-    assert "acceptInsecureCerts" not in caps and "moz:debuggerAddress" not in caps
+    assert caps["acceptInsecureCerts"] is False
+    assert "moz:debuggerAddress" not in caps and "pageLoadStrategy" not in caps
 
 def test_the_inert_options_are_valid():
     assert Grid("http://grid.invalid")._options().to_capabilities()["browserName"] == "chrome"
@@ -668,7 +677,7 @@ Content, written for a model deciding what to do next:
 
 Changelog lines, under `## [Unreleased]`, at the top:
 - `` `open_session` takes `version` and raw `capabilities`, and `session.capabilities` sends a default with every browser; the admin UI's new Session tab shows what was asked, what ran and what was sent. ``
-- `` Fixed: Firefox accepts a self-signed certificate only with `insecure=true`, like Chrome. `` (the wording waits on *Open* 1).
+- `` Fixed: Firefox accepts a self-signed certificate only with `insecure=true`, like Chrome. ``
 
 - [ ] **Step 1: Write the content.**
 - [ ] **Step 2: Run the skill and README tests**
