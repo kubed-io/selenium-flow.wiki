@@ -374,7 +374,7 @@ Expected: PASS. The golden diff shows only the new error rows and the two descri
 
 `CLIENT_PARAMS` and `CLIENT_HEADERS` in `workspace/workspaces.py` are derived from `SETTINGS`, so `?version=` and `X-Version` need no change there. `routes.opened` passes every `SETTINGS` key of the body, so the endpoint takes both arguments with no change either.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_version_comes_from_the_client_and_latest_is_kept():
@@ -394,19 +394,21 @@ def test_capabilities_as_a_json_string_are_read_and_anything_else_refused():
 
 In `tests/test_config_load.py`: `SESSION_CAPABILITIES='{"kubed:pool": "default"}'` loads as that dict; `SESSION_VERSION=152` loads; `SESSION_CAPABILITIES='{"browserName": "x"}'` raises `ConfigError` whose text contains `browserName cannot be sent in session.capabilities: use browser= instead`; a file with `session: {capabilities: {kubed:pool: default}}` loads. In `tests/test_config_wiring.py`: a server built with that setting has `server.actions.config_capabilities == {"kubed:pool": "default"}`, and `workspace_settings.from_settings` includes `version`.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_browser_choice.py tests/test_config_load.py tests/test_config_wiring.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** the settings, the config fields and the wiring.
+- [x] **Step 3: Implement** the settings, the config fields and the wiring.
 
-- [ ] **Step 4: Run them to see them pass**
+- [x] **Step 4: Run them to see them pass**
 
 Run: `pytest tests/test_browser_choice.py tests/test_config_load.py tests/test_config_wiring.py tests/test_config_schema.py tests/test_admin_settings.py -v && ruff check .`
 Expected: PASS. If the Settings tab's admin test pins the leaf list, it gains the two leaves.
 
-- [ ] **Step 5: Commit** `feat: version and capabilities settings, and session.capabilities in config`.
+- [x] **Step 5: Commit** `feat: version and capabilities settings, and session.capabilities in config`.
+
+*Done beyond the plan:* putting `version` and `capabilities` in `SETTINGS` sends them to `Actions.open_session` as keywords (`open_browser`'s `**resolved`, a reopen's `**replay`), so it already takes `version=` and `capabilities=` and passes them to `build` with `config=self.config_capabilities`; `tests/test_session_open.py` holds that. The Settings tab shows an object setting as its JSON, `—` when empty (`SettingsPane.svelte`), and the wiki's Configuration page is regenerated.
 
 ---
 
@@ -424,7 +426,7 @@ Expected: PASS. If the Settings tab's admin test pins the leaf list, it gains th
   - `settings.version` when `version` was given (`latest` included), and `settings.capabilities` when the raw object is not empty;
   - private `sent`: `built.sent`, and `ran`: `{"version": str | None, "node": str | None, "live_view": bool | None}`, read from `getattr(driver, "caps", None) or {}` (`browserVersion`, `se:containerName`, `se:vncEnabled`).
 
-`build` runs before `grid.open`, so its `ValueError` costs no browser. A `SessionNotCreatedException` from `grid.open` is passed through `not_created(faults.message(exc), built)`: a fault it returns is raised `from exc`, and None re-raises the original. No browser exists at that point, so nothing is quit.
+*Already there from Task 4:* the two keywords, and `build(..., version=, config=self.config_capabilities, raw=capabilities)`; `tests/test_session_open.py` exists with its stub `Grid`/`Driver`, and the first test below is in it. `build` runs before `grid.open`, so its `ValueError` costs no browser. A `SessionNotCreatedException` from `grid.open` is passed through `not_created(faults.message(exc), built)`: a fault it returns is raised `from exc`, and None re-raises the original. No browser exists at that point, so nothing is quit.
 
 - [ ] **Step 1: Write the failing tests** in `tests/test_session_open.py`, with a stub Grid whose `open(built)` records `built` and returns a driver stub with `caps`:
 

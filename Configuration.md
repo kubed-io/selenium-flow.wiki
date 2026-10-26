@@ -74,6 +74,8 @@ How a session opens a browser.
 | `session.height` | `SESSION_HEIGHT` | `--session-height` | — | Window height for new sessions. |
 | `session.page_load_timeout` | `SESSION_PAGE_LOAD_TIMEOUT` | `--session-page-load-timeout` | — | Seconds a page may take to load. |
 | `session.script_timeout` | `SESSION_SCRIPT_TIMEOUT` | `--session-script-timeout` | — | Seconds a script may run. |
+| `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
+| `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | `{}` | W3C capabilities every new session sends, under the caller's, as a JSON object. |
 
 ## redis
 
