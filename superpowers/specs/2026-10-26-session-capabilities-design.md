@@ -10,8 +10,7 @@ and `design/README.md` (Penpot file *Admin UI*). This spec says only what the
 UI needs from the server and where the design applies.
 
 Rulings marked *Dr K* are settled. Rulings marked *agent's call* were told to
-Dr K on the issue and not objected to. *Open* lists what was still being asked
-when this was written.
+Dr K on the issue and not objected to.
 
 ## Brief
 
@@ -88,11 +87,14 @@ It came out of a Chrome 156 crash hunt, which raised three feature requests:
     call picks another `kubed:pool`, and that key's source then reads `raw`.
 15. **Owned keys are refused** (Dr K, 10-26). A raw key that selenium-flow or
     a named option produces is a 400 naming the option, never applied quietly.
-16. **A node refusing the session is a 400** (Dr K, 10-26). The message quotes
-    the node's reason and points at the raw keys as the likely cause. The
-    queue timeout stays a 503. The two are told apart by the Grid's error
-    text, which this spec names and a test holds. Whether this still holds
-    for an open that sent no raw key and no `version` is *Open 1*.
+16. **A node refusing the session is a 400 only when the open sent something
+    the caller could be at fault for** (Dr K, 10-26): raw keys or a `version`.
+    The message quotes the node's reason and points at those raw keys or that
+    version as the likely cause. An open that sent neither is refused because
+    of the node itself (a starved node, Chrome failing to start), so that
+    refusal is a 503, which a retry can act on. The queue timeout is always a
+    503. A refusal and a queue timeout are told apart by the Grid's error
+    text, which this spec names and a test holds.
 17. **`sent` is what that open sent** (Dr K, 10-26). A config change shows at
     the next open, never on a session that is already open.
 18. **The raw object is typed `dict[str, JsonValue]`** (pydantic), and the
@@ -334,9 +336,16 @@ means.
   (non-vendor) keys from config and raw. It never quotes a vendor block. Both
   Grid strings live in one constant, and a test pins them.
 - **A node refused the session**: any other `SessionNotCreatedException` that
-  the node raised. It is a **400** (ruling 16; *Open 1* may narrow it). The
-  message quotes the node's reason and points at the raw keys as the usual
-  cause. It is a new fault type, raised from the open.
+  the node raised. Its status depends on what the open sent (ruling 16):
+  - **400** when the open sent raw keys (from `capabilities`) or a `version`.
+    The message quotes the node's reason and names those keys or that version
+    as the usual cause.
+  - **503** when it sent neither. The message quotes the node's reason and
+    says the node could not start the browser, so trying again may succeed.
+
+  It is a new fault type, raised from the open. It carries whether the
+  caller sent raw keys or a version, so `errors.py` can choose the status.
+  Config capabilities do not count, because they are the operator's.
 - **Grid-side failures stay 503.** The router's own
   `SessionNotCreatedException` messages (`Unable to find owning node for
   slot`, `Interrupted when creating the session`, `An error occurred creating
@@ -427,7 +436,8 @@ It is written for a model deciding what to do next.
 - `settings.resolve` for `version` and `capabilities`: the clear markers, and
   a browser switch dropping a remembered version;
 - `from_json` on the three new fields;
-- the error mapping, with the two Grid strings pinned;
+- the error mapping, with the two Grid strings pinned, and a node refusal
+  answered 400 with raw keys or a `version` sent and 503 with neither;
 - config load: `SESSION_CAPABILITIES` as JSON, and an owned key refused;
 - the `open_session` response shape.
 
@@ -450,10 +460,9 @@ what the Grid gave."
 
 ## Open
 
-1. **Asked on #82 on 2026-10-26, not yet answered.** When an open sent no raw
-   keys and no `version`, is a node refusal still a 400, or a 503? To us,
-   Chrome failing to start on a starved node looks the same as a bad arg, and
-   a 400 tells an n8n retry to stop.
+Nothing is open. The last question, the status of a node refusal when nothing
+raw and no version was sent, was answered by Dr K on 2026-10-26 (ruling 16).
+He read the draft against the thread and found it matching.
 
 ## Where the code is (checked 2026-10-26)
 
