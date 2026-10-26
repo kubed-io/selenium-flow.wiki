@@ -1,16 +1,18 @@
 # Session capabilities, and named options for the ones we treat specially
 
-**Status: DRAFT 2026-10-26, issue #82, for Dr K's review.** Written by the
-issue's agent from the thread on #82; the pull request's agent writes the plan
-beside it. It builds on the workspaces rename
-(`2026-10-09-workspaces-rename-design.md`) and the session monitor
-(`2026-10-09-session-monitor-design.md`). #86 (headless) and #83 (live view)
-build on this one. The admin UI is drawn in project-docs, `design/session.md`
-and `design/README.md` (Penpot file *Admin UI*). This spec says only what the
-UI needs from the server and where the design applies.
+**Status: SETTLED 2026-10-26, issue #82 / PR #87.** Rulings 1–22 were read by
+Dr K against the thread on #82 and found matching. Rulings 23–31 are the plan
+agent's calls, made checking this spec against the code on PR #87. One
+question is open; see *Open*. The plan is
+`docs/superpowers/plans/2026-10-26-session-capabilities.md`. It builds on the
+workspaces rename (`2026-10-09-workspaces-rename-design.md`) and the session
+monitor (`2026-10-09-session-monitor-design.md`). #86 (headless) and #83 (live
+view) build on this one. The admin UI is drawn in project-docs,
+`design/session.md` and `design/README.md` (Penpot file *Admin UI*). This spec
+says only what the UI needs from the server and where the design applies.
 
 Rulings marked *Dr K* are settled. Rulings marked *agent's call* were told to
-Dr K on the issue and not objected to.
+Dr K on the issue or the pull request and not objected to.
 
 ## Brief
 
@@ -110,6 +112,63 @@ It came out of a Chrome 156 crash hunt, which raised three feature requests:
     `browserVersion` is an owned key.
 22. **The ENDED wording and the skill's layout** are the agent's calls; Dr K
     delegated both. See *Admin API and UI* and *The skill*.
+23. **The sent set is exactly what the builder returns** (agent's call, PR
+    #87; one part is *Open*). Selenium's Options objects add keys of their own
+    today, so the Capabilities section would otherwise not be the truth:
+    - `pageLoadStrategy: normal` on both browsers. It is not sent any more.
+      Absent, W3C's default is the same `normal`, and a raw `pageLoadStrategy`
+      is then an ordinary raw key (ruling 6 keeps it unnamed).
+    - On Firefox, `acceptInsecureCerts: true` and `moz:debuggerAddress: true`,
+      from `DesiredCapabilities.FIREFOX`. So **every Firefox browser accepts
+      any certificate today, whatever `insecure` says**, and an insecure
+      Firefox browser still gets saved site data, which `open_session` exists
+      to prevent. Not sending them is the fix: `acceptInsecureCerts` comes
+      from `insecure` only, and `moz:debuggerAddress` (a CDP address, which
+      AGENTS.md rules out) is not sent. The effect on users is the open
+      question below.
+24. **Grid-side failures are told apart by message** (agent's call, PR #87),
+    answering the question this spec left to the plan. The router's own
+    `SessionNotCreatedException` messages (checked in the 4.48.0 source):
+    `Unable to find owning node for slot`, `Interrupted when creating the
+    session`, `An error occurred creating the session`, `No capabilities found
+    in session request payload` and `Client has gone away`. They live in one
+    constant beside the two queue-timeout strings, a test pins all of them,
+    and a failure carrying one stays the plain 503 it is today. Anything else
+    `SessionNotCreatedException` is a node's refusal (ruling 16). Where they
+    came from cannot be told apart: both arrive as the same HTTP 500 `session
+    not created`.
+25. **What the 503 quotes** (agent's call, PR #87): `browserName`,
+    `browserVersion`, `platformName`, and every key with a `:` outside the
+    never-matched prefixes (`goog:`, `moz:`, `ms:`, `safari:`, `se:`). Those
+    are the keys the Grid matches on, so they are the ones that can explain a
+    miss. A scalar value is quoted as `key=value`; any other value as the key
+    alone. A vendor block, `proxy` and anything unmatched are never quoted,
+    because a cloud vendor's options and a proxy URL are where credentials
+    live.
+26. **A remembered raw key that an upgrade makes owned** (agent's call, PR
+    #87). Rebuilding at a reopen after a reap refuses it with the same 400,
+    which adds: clear it with `open_session(capabilities={})`. Dropping it
+    quietly would change the browser's shape, which is what a reopen must
+    never do.
+27. **A raw vendor block of the wrong shape is a 400** (agent's call, PR #87),
+    before anything ends: `args` that is not a list of strings, or `prefs`
+    that is not an object. A merge cannot add to either, and sending it
+    anyway would make a node's refusal out of a typo.
+28. **`ignored` lists `<block>.prefs.<name>`** (agent's call, PR #87), and
+    only when a config or raw value differs from the one that won. Args are
+    never ignored: an exact duplicate is dropped, and anything else is added.
+29. **A named option can add a vendor arg through `option_args`** (agent's
+    call, PR #87): a keyword of the builder that nothing passes yet. It is
+    what #86 needs from this change, and a test proves the merge and the
+    `option` source with it.
+30. **The admin payload names the asked version `asked_version`** (agent's
+    call, PR #87). The row's `version` already exists and is the Grid
+    listing's, as ran, which the list view shows.
+31. **The Session tab is the workspace's address** (agent's call, PR #87):
+    `#/workspaces/<key>` opens Session, and Files moves to
+    `#/workspaces/<key>/files`. The integration flow
+    `keep-a-screenshot.yaml` navigates to the new Files hash. No flow is
+    added.
 
 ## Research
 
@@ -131,11 +190,14 @@ node images, and the headless table.
     the queue.
   - When a node is chosen and its `newSession` fails, the node's
     `SessionNotCreatedException` is returned **at once**, carrying the node's
-    own message.
+    own message. `startSession` adds one message of its own, `Unable to find
+    owning node for slot`.
 - **`LocalNewSessionQueue`** times out a request still queued at
   `sessionRequestTimeout` (300 s here).
   - It fails the request with `SessionNotCreatedException("New session request
-    timed out")` or `("Timed out creating session")`.
+    timed out")` or `("Timed out creating session")`. Its other failures are
+    `Interrupted when creating the session`, `An error occurred creating the
+    session` and `Client has gone away`.
   - That arrives as HTTP 500 with `error: session not created`.
   - Python raises it as `SessionNotCreatedException`, which `errors.py`
     already maps to 503.
@@ -145,6 +207,17 @@ node images, and the headless table.
     keeps it that way).
   - While it waits, it holds one of the 40 worker threads that FastMCP's sync
     tools and Starlette's routes share.
+- **Selenium's Python Options** (read in the 4.38 source; the plan's Task 2
+  tests pin the result against the installed version, 4.48 or later):
+  - `BaseOptions.__init__` starts from `default_capabilities` and sets
+    `pageLoadStrategy: normal`.
+  - `FirefoxOptions.default_capabilities` is `DesiredCapabilities.FIREFOX`:
+    `browserName`, `acceptInsecureCerts: true`, `moz:debuggerAddress: true`
+    (ruling 23).
+  - `to_capabilities()` rebuilds the vendor block from the object's own args,
+    prefs and experimental options, so a vendor block set with
+    `set_capability` is overwritten. The sent dict has to be what
+    `to_capabilities()` returns, not something set into it key by key.
 - **KEDA** scales a node class only for a request that carries every key in
   that class's trigger `capabilities`. Once every class carries a
   `kubed:pool`, a request without one scales nothing, which is why the config
@@ -163,7 +236,7 @@ endpoint (`POST /browser`) and the action (`core/actions.py`):
   sent as given, best effort. `{}` clears a remembered object.
 
 `headless` is #86's to add. What this change owes #86 is that a named option
-can add a vendor arg; see *Building the sent set*.
+can add a vendor arg (ruling 29).
 
 The docstring is prompt, so it presents the named options as one coherent
 set: what each controls, and whether it is remembered. The raw object comes
@@ -204,13 +277,13 @@ workspace that remembers a raw object.
 ### Building the sent set
 
 This is the one place the precedence rules live. It is a pure function with
-no `selenium` import. A suggested home is `core/session_caps.py`, because
-`core/capabilities.py` is already the table of actions.
+no `selenium` import, in `core/session_caps.py`, because `core/capabilities.py`
+is already the table of actions.
 
 It takes:
 
 - the browser kind;
-- the resolved named options;
+- the resolved named options, and `option_args` (ruling 29);
 - the config capabilities;
 - the raw object.
 
@@ -218,27 +291,29 @@ It returns:
 
 - the dict to send;
 - for each top-level key, its value and its sources;
-- `ignored`: the vendor entries where ours beat the caller's;
-- or a `ValueError` for an owned key, which is a 400.
+- `ignored`: the vendor entries where ours beat the caller's (ruling 28);
+- or a `ValueError` for an owned key or a vendor block of the wrong shape,
+  which is a 400.
 
-`Grid._options` turns that dict into the Options object it sends.
-`Grid.reconnect()` calls `_options()` with no arguments for an inert
-`ReattachDriver`, and that call must stay cheap and valid.
+`Grid._options` turns that dict into the Options object it sends, whose
+`to_capabilities()` returns exactly that dict (ruling 23). `Grid.reconnect()`
+calls `_options()` with no arguments for an inert `ReattachDriver`, and that
+call must stay cheap and valid.
 
 The layers are applied in this order:
 
 1. **flow**: what selenium-flow always sends.
    - `unhandledPromptBehavior: ignore`, `se:downloadsEnabled: true` and
-     `webSocketUrl: true` (via `enable_bidi`).
+     `webSocketUrl: true`.
    - The vendor block's args and prefs from today's `_options`. Chrome gets
      `--no-sandbox`, `--disable-dev-shm-usage` and four prefs; Firefox gets
      five prefs.
 2. **option**: what a named option produces.
    - `browserName` from `browser`, always.
    - `browserVersion` from `version`, unless it is unset or `latest`.
-   - `acceptInsecureCerts` from `insecure`.
+   - `acceptInsecureCerts: true` from `insecure`, only when it is on.
    - `se:recordVideo` and `se:videoName` from `record`.
-   - A vendor arg from `headless`, which #86 adds.
+   - A vendor arg from `headless`, which #86 adds through `option_args`.
 3. **config**: `session.capabilities`.
 4. **raw**: the caller's `capabilities`.
 
@@ -322,7 +397,8 @@ too long to be worth a model's context.
 All of this goes in `errors.py`, the one place that decides what a failure
 means.
 
-- **An owned key** is a 400: a `ValueError` from the builder.
+- **An owned key, or a vendor block of the wrong shape**, is a 400: a
+  `ValueError` from the builder.
 - **The queue timed out**: a `SessionNotCreatedException` whose message
   contains `New session request timed out` or `Timed out creating session`.
   It is a **503**, with our own text, for example:
@@ -332,11 +408,12 @@ means.
   > capabilities, or none free; see
   > skill://selenium-flow/references/TROUBLESHOOTING.md
 
-  The message quotes `browserName`, `browserVersion` and the matchable
-  (non-vendor) keys from config and raw. It never quotes a vendor block. Both
+  The message quotes what ruling 25 allows, and never a vendor block. Both
   Grid strings live in one constant, and a test pins them.
-- **A node refused the session**: any other `SessionNotCreatedException` that
-  the node raised. Its status depends on what the open sent (ruling 16):
+- **A Grid-side failure** (ruling 24) stays the 503 it is today, with the
+  Grid's own words.
+- **A node refused the session**: any other `SessionNotCreatedException`.
+  Its status depends on what the open sent (ruling 16):
   - **400** when the open sent raw keys (from `capabilities`) or a `version`.
     The message quotes the node's reason and names those keys or that version
     as the usual cause.
@@ -346,14 +423,8 @@ means.
   It is a new fault type, raised from the open. It carries whether the
   caller sent raw keys or a version, so `errors.py` can choose the status.
   Config capabilities do not count, because they are the operator's.
-- **Grid-side failures stay 503.** The router's own
-  `SessionNotCreatedException` messages (`Unable to find owning node for
-  slot`, `Interrupted when creating the session`, `An error occurred creating
-  the session`) are failures of the Grid, not of the request. The plan
-  decides how they are told apart from a node's refusal: by message, or by
-  where they came from.
-- **The published contract.** Any status `POST /browser` did not already
-  publish gets its `responses` entry in `spec/`.
+- **The published contract.** `POST /browser` already publishes 400 and 503;
+  their descriptions in `spec/` name the new causes.
 
 ### Config
 
@@ -370,15 +441,16 @@ the JSON from the environment and the refusal of an owned key.
 
 ### Admin API and UI
 
-The per-workspace payload in `http/admin/workspaces.py` gains `sent`, `ran`
-and `ended`. It already carries `session_id`, `started` and `grid_timeout`.
+The per-workspace payload in `http/admin/workspaces.py` gains `sent`, `ran`,
+`ended` and `asked_version` (ruling 30). It already carries `session_id`,
+`started` and `grid_timeout`.
 
 The UI is `design/session.md`, in four parts:
 
 - **The masthead.** The summary card shrinks to the browser mark, the name,
   the last page and the existing pills, moved as they are. #83 renames the
   pills.
-- **The Session tab** comes first, and a workspace opens on it.
+- **The Session tab** comes first, and a workspace opens on it (ruling 31).
 - **The two cards:**
   - **WORKSPACE** has rows BROWSER as asked (`firefox · 142`,
     `chrome · latest`), WINDOW, RECORD (only when on) and CAPTURE (only while
@@ -414,6 +486,8 @@ Agent's call:
   - *no node took this browser*: the 503. Check the capabilities you sent, and
     look at the Grid console;
   - *a node refused*: the 400. A raw key is the usual cause.
+- **`references/CONFIGURATION.md`** names `SESSION_VERSION`,
+  `SESSION_CAPABILITIES` and `?version=` / `X-Version`.
 - **`SKILL.md`** gets one routing row.
 
 It is written for a model deciding what to do next.
@@ -432,12 +506,13 @@ It is written for a model deciding what to do next.
 
 **Unit tests:**
 
-- every row of the builder's two tables;
+- every row of the builder's two tables, and rulings 23, 27, 28 and 29;
 - `settings.resolve` for `version` and `capabilities`: the clear markers, and
   a browser switch dropping a remembered version;
 - `from_json` on the three new fields;
-- the error mapping, with the two Grid strings pinned, and a node refusal
-  answered 400 with raw keys or a `version` sent and 503 with neither;
+- the error mapping, with the two queue strings and the Grid-side strings
+  pinned, and a node refusal answered 400 with raw keys or a `version` sent
+  and 503 with neither;
 - config load: `SESSION_CAPABILITIES` as JSON, and an owned key refused;
 - the `open_session` response shape.
 
@@ -445,8 +520,8 @@ It is written for a model deciding what to do next.
 `test_request_schemas_are_the_tool_schemas`, and `tests/test_wiki.py` once the
 pages are regenerated with `scripts/generate_wiki.py`.
 
-**No new integration flow**, unless the Session tab can break in a way no
-existing flow would catch (AGENTS.md: less is more).
+**No new integration flow** (AGENTS.md: less is more). One existing flow
+changes its URL (ruling 31).
 
 **The checks:**
 
@@ -456,15 +531,23 @@ existing flow would catch (AGENTS.md: less is more).
 
 **One CHANGELOG line**, for example: "`open_session` takes `version` and raw
 `capabilities`, and the admin UI's new Session tab shows what was sent and
-what the Grid gave."
+what the Grid gave." Ruling 23 adds a `Fixed:` line, worded once the open
+question is answered.
 
 ## Open
 
-Nothing is open. The last question, the status of a node refusal when nothing
-raw and no version was sent, was answered by Dr K on 2026-10-26 (ruling 16).
-He read the draft against the thread and found it matching.
+1. **Firefox and certificates (ruling 23).** Today every Firefox browser
+   accepts any certificate, because Selenium's Firefox defaults send
+   `acceptInsecureCerts: true` whatever `insecure` says. Sending only what the
+   builder says fixes that, and a Firefox user driving a self-signed site
+   without `insecure=true` then gets a certificate error where it used to
+   work. The plan does the fix, with a `Fixed:` line saying Firefox needs
+   `insecure=true` for a self-signed site like Chrome. The alternative is to
+   keep today's behaviour by sending `acceptInsecureCerts: true` from `flow`
+   on Firefox, and say so in the Capabilities section. That would keep the
+   site-data guard broken on Firefox. **Dr K to choose.**
 
-## Where the code is (checked 2026-10-26)
+## Where the code is (checked on PR #87, 2026-10-26)
 
 **`core/`**
 
@@ -472,8 +555,8 @@ He read the draft against the thread and found it matching.
   `Grid.reconnect` (323, calls `_options()` inert), `Grid.sessions` (422,
   reads version, node and vnc from `/status`).
 - `actions.py`: `open_session` (220), and `_set_up` (308), whose `applied`
-  becomes `settings`.
-- `capabilities.py`: the `open_session` row (209) and its `response`.
+  (395) becomes `settings`.
+- `capabilities.py`: the `open_session` row (208) and its `response`.
 
 **`mcp/`**
 
@@ -482,27 +565,40 @@ He read the draft against the thread and found it matching.
 
 **`workspace/`**
 
-- `settings.py`: `SETTINGS`, `FROM_CONFIG`, `from_client`, `resolve`.
+- `settings.py`: `SETTINGS` (82), `FROM_CONFIG` (101), `from_client`,
+  `resolve` (134).
 - `workspaces.py`:
+  - `CLIENT_PARAMS` / `CLIENT_HEADERS` (132), derived from `SETTINGS`;
   - `describe` (339);
-  - `resolved` (485), which replays the settings after a reap;
+  - `resolved` (485), which replays the settings after a reap through
+    `**replay`, so `actions.open_session` must take every stored setting as
+    a keyword;
   - `open_browser` (816), which makes its strict checks before `end_browser`
-    and does not inherit record or capture;
+    (865) and does not inherit record or capture;
   - `remember` (957);
-  - `end_browser` (1110).
-- `store.py`: `Workspace` (98) and `from_json`.
+  - `end_browser` (1110), whose `detached()` is at 1155.
+- `store.py`: `Workspace` (97) and `from_json` (168).
 
 **`http/admin/`**
 
-- `workspaces.py`: the per-workspace payload (around 500–530), and the admin
-  End (652), which calls `end_browser` with `Caller(key, "admin")`.
+- `workspaces.py`: the per-workspace payload (501–560), and the admin End
+  (662), which calls `end_browser` with `Caller(key, "admin")`.
 
 **Elsewhere**
 
+- `routes.py`: `opened` (243) passes every `SETTINGS` key of the body, so the
+  endpoint takes `version` and `capabilities` once they are settings.
+- `server.py`: builds `Grid`, `Actions` and `Workspaces` (86–206).
 - `errors.py`: `UNAVAILABLE`, which holds `SessionNotCreatedException`, and
   `status_for`.
+- `faults.py`: the package's own exception types.
 - `flows/document.py`: `NOT_STEPS` lists `open_session`, so flows are
   untouched.
+- `ui/src/lib/WorkspaceSummary.svelte` (the masthead),
+  `ui/src/admin/WorkspaceDetail.svelte` (the tabs, 311–345),
+  `ui/src/admin/router.svelte.ts` (`Tab`, `TABS`, `hashes`),
+  `ui/src/admin/Section.svelte` (opens by default), and the source pill
+  styles scoped in `ui/src/admin/SettingsPane.svelte` (68–71).
 - The monitor watches only the sessions it owes something (capture or a
   recording). A plain reap is learned at the next `resolve`, or from the admin
   list's `/status` join.
