@@ -428,7 +428,7 @@ Expected: PASS. If the Settings tab's admin test pins the leaf list, it gains th
 
 *Already there from Task 4:* the two keywords, and `build(..., version=, config=self.config_capabilities, raw=capabilities)`; `tests/test_session_open.py` exists with its stub `Grid`/`Driver`, and the first test below is in it. `build` runs before `grid.open`, so its `ValueError` costs no browser. A `SessionNotCreatedException` from `grid.open` is passed through `not_created(faults.message(exc), built)`: a fault it returns is raised `from exc`, and None re-raises the original. No browser exists at that point, so nothing is quit.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_session_open.py`, with a stub Grid whose `open(built)` records `built` and returns a driver stub with `caps`:
+- [x] **Step 1: Write the failing tests** in `tests/test_session_open.py`, with a stub Grid whose `open(built)` records `built` and returns a driver stub with `caps`:
 
 ```python
 def test_the_open_sends_the_built_set_with_the_config_default():
@@ -461,19 +461,21 @@ def test_a_grid_side_failure_is_raised_as_it_was():
         Actions(grid).open_session()
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_session_open.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** as above. `StubGrid.open` in `tests/test_capture_open.py` already takes one positional argument and needs no change unless it reads `name`.
+- [x] **Step 3: Implement** as above. `StubGrid.open` in `tests/test_capture_open.py` already takes one positional argument and needs no change unless it reads `name`.
 
-- [ ] **Step 4: Run the whole suite**
+- [x] **Step 4: Run the whole suite**
 
 Run: `pytest && ruff check .`
 Expected: PASS except tests that pin `open_session`'s result or tool schema, which Tasks 6 and 7 settle. List any other failure before going on.
 
-- [ ] **Step 5: Commit** `feat: open_session sends version and capabilities, and reports what ran`.
+- [x] **Step 5: Commit** `feat: open_session sends version and capabilities, and reports what ran`.
+
+*Done beyond the plan:* `actions.OPEN_PRIVATE = ("session_id", "sent", "ran")`, and `open_browser` already drops all three from what it tells a caller, so nothing leaks before Task 6 stores them. A node's reason also loses Selenium's "; For documentation on this error, please visit: …" suffix (4.51 adds it to the message), tested in `test_session_caps.py`.
 
 ---
 
