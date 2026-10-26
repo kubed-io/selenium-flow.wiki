@@ -229,7 +229,7 @@ Expected: PASS, and ruff clean.
 
 Selenium's `to_capabilities()` rebuilds the vendor block from the object's own fields, so the subclass overrides `to_capabilities` instead of setting keys into it (spec, *Research*).
 
-- [ ] **Step 1: Rewrite the existing option tests against `build`**, keeping each test's name and intent: `_options("chrome", insecure=True)` becomes `_options(build("chrome", insecure=True))`, and so on. Assert on `to_capabilities()`, never on an Options property such as `accept_insecure_certs` or `experimental_options`: those read Selenium's own fields, which no longer hold what is sent. The `opening` double in `test_screenshot_saving.py` takes `built` and asserts on `built.send.get("acceptInsecureCerts")`. Add:
+- [x] **Step 1: Rewrite the existing option tests against `build`**, keeping each test's name and intent: `_options("chrome", insecure=True)` becomes `_options(build("chrome", insecure=True))`, and so on. Assert on `to_capabilities()`, never on an Options property such as `accept_insecure_certs` or `experimental_options`: those read Selenium's own fields, which no longer hold what is sent. The `opening` double in `test_screenshot_saving.py` takes `built` and asserts on `built.send.get("acceptInsecureCerts")`. Add:
 
 ```python
 @pytest.mark.parametrize("name", ["chrome", "firefox"])
@@ -246,19 +246,19 @@ def test_the_inert_options_are_valid():
     assert Grid("http://grid.invalid")._options().to_capabilities()["browserName"] == "chrome"
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_browser_choice.py tests/test_screenshot_saving.py tests/test_site_data.py -v`
 Expected: FAIL, `_options` does not take a `Built`.
 
-- [ ] **Step 3: Implement** `_options(built=None)` and `open(built)` as above.
+- [x] **Step 3: Implement** `_options(built=None)` and `open(built)` as above.
 
-- [ ] **Step 4: Run them to see them pass**
+- [x] **Step 4: Run them to see them pass**
 
 Run: `pytest tests/test_browser_choice.py tests/test_screenshot_saving.py tests/test_site_data.py -v && ruff check .`
-Expected: PASS. `Actions.open_session` still calls the old `open` until Task 5, so the full suite is not green yet.
+Expected: PASS. *Done differently:* `Actions.open_session` already passes `session_caps.build(name, insecure=, record=, video_name=)` to `grid.open`, so the full suite stays green; Task 5 adds `version`, `capabilities` and the config default to that call.
 
-- [ ] **Step 5: Commit** `feat: send the built capabilities and nothing Selenium adds`.
+- [x] **Step 5: Commit** `feat: send the built capabilities and nothing Selenium adds`.
 
 ---
 
