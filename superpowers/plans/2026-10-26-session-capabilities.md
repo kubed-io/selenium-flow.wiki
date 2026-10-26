@@ -104,7 +104,7 @@ The refusal copy is `f"{key} cannot be sent in {where}: {OWNED[key]}"`, plus `";
 
 A vendor block of the wrong shape (ruling 27) is `f"{block}.args in {where} must be a list of strings"` or `f"{block}.prefs in {where} must be an object"`, checked by `check` for both vendor keys whatever the browser.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_session_caps.py`, one per row of the spec's two tables and per ruling:
+- [x] **Step 1: Write the failing tests** in `tests/test_session_caps.py`, one per row of the spec's two tables and per ruling:
 
 ```python
 def test_flow_sends_its_three_keys_and_its_block_on_both_browsers():
@@ -198,19 +198,19 @@ def test_build_never_mutates_its_inputs():
 
 `source(built, key)` is a three-line helper in the test file returning that entry's `sources`.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_session_caps.py -v`
 Expected: FAIL at import, `kubed.selenium_flow.core.session_caps` not found.
 
-- [ ] **Step 3: Implement `core/session_caps.py`** with the interfaces above. Deep-copy every input value that is sent, so a later merge never mutates the config or a stored record.
+- [x] **Step 3: Implement `core/session_caps.py`** with the interfaces above. Deep-copy every input value that is sent, so a later merge never mutates the config or a stored record.
 
-- [ ] **Step 4: Run the tests and the boundary test**
+- [x] **Step 4: Run the tests and the boundary test**
 
 Run: `pytest tests/test_session_caps.py tests/test_boundaries.py -v && ruff check .`
 Expected: PASS, and ruff clean.
 
-- [ ] **Step 5: Commit** `feat: build the capabilities a session sends, with each key's source`.
+- [x] **Step 5: Commit** `feat: build the capabilities a session sends, with each key's source`.
 
 ---
 
