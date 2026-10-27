@@ -636,7 +636,7 @@ Expected: PASS, `test_request_schemas_are_the_tool_schemas` and `tests/test_wiki
 
 The masthead (`WorkspaceSummary.svelte`) keeps the mark, name, pills and last page and loses its `groups`; the pills move unchanged (#83 renames them).
 
-- [ ] **Step 1: Write the failing tests.** Python: the admin row carries the four fields for a record with them, and `[]`/null for an old record. Vitest, in `SessionPane.test.ts`:
+- [x] **Step 1: Write the failing tests.** Python: the admin row carries the four fields for a record with them, and `[]`/null for an old record. Vitest, in `SessionPane.test.ts`:
 
 ```ts
 it('shows the asked browser as latest when no version was asked', ...)        // 'chrome · latest'
@@ -651,19 +651,21 @@ it('draws a row with no sent, ran or ended without error', ...)           // Rev
 
 `router.test.ts`: `parse('#/workspaces/k')` is the `session` tab; `parse('#/workspaces/k/files')` is `files`; `hashes.files('k')`. `Section.test.ts`: a `collapsed` section starts closed. `WorkspaceDetail.test.ts`: the Session tab is first and selected on `#/workspaces/k`, and the Files tab goes to `/files`.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_files_and_admin.py -v && npm --prefix ui ci && npm --prefix ui test`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** the payload, the router, `Section.collapsed`, the pills, `SessionPane` and the masthead; update `keep-a-screenshot.yaml`.
+- [x] **Step 3: Implement** the payload, the router, `Section.collapsed`, the pills, `SessionPane` and the masthead; update `keep-a-screenshot.yaml`.
 
-- [ ] **Step 4: Run every check**
+- [x] **Step 4: Run every check**
 
 Run: `GOLDEN_UPDATE=1 pytest tests/test_golden.py && pytest && ruff check . && npm --prefix ui run lint && npm --prefix ui run check && npm --prefix ui test && npm --prefix ui run build`
 Expected: PASS. Then look at it: `npm --prefix ui run dev` against `docker compose up`, open a workspace, and compare the three states with `design/session.md` (the text wins over `png/session-idle.png`).
 
-- [ ] **Step 5: Commit** the code, then the admin golden: `feat: the admin UI's Session tab shows what was asked, what ran and what was sent`.
+- [x] **Step 5: Commit** the code, then the admin golden: `feat: the admin UI's Session tab shows what was asked, what ran and what was sent`.
+
+*Done as:* the two cards reuse the header's `.groups` / `.group` / `.fact` styles, which already drew the design's cards. The masthead (`WorkspaceSummary.svelte`) keeps the mark, name, pills and last page; its tests for the facts moved to `SessionPane.test.ts`, and `HistoryPane.test.ts`'s tab-order test now starts with Session. The pane waits for the row (`m.headed`) rather than drawing a default browser. The admin golden's `detached` workspace now carries `sent`, `ran`, `ended` and a version, so the shape is pinned. Not checked by eye against `design/session.md` in a running UI: no Grid here.
 
 ---
 
