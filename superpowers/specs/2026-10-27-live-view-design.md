@@ -78,8 +78,11 @@ held tunnel keeps the browser alive on the Grid for ever.
     keeps the view, and with it the browser, alive. There is no limit on
     viewers per session.
 15. **The defaults** (agent's calls, confirmed by Dr K, 10-27):
-    - the signed link's TTL is 60 s (and `links.sign` rounds it up; see
-      *Getting in*);
+    - the signed link's TTL is **60 s exactly, with no rounding** (Dr K,
+      10-27, on #88). It is the one credential that can type into an agent's
+      browser, and it is checked only when the socket connects, so a link
+      rounded up to `EXPIRY_STEP` would be a ten-minute window if it leaked.
+      Every other signed link keeps its rounding (see *Getting in*);
     - the heartbeat is every 10 s;
     - the grace is 30 s and configurable;
     - there is no auto-reconnect;
@@ -404,10 +407,12 @@ everything else under `/admin`.
   `by` is signed as ruling 30 says. It cannot be changed without breaking
   the signature, and no existing link's signature can open a socket: the
   paths differ.
-- The TTL is 60 s. `links.sign` rounds expiries up to `EXPIRY_STEP` (600 s), so
-  a link really lasts between 10 and 11 minutes. It is checked only when the
-  socket connects. A view that is already open is not cut off when its link
-  expires.
+- The TTL is 60 s, **exactly** (ruling 15). `links.sign` rounds every other
+  link's expiry up to `EXPIRY_STEP` (600 s), so a file link is the same URL for
+  a while and the browser cache hits. This link is never cached and grants a
+  keyboard, so it is signed with an exact expiry, `now + 60`. A link signed
+  61 s ago is refused. It is checked only when the socket connects. A view
+  that is already open is not cut off when its link expires.
 - A refusal is a 404 with a reason. The reasons are: `the live view is
   switched off`, `this workspace has no browser open`, and `this browser has
   no live view`, checked in that order. The tab is greyed in all three cases,
