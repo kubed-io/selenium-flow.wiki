@@ -14,7 +14,9 @@ Start a session in this workspace, or come back to the one it had. Call it befor
 
 With no arguments it returns to the same browser, window and page, which is the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
 
-Set width and height when layout matters; the headless default is narrow. fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. page_load_timeout bounds a navigation that hangs. insecure=true accepts a self-signed certificate; use it only for a site you know has one. An insecure browser gets no saved site data. record=true films this browser's whole life as a video, from now until it ends; it appears under workspace://files/recordings shortly after. A person watches it, so only when one will — it costs the Grid. Not inherited: ask again for the next browser. capture=true keeps what the page logs and fetches — workspace://console and workspace://network — and a call that caused a page error says so in its result. Off by default and not inherited: ask again for the next browser. An open without capture=true also forgets what was captured, so read those first when you are debugging.
+The options, and what the next open_session() keeps: - browser is chrome (default) or firefox. version="152" asks the Grid for that version, and the result's version says which one ran; version="latest" forgets a remembered one, and switching browser forgets it too. Both are remembered. - width and height set the window when layout matters; the headless default is narrow. page_load_timeout bounds a navigation that hangs, script_timeout a script. insecure=true accepts a self-signed certificate; use it only for a site you know has one, and an insecure browser gets no saved site data. All remembered. - record=true films this browser's whole life as a video; it appears under workspace://files/recordings shortly after it ends. A person watches it, so only when one will — it costs the Grid. capture=true keeps what the page logs and fetches — workspace://console and workspace://network — and a call that caused a page error says so in its result. An open without capture=true forgets what was captured, so read those first when you are debugging. Neither is kept: ask again for the next browser. - fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user.
+
+capabilities is the last resort, only for something no option above covers: extra W3C capabilities sent to the Grid as given, best effort, and remembered whole; {} forgets them. A key an option controls is refused with the option to use. Inside goog:chromeOptions or moz:firefoxOptions your args and prefs are added to selenium-flow's, and the result's ignored lists any of yours that lost.
 
 ## Parameters
 
@@ -22,6 +24,7 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 |---|---|---|---|
 | `url` | string | no | — |
 | `browser` | string | no | — |
+| `version` | string | no | — |
 | `width` | integer | no | — |
 | `height` | integer | no | — |
 | `page_load_timeout` | integer | no | — |
@@ -29,6 +32,7 @@ Set width and height when layout matters; the headless default is narrow. fresh=
 | `insecure` | boolean | no | — |
 | `record` | boolean | no | — |
 | `capture` | boolean | no | — |
+| `capabilities` | object | no | — |
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
@@ -41,6 +45,8 @@ Every call names its workspace: an `X-Workspace` header, or
 |---|---|---|
 | `workspace` | string | The workspace this browser belongs to — the name you called with. There is no browser id to keep. |
 | `browser` | string | The browser this session is running. |
+| `version` | string | The browser version the Grid started. |
+| `ignored` | array | Vendor-block entries in capabilities that selenium-flow's own settings overrode. Present only when there were some. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
@@ -100,10 +106,11 @@ Three things worth knowing:
   use two workspace names, one per browser. `workspace://current` reports which
   browser the session you are holding is running.
 - **The Grid has to offer it.** With no Firefox node registered, a Firefox
-  request sits in the Grid's session queue until it times out — which looks like
-  a slow open, not an error. That is Grid capacity, not a server setting. Where
-  the browser nodes scale from zero, the first open of a browser also pays a
-  cold start while a node boots.
+  request sits in the Grid's session queue until the Grid gives up, then fails
+  with a 503 saying no node took it and what was asked for. That is Grid
+  capacity, not a server setting. Where the browser nodes scale from zero, the
+  first open of a browser also pays a cold start while a node boots, and
+  `open_session` waits as long as the Grid does.
 - **A reaped session comes back as the same browser.** The choice is stored with
   the workspace, so the transparent reopen after the Grid expires an idle browser
   does not silently drop you onto the default one.
@@ -113,6 +120,32 @@ quiet fall back to Chrome. The server-side default (`session.browser` /
 `SESSION_BROWSER`) and the client-side one (`?browser=` / `X-Browser`) are
 lenient like every other setting, so a typo in a deployment's environment
 cannot stop a browser opening.
+
+## A version, or a capability no option covers
+
+`version` asks the Grid for a browser version — `"152"` matches any 152 build,
+`"152.0.7977.82"` only that one — and the result's `version` says which one ran.
+It is remembered like `browser`; `"latest"` forgets it, and switching browser
+forgets it too. A version is only there if a node offers it: the Grid's nodes
+cannot download one on demand.
+
+`capabilities` is the escape hatch, for a W3C capability no option covers, such
+as a node class (`{"kubed:pool": "headless"}`) or a browser flag:
+
+```json
+{"capabilities": {"goog:chromeOptions": {"args": ["--lang=fr"]}}}
+```
+
+It is sent as given, best effort, and remembered whole; `{}` forgets it. A key
+an option controls (`browserName`, `browserVersion`, `acceptInsecureCerts`,
+`se:recordVideo`, …) is a 400 naming the option. Inside `goog:chromeOptions` or
+`moz:firefoxOptions` your args and prefs are added to selenium-flow's own, and
+where both set the same pref selenium-flow's wins and the result's `ignored`
+says so. The operator's `session.capabilities` is sent under yours, and a key
+you send replaces theirs.
+
+When a node refuses the browser, the answer is a 400 if you asked for a
+capability or a version — the usual cause — and a 503 if you did not.
 
 ---
 

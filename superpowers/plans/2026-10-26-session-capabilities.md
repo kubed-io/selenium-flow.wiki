@@ -593,21 +593,21 @@ The docstring is prompt (AGENTS.md). Rewrite it as one set of named options, the
 5. `fresh`, `restore_site_data` (today's sentences).
 6. `capabilities`: "Only when no option above covers what you need: extra W3C capabilities sent as given, best effort, and remembered whole; {} forgets them. A key an option controls is refused with the option to use. Inside goog:chromeOptions or moz:firefoxOptions your args and prefs are added to selenium-flow's, and the result's `ignored` lists any of yours that lost."
 
-- [ ] **Step 1: Write the failing test** in `tests/test_routes.py`: `POST /browser` with `{"version": "152", "capabilities": {"kubed:pool": "a"}}` reaches `open_browser` with both; `{"capabilities": {"browserName": "x"}}` answers 400 with the refusal text. In `tests/test_surfaces.py`, the tool's input schema has `version` and `capabilities`, and `capabilities` accepts nested JSON (an MCP call with `{"goog:chromeOptions": {"args": ["--a"]}}` validates).
+- [x] **Step 1: Write the failing test** in `tests/test_routes.py`: `POST /browser` with `{"version": "152", "capabilities": {"kubed:pool": "a"}}` reaches `open_browser` with both; `{"capabilities": {"browserName": "x"}}` answers 400 with the refusal text. In `tests/test_surfaces.py`, the tool's input schema has `version` and `capabilities`, and `capabilities` accepts nested JSON (an MCP call with `{"goog:chromeOptions": {"args": ["--a"]}}` validates).
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `pytest tests/test_routes.py tests/test_surfaces.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** the signature, the docstring and the response fields.
+- [x] **Step 3: Implement** the signature, the docstring and the response fields.
 
-- [ ] **Step 4: Regenerate and check every published shape**
+- [x] **Step 4: Regenerate and check every published shape**
 
 Run: `GOLDEN_UPDATE=1 pytest tests/test_golden.py && python scripts/generate_wiki.py && python scripts/generate_openapi.py && pytest && ruff check .`
 Expected: PASS, `test_request_schemas_are_the_tool_schemas` and `tests/test_wiki.py` included. Read the golden diff: only `open_session`'s schema and response move.
 
-- [ ] **Step 5: Commit** the code, then the goldens, then the wiki pages (a commit inside `docs/` and the pointer bump): `feat: open_session takes version and capabilities on both surfaces`.
+- [x] **Step 5: Commit** the code, then the goldens, then the wiki pages (a commit inside `docs/` and the pointer bump): `feat: open_session takes version and capabilities on both surfaces`.
 
 ---
 
