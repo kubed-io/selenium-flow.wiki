@@ -693,6 +693,12 @@ serves the admin UI must still pass WebSocket upgrades for
 - The control notice on HTTP results (ruling 35), and in
   `workspace://current`.
 - Pasting while the agent has a frame selected (ruling 34).
+- At `LOG_LEVEL=debug`, the `websockets` library, which uvicorn hands its
+  `uvicorn.error` logger, logs a socket's request line and every header. The
+  socket link's workspace, `sig`, `exp` and `by` are in that line, and the
+  access-log filter (ruling 27) does not rewrite it. Debug logging already
+  exposes request headers, so this is a known limit, not a leak at the INFO
+  level the server runs at.
 
 ## Tests and checks
 
