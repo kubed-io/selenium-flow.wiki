@@ -63,6 +63,7 @@ Every call names its workspace: an `X-Workspace` header, or
 |---|---|
 | `400` | The request cannot succeed as sent — no workspace named, two names given, a setting that was rejected, a capability selenium-flow controls, a vendor block of the wrong shape, or a browser a Grid node refused for a capability or version you asked for. |
 | `401` | Missing or wrong bearer token. |
+| `409` | A person holds this workspace's browser in the live view. Call POST /browser/await-control, then retry. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `503` | The Grid could not serve this — unreachable, no node took the browser before the Grid's queue timed out, or a node could not start it. Worth retrying after a wait. |
 

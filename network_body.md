@@ -41,6 +41,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `400` | The request cannot succeed as sent — a missing field, a value that was rejected, or a locator that matched nothing before the wait ran out. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
 | `404` | No such body. No session is open in this workspace, or the browser that made this request has ended or no longer holds its body: a body lives only as long as its browser. A new browser cannot return it, so do not retry; and opening one without capture forgets what was captured. |
+| `409` | A person holds this workspace's browser in the live view. Call POST /browser/await-control, then retry. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
