@@ -536,6 +536,8 @@ close code the page shows (codes are the agent's call):
 | `session.ended` for this Grid id (`end_browser`, the admin's End, a reopen, `gone`/`lost`) | 4001 | `the browser ended` |
 | the hub's socket closed, or could not be opened | 4002 | `the Grid closed the live view` |
 | the handshake or the password failed | 4003 | what the node said, or the password reason above |
+| the Grid's VNC server did not finish its handshake within the deadline (15 s, both handshakes together) | 4002 | `the Grid's VNC server did not answer` |
+| the viewer did not finish its handshake within that deadline | 4003 | `the viewer did not finish the VNC handshake` |
 | refused at connect: switched off, no browser, no live view | 4004 | the reason |
 | refused at connect: unsigned, altered or expired, and no admin header | 4401 | `unauthorized`, or `this live view link has expired: open the tab again` |
 | an unknown VNC message | 4005 | `unknown VNC message` |
