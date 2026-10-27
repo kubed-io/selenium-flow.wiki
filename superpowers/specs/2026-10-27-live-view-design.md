@@ -3,10 +3,14 @@
 **Status: APPROVED 2026-10-27 (Dr K, on #83). Finished on pull request #88.**
 Rulings 1–20 are settled. Rulings marked *agent's call* were told to Dr K on the
 issue, or were first written here, and Dr K approved the spec with them in it.
-Rulings 21–33 are the plan's. They come from checking this spec against the
-code at the head of `issue-83`, and against noVNC 1.7.0's own source, FastMCP
-4.1 and uvicorn. Dr K reads them on the pull request. Nothing is open. Open 2
-is decided by ruling 31 and measured on the cluster before merge.
+Rulings 21–30, 32 and 33 are the plan's. They come from checking this spec
+against the code at the head of `issue-83`, and against noVNC 1.7.0's own
+source, FastMCP 4.1 and uvicorn. Round 2 on #88 brought three changes from Dr K:
+- ruling 31, measured on the cluster;
+- ruling 34, paste through WebDriver;
+- ruling 35, telling the agent that a person took control.
+
+The agent's calls inside those are marked. Nothing is open.
 
 The spec builds on two others: session capabilities
 (`2026-10-26-session-capabilities-design.md`), which gave the record
@@ -171,19 +175,26 @@ held tunnel keeps the browser alive on the Grid for ever.
     optional bound value, signed as `"{path}:{expires}\0{by}"`. A path never
     holds a NUL, so no file link's message can equal a socket link's.
     Without `by`, a signature is byte for byte what it is today.
-31. **Paste types per character (Open 2: (a)).**
-    - It uses `rfb.sendKey`. A Latin-1 character is its own keysym, newline
-      is `0xff0d`, tab is `0xff09`, and anything else is
-      `0x01000000 | codepoint`. `\r` and other control characters are
-      skipped. The text is capped at 10 000 characters.
-    - (b) is worse than first thought. Without the extended clipboard, which
-      x11vnc does not offer, noVNC's `clipboardPasteFrom` turns every
-      character above U+00FF into `?`. It also overwrites the browser's
-      clipboard.
-    - The plan's last task measures (a) on the cluster: whether x11vnc types
-      a non-Latin character into Chrome. If it does not, (a) still stands for
-      Latin-1, and the paste popover says that non-Latin characters may not
-      arrive.
+31. **VNC keystrokes cannot carry paste** (*measured*, Dr K, 10-27, Open 2).
+    - **How it was measured.** On the cluster's Grid, against a Chrome node,
+      through the hub's `/se/vnc` with RFB 3.8 and a shared ClientInit. One
+      KeyEvent down and up per character went into a focused textarea, with
+      keysyms as noVNC sends them: Latin-1 as is, everything else as
+      `0x01000000 + code point`.
+    - **What arrived.** `héllo – 日本 ✓` on a fresh node arrived without its
+      en dash. Legacy keysym `0xaaa` was dropped.
+    - **Why.** x11vnc maps a keysym the keyboard lacks onto a small pool of
+      spare keycodes, about 8 to 10 here. After that, every non-ASCII key is
+      dropped silently, Latin-1 included, slow or fast. One occasionally
+      drops before the pool runs out. ASCII and Return always arrived.
+    - **The comparison.** The same string through WebDriver (`write`) arrived
+      whole: `héllo – 日本 ✓ γ ñ¿ ΩЖ中文★© ø†‡√∑≠`.
+    - **(b) is no better.** Without the extended clipboard, which x11vnc does
+      not offer, noVNC's `clipboardPasteFrom` turns every character above
+      U+00FF into `?`.
+    - **So paste goes through WebDriver** (ruling 34). Typing in Control
+      stays VNC keystrokes, with the measured limit: ASCII is reliable, and
+      non-ASCII is not, past a handful of symbols per node.
 32. **`live_enabled` is a top-level field of the workspace payload**, beside
     `workspaces`, in both `GET /admin/workspaces` and the pushed stream. It
     is one fact about the server, not about a row.
@@ -192,6 +203,85 @@ held tunnel keeps the browser alive on the Grid for ever.
     the word means one thing everywhere. The local compose Grid gets
     `SE_VNC_NO_PASSWORD=true` and loses its published `7900`. Locally, too,
     selenium-flow is the only door, and no password file is needed.
+
+**Round 2 on #88** (Dr K, 10-27):
+
+34. **Paste goes through the write action, not VNC** (Dr K).
+    - The popover posts its text to an admin endpoint. selenium-flow types it
+      **at the focused element**: the one the person clicked through the
+      view, wherever the caret is, without clearing.
+    - It uses the same WebDriver path as `write`: `element.send_keys` inside
+      a `Recipe`, under the workspace's one-call-at-a-time lock, so it waits
+      for an agent call in flight.
+    - It descends into a focused iframe and into `shadowRoot.activeElement`.
+    - It does not go through `press_key` without a selector, which sends to
+      `<body>` and so blurs what the person focused.
+    - Paste is Control only (ruling 16).
+
+    *Agent's calls:*
+    - The endpoint is `POST /admin/workspaces/{key}/live/paste`, with
+      `{"text": …}`, and it answers `{"typed": <characters>}`.
+    - It is the admin's, like End: it is not a capability, and has no tool
+      (AGENTS.md: "The admin surface is HTTP endpoints and the UI, never
+      tools").
+    - **Control is checked on the server.** The request's viewer, by
+      `viewer_of`, must hold a tunnel in Control on this workspace, or the
+      answer is `409 paste needs Control: switch the live view to Control
+      first`.
+    - **It never opens a browser.** It reads the browser as
+      `Workspaces.browser` does, so a reaped one is a `404 this workspace has
+      no browser open`, never a reopen.
+    - **It descends from the top document and goes back to it.** Frame
+      switches are Grid-side and sticky (AGENTS.md), and WebDriver cannot say
+      which frame the agent had selected. So when the agent's context is
+      inside a frame, by `window !== window.top`, the paste is refused with
+      `400 the agent is working inside a frame, and a paste would move it out
+      of it: type this in Control instead`. Otherwise the paste switches back
+      to the top document when it is done, which is where it found the
+      agent.
+    - **Nothing focused** (the active element is `<body>`, or none) is `400
+      nothing in the browser has focus: click where the text goes, then
+      paste`.
+    - **The cap and the browser's limits.** The text is capped at 10 000
+      characters. A browser driver that refuses a character, as ChromeDriver
+      refuses one outside the Basic Multilingual Plane, is `400 this browser
+      cannot type some of these characters (emoji, for one)`.
+    - **The audit line counts.** `live: drk pasted 42 characters into w1
+      (session started …)`, and never the text.
+35. **The agent learns that a person took over** (Dr K). This is the
+    toggle's other half: when a person takes control, the agent driving that
+    workspace has to know.
+    - While any viewer of a workspace is in Control, the workspace is
+      *controlled*, with who and since when.
+    - Every MCP tool result for that workspace carries a short notice.
+    - When the last controller goes back to Watch, closes or is dropped, the
+      next result says control was handed back, once.
+    - A call already in flight finishes normally. Nothing is refused or
+      paused: holding off, and pausing observation or recording, is still the
+      next round.
+    - The state lives with the tunnels, not in the stored workspace record.
+      A restart drops every tunnel, and so every controller.
+
+    *Agent's calls:*
+    - **The words.**
+      - Controlled: `<who> took control of this browser at 01:42 UTC and may
+        be typing in it; check with them before acting.`
+      - Handed back: `control of this browser was handed back at 01:57 UTC;
+        the page may have changed, so look at it before carrying on.`
+      - `<who>` is the controllers' names, joined with `and`. `admin` and
+        `open` read `a person`.
+    - **Where it is added.** A FastMCP middleware, `mcp/control.py`, on every
+      `tools/call`. It reads the workspace the edge names, as `clients.caller`
+      does. After the call it asks the tunnels for the notice, and adds the
+      notice as a last text block, or as a last sentence on a failed call's
+      error. An unnamed caller gets none.
+    - **Read at the call's end.** So a call in flight when a person takes
+      over carries the notice on its own result. That is the next result.
+    - **Handed back is said once per workspace**, to whichever result comes
+      first. A new take clears a hand-back not yet said.
+    - **HTTP results do not carry it.** Dr K asked for MCP results. An HTTP
+      caller reads fields, not prose, and a field would join every
+      capability's published response shape. If wanted, it is a follow-up.
 
 ## Research
 
@@ -451,6 +541,9 @@ close code the page shows (codes are the agent's call):
 
 - One bus subscriber, `live`, maps a Grid id to its open tunnels and closes
   them on `session.ended`.
+- The same registry knows each workspace's controllers (ruling 35). A
+  tunnel tells it when its mode changes. A tunnel that ends leaves Control.
+  The registry is what the paste endpoint and the MCP notice ask.
 - A tunnel is registered before it dials. A browser that ends during the
   handshake closes it with 4001.
 - The registry is process memory, like every other per-session map: one
@@ -513,10 +606,12 @@ server.
   tab sends none.
 - **Watch | Control** sends a mode frame and moves the toggle when the proxy
   answers. Control adds the 2 px accent outline.
-- **Paste** (📋) is enabled only in Control (ruling 16). Send types the text
-  as ruling 31 says and stays in Control. In Watch the button is greyed, with
-  a tooltip saying so. *Agent's call:* this departs from `design/live.md`'s
-  "Send switches to Control", because ruling 16 makes paste Control only.
+- **Paste** (📋) is enabled only in Control (ruling 16).
+  - Send posts the text to `…/live/paste` (ruling 34) and stays in Control.
+  - A refusal is shown in the popover, in the server's words.
+  - In Watch the button is greyed, with a tooltip saying so.
+  - *Agent's call:* this departs from `design/live.md`'s "Send switches to
+    Control", because ruling 16 makes paste Control only.
 - **Fullscreen** uses the Fullscreen API on the pane, styled like the
   recording lightbox. Esc and Close both exit.
 - **States.**
@@ -588,6 +683,11 @@ serves the admin UI must still pass WebSocket upgrades for
   reaches noVNC, and the UI does not surface it.
 - A cap on duration or viewers (ruling 14).
 - Mouse buttons 8 and up (ruling 22).
+- Reliable non-ASCII typing through the view itself (ruling 31). Paste is
+  the way to enter such text.
+- The control notice on HTTP results (ruling 35), and in
+  `workspace://current`.
+- Pasting while the agent has a frame selected (ruling 34).
 
 ## Tests and checks
 
@@ -628,6 +728,19 @@ serves the admin UI must still pass WebSocket upgrades for
 
 - the mint endpoint: the admin door, the three 404s, the signed `by`, and an
   expired or altered link refused at the socket;
+- **paste** (ruling 34):
+  - typed at the focused element, without clearing;
+  - through a focused iframe and an open shadow root, back at the top
+    document after;
+  - refused when the viewer is not in Control, when the agent is in a frame,
+    when nothing is focused, and with no browser, which is never reopened;
+  - waiting for a call in flight;
+  - the audit counting, never quoting;
+- **the control notice, through the real tool path** (ruling 35):
+  - a controlled workspace's tool result carries it, on success and on error;
+  - a released one says so once, and then nothing;
+  - another workspace's results carry nothing;
+  - a restart, which is a fresh registry, carries nothing;
 - `links`: a bound signature differs from an unbound one, and changing `by`
   breaks it;
 - the socket mounted through `mcp.http_app()`, under a prefix too;
@@ -641,7 +754,7 @@ serves the admin UI must still pass WebSocket upgrades for
   - the channel wrapper keeping text frames from noVNC;
   - presence on `visibilitychange`;
   - the toggle following the proxy's answer;
-  - paste disabled in Watch, and its keysyms;
+  - paste disabled in Watch, and posting to the endpoint in Control;
   - `liveUnavailable`;
   - the renames.
 
@@ -663,12 +776,21 @@ workspace's live browser from the admin UI's new Live tab."
 - a visible tab keeps a browser alive with no cap;
 - Watch is enforced by the gate, and the gate is an allowlist;
 - `dial()` is the one socket opener;
-- the audit line, and what it never contains.
+- the audit line, and what it never contains;
+- paste is WebDriver's, at the focused element, and why (ruling 31's
+  measurement);
+- a person in Control is told to the agent on every MCP result, and the
+  state is process memory.
+
+**The skill's `references/WORKSPACES.md`** gains one paragraph, for a model:
+- what the control notice means: someone is at the keyboard, so stop and ask
+  the user before acting;
+- what the hand-back means: look at the page again before carrying on.
 
 ## Open
 
-Nothing. Open 1 is ruling 20. Open 2 is ruling 31, and is measured before
-merge. Open 3 is rulings 21–29.
+Nothing. Open 1 is ruling 20. Open 2 is ruling 31, which was measured, and
+ruling 34. Open 3 is rulings 21–29.
 
 ## Where the code is (checked on `issue-83`, 2026-10-27)
 
@@ -693,6 +815,16 @@ merge. Open 3 is rulings 21–29.
   `mount`.
 - `http/access_log.py`: `RouteTemplates`, `quiet`.
 - `principal.py`: `Principal`, `opener()`, `ADMIN`.
+- `core/actions.py`:
+  - 1036: `write`, whose `element.send_keys` path paste reuses;
+  - 1086: `press_key`, whose no-selector path sends to `<body>`;
+  - `FRAME_ELEMENTS`.
+- `workspace/workspaces.py`:
+  - 464: `browser`, which never reopens;
+  - 658: `act`, the call bookkeeping paste copies;
+  - 720: `settle`.
+- `mcp/failures.py`: `Explained`, the middleware pattern the notice follows.
+  `server.py:344–346` is where middleware is added.
 - `monitor/monitor.py:307`: `touch`. `monitor/events.py`: `subscribe`,
   `SessionEnded`.
 - `server.py`: the lifespan (229), `admin.register` (361), the bus
