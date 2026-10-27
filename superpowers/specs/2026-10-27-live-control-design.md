@@ -1,11 +1,24 @@
 # Live control: a person's control as a workspace state, with `await_control`
 
-**Status: DRAFT 2026-10-27 (Dr K, on #91).** Rulings marked *Dr K* are
-settled. Rulings marked *agent's call* were told to Dr K on the issue, and he
-reads them before approving; the pull request takes his corrections from the
-thread. The requirements R1–R7 come from reading FastMCP 4.1.4, pydocket 0.27.0
-and agentgateway v1.6.0 at their sources, and Dr K made them requirements
-(15:54). One low item is open.
+**Status: DRAFT 2026-10-27 (Dr K, on #91; finished on #93).** Rulings marked
+*Dr K* are settled. Rulings marked *agent's call* were put to Dr K on the issue
+or on #93, and he reads them before approving. The requirements R1–R7 come from
+reading FastMCP 4.1.4, pydocket 0.27.0 and agentgateway v1.6.0 at their
+sources, and Dr K made them requirements (15:54).
+
+Round 1 on #93 checked the draft against the code at the head of `issue-91`
+and changed it in these places:
+
+- ruling 11: `assert` is refused, not answered (ruling 21);
+- ruling 14: the grant's turn is a mark in the lock's queue, not a thread
+  (ruling 25);
+- ruling 2 and ruling 12: one refusal sentence for both surfaces (ruling 24);
+- rulings 21–33 are new.
+
+PyPI confirms `fastmcp` 4.1.4 is the newest release and that its `tasks` extra
+pins `fastmcp-tasks==4.1.4`. The rest of the FastMCP facts are still as read at
+the source. The plan's first task pins them as tests against what installs.
+Nothing is open.
 
 The spec builds on the live view (`2026-10-27-live-view-design.md`) and
 replaces its ruling 35 where the two disagree: there, nothing was refused and
@@ -17,61 +30,65 @@ nothing paused. It also builds on the session monitor
 
 When a person takes Control of a workspace's browser in the live view, the
 browser is theirs. The agent call already running finishes first. After it,
-every caller on every surface is refused — MCP agents, HTTP callers, flows —
-except reads that do not change the page. A refusal is a plain-text error,
-which every client shows, and it names the way to wait: `await_control`. That
-returns when the person hands back, with a summary of what happened, every page
-they reached included, so the agent carries on rather than being blindsided.
+every caller on every surface is refused (MCP agents, HTTP callers, flows),
+except reads that change nothing the person sees. A refusal is a plain-text
+error, which every client shows, and it names the way to wait:
+`await_control`. That returns when the person hands back, with a summary of
+what happened, every page they reached included, so the agent carries on
+rather than being blindsided.
 
 `await_control` is the server's first long-running tool. A client with MCP
-Tasks runs it in the background and is told when it ends; a client without
+Tasks runs it in the background and is told when it ends. A client without
 them gets a blocking call that streams progress and returns at a cap. The
 long-running part is built so a second tool (`run_flow`, later) can reuse it.
 
 **Why.** Seen live on the cluster on 10-27, testing #83 / #88:
 
 1. Taking control locked nothing. A well-behaved agent that read "took
-   control… check with them" stopped calling tools, and since the notices only
-   ride on tool results, nothing ever told it the person had handed back.
+   control… check with them" stopped calling tools. The notices only ride on
+   tool results, so nothing ever told it the person had handed back.
 2. The notice was invisible to Claude Code on every successful call. It is a
    text block, and Claude Code shows the model a tool's `structuredContent`
    (every selenium-flow tool has an output schema). With Dr K holding Control,
-   an `execute_script` and an `extract` both came back as bare JSON; the
-   hand-back line only arrived on a timed-out `interact`, an error.
+   an `execute_script` and an `extract` both came back as bare JSON. The
+   hand-back line only arrived on a timed-out `interact`, which is an error.
 
 ## Rulings
 
 1. **The agent's call finishes first** (Dr K, 10-27). Clicking Control while
-   an agent call runs *requests* Control; the viewer says it is waiting for the
-   agent's call. That call finishes normally, and its result carries the notice
-   and the hint. Control is granted as soon as it ends; with no call running,
-   at once.
+   an agent call runs *requests* Control, and the viewer says it is waiting for
+   the agent's call. That call finishes normally, and its result carries the
+   notice and the hint. Control is granted as soon as it ends. With no call
+   running, it is granted at once.
 2. **While a person has control, callers are refused** (Dr K), with an error
-   in plain text: *"<who> has control of this browser since HH:MM UTC. Call
-   `await_control`, which returns when they hand back."*
+   in plain text. Ruling 24 fixes the words.
 3. **Every surface is refused** (Dr K, 15:44). MCP agents, HTTP callers (n8n)
    and a running flow are refused at their next browser call, with the same
-   message. A flow stops at its next step with the refusal. The person in
-   control is never refused: their paste (`admin_live_paste` →
-   `workspaces.paste`) and their VNC input go through.
+   message. A flow stops at its next step with the refusal, whatever that
+   step's `onError` says. The person in control is never refused: their paste
+   (`admin_live_paste` → `workspaces.paste`) and their VNC input go through.
 4. **`await_control` is a capability** (Dr K, 15:44): a tool and an endpoint,
    one to one, a row in `CAPABILITIES`. The endpoint is a long poll.
 5. **The hint is proactive, and the notice is structured** (Dr K). The result
-   that ends the agent's in-flight call, and every refusal, tell it to call
-   `await_control`. On MCP results the notice is also a `control` field in
+   that ends the agent's in-flight call, and every refusal, tell the agent to
+   call `await_control`. On MCP results the notice is also a `control` field in
    `structuredContent`, not only text.
-6. **The hand-back summary** (Dr K): who had control and for how long, where
-   the browser is now (URL and title), every page the person reached (ruling
-   19), and an `outline` of the current page. Never pasted text, never
-   keystrokes.
-7. **The person's side** (Dr K). Handing back — Watch, closing the tab, or the
-   grace running out — releases the waiting call. With several viewers, control
-   is held while any of them is in Control.
+6. **The hand-back summary** (Dr K) says:
+   - who had control and for how long;
+   - where the browser is now (URL and title);
+   - every page the person reached (ruling 19);
+   - an `outline` of the current page.
+
+   It never holds pasted text or keystrokes.
+7. **The person's side** (Dr K). Handing back releases the waiting call. A
+   person hands back by switching to Watch, by closing the tab, or by letting
+   the grace run out. With several viewers, control is held while any of them
+   is in Control.
 8. **Tasks** (Dr K). `await_control` declares task support `optional`. The
    dependency is `fastmcp[tasks]`, with Docket's in-memory backend. A client on
    the older protocol gets the blocking path, with its cap.
 9. **Docket stays in memory** (Dr K, 15:54). Control and the tunnels live only
-   in the one selenium-flow process — the scaler goes 0↔1, never 2 — so a
+   in the one selenium-flow process (the scaler goes 0↔1, never 2), so a
    Redis-backed task gains nothing for `await_control`: after a restart it
    re-runs and returns at once. Whether Docket follows `workspace.store` is
    deferred to `run_flow`, with its costs written down (Out of scope).
@@ -79,68 +96,77 @@ long-running part is built so a second tool (`run_flow`, later) can reuse it.
     `outline`, `screenshot`, `network_body` and resource reads answer while a
     person holds Control. A call whose `url` would navigate is refused like an
     acting call. `execute_script` counts as acting.
-11. **What else answers, and what is refused** (*agent's call*). Also
-    answering: `assert` and `print`, which change nothing on the page, and
-    everything that never touches the browser — the flow library
-    (`save_flow`, `delete_flow`, the listing), `keep_file`, resources. Refused:
-    `navigate`, `interact`, `drag`, `write`, `press_key`, `execute_script`,
-    `frame`, `resize`, `dialog`, `upload_file`, `save_site_data` (it opens a
-    spare tab with an intercept), `open_session`, `end_browser`, and each
-    browser-driving step of `run_flow`. The admin's End still works: it ends
-    the session, `session.ended` closes the tunnels (4001) and releases
-    control, and a waiting `await_control` returns saying the browser ended.
-12. **The refusal is 409 Conflict** (*agent's call*), a new class in
-    `errors.py` with its `responses` block in `spec/`. A 4xx because the
-    request is well formed and the workspace's state forbids it now; a retry
-    after the hand-back succeeds. The HTTP body is the usual error shape, and
-    its message names `POST /browser/await-control`.
-13. **"Requested" on the wire** (*agent's call*). While a call holds the
-    session's lock, the proxy answers a Control ask with
-    `{"type":"mode","mode":"requested"}`, which the gate treats as Watch. The
-    page shows "waiting for the agent's call to finish", then `mode: "control"`
-    once granted. Watch, or leaving, withdraws the request. Nothing in this
-    issue forces the grant.
-14. **The grant waits its turn on the session's lock** (*agent's call*). From
-    the request on, the workspace counts as controlled for refusals, so a call
-    already queued on the lock is refused when its turn comes (the check runs
-    after the lock is taken). The grant takes its own turn on the lock —
-    `workspace/locks.py` is fair, first come first served — so it lands right
-    after the in-flight call; it releases at once and tells the tunnels on the
-    loop. Reads keep answering throughout. `open_session` and `end_browser`
-    take no lock and are checked directly.
+11. **What else answers, and what is refused** (*agent's call*, corrected by
+    ruling 21).
+    - Also answering: `print`, which changes nothing on the page, and
+      everything that never touches the browser. That is the flow library
+      (`save_flow`, `delete_flow`, the listing), `keep_file` and resources.
+    - Refused: `navigate`, `interact`, `drag`, `write`, `press_key`,
+      `execute_script`, `assert`, `frame`, `resize`, `dialog`, `upload_file`,
+      `save_site_data` (it opens a spare tab with an intercept),
+      `open_session`, `end_browser`, and each browser-driving step of
+      `run_flow`.
+    - The admin's End still works. It ends the session, `session.ended` closes
+      the tunnels (4001) and releases control, and a waiting `await_control`
+      returns saying the browser ended.
+12. **The refusal is 409 Conflict** (*agent's call*). It is a new class,
+    `faults.Controlled`, given 409 in `errors.py`, with its `responses` entry
+    in `spec/`. A 4xx, because the request is well formed and the workspace's
+    state forbids it now; a retry after the hand-back succeeds. The HTTP body
+    is the usual error shape.
+13. **"Requested" on the wire** (*agent's call*). While a call holds or awaits
+    its turn on the session's lock, the proxy answers a Control ask with
+    `{"type":"mode","mode":"requested"}`, which the gate treats as Watch.
+    - The page shows "waiting for the agent's call to finish", then
+      `mode: "control"` once Control is granted.
+    - Watch, or leaving, withdraws the request.
+    - Nothing in this issue forces the grant.
+14. **The grant waits its turn on the session's lock** (*agent's call*; ruling
+    25 settles the mechanism).
+    - From the request on, the workspace counts as controlled for refusals.
+      The check runs after a call has its turn, so a call already queued on
+      the lock is refused when its turn comes.
+    - The grant waits only for the calls that asked before it, so it lands
+      right after the in-flight call.
+    - Reads keep answering throughout.
+    - `open_session` and `end_browser` take no lock, and are checked directly.
 15. **The blocking cap is 90 s** (*agent's call*), `live.await_cap`, no lower
-    than two heartbeats. It is under Claude Code's two-minute move to the
-    background, and the answer is SSE, which agentgateway's
-    `backendRequestTimeout` does not bound. At the cap the call returns
-    normally, not as an error: `handed_back: false` and *"still in <who>'s
-    control; call again"*. The HTTP long poll has the same cap.
+    than 30 s (two of `mcp/progress.py`'s 15 s heartbeats).
+    - It is under Claude Code's two-minute move to the background. The answer
+      is SSE, which agentgateway's `backendRequestTimeout` does not bound.
+    - At the cap the call returns normally, not as an error, with
+      `handed_back: false` and *"still in <who>'s control; call again"*.
+    - The HTTP long poll has the same cap.
 16. **`POST /browser/await-control`, no arguments** (*agent's call*), and the
     tool takes none. Annotations: `readOnlyHint: true`, `destructiveHint:
     false`.
 17. **`await_control` with nobody in control returns at once** (*agent's
     call*). If a hand-back has not been said yet, it returns that hand-back's
-    summary and counts as saying it, so the hand-back line is not repeated on
-    the next result. Otherwise `control: null`, with the page.
-18. **HTTP success results carry no notice** (*agent's call*). Ruling 35
-    stands for successes: an HTTP caller reads fields, and learns of control
-    from the 409.
+    summary, and that counts as saying it, so the hand-back line is not
+    repeated on the next result. Otherwise it returns `control: null`, with the
+    page.
+18. **HTTP success results carry no notice** (*agent's call*). Live-view
+    ruling 35 stands for successes: an HTTP caller reads fields, and learns of
+    control from the 409.
 19. **Every page the person reached, through BiDi** (Dr K, 15:59). Page loads
     are listened for only while a person holds Control, whether or not capture
-    is on for the session, on capture's plumbing — the monitor's held
-    connection — never a second connection. The summary lists each page in
-    order, URL and title, each URL treated like any URL History keeps.
+    is on for the session. They are heard on capture's plumbing, the monitor's
+    held connection, never a second connection. The summary lists each page
+    in order, URL and title, each URL treated like any URL History keeps.
     *Agent's calls inside it:*
-    - **The events:** `browsingContext.load` on top-level contexts, the page
-      actually reached after redirects, and `browsingContext.historyUpdated`,
-      a single-page app's route change. Not `navigationStarted`, which fires
-      before redirects and for navigations that are then abandoned; not
-      `fragmentNavigated`, which is the same page.
-    - **The title:** BiDi events carry none, so one `script.evaluate` of
-      `document.title` in that context, on the same connection, bounded by
-      `REPLY_TIMEOUT`. A failure leaves the entry without a title.
-    - **The URL, as History keeps it:** the last page keeps its whole URL;
-      earlier ones keep origin and path (`urls.page_of`). A URL with no origin
-      (`about:blank`, `data:`) records nothing.
+    - **The events:** `browsingContext.load` (the page actually reached,
+      after redirects) and `browsingContext.historyUpdated` (a single-page
+      app's route change), on top-level contexts (ruling 26). Not
+      `navigationStarted`, which fires before redirects and for navigations
+      that are then abandoned. Not `fragmentNavigated`, which is the same
+      page.
+    - **The title:** BiDi events carry none. So one `script.evaluate` of
+      `document.title` runs in that context, on the same connection, bounded
+      by `REPLY_TIMEOUT`. A failure leaves the entry without a title.
+    - **The URL, as History keeps it:** the last page keeps its whole URL,
+      credentials cut (`urls.without_userinfo`). Earlier ones keep origin and
+      path (`urls.page_of`). A URL with no origin (`about:blank`, `data:`)
+      records nothing.
     - **Bounded:** at most `HISTORY_CAP` (100) entries, the newest, and a
       `dropped` count when earlier ones went.
     - **BiDi unavailable** (`BidiUnavailable`): Control is still granted, and
@@ -148,6 +174,67 @@ long-running part is built so a second tool (`run_flow`, later) can reuse it.
 20. **The pages go into the summary and nowhere else** (Dr K, 15:59). Nothing
     is written to History. Recording a person's pages so that `save_site_data`
     can save an origin they signed in on by hand is its own change.
+
+*Round 1 on #93, from checking the draft against the code. All are agent's
+calls.*
+
+21. **`assert` is refused.** The draft let it answer as a read. But it runs
+    the caller's JavaScript exactly as `execute_script` does
+    (`Actions.assert_`), and its row is annotated destructive. A 900 s
+    `assert` would also hold the session's lock against the person's paste.
+22. **A `screenshot` that would resize the window is refused**, like a
+    navigating `url`: `width`, `height` or `full_page`. A plain screenshot
+    answers. `width` and `height` leave the person's window at the new size,
+    and `full_page` resizes it under them for the capture.
+23. **A withdrawn request ends an episode like a release.** The in-flight
+    call was already told that control was asked for, so the agent waits.
+    Watch or leaving before the grant ends the episode, releases
+    `await_control`, and the summary says `held_for: 0`.
+24. **One refusal sentence, for both surfaces:** *"<who> has control of this
+    browser since HH:MM UTC. Call await_control (POST /browser/await-control),
+    which returns when they hand back."*
+    - While Control is only requested, it reads *"<who> asked for control of
+      this browser at HH:MM UTC. …"*, and ends the same way.
+    - `<who>` is said as today's notice says it: `admin` and `open` become
+      "a person", and two names are joined with "and".
+    - A flow's failed step carries the same sentence.
+25. **The grant's turn is a mark in the lock's queue.** `Turns.mark()` takes a
+    ticket and abandons it at once, so no call ever waits on it. The grant
+    then looks every 0.1 s, from the loop, for the queue to pass that ticket.
+    A thread blocked on the lock would have been simpler, but it would sit in
+    the default executor behind a 900 s `assert`, and the loop's shutdown
+    joins that executor: a stop would hang.
+26. **Top-level contexts only.** A page counts when its context is the top
+    context the hold learned, or one created with no parent
+    (`browsingContext.contextCreated`). A frame's load is not a page. A tab
+    that was already open before the hold, other than the top, is not
+    followed.
+27. **The grant waits for the pages to be followed**, up to
+    `ATTACH_TIMEOUT` (15 s), so no page the person reaches is missed. With a
+    connection already held for capture, this is one `session.subscribe`.
+    Should following fail, the grant goes ahead (ruling 19's last bullet).
+28. **`Monitor.capturing` means capture's connection.** A connection held
+    only for control is not capture. Otherwise `workspace://current` would
+    report `capturing: true` for a workspace that never asked for it.
+29. **`await_control` records nothing in History.** Its own read settles with
+    the URL withheld, so the TTL slides and nothing else is written. The
+    agent's next call records the page as any call does.
+30. **`await_control` is not a flow step**, listed in `flowdoc.NOT_STEPS`. A
+    flow cannot wait for a person; it stops at the refusal. Its row is marked
+    `waits=True`, the row both surfaces serve with their own body (like
+    `open_session`), and the column the next long-running tool sets too.
+31. **The workspace reaches the task's worker in a private header**,
+    `x-selenium-flow-workspace`. It is set at submission from the caller's
+    name, and read only where there is no request, in a background task. A
+    client sending it on an ordinary request is ignored, and at submission it
+    is overwritten.
+32. **A refused call is not begun.** The check runs before `Calls` tells the
+    monitor a call is under way. So a refusal leaves no in-flight count behind
+    and publishes no `call.finished`.
+33. **Every call takes its turn at the host.** `Workspaces._said` holds the
+    session's lock for every call, not only with capture on, so the refusal
+    is checked after the turn (ruling 14). The lock is reentrant, and
+    `Recipe.run` inside takes it again for free.
 
 ## Requirements
 
@@ -163,178 +250,202 @@ Research.
   raw function, and `tasks/get` builds the result with
   `tool.convert_result(raw).to_mcp_result()`, with no middleware on the way.
   The summary and the `control` field are the function's return value.
-- **R3. The workspace is captured at submission.** In the worker,
-  `get_http_request()` raises, and `get_http_headers()` returns the snapshot
-  taken at submission, which holds no URL: `?workspace=` is lost, and
-  `clients.caller()` fails. The workspace is resolved in the request and
-  carried into the worker — for instance middleware adding `x-workspace` to
-  the request's scope before `call_next`, or a map filled at submission.
-  Behind agentgateway only `X-Workspace` arrives anyway.
+- **R3. The workspace is captured at submission** (ruling 31).
+  - In the worker, `get_http_request()` raises.
+  - `get_http_headers()` returns the snapshot taken at submission, which holds
+    no URL, so `?workspace=` is lost and `clients.caller()` cannot name the
+    workspace.
+  - Behind agentgateway only `X-Workspace` arrives anyway.
 - **R4. A one-second poll interval:**
   `TaskConfig(mode="optional", poll_interval=timedelta(seconds=1))`. The
   default is 5 s, and the client polls; nothing is pushed.
-- **R5. The blocking path streams.** Progress notifications on the existing
-  heartbeat (`mcp/progress.py`, `HEARTBEAT`, 15 s), reused, not copied; the
-  answer is SSE.
-- **R6. One helper, for a second tool.** The wait-or-task part — the await,
-  the heartbeat, the cap, the workspace captured at submission — is one helper
-  a second `async` tool can wrap. A task tool must be `async`: `task=` on a
-  sync function raises `ValueError` at decoration, and this repo's tools are
-  sync.
+- **R5. The blocking path streams.** Progress notifications go out on the
+  existing heartbeat (`mcp/progress.py`, `HEARTBEAT`, 15 s), reused, not
+  copied. The answer is SSE.
+- **R6. One helper, for a second tool.** The wait-or-task part is one helper
+  that a second `async` tool can wrap. It covers the await, the heartbeat, the
+  cap and the workspace captured at submission. A task tool must be `async`:
+  `task=` on a sync function raises `ValueError` at decoration, and this
+  repo's tools are sync.
 - **R7. Control is a monitor reason, and capture never sees it.**
-  `events_for["control"]` is ruling 19's events, with no collector. It is owed
-  from the grant to the release (`attach` or `watch`, then
-  `release(session_id, "control")`); with capture held, `_extend` subscribes
-  the extra events on the same connection. Today one `Sink`
-  (`capture.Capture`) hears every event and every `attached`, `replayed`,
-  `detached` and `lost`. Control's events must reach control's own consumer,
-  the episode's page list, and capture must not open a buffer, or count a
-  hold, for a workspace that owes only control — or `Calls.wanted` turns true
-  and changes how the lock is held and what hint a call carries. A sink per
-  reason, or one that routes: the plan's choice. The deadline is kept by the
-  person's presence (`monitor.touch`, live-view ruling 15); a connection held
-  only for control closes clean at the release. Firefox fans events out to
-  every socket, so a scoped listen filters locally. Nothing logs a page's URL
-  or a Grid id.
+  - `events_for["control"]` holds ruling 19's events and
+    `contextCreated`, with no collector.
+  - It is owed from the grant to the release (`attach`, then
+    `release(session_id, "control")`). With capture held, `_extend`
+    subscribes the extra events on the same connection.
+  - Today one `Sink` (`capture.Capture`) hears every event and every
+    `attached`, `replayed`, `detached` and `lost`. Control's events must reach
+    control's own consumer, the episode's page list.
+  - Capture must not open a buffer, or count a hold, for a workspace that owes
+    only control. Otherwise `Calls.wanted` turns true and changes how the
+    lock is held and what hint a call carries. The plan's choice: a sink per
+    reason.
+  - The person's presence keeps the deadline (`monitor.touch`, live-view
+    ruling 15). A connection held only for control closes clean at the
+    release.
+  - Firefox fans events out to every socket, so a scoped listen filters
+    locally.
+  - Nothing logs a page's URL or a Grid id.
 
 ## Research
 
-**FastMCP 4.1.4 Tasks** (tag `v4.1.4`, the `fastmcp_tasks/` subtree; pydocket
-0.27.0; read at the source on GitHub, not installed):
+**FastMCP 4.1.4 Tasks.** Read at the source on GitHub: tag `v4.1.4`, the
+`fastmcp_tasks/` subtree, and pydocket 0.27.0. On PyPI, `fastmcp[tasks]`
+4.1.4 requires `fastmcp-tasks==4.1.4`.
 
-- `mcp.add_extension(TasksExtension(url=, name=, concurrency=,
-  redelivery_timeout=, …))`; an argument left out falls back to the
+- **Setup.** `mcp.add_extension(TasksExtension(url=, name=, concurrency=,
+  redelivery_timeout=, …))`. An argument left out falls back to the
   `FASTMCP_DOCKET_*` environment. `url` defaults to `memory://`, which is
   `burner_redis`, in process. A tool opts in with
   `@mcp.tool(task=TaskConfig(mode="optional"))`. The worker runs in the
   server's lifespan, and only when a task-enabled tool exists.
-- The wire is SEP-2663, the extension `io.modelcontextprotocol/tasks`,
-  negotiated only on `2026-07-28` (`MODERN_PROTOCOL_VERSIONS =
-  ("2026-07-28",)`). The methods are `tasks/get`, `tasks/update` and
-  `tasks/cancel`; `tasks/result`, `tasks/list` and the status notifications
-  are gone. A client opts in per request, in
-  `params._meta["io.modelcontextprotocol/clientCapabilities"].extensions`. A
-  call that becomes a task answers `{"resultType":"task","taskId":…,
-  "status":"working","ttlMs":900000,"pollIntervalMs":…}`. On a connection
-  that began with `initialize`, an `optional` tool runs inline and `tasks/*`
-  answer METHOD_NOT_FOUND.
-- Middleware runs once, at submission, inside the request (R1, R2).
-- In the worker, `ctx: Context` works (`is_background_task`, `task_id`);
+- **The wire** is SEP-2663, the extension `io.modelcontextprotocol/tasks`.
+  - It is negotiated only on `2026-07-28` (`MODERN_PROTOCOL_VERSIONS =
+    ("2026-07-28",)`).
+  - The methods are `tasks/get`, `tasks/update` and `tasks/cancel`.
+    `tasks/result`, `tasks/list` and the status notifications are gone.
+  - A client opts in per request, in
+    `params._meta["io.modelcontextprotocol/clientCapabilities"].extensions`.
+  - A call that becomes a task answers `{"resultType":"task","taskId":…,
+    "status":"working","ttlMs":900000,"pollIntervalMs":…}`.
+  - On a connection that began with `initialize`, an `optional` tool runs
+    inline and `tasks/*` answer METHOD_NOT_FOUND.
+- **Middleware** runs once, at submission, inside the request (R1, R2).
+- **In the worker**, `ctx: Context` works (`is_background_task`, `task_id`).
   `ctx.report_progress` reaches the client only as its message, the
-  `statusMessage` on `tasks/get`; the headers and the access token are
+  `statusMessage` on `tasks/get`. The headers and the access token are
   restored, and there is no request (R3).
-- `structuredContent` and `isError` survive `tasks/get`. A raised `ToolError`
-  is a completed task with `isError`; only an `MCPError` makes it `failed`. A
-  finished result can be read for 15 minutes (`execution_ttl`, fixed). Tasks
-  are scoped by the token's `client_id` or `sub`. `tasks/cancel` cancels the
-  wait. `memory://` is lost on a restart.
+- **Results.** `structuredContent` and `isError` survive `tasks/get`. A raised
+  `ToolError` is a completed task with `isError`; only an `MCPError` makes it
+  `failed`. A finished result can be read for 15 minutes (`execution_ttl`,
+  fixed). Tasks are scoped by the token's `client_id` or `sub`.
+  `tasks/cancel` cancels the wait. `memory://` is lost on a restart.
 
 **agentgateway v1.6.0** (#2745, first shipped in v1.5.0):
 
-- The same SEP-2663: it routes `tasks/get`, `tasks/update` and
-  `tasks/cancel`; `tasks/list` and `tasks/result` get 404 / -32601 on a modern
-  request, "unsupported method" on a legacy one.
+- It speaks the same SEP-2663. It routes `tasks/get`, `tasks/update` and
+  `tasks/cancel`. `tasks/list` and `tasks/result` get 404 / -32601 on a modern
+  request, and "unsupported method" on a legacy one.
 - Task ids are namespaced `<target>+<id>` only when a route multiplexes
   targets; one target passes them through. FastMCP's ids hold no `+`.
-- It speaks 2026-07-28 in full: `server/discover`, sessionless `_meta`, the
-  `Mcp-Method` and `Mcp-Name` headers. It strips the tasks extension from a
-  legacy client, which therefore gets the blocking path.
-- `backendRequestTimeout` bounds a buffered plain-JSON MCP answer, not SSE;
+- It speaks 2026-07-28 in full: `server/discover`, sessionless `_meta`, and
+  the `Mcp-Method` and `Mcp-Name` headers. It strips the tasks extension from
+  a legacy client, which therefore gets the blocking path.
+- `backendRequestTimeout` bounds a buffered plain-JSON MCP answer, not SSE.
   `responseIdleTimeout` and `sseKeepAlive` are off unless set.
 
 **Clients** (Dr K, 15:33). Claude Code supports Tasks, on a 2026-07-28
 connection. Without them it moves a slow call to the background after about
-two minutes; progress resets its idle timer but not its per-server timeout.
+two minutes. Progress resets its idle timer, but not its per-server timeout.
 
-**BiDi here.** Capture subscribes `browsingContext.contextCreated`,
-`contextDestroyed`, `navigationStarted`, `navigationCommitted`,
-`historyUpdated` and `fragmentNavigated` (`capture/__init__.py`, `EVENTS`) and
-keeps the last 5 navigations. The monitor maps a reason to its events
-(`server.py`: `Monitor(events_for={"capture": EVENTS}, collectors_for={"capture": COLLECTOR})`);
-`_hold` opens, reads `getTree` for the top context, listens, subscribes and
-adds the collectors, and `_extend` subscribes what a reason owed later adds.
+**BiDi here.**
+
+- Capture subscribes `browsingContext.contextCreated`, `contextDestroyed`,
+  `navigationStarted`, `navigationCommitted`, `historyUpdated` and
+  `fragmentNavigated` (`capture/__init__.py`, `EVENTS`), and keeps the last 5
+  navigations.
+- The monitor maps a reason to its events (`server.py`:
+  `Monitor(events_for={"capture": EVENTS}, collectors_for={"capture":
+  COLLECTOR}, sink=capture)`).
+- `_hold` opens, reads `getTree` for the top context, tells the sink
+  `attached`, listens, subscribes and adds the collectors. `_extend`
+  subscribes what a reason owed later adds. Both tell the one sink
+  everything.
 
 ## Design
 
-A sketch; the plan settles the code.
+The plan settles the code; this is the shape.
 
-### Control state (`live/tunnels.py`)
+### Control state (`live/control.py`)
 
-- Per workspace: requested → held → released. `Control(who, since, state)`;
-  a released one carries `until` and the episode's pages, and at most one
-  unsaid hand-back is kept per workspace (ruling 17).
-- `Tunnel._control` asks through `_may_control`, the existing seam: with a
-  call holding the session's lock the answer is `requested`, and the grant
-  starts (ruling 14); otherwise `control`.
-- The grant owes the monitor's `control` reason (R7); the release lets it go.
-- `controlled(ws)` is true while requested or held, for refusals.
-  `controlling(ws, who)` is true only while held, for paste.
-- An `asyncio.Event` per episode is what `await_control` waits on; the
-  session ending sets it too.
+- **An episode per workspace:** requested → held → released.
+  - It records who asked, in order; the Grid id; when it was requested,
+    granted and released; its page list; and an `asyncio.Event` set at its
+    end.
+  - At most one unsaid hand-back is kept per workspace (ruling 17).
+- **Asking.** `Tunnel` asks through `Controls` rather than `_may_control`. The
+  episode starts requested and the gate shuts at once. When the lock's queue
+  has already passed the request's mark, Control is granted at once. Otherwise
+  the viewer hears `requested`, and the grant lands when the queue passes the
+  mark (ruling 25).
+- **The grant** owes the monitor's `control` reason (R7, ruling 27), then
+  tells every requesting tunnel `control`.
+- **The release** is the last holder or requester leaving. It lets the reason
+  go, records the hand-back and sets the event.
+- **The gate** is a dict from Grid id to a frozen snapshot, replaced whole and
+  read from worker threads. `refusal(session_id, tool)` reads it.
+  `controlling(workspace, who)` is true only while held, for paste.
 
-### The pages (rulings 19, 20; R7)
+### The pages (rulings 19, 20, 26; R7)
 
-The episode's list is fed by the monitor's `control` events. On a top-level
-`load` or `historyUpdated` it appends the URL, then reads the title. It is
-shaped the way History shapes URLs when the summary is built, and it goes into
-the summary and nowhere else.
+`live/pages.py` is the `control` reason's sink. It keeps a list per Grid id
+while an episode follows it. On a top-level `load` or `historyUpdated` it
+appends the URL, then reads the title. The list is shaped the way History
+shapes URLs when the summary is built, and goes into the summary and nowhere
+else.
 
 ### The refusal
 
-- One check at the recipe hosts — `Calls.begin` or a sibling, as
-  `Workspaces.act`, the bound write and a flow step reach it — after the lock
-  is taken. `open_session` and `end_browser` are checked directly.
-- The controller's paste is exempt through the tunnels and `who`, never for
-  being an admin call.
-- Which capabilities answer is a column of the table both surfaces are mounted
-  from — `CAPABILITIES`, say `under_control: "answers" | "refused"` — pinned
-  by a test.
-- A read whose `url` the browser is not on is refused, by the same comparison
-  the recipe uses to decide to navigate.
-- The error class lives in `errors.py`, 409; on MCP it is a `ToolError`.
-  `Notices` adds no takeover notice to it: it would say the same thing twice.
+- **At the hosts.** `Calls.begin(..., tool=)` checks first, after the host
+  has its turn (rulings 32, 33). `Workspaces.act`, `paste`, the bound write
+  and a flow step all reach it.
+- **The navigation check.** `Actions._at` checks before `ensure_url` would
+  navigate. So does `screenshot` before it resizes (ruling 22).
+- **Lifecycle calls.** `open_session` and `end_browser` are checked directly.
+- **Paste.** The controller's paste is exempt by its tool name, `paste`, which
+  only the admin paste route can send, after its own `controlling` check.
+- **The column.** Which capabilities answer is a column of `CAPABILITIES`,
+  `under_control: "answers" | "refused"`, defaulting to refused and pinned by
+  a test.
+- **The error.** `faults.Controlled` is a 409, and on MCP a `ToolError`.
+  `Notices` adds no takeover notice to it.
+- **Flows.** A flow step refused stops the run whatever its `onError` says.
 
 ### The notice on MCP results (`mcp/control.py`)
 
 - A `ToolResult` keeps the text block and gains
-  `structured_content["control"] = {"who": [...], "since": "…Z", "state":
-  "requested" | "held" | "handed_back", "hint": "…"}`.
-- The output schemas must allow `control`: check whether FastMCP's derived
-  schemas set `additionalProperties: false`, and whether any tool's output is
-  wrapped (`{"result": …}`); declare it in the shared response shape if a
-  client validates.
+  `structured_content["control"] = {"state": "requested" | "held" |
+  "handed_back", "who": […], "since": "…Z", "hint": "…"}`. A result with no
+  structured content gets one holding only `control`.
 - A `CreateTaskResult` passes untouched (R1).
-- The in-flight call's notice says the person asked for control and that it
-  is theirs once this call ends, and to call `await_control`. The words are
-  the plan's.
+- The output schemas are FastMCP's from `-> dict`, open to extra keys. The
+  plan pins that a client's validation accepts `control`.
 
 ### `await_control`
 
-- A `CAPABILITIES` row: route `await-control`, `POST`, no arguments,
-  read-only annotations, and a `response` shape for the summary.
-- One `async` body (R2, R6). Nobody in control: ruling 17. Otherwise it waits
-  on the episode's event with the heartbeat, until `live.await_cap` on the
-  blocking path, and builds the summary on the hand-back.
-- The summary:
+- **The row.** A `CAPABILITIES` row with route `await-control`, `POST`, no
+  arguments, read-only annotations, `under_control: "answers"`, `waits=True`,
+  and a `response` shape for the summary.
+- **The wait.** One async body serves both surfaces (R2, R6). With nobody in
+  control it answers at once (ruling 17). Otherwise it waits on the episode's
+  event, until `live.await_cap` on the blocking paths, then builds the summary
+  through `Workspaces.handed_back`. That reads the page and the outline
+  without reopening a browser, and settles with the URL withheld.
+- **The summary:**
 
   ```json
   {"handed_back": true,
+   "ended": false,
    "control": {"who": ["kelly"], "since": "…Z", "until": "…Z", "held_for": 312},
    "page": {"url": "…", "title": "…"},
    "visited": [{"url": "https://idp.example/login", "title": "Sign in"},
                {"url": "https://app.example/home?tab=2", "title": "Home"}],
    "dropped": 0,
-   "outline": {}}
+   "outline": {"count": 0, "total": 0, "elements": []},
+   "message": "kelly handed back at 15:17 UTC after 5m12s; …"}
   ```
 
-  `page` comes through `browser.page_state()`; `outline` is the `outline`
-  action with its defaults. A browser that ended says so, with no page and no
-  outline. Pages that could not be followed leave out `visited`, with a note.
-- `routes.py` awaits the same function, with the same cap.
+  - A browser that ended says so, with `ended: true` and no page or outline.
+  - Pages that could not be followed leave out `visited`, and the message says
+    why.
+- **The MCP tool** wraps the body in the R6 helper: progress on the heartbeat,
+  and the cap off when `ctx.is_background_task`.
+- **The route** awaits the same body with the cap, on the loop, holding no
+  worker thread while it waits.
 
 ### Config
 
-- `live.await_cap` (`LIVE_AWAIT_CAP`), default 90.
+- `live.await_cap` (`LIVE_AWAIT_CAP`), default 90, `ge=30`.
 - No `FASTMCP_*` setting joins the schema. `TasksExtension` is given
   `url="memory://"` explicitly, so a stray `FASTMCP_DOCKET_URL` cannot move
   it.
@@ -347,12 +458,12 @@ it needs drawing.
 
 ### Docs
 
-- SKILL.md gains a line in its routing table, and the control section goes in
-  the reference that covers the lifecycle.
+- SKILL.md gains a line in its routing table. The control section goes in
+  `references/WORKSPACES.md`, which covers the lifecycle.
 - The tool docstrings are prompt: what control means, and what a refusal
   looks like.
-- The wiki page is generated; `docs/notes/await_control.notes.md` if prose is
-  wanted.
+- The wiki page is generated. Prose a schema cannot carry goes in
+  `docs/notes/await_control.notes.md`.
 - AGENTS.md replaces ruling 35's "nothing is refused" with a section on this.
 - One CHANGELOG line.
 
@@ -370,12 +481,14 @@ it needs drawing.
      `POINTER_NAMESPACE` (`workspace/store.py`, the SCAN). Otherwise `MGET`
      meets a stream, answers `WRONGTYPE`, and the admin list breaks.
   2. The task snapshot keeps every request header, `Authorization` included,
-     in plaintext for about 30 minutes. `FASTMCP_TASKS_ENCRYPTION_KEY` covers
-     only the snapshot — arguments and the cloudpickled result stay plain —
-     and is set only from the environment, or by mutating
-     `fastmcp_tasks.settings.tasks_settings` and calling `clear_codec_cache()`.
-     The proposal was a key derived from `auth.token`.
-  3. After a restart a task is reclaimed after `redelivery_timeout` (300 s)
+     in plaintext for about 30 minutes.
+     - `FASTMCP_TASKS_ENCRYPTION_KEY` covers only the snapshot. Arguments and
+       the cloudpickled result stay plain.
+     - The key is set only from the environment, or by mutating
+       `fastmcp_tasks.settings.tasks_settings` and calling
+       `clear_codec_cache()`.
+     - The proposal was a key derived from `auth.token`.
+  3. After a restart, a task is reclaimed after `redelivery_timeout` (300 s)
      and run again from the start, never resumed. A live worker renews its
      lease every 75 s.
   4. Docket opens three Redis pools of its own and runs an idle worker loop,
@@ -386,43 +499,55 @@ it needs drawing.
 ## Tests and checks
 
 - **Unit:**
-  - tunnels: request → grant → release; several viewers; leaving while
-    requested; the grace; `session.ended`;
+  - tunnels and episodes: request → grant → release; several viewers; leaving
+    while requested (ruling 23); the grace; `session.ended`; the server
+    stopping with a grant pending;
   - the grant waits for an in-flight call, and a queued call is refused;
-  - refusals: MCP `ToolError`, HTTP 409 and its body, a flow step that stops
-    the run; reads answer; a read with a navigating `url` is refused; the
+  - refusals: an MCP `ToolError`, the HTTP 409 and its body, and a flow step
+    that stops the run despite `onError: continue`. Reads answer; a read with
+    a navigating `url` is refused; a resizing screenshot is refused; the
     controller's paste goes through;
   - `Notices` passes a `CreateTaskResult` through and adds `control` to
     `structuredContent`;
   - `await_control` returns on the hand-back, on the browser ending, at the cap
     (`handed_back: false`), and at once with nobody in control;
   - the workspace reaches the worker from `?workspace=`;
-  - the `control` reason subscribes with capture held and with capture off,
-    and is released at the hand-back; capture's sink hears nothing of a
-    control-only workspace, and `Calls.wanted` stays false;
-  - pages in order, with titles, shaped like History, at most 100 with
-    `dropped`; BiDi unavailable still grants Control.
-- **Through a real FastMCP client that reads `structuredContent`:** with
-  Tasks (`import fastmcp_tasks`, `Client(server, mode="auto")`,
-  `call_tool_task`, `status()` working, the hand-back, `result()`); without
-  (`mode="legacy"`, the blocking call, progress, the cap); and an acting call
-  in flight carrying `control` in `structuredContent`.
-- **Surfaces:** `tests/test_surfaces.py` gains `await_control` in its hand
-  list, with its annotations pinned in both modes;
-  `test_every_action_declares_a_response_shape`; the request schema is the
-  tool schema; the 409 `responses` in `spec/`; `tests/test_boundaries.py`
-  still holds for `live/` and `monitor/`.
+  - the `control` reason subscribes with capture held and with capture off, and
+    is released at the hand-back. Capture's sink hears nothing of a
+    control-only workspace, `Calls.wanted` stays false, and `capturing` stays
+    false;
+  - pages come in order, with titles, shaped like History, at most 100 with
+    `dropped`. A frame's load is not a page. BiDi unavailable still grants
+    Control.
+- **Through a real FastMCP client that reads `structuredContent`:**
+  - with Tasks: `import fastmcp_tasks`, `Client(server, mode="auto")`,
+    `call_tool_task`, `status()` working, the hand-back, `result()`;
+  - without them: `mode="legacy"`, the blocking call, progress, the cap;
+  - an acting call in flight carrying `control` in `structuredContent`.
+- **Surfaces:**
+  - `tests/test_surfaces.py` gains `await_control` in its hand list, with its
+    annotations pinned in both modes;
+  - `test_every_action_declares_a_response_shape`;
+  - the request schema is the tool schema;
+  - the 409 `responses` in `spec/`;
+  - `tests/test_boundaries.py` still holds for `live/` and `monitor/`.
 - **Wiki:** regenerate; `tests/test_wiki.py`.
 - **No new integration flow** (*agent's call*): a flow cannot take Control in
   the live view.
-- **CI:** `ruff check .`, `pytest`, `npm --prefix ui ci && npm --prefix ui run
-  build` and its `test`, `check` and `lint`, the CHANGELOG entry, and
-  pip-audit over `fastmcp-tasks`, `pydocket` and `burner-redis`.
-- **Live, on the cluster:** Claude Code through the gateway, with and without
-  Tasks, against "Done when"; pages followed with capture on and off; and what
-  is left of the live view's Task 12 Step 3: a shadow-DOM input keeping its
-  caret, and 1012 when the server restarts with a viewer open. The paste
-  checks were dropped: paste was seen working live (Dr K, 15:33).
+- **CI:**
+  - `ruff check .` and `pytest`;
+  - `npm --prefix ui ci && npm --prefix ui run build`, and its `test`, `check`
+    and `lint`;
+  - the CHANGELOG entry;
+  - pip-audit over `fastmcp-tasks`, `pydocket` and `burner-redis`.
+- **Live, on the cluster:**
+  - Claude Code through the gateway, with and without Tasks, against "Done
+    when";
+  - pages followed with capture on and with capture off;
+  - what is left of the live view's Task 12 Step 3: a shadow-DOM input keeping
+    its caret, and 1012 when the server restarts with a viewer open.
+
+  The paste checks were dropped: paste was seen working live (Dr K, 15:33).
 
 ## Done when
 
@@ -436,37 +561,60 @@ Dr K's, from the issue:
 
 ## Open
 
-1. **(Low)** A second cancellation during `Tunnel.run`'s teardown skips
-   `_close` (`live/tunnel.py`: `run`'s `finally` awaits `asyncio.wait(tasks)`,
-   then `_close`). It can only happen at a forced shutdown. Fix it only if the
-   fix stays simple, and never with anything that can hang a stop.
+Nothing. The low item, a second cancellation during `Tunnel.run`'s teardown
+skipping `_close`, has a fix that stays simple, and the plan takes it:
+`_close` runs in a `finally` around the wait for the tasks. Its own awaits are
+bounded already (`CLOSE_TIMEOUT`), so it cannot hang a stop.
 
-## Where the code is (read 2026-10-27)
+## Where the code is (read 2026-10-27, head of `issue-91`)
 
-- `mcp/control.py` — `Notices.on_call_tool`: a `TextContent` appended, or a
-  sentence on a `ToolError`; the workspace read through `clients.caller()`.
-- `live/tunnels.py` — `_moded` and `_release`, driven by `Tunnel.on_mode` and
+- `mcp/control.py`: `Notices.on_call_tool` appends a `TextContent`, or adds a
+  sentence to a `ToolError`. It reads the workspace through
+  `clients.caller()`. `failures.Explained` raises its `ToolError` `from` the
+  original exception.
+- `live/tunnels.py`: `_moded` and `_release`, driven by `Tunnel.on_mode` and
   `on_end`; `controlled`, `controlling`, `notice`; `TAKEN`, `HANDED_BACK`;
   `_released`, popped once.
-- `live/tunnel.py` — `_control` (presence and mode; Control needs `_piping`
-  and `_may_control()`), `run`'s teardown, the close codes.
-- `http/admin/live.py` — `admin_live_paste`: `tunnels.controlling(key, who)`,
-  then `workspaces.paste` in the thread pool.
-- `monitor/monitor.py` — the reasons (`events_for`, `collectors_for`);
-  `attach`, `watch`, `release`, `touch`, `calling`, `called`; `_hold`,
-  `_extend`, `_deliver` → `Sink.ingest`, one `Sink` today. `server.py` wires
-  `events_for={"capture": …}`.
-- `capture/__init__.py` — `EVENTS`; `capture/store.py` dispatches them.
-- `workspace/locks.py` — `Turns`, `hold`, `driving`, `interrupt`: fair,
-  reentrant, threads, keyed by Grid id.
-- `workspace/calls.py` — `Calls.begin` and `end` at every recipe host;
+- `live/tunnel.py`: `_control` (Control needs `_piping` and `_may_control()`,
+  which the route never sets); `run`'s teardown; the close codes.
+  `live/rfb.Mode` is `watch | control`, and the gate reads it.
+- `http/admin/live.py`: `admin_live_paste` checks
+  `tunnels.controlling(key, who)`, then runs `workspaces.paste` in the thread
+  pool.
+- `monitor/monitor.py`:
+  - the reasons (`events_for`, `collectors_for`); `attach` (from a worker
+    thread only), `watch`, `release`, `touch`, `calling`, `called`;
+  - `_hold`, `_extend`, `_deliver` → `Sink.ingest`; one `Sink` today;
+  - `capturing()` is true for any held connection.
+- `capture/__init__.py`: `EVENTS`. `capture/store.py` dispatches them.
+- `workspace/locks.py`: `Turns` (tickets, `_abandoned`), `hold`, `driving`,
+  `interrupt`. Fair, reentrant, threads, keyed by Grid id, weak.
+- `workspace/calls.py`: `Calls.begin` and `end` at every recipe host.
   `wanted()` is true while capture holds a buffer.
-- `workspace/store.py` — `touch`, `pruned` (only the top entry keeps its whole
-  URL), `HISTORY_CAP = 100`; `RedisStore.records()` scans the prefix.
-- `urls.py` — `page_of`, `origin_of`.
-- `core/capabilities.py` — each row's `route` and `http_method`, under
-  `/browser/`.
-- `errors.py` — `status_for`: 404, 413, 400, 503, 500; no 409 yet.
-- `mcp/progress.py` — `HEARTBEAT`, `Watch`, `_tick`, `reporting`.
-- `pyproject.toml` — `fastmcp>=4.0.0,<5`, `mcp>=2.0,<3`. `fastmcp[tasks]`
+- `workspace/workspaces.py`: `_said` takes the lock only when
+  `calls.wanted(name)`. `act`, `paste`, `browser()` (no reopen), `settle`.
+- `secrets.perform_write`: `locks.driving` around `calls.begin`, the page read
+  and the write.
+- `flows/api.run_for`: `step_started` calls `calls.begin`.
+  `flows/engine._take` holds `locks.driving` per step. In `_drive`, a failed
+  step goes on when `onError == "continue"` and it is neither an assertion nor
+  `Cancelled`.
+- `flows/document.NOT_STEPS`; `flows/api.RUNNABLE`.
+- `core/actions.py`: `_at` → `browser.ensure_url` (`normalize_url` compare,
+  then `go`). `screenshot` resizes for `width` / `height` and around
+  `full_page`. `assert_` evaluates the caller's script. `network_body` takes
+  no lock.
+- `core/capabilities.py`: each row's `route`, `http_method`, `in_path`,
+  `reshapes`, `closed`.
+- `routes.py`: `_add` binds `getattr(actions, row.method)`; `on_the_resource`
+  serves the rows with no route.
+- `tests/test_surfaces.py`: `EXPECTED`;
+  `test_every_route_maps_to_a_real_action`.
+- `errors.py`: `status_for` gives 404, 413, 400, 503 and 500; no 409 yet.
+  `spec/builder.py` lists every browser operation's `responses`.
+- `mcp/progress.py`: `HEARTBEAT`, `Watch`, `_tick`, `reporting`.
+- `mcp/clients.py`: `request_values` already falls back to
+  `get_http_headers()` off a request.
+- `urls.py`: `page_of`, `origin_of`, `without_userinfo`.
+- `pyproject.toml`: `fastmcp>=4.0.0,<5`, `mcp>=2.0,<3`. `fastmcp[tasks]`
   4.1.4 pins `fastmcp-tasks` 4.1.4, which needs `pydocket>=0.26.1`.
