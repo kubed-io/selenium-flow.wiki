@@ -220,6 +220,10 @@ held tunnel keeps the browser alive on the Grid for ever.
     - It does not go through `press_key` without a selector, which sends to
       `<body>` and so blurs what the person focused.
     - Paste is Control only (ruling 16).
+    - **One trailing newline is dropped** (Dr K, 10-27), `\n` or `\r\n`.
+      It is the usual leftover of a terminal copy, and it would submit a
+      form. Newlines inside the text still type, so a multi-line paste into
+      a textarea works. The popover carries no hint.
 
     *Agent's calls:*
     - The endpoint is `POST /admin/workspaces/{key}/live/paste`, with
@@ -246,7 +250,9 @@ held tunnel keeps the browser alive on the Grid for ever.
       nothing in the browser has focus: click where the text goes, then
       paste`.
     - **The cap and the browser's limits.** The text is capped at 10 000
-      characters. A browser driver that refuses a character, as ChromeDriver
+      characters, after the trailing newline is dropped from what was sent.
+      The popover's box takes no more (`maxlength`, which counts UTF-16
+      units, so never more than the server's cap). A browser driver that refuses a character, as ChromeDriver
       refuses one outside the Basic Multilingual Plane, is `400 this browser
       cannot type some of these characters (emoji, for one)`.
     - **The audit line counts.** `live: drk pasted 42 characters into w1
@@ -601,7 +607,10 @@ server.
   and nothing else. The Live pane `import()`s it from the page's own base
   (`/* @vite-ignore */`) on the tab's first open. If the import fails, the
   pane shows the unavailable state. The file keeps noVNC's MPL-2.0 notice and
-  source link, as a `/*!` banner.
+  source link, as a `/*!` banner. Beside it, the live build writes
+  `live.js.LICENSE.txt` (Dr K, 10-27): noVNC's `LICENSE.txt`, `AUTHORS`, the
+  MPL-2.0 text, pako's MIT licence and des.js's notices, read from the
+  installed package, so the wheel ships them.
 - **The socket.** The pane opens the WebSocket itself and gives noVNC a
   *channel* (ruling 29): a small wrapper that passes binary frames to noVNC
   and keeps text frames for the pane. noVNC never sees a text frame.
@@ -648,7 +657,8 @@ server.
   raised 50 -> 55 KB: carries #83's Live tab"), and `live` 64 KB, measured on
   `live.js` alone.
 - `.github/workflows/ui.yml`: *Six Files* becomes *Seven Files*, with
-  `live.js` in the expected list and its MPL-2.0 banner checked. The *Bundle
+  `live.js` in the expected list and its MPL-2.0 banner checked; it becomes
+  *Eight Files* with `live.js.LICENSE.txt` (Dr K commits it). The *Bundle
   Guard* stays over every file.
 - **The route** `GET {prefix}/live.js` is unauthenticated and serves one fixed
   file with no path parameter. It answers `text/javascript`,
@@ -743,6 +753,8 @@ serves the admin UI must still pass WebSocket upgrades for
   expired or altered link refused at the socket;
 - **paste** (ruling 34):
   - typed at the focused element, without clearing;
+  - one trailing `\n` or `\r\n` dropped before the cap, and only one; newlines
+    inside typed; a lone `\r` kept; a lone newline types nothing;
   - through a focused iframe and an open shadow root, back at the top
     document after;
   - refused when the viewer is not in Control, when the agent is in a frame,
