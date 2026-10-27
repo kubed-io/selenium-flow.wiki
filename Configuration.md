@@ -121,6 +121,16 @@ Console and network capture, for open_session(capture=true).
 |---|---|---|---|---|
 | `capture.ttl` | `CAPTURE_TTL` | `--capture-ttl` | `10800` | Seconds captured console and network entries are kept after the last one arrived. |
 
+## live
+
+The admin UI's live view of a browser.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `live.enabled` | `LIVE_ENABLED` | `--live-enabled` | `true` | Offer the admin UI's live view of a browser. |
+| `live.password_file` | `LIVE_PASSWORD_FILE` | `--live-password-file` | — | The file holding the Grid's VNC password, read at every connect. |
+| `live.grace` | `LIVE_GRACE` | `--live-grace` | `30` | Seconds a live viewer may send no presence before it is dropped. |
+
 ## secrets
 
 Where secrets are read from.
