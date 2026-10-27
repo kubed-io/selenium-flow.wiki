@@ -687,15 +687,15 @@ Changelog lines, under `## [Unreleased]`, at the top:
 - `` `open_session` takes `version` and raw `capabilities`, and `session.capabilities` sends a default with every browser; the admin UI's new Session tab shows what was asked, what ran and what was sent. ``
 - `` Fixed: Firefox accepts a self-signed certificate only with `insecure=true`, like Chrome. ``
 
-- [ ] **Step 1: Write the content.**
-- [ ] **Step 2: Run the skill and README tests**
+- [x] **Step 1: Write the content.**
+- [x] **Step 2: Run the skill and README tests**
 
 Run: `pytest tests/test_skill.py tests/test_guidance.py tests/test_readme.py tests/test_skills_extension.py -v && ruff check .`
 Expected: PASS: every linked reference exists and every file is linked.
 
-- [ ] **Step 3: Run every check once more**
+- [x] **Step 3: Run every check once more**
 
 Run: `ruff check . && pytest && npm --prefix ui ci && npm --prefix ui run lint && npm --prefix ui run check && npm --prefix ui test && npm --prefix ui run build && python scripts/generate_openapi.py`
 Expected: PASS.
 
-- [ ] **Step 4: Commit** `docs: the skill learns version and capabilities` and `chore: changelog for session capabilities`.
+- [x] **Step 4: Commit** `docs: the skill learns version and capabilities` and `chore: changelog for session capabilities`.
