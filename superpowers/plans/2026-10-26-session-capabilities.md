@@ -496,7 +496,7 @@ Expected: PASS except tests that pin `open_session`'s result or tool schema, whi
 
 In `open_browser`, before `resolve`: when `wanted.get("browser")` is given and `normalize_browser` of it differs from the inherited `browser`, drop `version` from `inherited_settings` (ruling 20). After `resolve`, with the record and capture checks and before `end_browser`: `session_caps.check(resolved.get("capabilities"))`. The told result drops `sent` and `ran`, as it drops `session_id`. In `resolved` (the reopen), call `session_caps.check(replay.get("capabilities"), remembered=True)` before `_opened` (ruling 26), so a remembered key that became owned is refused in words that say how to clear it, and no browser is opened. `end_browser` detaches with `ended={"at": time.time(), "by": "admin" if caller.named_by == "admin" else "caller"}`.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_workspaces.py`, using `manager()` and `RecordingActions` from `conftest.py` (extend `RecordingActions.open_session` to return `sent`, `ran` and `version` when given them):
+- [x] **Step 1: Write the failing tests** in `tests/test_workspaces.py`, using `manager()` and `RecordingActions` from `conftest.py` (extend `RecordingActions.open_session` to return `sent`, `ran` and `version` when given them):
 
 ```python
 def test_an_owned_key_is_refused_before_the_held_browser_ends():          # Review Focus 4
@@ -554,19 +554,21 @@ def test_old_and_malformed_records_read_as_none(raw):                     # Revi
     assert record.ran in (None, {"version": None, "node": None, "live_view": None})
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `pytest tests/test_workspaces.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** as above.
+- [x] **Step 3: Implement** as above.
 
-- [ ] **Step 4: Run the suite**
+- [x] **Step 4: Run the suite**
 
 Run: `pytest && ruff check .`
 Expected: PASS except the tool schema and response goldens (Task 7).
 
-- [ ] **Step 5: Commit** `feat: workspaces remember version and capabilities, and keep what each session sent`.
+- [x] **Step 5: Commit** `feat: workspaces remember version and capabilities, and keep what each session sent`.
+
+*Done beyond the plan:* `workspace://current`'s published schema (`spec/schemas.py`, `RESPONSES["current_workspace"]`) gains `version`, so the OpenAPI golden and the `current_workspace` wiki page move here rather than in Task 7. `RecordingActions.open_session` returns `sent` and `ran` (never `version`).
 
 ---
 

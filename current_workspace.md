@@ -44,6 +44,7 @@ Every call names its workspace: an `X-Workspace` header, or
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
 | `grid_timeout` | integer | Seconds the Grid lets a session in this workspace sit idle before it ends it, read from its node at the last open. Null when the Grid did not say. |
+| `version` | string | The browser version the Grid started at the last open; settings.version is the one asked for. Null when the Grid did not say. |
 | `store` | string |  |
 | `settings` | object |  |
 | `site_data` | object | Present only when the workspace has saved site data. |
