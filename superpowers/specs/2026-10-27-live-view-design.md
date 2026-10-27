@@ -1,12 +1,12 @@
 # Live view: watch, and type into, a workspace's browser from the admin UI
 
-**Status: DRAFT 2026-10-27, issue #83.** Written on the issue from the thread
-with Dr K. It is for the pull request's agent to check against the code and
-then turn into the plan. Rulings 1–19 are settled. Rulings marked *agent's
-call* were told to Dr K on the issue, or are first written here. A pull request
-reads them, says so, and may argue with them. *Open* lists what is not
-settled. Start with rulings 13–16, the per-viewer gate and the audit line,
-which arrived last, and with Open 1.
+**Status: APPROVED 2026-10-27 (Dr K, on #83). Finished on pull request #88.**
+Rulings 1–20 are settled. Rulings marked *agent's call* were told to Dr K on the
+issue, or were first written here, and Dr K approved the spec with them in it.
+Rulings 21–33 are the plan's. They come from checking this spec against the
+code at the head of `issue-83`, and against noVNC 1.7.0's own source, FastMCP
+4.1 and uvicorn. Dr K reads them on the pull request. Nothing is open. Open 2
+is decided by ruling 31 and measured on the cluster before merge.
 
 The spec builds on two others: session capabilities
 (`2026-10-26-session-capabilities-design.md`), which gave the record
@@ -90,16 +90,114 @@ held tunnel keeps the browser alive on the Grid for ever.
     - Paste is Control only.
 17. **An audit line for every connect, mode switch and close** (Dr K, 10-27).
     It names the admin's identity, the workspace, the session, the mode and
-    the close reason. It never contains a frame or a keystroke. See Open 1 for
-    how "the session" is named.
+    the close reason. It never contains a frame or a keystroke. Ruling 20
+    says how the session is named.
 18. **The "live" renames** in `design/live.md` are this issue's (Dr K, 10-26).
 19. **#86 reuses the unavailable state** (Dr K, 10-26). The "why" is one
     tooltip, and #86 sets its headless reason.
+20. **The audit line names the session by its start time** (Dr K, 10-27, Open
+    1). The rule against Grid ids in logs stands, because the Grid id is
+    exactly what opens `/session/<id>/se/vnc` on the hub. The line says
+    `session started 2026-10-27T14:02:11Z`, from the record's `opened_at` in
+    UTC to the second, or `an unknown session` when the record has none. It
+    is unique within a workspace and opens nothing.
+
+**The plan's rulings** (round 1 on #88; Dr K reads them on the pull request):
+
+21. **The gate table is noVNC 1.7.0's own messages, with their lengths**
+    (checked against `RFB.messages` in `core/rfb.js`; see *The gate*). Two
+    rows of the draft change:
+    - `253` (gii) goes. noVNC 1.7 never sends it, and its length field takes
+      its byte order from a flag bit. Like any other type the table does not
+      list, it closes the tunnel.
+    - `255` is only subtype 0, QEMU's extended key event, which is 12 bytes.
+      noVNC sends no other subtype. Any other subtype closes the tunnel.
+22. **SetEncodings is forwarded without ExtendedMouseButtons.** noVNC sends a
+    7-byte PointerEvent, with the mask's top bit set, once the server has
+    accepted that pseudo-encoding. A server that has not accepted it reads 6
+    bytes. If the gate and the node disagreed about where a message ends, a
+    crafted pointer event in Control could slip a `SetDesktopSize` past the
+    gate. The proxy removes `ExtendedMouseButtons` from every SetEncodings,
+    so the node never accepts it, and a PointerEvent is always 6 bytes. The
+    only cost is mouse buttons 8 and up.
+23. **The proxy always sends `shared = 1` in ClientInit**, whatever the
+    viewer asked for. Unless the server is told to treat every client as
+    shared, a VNC server drops every other client when one connects
+    non-shared. That would end the other viewers, and anyone else on the
+    Grid UI. Forcing the flag costs nothing whatever x11vnc's flags are.
+24. **A client message over 1 MiB closes the tunnel** with `4007 VNC message
+    too large`. ClientCutText carries a length the page chooses, and the
+    gate must not buffer two gigabytes to find where it ends. SetEncodings
+    at its largest is 262 KB.
+25. **The viewer's handshake insists on 3.8.** The proxy sends
+    `RFB 003.008\n` and offers only None (`[1]`). Any other version back, or
+    any other choice, closes the tunnel with `4003`. noVNC always answers
+    3.8 to a 3.8 server.
+26. **The socket is mounted through FastMCP's route list.** FastMCP 4.1 has
+    no WebSocket decorator. `custom_route` makes only HTTP `Route`s. The app
+    that `mcp.run()` serves is built from `mcp._additional_http_routes`, a
+    `list[BaseRoute]` that goes unchanged into `Starlette(routes=...)`. One
+    helper, `http/admin/live.websocket_route`, appends a `WebSocketRoute`
+    there. A test connects through `mcp.http_app()`, so a FastMCP release
+    that changes this fails loudly.
+    - FastMCP's bearer middleware lets an unauthenticated WebSocket through,
+      and so does the Host/Origin guard. The route admits for itself, as
+      every admin route does.
+27. **uvicorn: what it runs and what it logs.**
+    - FastMCP runs uvicorn with `ws="websockets-sansio"`. `websockets`
+      arrives with FastMCP and with this repository, so the image has a
+      WebSocket implementation.
+    - uvicorn writes a WebSocket's accept or refusal to `uvicorn.error`, and
+      the line holds the full path and query: the workspace, `sig`, `exp`
+      and `by`. `access_log` rewrites those lines to the route template, as
+      it already does for access lines.
+    - When it stops, uvicorn closes open sockets itself before the lifespan
+      runs. The plan checks which code it sends (1012 is expected). The
+      tunnel reads a viewer close of 1012 as `the server is stopping`. A
+      1001 is a browser closing its tab, and reads as the viewer leaving.
+28. **noVNC 1.7 uses top-level await.** `core/util/browser.js` awaits its
+    WebCodecs probe at module scope. The `live` build keeps `target:
+    es2022`, where that is allowed. A browser that cannot load the module
+    shows the unavailable state, as ruling 9's failed import does.
+29. **The channel noVNC is given.**
+    - `Websock.attach` checks, by name, for `send`, `close`, `binaryType`,
+      `onerror`, `onmessage`, `onopen`, `protocol` and `readyState`. It looks
+      only at the object's own keys and its immediate prototype.
+    - `readyState` may be WebSocket's numbers.
+    - noVNC reads `new Uint8Array(e.data)` with no type check, so a text
+      frame would arrive as zero bytes, or as N zero bytes for a numeric
+      string. The wrapper hands noVNC only ArrayBuffers.
+30. **Binding `by` into the signature.** `links.signature` gains an
+    optional bound value, signed as `"{path}:{expires}\0{by}"`. A path never
+    holds a NUL, so no file link's message can equal a socket link's.
+    Without `by`, a signature is byte for byte what it is today.
+31. **Paste types per character (Open 2: (a)).**
+    - It uses `rfb.sendKey`. A Latin-1 character is its own keysym, newline
+      is `0xff0d`, tab is `0xff09`, and anything else is
+      `0x01000000 | codepoint`. `\r` and other control characters are
+      skipped. The text is capped at 10 000 characters.
+    - (b) is worse than first thought. Without the extended clipboard, which
+      x11vnc does not offer, noVNC's `clipboardPasteFrom` turns every
+      character above U+00FF into `?`. It also overwrites the browser's
+      clipboard.
+    - The plan's last task measures (a) on the cluster: whether x11vnc types
+      a non-Latin character into Chrome. If it does not, (a) still stands for
+      Latin-1, and the paste popover says that non-Latin characters may not
+      arrive.
+32. **`live_enabled` is a top-level field of the workspace payload**, beside
+    `workspaces`, in both `GET /admin/workspaces` and the pushed stream. It
+    is one fact about the server, not about a row.
+33. **The renames reach the MCP App's workspace view** (`ContextView`), which
+    draws the same `live` / `idle` pill. It becomes `open` / `idle` too, so
+    the word means one thing everywhere. The local compose Grid gets
+    `SE_VNC_NO_PASSWORD=true` and loses its published `7900`. Locally, too,
+    selenium-flow is the only door, and no password file is needed.
 
 ## Research
 
 Checked on 10-25 against the cluster's Grid: `4.48.0-20260905`, chart 0.59.1,
-Chrome 152. The issue body has the full record.
+Chrome 152. The issue body has the full record. noVNC, FastMCP and uvicorn
+were checked on 10-27 against their sources (rulings 21–29).
 
 - **The node** (docker-selenium `NodeBase`):
   - Xvfb runs on `:99`.
@@ -126,16 +224,35 @@ Chrome 152. The issue body has the full record.
   - The hub does not tear the tunnel down when the viewer goes.
 - **noVNC 1.7.0** (npm `@novnc/novnc`, MPL-2.0):
   - 189,347 B minified, 56,551 B gzip (bundlephobia);
-  - `type: module`, `exports: ./core/rfb.js`, no dependencies;
-  - API: `new RFB(target, urlOrChannel, {credentials, …})`, `viewOnly`,
-    `scaleViewport`, `sendKey`, `clipboardPasteFrom`, and the events
-    `connect`, `disconnect` and `credentialsrequired`.
+  - `type: module`, `exports: ./core/rfb.js`, no `main`, no dependencies;
+  - API: `new RFB(target, urlOrChannel, {credentials, shared, …})`; a string
+    is a URL, and anything else is a channel. The properties `viewOnly`,
+    `scaleViewport` and `resizeSession` all default to false, and `shared`
+    defaults to true. Methods: `sendKey(keysym, code, down)`, which does
+    nothing in `viewOnly`, and `clipboardPasteFrom`. Events: `connect`,
+    `disconnect` (`detail.clean`), `credentialsrequired` and
+    `securityfailure`.
+  - **What it sends.** It sends SetPixelFormat, SetEncodings and a full
+    FramebufferUpdateRequest after ServerInit, then a request after every
+    update. EnableContinuousUpdates and Fence only answer the server's own.
+    It sends QEMU extended key events and SetDesktopSize only after the
+    matching pseudo-encoding is accepted, and the second only with
+    `resizeSession`. xvp is sent only from `machineShutdown`, `machineReboot`
+    and `machineReset`. It never sends gii.
+  - **Top-level await** in `core/util/browser.js` (ruling 28).
+  - `keysymdef.lookup`: a code point in 0x20–0xff is its own keysym. A
+    legacy table covers some others, and everything else is
+    `0x01000000 | cp`.
 - **DES in Python.** The stdlib has none.
   `cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES` given `key * 3`
   is single DES: 64-bit keys are deprecated since 47.0.0, and the docs say to
   expand them yourself. `cryptography` already arrives with FastMCP's
   `JWTVerifier` (RS256, `http/auth.py`).
-- **No WebSocket route exists yet.** `mcp.custom_route` makes HTTP routes.
+- **FastMCP 4.1** (ruling 26). It has no WebSocket route API, and
+  `_additional_http_routes` is the seam. `run_http_async` sets uvicorn's
+  `ws="websockets-sansio"`.
+- **uvicorn** (ruling 27). The sansio implementation logs the target with its
+  query on `uvicorn.error`.
 
 ## Design
 
@@ -143,7 +260,7 @@ Chrome 152. The issue body has the full record.
 
 ```
 admin page ──GET /admin/workspaces/{key}/live──► admin door ─► {url, heartbeat, grace}
-     │                                                          (signed, 60 s)
+     │                                                          (signed, 60 s, binds `by`)
      └──WebSocket url──► live socket route ──dial()──► hub /session/<id>/se/vnc ─► node ─► x11vnc
              ▲   text: presence, mode            │
              └── binary: RFB ◄──── tunnel: handshake, client-message gate, timers
@@ -169,14 +286,14 @@ naming rules. *Agent's call:*
 
 - The password file is read **per connect**, so a rotated Secret needs no
   restart. Surrounding whitespace is stripped, which takes the trailing
-  newline of a mounted file.
-- When the file is configured but unreadable, the viewer is refused with a
-  reason. It never falls back to None quietly.
+  newline of a mounted file. It is read as bytes.
+- When the file is configured but unreadable, the viewer is refused with
+  `4003 the VNC password file cannot be read`, and a WARNING names the path.
+  It never falls back to None quietly.
 - When no file is configured, only None is accepted upstream. A node that asks
   for a password fails with `this Grid asks for a VNC password and
   live.password_file is not set`.
-- A password longer than 8 characters is used for its first 8, as x11vnc
-  does.
+- A password longer than 8 bytes is used for its first 8, as x11vnc does.
 - `grace` must be at least 15. The heartbeat is fixed at 10 s, and the page
   learns `grace` from the mint answer, so the two cannot drift.
 
@@ -188,45 +305,45 @@ everything else under `/admin`.
 - It answers `{url, heartbeat: 10, grace}`.
 - `url` is the socket's mounted path, signed. The signature binds three
   things:
-  - the path `/admin/workspaces/{key}/live/socket`, so one URL grants one
-    workspace's view;
+  - the path `/admin/workspaces/{key}/live/socket`, with the key quoted, so
+    one URL grants one workspace's view;
   - **the viewer**, the identity `admit()` returned (ruling 17), carried in
     the query as `by`;
   - the expiry.
 
-  `links.sign` covers only path and expiry today. A variant that adds one
-  bound field is needed, and how to write it is the builder's choice. Either
-  way, `by` cannot be changed without breaking the signature, and no existing
-  link's signature can open a socket: the paths differ.
+  `by` is signed as ruling 30 says. It cannot be changed without breaking
+  the signature, and no existing link's signature can open a socket: the
+  paths differ.
 - The TTL is 60 s. `links.sign` rounds expiries up to `EXPIRY_STEP` (600 s), so
   a link really lasts between 10 and 11 minutes. It is checked only when the
   socket connects. A view that is already open is not cut off when its link
   expires.
-- A refusal is a 404 with a reason. The reasons are: `this workspace has no
-  browser open`, `this browser has no live view`, and `the live view is
-  switched off`. The tab is greyed in all three cases, so a 404 means the
-  state changed in the meantime.
+- A refusal is a 404 with a reason. The reasons are: `the live view is
+  switched off`, `this workspace has no browser open`, and `this browser has
+  no live view`, checked in that order. The tab is greyed in all three cases,
+  so a 404 means the state changed in the meantime.
 - On a server with no token, the URL is unsigned like `events_url`, and `by`
   is `open`.
 
 **The socket route** (`/admin/workspaces/{key}/live/socket`) is the server's
-first WebSocket route. FastMCP's `custom_route` makes HTTP routes only, so the
-plan finds the supported way to mount a Starlette `WebSocketRoute` under the
-mount on FastMCP 4, and pins it with a test.
+first WebSocket route, mounted as ruling 26 says.
 
-- It admits a signed link through `answer.stream_door`, like `/admin/events`.
-  Anything else must pass the admin door.
+- With a token, it admits a link whose `exp`, `sig` and `by` verify, and its
+  viewer is `by`. Anything else must pass the admin door, by header, and its
+  viewer is the principal the door returns.
 - **It accepts first and refuses by close code** *(agent's call)*. A browser
   sees a refused upgrade only as `1006`, so the page could not say why.
-- After admitting, it reads the record once, in a thread: the Grid id and
-  `ran.live_view`. Then it hands over to the tunnel.
+- After admitting, it reads the record once, in a thread: the Grid id,
+  `ran.live_view` and `opened_at`. With a password file, it reads that too.
+  Then it hands over to the tunnel.
 
 ### The tunnel (a plain module, `live/`)
 
 No Starlette and no protocol imports. It is added to `test_boundaries`' plain
-layers. It talks to the viewer through a small interface: receive text or
+layers. It talks to both sides through one small interface: receive text or
 binary, send binary or text, close with a code and reason. The route adapts
-Starlette's WebSocket to that interface, and the tests use a fake.
+Starlette's WebSocket to that interface, `bidi/connection.py` adapts the hub's
+socket, and the tests use a fake.
 
 **Dial.**
 
@@ -234,49 +351,52 @@ Starlette's WebSocket to that interface, and the tests use a fake.
   max_size)`: the one place a socket to the Grid is opened, pinged and closed.
   `test_only_the_bidi_client_holds_a_socket` is unchanged.
 - The URL is `grid.url` with `http(s)` swapped for `ws(s)` and
-  `/session/<id>/se/vnc` appended. Any userinfo in `grid.url` goes along.
+  `/session/<id>/se/vnc` appended, as `Grid.bidi_url` builds its own. Any
+  userinfo in `grid.url` goes along, and the URL is never logged.
 - `max_size` is large enough for a framebuffer update (16 MiB, as BiDi uses).
 
-**The handshake (ruling 11).** The upstream side is done first. If it fails,
-the viewer is closed with a reason before the page is told it is in.
+**The handshake (rulings 11, 23, 25).** The upstream side is done first. If it
+fails, the viewer is closed with a reason before the page is told it is in.
 
 1. *Upstream.* Read the server's 12-byte version. Anything but 3.8 closes with
    `the Grid's VNC server speaks <version>; 3.8 is required`. Reply
-   `RFB 003.008\n`. Read the security types.
+   `RFB 003.008\n`. Read the security types. A count of 0 is followed by a
+   reason, which is passed on.
    - **2 (VNC auth)** offered and a password configured: read the 16-byte
      challenge. Encrypt it DES-ECB with the password, zero-padded or cut to 8
      bytes, each byte's bits reversed (the VNC quirk). Send it. Read the u32
      SecurityResult, and on failure the reason string.
-   - **1 (None)** only: take it.
+   - **1 (None)** only: take it, and read its SecurityResult.
    - Neither: close, naming what the node offered.
 2. *Downstream.* Send `RFB 003.008\n`. Read the viewer's version. Offer one
-   type, `[1]`. Read the choice. Send SecurityResult 0.
-3. *Pipe.* From the server to the viewer, bytes pass through as they come.
-   From the viewer to the server, they pass through **the gate**.
+   type, `[1]`. Read the choice. Send SecurityResult 0. Read the viewer's
+   one-byte ClientInit, and send `1` upstream in its place.
+3. *Pipe.* From the server to the viewer, bytes pass through as they come, and
+   ServerInit is the first of them. From the viewer to the server, they pass
+   through **the gate**.
 
 WebSocket frames are not aligned with RFB messages on either side. Both
 handshakes read from a byte buffer.
 
-**The gate (ruling 16).** The viewer's stream is parsed into whole client
-messages. That is the only way to tell input apart, because noVNC sends
-`FramebufferUpdateRequest`s continuously. Each message is forwarded or dropped
-whole, according to the tunnel's mode:
+**The gate (rulings 16, 21, 22, 24).** The viewer's stream is parsed into
+whole client messages. That is the only way to tell input apart, because noVNC
+sends `FramebufferUpdateRequest`s continuously. Each message is forwarded or
+dropped whole, according to the tunnel's mode:
 
-| Type | Message | Watch | Control |
-|---|---|---|---|
-| 0 | SetPixelFormat (20 B) | forward | forward |
-| 2 | SetEncodings (4 + 4n) | forward | forward |
-| 3 | FramebufferUpdateRequest (10 B) | forward | forward |
-| 150 | EnableContinuousUpdates | forward | forward |
-| 248 | Fence | forward | forward |
-| 4 | KeyEvent (8 B) | **drop** | forward; **input** |
-| 5 | PointerEvent (6 B) | **drop** | forward; **input** |
-| 6 | ClientCutText (8 + len; extended form when len < 0) | **drop** | forward; **input** |
-| 255 | QEMU client message (QEMU extended key event, …) | **drop** | forward; **input** |
-| 253 | gii (input devices) | **drop** | forward; **input** |
-| 250 | xvp (shutdown, reboot) | drop | **drop** |
-| 251 | SetDesktopSize | drop | **drop** |
-| anything else | | close `4005 unknown VNC message` | same |
+| Type | Message | Length (bytes) | Watch | Control |
+|---|---|---|---|---|
+| 0 | SetPixelFormat | 20 | forward | forward |
+| 2 | SetEncodings | 4 + 4n, n the u16 at offset 2 | forward, without ExtendedMouseButtons | same |
+| 3 | FramebufferUpdateRequest | 10 | forward | forward |
+| 150 | EnableContinuousUpdates | 10 | forward | forward |
+| 248 | ClientFence | 9 + p, p the u8 at offset 8 | forward | forward |
+| 4 | KeyEvent | 8 | **drop** | forward; **input** |
+| 5 | PointerEvent | 6 | **drop** | forward; **input** |
+| 6 | ClientCutText | 8 + \|len\|, len the s32 at offset 4; negative is the extended form | **drop** | forward; **input** |
+| 255 | QEMU extended key event (subtype 0, the u8 at offset 1) | 12 | **drop** | forward; **input** |
+| 250 | xvp | 4 | drop | **drop** |
+| 251 | SetDesktopSize | 8 + 16n, n the u8 at offset 6 | drop | **drop** |
+| 255 with another subtype, or any other type | | | close `4005 unknown VNC message` | same |
 
 - *Agent's call:* the gate is an **allowlist**. Watch forwards only the five
   rows that ask for pictures. An unknown type closes the tunnel, because the
@@ -284,9 +404,9 @@ whole, according to the tunnel's mode:
   input in Watch.
 - 250 and 251 are never forwarded. Nothing in the UI sends them, and a resize
   changes the screen the agent's screenshots see.
-- The plan checks the table against every message noVNC 1.7 can send
-  (`core/rfb.js`, `RFB.messages`), with each one's length rule, and a test
-  holds it.
+- A message whose declared length passes 1 MiB closes `4007` (ruling 24).
+- SetEncodings goes out with every `ExtendedMouseButtons` entry removed and
+  its count fixed (ruling 22).
 - *Agent's call:* the gate is the tunnel's only way to forward the viewer's
   bytes. The next round gates a viewer by refusing or revoking its Control,
   and no other change is needed.
@@ -298,33 +418,41 @@ text and noVNC sends binary, so the two never mix.
 |---|---|---|
 | page | `{"type":"presence"}` | resets the grace timer |
 | page | `{"type":"mode","mode":"watch"\|"control"}` | asks for a mode |
-| proxy | `{"type":"mode","mode":…}` | the mode now in force |
+| proxy | `{"type":"mode","mode":…}` | the mode now in force; sent once on accept, and after every ask |
 
 - A tunnel starts in **Watch**, because the tab opens on Watch (`design/live.md`).
 - The proxy's answer is the truth, and the toggle shows it. In the next
   round, a refused Control is an answer of `watch`, so the page needs no
-  change.
+  change. The tunnel takes a `may_control` check for that, which today
+  always says yes.
 - A mode change applies from the next whole client message.
-- A text frame that is not one of these closes `4006 bad control message`.
+- A text frame that is not one of these, or is longer than 1 KiB, closes
+  `4006 bad control message`.
 - Text from the page may arrive at any time, including during the handshake.
 
 **Presence and teardown (rulings 7, 13, 14).** Each tunnel has one timer, of
-length `live.grace`. It is reset by a presence frame, and by every *input*
-message forwarded in Control. Five things end a tunnel, each with a close code
-the page shows (codes are the agent's call):
+length `live.grace`. It starts at accept. It is reset by a presence frame, and
+by every *input* message forwarded in Control. These end a tunnel, each with a
+close code the page shows (codes are the agent's call):
 
 | Cause | Code | Reason (≤ 123 bytes) |
 |---|---|---|
 | the grace ran out | 4000 | `nobody was watching` |
 | `session.ended` for this Grid id (`end_browser`, the admin's End, a reopen, `gone`/`lost`) | 4001 | `the browser ended` |
-| the hub's socket closed | 4002 | `the Grid closed the live view` |
+| the hub's socket closed, or could not be opened | 4002 | `the Grid closed the live view` |
 | the handshake or the password failed | 4003 | what the node said, or the password reason above |
-| refused at connect: no browser, no live view, switched off, unsigned or expired | 4004 / 4401 | the reason |
-| the server is stopping | 1001 | `the server is stopping` |
-| the viewer closed | — | both sides close; nothing to tell |
+| refused at connect: switched off, no browser, no live view | 4004 | the reason |
+| refused at connect: unsigned, altered or expired, and no admin header | 4401 | `unauthorized`, or `this live view link has expired: open the tab again` |
+| an unknown VNC message | 4005 | `unknown VNC message` |
+| a bad control message | 4006 | `bad control message` |
+| a VNC message over 1 MiB | 4007 | `VNC message too large` |
+| the server is stopping | 1001 (ours), 1012 (uvicorn's) | `the server is stopping` |
+| the viewer closed (any code but 1012) | — | both sides close; nothing to tell; the audit says `the viewer closed` |
 
 - One bus subscriber, `live`, maps a Grid id to its open tunnels and closes
   them on `session.ended`.
+- A tunnel is registered before it dials. A browser that ends during the
+  handshake closes it with 4001.
 - The registry is process memory, like every other per-session map: one
   replica.
 - Closing a tunnel always closes both sockets.
@@ -337,22 +465,26 @@ viewer. No new watch reason is added: the hub's socket closing, and
 needs nothing from us. The tunnel's own VNC frames are the Grid's activity,
 and after a drop the Grid's idle timer runs again.
 
-### The audit line (ruling 17)
+### The audit line (rulings 17, 20)
 
 The `kubed.selenium_flow.live` logger, at INFO, writes one line per event:
 
 ```
-live: <who> opened the live view of <workspace> (<session>) in watch
-live: <who> switched to control in <workspace> (<session>)
-live: <who> left the live view of <workspace> (<session>) after 12m04s in watch: nobody was watching
+live: drk opened the live view of w1 (session started 2026-10-27T14:02:11Z) in watch
+live: drk switched to control in w1 (session started 2026-10-27T14:02:11Z)
+live: drk left the live view of w1 (session started 2026-10-27T14:02:11Z) after 12m04s in watch: nobody was watching
 ```
 
 - `<who>` is `admin` for the server token, the OIDC principal's
-  `preferred_username` (else `sub`), or `open` on a server with no token.
-  Over the signed link it is the `by` the mint endpoint signed.
-- `<session>` is decided by Open 1.
-- A refused connect is a WARNING line naming who and why: an expired link, a
-  bad signature, a failed password.
+  `preferred_username` (else `sub`, else `oidc`), or `open` on a server with
+  no token. Over the signed link it is the `by` the mint endpoint signed.
+  Control characters become `?`, and it is cut to 64 characters, at mint.
+- The duration reads `45s`, `12m04s` or `1h02m`.
+- A refused connect is a WARNING line naming who, if known, and why: an
+  expired link, a bad signature, a failed password. A tunnel that ends before
+  both handshakes are done is refused too, with its reason, and has no
+  `left` line:
+  `live: refused drk the live view of w1: the browser ended`.
 - **Never** logged: a frame, a keystroke, paste text, the URL's query
   (signature, `exp`, `by` raw), the password, or the Grid id (AGENTS.md;
   `test_no_log_line_formats_a_grid_id`). A test captures the logger through a
@@ -366,14 +498,13 @@ server.
 
 - **`live.js`** (ruling 9): a third Vite build, `--mode live`, with
   `codeSplitting: false`. Its entry `src/live.ts` re-exports noVNC's `RFB`
-  and nothing else. The Live pane `import()`s it from `ROOT` + mount on the
-  tab's first open (`/* @vite-ignore */`). If the import fails, the pane shows
-  the unavailable state. The file keeps noVNC's MPL-2.0 notice and source
-  link.
+  and nothing else. The Live pane `import()`s it from the page's own base
+  (`/* @vite-ignore */`) on the tab's first open. If the import fails, the
+  pane shows the unavailable state. The file keeps noVNC's MPL-2.0 notice and
+  source link, as a `/*!` banner.
 - **The socket.** The pane opens the WebSocket itself and gives noVNC a
-  *channel*: a small wrapper that passes binary frames to noVNC and keeps text
-  frames for the pane. noVNC must never see a text frame. The plan checks
-  which properties 1.7's `Websock.attach` requires of a channel.
+  *channel* (ruling 29): a small wrapper that passes binary frames to noVNC
+  and keeps text frames for the pane. noVNC never sees a text frame.
 - **noVNC options.** `scaleViewport: true`, `resizeSession: false`, and
   `viewOnly` mirroring the mode the proxy last answered. That is a courtesy
   only: ruling 16 is the gate.
@@ -383,10 +514,9 @@ server.
 - **Watch | Control** sends a mode frame and moves the toggle when the proxy
   answers. Control adds the 2 px accent outline.
 - **Paste** (📋) is enabled only in Control (ruling 16). Send types the text
-  and stays in Control. In Watch the button is greyed, with a tooltip saying
-  so. *Agent's call:* this departs from `design/live.md`'s "Send switches to
-  Control", because ruling 16 makes paste Control only. How the text is typed
-  is Open 2.
+  as ruling 31 says and stays in Control. In Watch the button is greyed, with
+  a tooltip saying so. *Agent's call:* this departs from `design/live.md`'s
+  "Send switches to Control", because ruling 16 makes paste Control only.
 - **Fullscreen** uses the Fullscreen API on the pane, styled like the
   recording lightbox. Esc and Close both exit.
 - **States.**
@@ -394,38 +524,39 @@ server.
   - `disconnected` follows any close. Its tooltip is the close reason, beside
     a `Reconnect` that mints a new link. There is no auto-reconnect (ruling
     15).
-- **Unavailable** (ruling 19). One function in the pane, `liveUnavailable(row)`,
-  returns the tooltip text or null, and #86 adds the headless branch to it.
-  Today's reasons are `no live view · no browser`, `no live view · this Grid
-  has no VNC` (`ran.live_view` false), and *(agent's call)* `no live view ·
-  switched off`. For the last one, the admin payload gains `live_enabled`.
-- **The renames** (ruling 18), from `design/live.md`:
-  - the browser pill `live` / `idle` becomes `open` / `idle`;
+- **Unavailable** (ruling 19). One function, `liveUnavailable(row,
+  liveEnabled)`, returns the tooltip text or null, and #86 adds the headless
+  branch to it. Today's reasons, in order: `no live view · switched off`
+  (`live_enabled` false, ruling 32), `no live view · no browser`, and `no
+  live view · this Grid has no VNC` (`ran.live_view` not true).
+- **The renames** (rulings 18, 33), from `design/live.md`:
+  - the browser pill `live` / `idle` becomes `open` / `idle`, in the
+    masthead, the list and the MCP App's workspace view;
   - the list's badge becomes a bare dot, with words only when degraded;
   - `Captured | ● Stream`, and `Stream · N messages`;
   - the heading `Live workspaces` becomes `Workspaces`.
 
 ### Bundle and CI (ruling 9)
 
-- `ui/package.json`: `@novnc/novnc` pinned. `build` and `dev` gain `vite build
-  --mode live`.
+- `ui/package.json`: `@novnc/novnc` pinned at `1.7.0` in `dependencies`.
+  `build` and `dev` gain `vite build --mode live`.
 - `ui/vite.config.ts`: the `live` surface, which has no shell and no CSS. Its
   `publicDir` is false.
 - `ui/scripts/size.mjs`: `admin` 55 KB, noted like the 45 → 50 raise ("admin
   raised 50 -> 55 KB: carries #83's Live tab"), and `live` 64 KB, measured on
   `live.js` alone.
 - `.github/workflows/ui.yml`: *Six Files* becomes *Seven Files*, with
-  `live.js` in the expected list. The *Bundle Guard* may stay over every file.
+  `live.js` in the expected list and its MPL-2.0 banner checked. The *Bundle
+  Guard* stays over every file.
 - **The route** `GET {prefix}/live.js` is unauthenticated and serves one fixed
-  file with no path parameter. It answers `application/javascript`,
+  file with no path parameter. It answers `text/javascript`,
   `Cache-Control: no-cache` and an ETag, with 304 on a match, like the page.
   It is a 404 when the build has no `live.js`.
   - `page.py`'s `ui_built` and `_stamp` know only html, css and js per
     surface, so this gets its own small read and ETag.
-  - `tests/golden/admin-routes.json` gains the route, and the socket route.
-- `pyproject.toml` declares `cryptography` (with a floor at 43, where
-  `decrepit` arrived), with the usual comment: imported directly, arrives with
-  FastMCP.
+  - `tests/golden/admin-routes.json` gains the route, the mint and the socket.
+- `pyproject.toml` declares `cryptography>=43` (where `decrepit` arrived),
+  with the usual comment: imported directly, arrives with FastMCP.
 
 ### The Grid side, and the ingress
 
@@ -436,6 +567,10 @@ land in:
 - the chart's `secrets.create: false` and `secrets.nameOverride`;
 - the Secret mounted into selenium-flow's pod, with `LIVE_PASSWORD_FILE` set;
 - the ingress refusing `/session/*/se/vnc`.
+
+Until the Secret is mounted, the nodes ask for `secret` and selenium-flow has
+no file, so the Live tab closes with ruling 8's reason. A Secret holding
+`secret`, mounted the same way, bridges the gap.
 
 **The proxy never goes through that ingress** (ruling 10). The ingress that
 serves the admin UI must still pass WebSocket upgrades for
@@ -452,6 +587,7 @@ serves the admin UI must still pass WebSocket upgrades for
 - Filtering the server→viewer stream. The remote clipboard (`ServerCutText`)
   reaches noVNC, and the UI does not surface it.
 - A cap on duration or viewers (ruling 14).
+- Mouse buttons 8 and up (ruling 22).
 
 ## Tests and checks
 
@@ -462,13 +598,19 @@ serves the admin UI must still pass WebSocket upgrades for
   - None only (`SE_VNC_NO_PASSWORD`);
   - a wrong password, with its reason passed on;
   - a node asking for a password when none is configured;
-  - a configured file that is unreadable;
-  - a non-3.8 server;
+  - a security count of 0, with its reason;
+  - a non-3.8 server, and a non-3.8 viewer;
+  - ClientInit `0` from the viewer sent upstream as `1`;
   - every handshake read split across frames.
 - **The gate:**
   - every row of the table, in both modes;
   - messages split and coalesced across frames;
-  - an unknown type closing the tunnel;
+  - an unknown type, and a QEMU subtype other than 0, closing the tunnel;
+  - ExtendedMouseButtons removed from SetEncodings;
+  - a pointer event with the mask's top bit set, followed by a
+    SetDesktopSize, in Control: the pointer is forwarded and the
+    SetDesktopSize is still dropped;
+  - a 2 GiB ClientCutText header closing 4007 without buffering;
   - a mode switch applying from the next message;
   - proof that Watch forwards no input byte when the "page" sends key and
     pointer events anyway.
@@ -478,13 +620,18 @@ serves the admin UI must still pass WebSocket upgrades for
     it;
   - the `touch` throttle.
 - **Teardown:** each cause in the table, with both sockets closed and the
-  right code.
-- **The audit:** each line's shape, and the never-logged test.
+  right code, including `session.ended` during the handshake.
+- **The audit:** each line's shape, the session label, the duration, and the
+  never-logged test.
 
 **Elsewhere:**
 
 - the mint endpoint: the admin door, the three 404s, the signed `by`, and an
   expired or altered link refused at the socket;
+- `links`: a bound signature differs from an unbound one, and changing `by`
+  breaks it;
+- the socket mounted through `mcp.http_app()`, under a prefix too;
+- `access_log`: a uvicorn WebSocket line keeps no query and no workspace;
 - config: load, `grace` below 15 refused;
 - the `live.js` route: 200, 304 and 404;
 - `test_boundaries`: `live/` plain; the `websockets` and Grid-id guards
@@ -494,7 +641,7 @@ serves the admin UI must still pass WebSocket upgrades for
   - the channel wrapper keeping text frames from noVNC;
   - presence on `visibilitychange`;
   - the toggle following the proxy's answer;
-  - paste disabled in Watch;
+  - paste disabled in Watch, and its keysyms;
   - `liveUnavailable`;
   - the renames.
 
@@ -520,55 +667,49 @@ workspace's live browser from the admin UI's new Live tab."
 
 ## Open
 
-1. **How the audit line names "the session"** (Dr K, asked 10-27). Ruling 17
-   asks for the session. AGENTS.md forbids a Grid id in any log line, and
-   `test_no_log_line_formats_a_grid_id` holds that. The reason is real: the
-   Grid id is exactly what opens `/session/<id>/se/vnc` on the hub. The
-   agent's proposal is to name it by the record's `started` time (`session
-   started 14:02:11`). That is unique within a workspace and opens nothing.
-2. **How paste types** (the plan measures it on the Grid).
-   - (a) `rfb.sendKey` per character: Latin-1 keysyms are the code point,
-     others `0x01000000 + cp`, newline is `0xff0d` and tab `0xff09`.
-   - (b) `ClientCutText` and then Ctrl+V. Whether that works depends on which
-     X selection x11vnc sets.
-   - The preference is (a) if x11vnc types a non-Latin character into Chrome,
-     else (b). Either way the text is capped (10 000 characters, the agent's
-     call) and never logged.
-3. **To verify while planning:**
-   - noVNC 1.7's channel requirements;
-   - whether noVNC uses top-level await (fine at `es2022`);
-   - every client message type it sends;
-   - how FastMCP 4 mounts a `WebSocketRoute`;
-   - that uvicorn in the image has a WebSocket implementation.
+Nothing. Open 1 is ruling 20. Open 2 is ruling 31, and is measured before
+merge. Open 3 is rulings 21–29.
 
-## Where the code is (checked on main, 2026-10-27)
+## Where the code is (checked on `issue-83`, 2026-10-27)
 
 - `core/actions.py:160`: `ran.live_view` from `se:vncEnabled`.
-  `workspace/store.py:145, 309`: `ran` on the record.
-- `core/browser.py:386`: `Grid.sessions()` reads `se:vnc` for display only.
-- `bidi/connection.py:108`: `_connect`, which becomes `dial()`.
-  `PING_INTERVAL` (53) says that a ping is not activity.
+  `workspace/store.py:114` (`opened_at`), `145, 309`: `ran` on the record.
+- `core/browser.py:303`: `Grid.bidi_url`, which `vnc_url` sits beside.
+  `core/browser.py:386`: `Grid.sessions()` reads `se:vnc` for display only.
+- `bidi/connection.py:108`: `_connect`, which becomes `dial()`; `:284` takes it
+  as `Connection`'s seam. `PING_INTERVAL` (53) says that a ping is not
+  activity.
 - `http/links.py`: `sign`, `signature`, `refusal`, `DEFAULT_TTL`,
   `EXPIRY_STEP`.
-- `http/answer.py:139`: `stream_door`. `http/auth.py:238`: `AdminDoor.admit`,
+- `http/answer.py:139`: `stream_door`. `http/auth.py:260`: `AdminDoor.admit`,
   which returns the `Principal`.
 - `http/admin/workspaces.py`:
-  - 574: `admin_workspaces`, which mints `events_url`;
-  - 596: `/admin/events`;
-  - 501–560: the per-workspace payload.
-- `http/admin/page.py`: `_build` (it inlines), `ui_built`, `_stamp`, `mount`.
+  - 370: `workspaces_payload`, which gains `live_enabled`;
+  - 577: `admin_workspaces`, which mints `events_url`;
+  - 598: `/admin/events`;
+  - 501–569: the per-workspace payload.
+- `http/admin/capture.py`: `tail_path`, the per-workspace signed path to copy.
+- `http/admin/page.py`: `_build` (it inlines), `ui_built`, `_stamp`, `_matches`,
+  `mount`.
+- `http/access_log.py`: `RouteTemplates`, `quiet`.
 - `principal.py`: `Principal`, `opener()`, `ADMIN`.
-- `monitor/monitor.py`: `touch`, `ended`. `monitor/events.py`: `subscribe`.
-- `config.py`: the `Section` subclasses.
+- `monitor/monitor.py:307`: `touch`. `monitor/events.py`: `subscribe`,
+  `SessionEnded`.
+- `server.py`: the lifespan (229), `admin.register` (361), the bus
+  subscriptions (193, 383).
+- `config.py`: the `Section` subclasses; `CaptureSettings` (265) is the model.
 - `secrets.py:724`: the existing audit-line style.
 - `tests/test_boundaries.py`:
+  - 65, 83, 244: the plain-layer lists;
   - 374: the `websockets` guard;
-  - 472: the Grid-id log guard;
-  - plus the plain-layers list.
+  - 472: the Grid-id log guard.
+- `tests/test_admin_routes.py:26` reads `route.methods`, which a
+  `WebSocketRoute` has not.
 - `ui/vite.config.ts`, `ui/scripts/size.mjs`, `ui/package.json`,
   `.github/workflows/ui.yml` (*Six Files*), `tests/golden/admin-routes.json`.
-- UI for the renames: `ui/src/lib/WorkspaceSummary.svelte`,
-  `ui/src/lib/WorkspaceList.svelte`, `ui/src/admin/WorkspacesView.svelte`,
-  `ui/src/admin/live.svelte.ts` and `ui/src/admin/ConsolePane.svelte` (Network
-  shares its toggle; the plan finds where). The tabs are in
-  `ui/src/admin/WorkspaceDetail.svelte` and `router.svelte.ts`.
+- UI for the renames: `ui/src/lib/WorkspaceSummary.svelte:17`,
+  `ui/src/lib/WorkspaceList.svelte:19`, `ui/src/lib/views/ContextView.svelte:14`,
+  `ui/src/admin/WorkspacesView.svelte:11–12`, `ui/src/admin/live.svelte.ts:52`,
+  `ui/src/admin/CaptureToolbar.svelte:26` (Console and Network share it) and
+  `ui/src/admin/capture.svelte.ts:93` (the footer). The tabs are in
+  `ui/src/admin/WorkspaceDetail.svelte:314–324` and `router.svelte.ts`.
