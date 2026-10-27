@@ -310,7 +310,10 @@ and the styles.
 
 Nothing is open.
 
-## Where the code is (checked on main, 2026-10-27)
+## Where the code is (checked on `issue-92`, 2026-10-27)
+
+The plan, `docs/superpowers/plans/2026-10-27-session-touch-ups.md`, makes
+the calls this spec leaves to it.
 
 **`workspace/`**
 
@@ -320,12 +323,12 @@ Nothing is open.
   - `from_client` (171);
   - `resolve` (192).
 - `workspaces.py`:
-  - `describe` (≈339);
-  - `resolved`, the reap replay (≈489–540), with its remembered check (524);
-  - `open_browser` (880), with the version pre-pop (912–919), the raw check
-    (932) and `remember` (965);
-  - `remember` (1035);
-  - the resize write (≈1169).
+  - `describe` (345);
+  - `resolved`, the reap replay (495–576), with its remembered check (530);
+  - `open_browser` (979), with the version pre-pop (1014–1021), the raw check
+    (1034) and `remember` (1067);
+  - `remember` (1137);
+  - `reshape`, the resize write (1257).
 - `store.py`:
   - `Workspace` (98);
   - `window` (164);
@@ -334,23 +337,24 @@ Nothing is open.
 
 **`core/`**
 
-- `actions.py`: `open_session` (263), which builds and maps a refusal (319–337).
+- `actions.py`: `open_session` (273), which builds and maps a refusal (329–347).
 - `session_caps.py`:
   - `check` (163);
   - `build` (250);
   - `Built.version` (155);
   - `not_created` (389).
-- `browser.py`: `go`, where `Unresolved` is raised (≈748–759).
+- `browser.py`: `go`, where `Unresolved` is raised (744–760).
 
 **Elsewhere**
 
-- `errors.py`: `CALLER` (72), `status_for` (128).
-- `http/admin/workspaces.py`: the Grid listing (405–409) and the row
-  (502–569).
-- `mcp/tools.py`: `open_session`'s docstring (380–416).
+- `errors.py`: `CALLER` (73), `status_for` (129).
+- `spec/builder.py`: `RESOURCE_400` (97) and the actions' 400 (225).
+- `http/admin/workspaces.py`: the Grid listing (403–409) and the row
+  (502–570).
+- `mcp/tools.py`: `open_session`'s docstring (393–429).
 - In `ui/src/`:
   - `admin/SessionPane.svelte`;
   - `admin/Section.svelte` (`folds`);
   - `lib/format.ts` (`captureFact`, 150);
   - `lib/views/ContextView.svelte` (27);
-  - the source pill styles, scoped in `admin/SettingsPane.svelte`.
+  - the source pill styles, global in `app.css` (160–163) since #87.
