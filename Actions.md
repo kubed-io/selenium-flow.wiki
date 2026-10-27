@@ -31,6 +31,7 @@ Everything you can do to a page.
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it). |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input (selector). Give exactly one source: |
+| [`await_control`](await_control) | `POST /browser/await-control` | Wait for the person who took control of this browser to hand it back. |
 | [`end_browser`](end_browser) | `DELETE /browser` | Quit the browser, keeping the workspace and its context. |
 
 ## Flows

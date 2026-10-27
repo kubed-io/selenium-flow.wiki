@@ -130,6 +130,7 @@ The admin UI's live view of a browser.
 | `live.enabled` | `LIVE_ENABLED` | `--live-enabled` | `true` | Offer the admin UI's live view of a browser. |
 | `live.password_file` | `LIVE_PASSWORD_FILE` | `--live-password-file` | — | The file holding the Grid's VNC password, read at every connect. |
 | `live.grace` | `LIVE_GRACE` | `--live-grace` | `30` | Seconds a live viewer may send no presence before it is dropped. |
+| `live.await_cap` | `LIVE_AWAIT_CAP` | `--live-await-cap` | `90` | Seconds a blocking await_control waits before it answers "call again". |
 
 ## secrets
 
