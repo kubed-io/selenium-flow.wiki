@@ -112,9 +112,10 @@ when it was submitted. Behind the gateway that is the `X-Workspace` header.
   call does.
 - With nobody in control it answers at once: a hand-back the agent had not been
   told of yet, or `control: null` with the page when a browser is open.
-- If the server stops while a call waits, it answers `the server is stopping:
-  call await_control again once it is back.` Who held Control is forgotten with
-  the process.
+- If the server stops while a call waits, the call usually just ends with the
+  connection; one still running answers `the server is stopping: call
+  await_control again once it is back.` Either way, call it again once the
+  server is back. Who held Control is forgotten with the process.
 
 ## Not a flow step
 
