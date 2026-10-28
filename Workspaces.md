@@ -90,11 +90,13 @@ The workspace outlives the sessions it holds. `live` is false when no session is
 open — after the Grid reaps one, or an operator ends one from the admin UI — and
 that is an ordinary state.
 
-What survives is the context: the browser choice, the window, the last page. So
-the recovery is always the same one call:
+What survives is the context: the last page and the settings, each with its
+source. An open carries over only what the caller passed and reads the server's
+config and the connection's defaults afresh. So the recovery is always the same
+one call:
 
 ```
-open_session()      # same browser, same window, back where you were
+open_session()      # back where you were, with the settings you chose
 ```
 
 Which is also why you are never told "your browser was taken". You are told no

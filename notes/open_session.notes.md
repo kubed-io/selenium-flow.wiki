@@ -38,8 +38,8 @@ cannot stop a browser opening.
 
 `version` asks the Grid for a browser version — `"152"` matches any 152 build,
 `"152.0.7977.82"` only that one — and the result's `version` says which one ran.
-It is remembered like `browser`; `"latest"` forgets it, and switching browser
-forgets it too. A version is only there if a node offers it: the Grid's nodes
+It is remembered like `browser` when the caller passed it; `"latest"` forgets
+it, and naming another browser, by argument or header, drops it too. A version is only there if a node offers it: the Grid's nodes
 cannot download one on demand.
 
 `capabilities` is the escape hatch, for a W3C capability no option covers, such
