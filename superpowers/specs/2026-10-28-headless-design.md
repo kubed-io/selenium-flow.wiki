@@ -218,7 +218,7 @@ Measured on 2026-10-28 by the plan's Task 1:
   9000px page gave 1272x8853 on Chrome opened at 1280x900, and 2998x8888 on
   Firefox at 3000x4000. Only Chrome's headless `userAgent` contains "Headless".
 - The node's screen did not cap a headful window or a full-page screenshot on
-  this Grid, so ruling 8 is not borne out, and its sentences wait on Dr K.
+  this Grid, so ruling 8 is not borne out: neither docstring says the window is capped (agent's call, pending Dr K).
 
 ## Tests (for the plan)
 

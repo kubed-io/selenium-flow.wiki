@@ -10,7 +10,7 @@
 | **MCP tool** | `resize` |
 | **HTTP** | `POST /browser/resize` |
 
-Set a size before judging anything visual: the headless default is small and varies between Grid nodes. The size sticks to the workspace, so a browser reopened after the Grid reaps it comes back at this size.
+Set a size before judging anything visual: the default window is small and varies between Grid nodes. The size sticks to the workspace, so a browser reopened after the Grid reaps it comes back at this size.
 
 ## Parameters
 
