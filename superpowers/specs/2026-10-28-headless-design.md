@@ -1,6 +1,8 @@
 # Headless: a remembered setting that rules out recording and the live view
 
-**Status: SETTLED 2026-10-28, issue #86, pull request #97; nothing is open.**
+**Status: SETTLED 2026-10-28, issue #86, pull request #97, for rulings 1-7 and
+9-10. One question is open: ruling 8 is not borne out by the measurement (see
+its note and *Research*), and its claims are withheld pending Dr K.**
 Rulings marked *Dr K* are his, from the design chat of 10-25/26 and the issue
 thread of 10-28. Rulings marked *agent's call* were told to him on #86 or #97
 and not challenged. This spec builds on `2026-10-26-session-capabilities-design.md`
@@ -116,6 +118,9 @@ capabilities.
    grows the window to the page and is where a person meets the cap. Neither
    names a size: the screen is the node's, not ours. The plan's first task
    measures it before the sentence ships.
+   *Not borne out (2026-10-28, see Research): a headful window and a full-page
+   screenshot both outgrew the node's screen, so neither docstring nor the
+   skill says the window is capped; pending Dr K.*
 9. **A Grid with no display (`SE_START_XVFB=false`) is out of scope** (Dr K,
    10-28). Ours has a display. The plan's first task still captures the error
    a headed browser gets on such a node, and records it under *Research*
@@ -173,8 +178,8 @@ settings.
 ### The prompt
 
 The `open_session` docstring and the skill (`references/WORKSPACES.md`,
-*Choosing the browser*) say when to choose it (speed, a very large window or
-full-page screenshot, nobody watching) and when not to: bot checks detect a
+*Choosing the browser*) say when to choose it (speed, or nobody watching; a large
+window is not a reason until ruling 8's note is settled) and when not to: bot checks detect a
 headless browser more easily, so headful stays the default for real sites.
 They also say that it is remembered until `headless=false`, and that it rules
 out `record` and the live view. `TROUBLESHOOTING.md` and

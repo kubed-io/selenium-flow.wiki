@@ -132,7 +132,7 @@ it, and naming another browser, by argument or header, drops it too. A version i
 cannot download one on demand.
 
 `capabilities` is the escape hatch, for a W3C capability no option covers, such
-as a node class (`{"kubed:pool": "headless"}`) or a browser flag:
+as a node class (`{"kubed:pool": "large"}`) or a browser flag:
 
 ```json
 {"capabilities": {"goog:chromeOptions": {"args": ["--lang=fr"]}}}
@@ -140,7 +140,8 @@ as a node class (`{"kubed:pool": "headless"}`) or a browser flag:
 
 It is sent as given, best effort, and remembered whole; `{}` forgets it. A key
 an option controls (`browserName`, `browserVersion`, `acceptInsecureCerts`,
-`se:recordVideo`, …) is a 400 naming the option. Inside `goog:chromeOptions` or
+`se:recordVideo`, a headless flag in either browser's `args` or `MOZ_HEADLESS`
+in Firefox's `env`, …) is a 400 naming the option. Inside `goog:chromeOptions` or
 `moz:firefoxOptions` your args and prefs are added to selenium-flow's own, and
 where both set the same pref selenium-flow's wins and the result's `ignored`
 says so. The operator's `session.capabilities` is sent under yours, and a key
