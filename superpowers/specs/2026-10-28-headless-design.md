@@ -198,14 +198,27 @@ From the issue (2026-10-25, cluster Grid 4.48.0, Chrome 152, Firefox 155):
 - Today's Chrome `--headless=new` is the same browser binary, not the old
   separate headless shell.
 
-What the plan's Task 1 measures, on `selenium/standalone-chrome:4.48.0-20260905`
-and `selenium/standalone-firefox:4.48.0-20260905` (the integration Grid's
-pin), and writes here:
+Measured on 2026-10-28 by the plan's Task 1:
 
-- the exact `SessionNotCreatedException` text a headful open gets on a node
-  started with `SE_START_XVFB=false`, for each browser (ruling 9);
-- the window a headful and a headless browser report after
-  `set_window_size(3000, 4000)` on a node with its default screen (ruling 8).
+- **The error on a node with no screen (ruling 9): not measured.** The runner
+  that ran the plan has no container runtime, and the cluster Grid has a
+  screen, so the no-screen case could not be reproduced.
+- **The window (ruling 8)** was measured on the cluster Grid through
+  selenium-flow, not on the docker images. Its screen is 1920x1080, device
+  pixel ratio 1. After `resize(3000, 4000)`:
+
+  | Browser | Mode | outer | inner | `screen` |
+  |---|---|---|---|---|
+  | Chrome 152.0.7977.82 | headful | 3000x4000 | 2992x3853 | 1920x1080 |
+  | Chrome 152.0.7977.82 | `--headless=new` | 3000x4000 | 3000x3857 | 800x600 |
+  | Firefox 155.0.1 | headful | 3000x4000 | 2998x3888 | 1920x1080 |
+  | Firefox 155.0.1 | `-headless` | 3000x4000 | 3000x3914 | 1366x768 |
+
+  A headful viewport screenshot was 2992x3853 on Chrome. `full_page` of a
+  9000px page gave 1272x8853 on Chrome opened at 1280x900, and 2998x8888 on
+  Firefox at 3000x4000. Only Chrome's headless `userAgent` contains "Headless".
+- The node's screen did not cap a headful window or a full-page screenshot on
+  this Grid, so ruling 8 is not borne out, and its sentences wait on Dr K.
 
 ## Tests (for the plan)
 
