@@ -1,9 +1,9 @@
 # Headless: a remembered setting that rules out recording and the live view
 
-**Status: DRAFT 2026-10-28, issue #86.** Rulings marked *Dr K* are his, from
-the design chat of 10-25/26 and the issue thread of 10-28. Rulings marked
-*agent's call* were put to him on #86. *Open* lists the one thing still
-unsettled. This spec builds on `2026-10-26-session-capabilities-design.md`
+**Status: DRAFT 2026-10-28, issue #86; nothing is open.** Rulings marked
+*Dr K* are his, from the design chat of 10-25/26 and the issue thread of
+10-28. Rulings marked *agent's call* were told to him on #86 and not
+challenged. This spec builds on `2026-10-26-session-capabilities-design.md`
 (#82, which left `option_args` and an owned-key row for this issue),
 `2026-10-27-session-touch-ups-design.md` (ruling 1: a workspace remembers only
 what a caller passed) and `2026-10-27-live-view-design.md` (ruling 19: this
@@ -67,8 +67,13 @@ capabilities.
      its leading dashes and any `=value` are stripped (`--headless`,
      `--headless=new`, `--headless=old`, `-headless`) is refused. So is
      `moz:firefoxOptions.env.MOZ_HEADLESS`, Firefox's other switch.
-   - In raw `capabilities` it is a 400; in `session.capabilities` a
-     `ConfigError` at load (see *Open*).
+   - In raw `capabilities` it is a 400. In `session.capabilities` it is a
+     `ConfigError` at boot (Dr K, 10-28): a headless flag in config would be
+     a config default by another name, and ruling 2 gives headless none. The
+     only reason to make every browser headless is a Grid with no display,
+     which ruling 9 puts out of scope; when that comes back it gets a named
+     option, not a raw flag. A boot error is also the cheapest way to fail:
+     the operator sees it at once, never an agent mid-task.
    - The sentence names the option: *use headless=true or headless=false
      instead*. A remembered one gets #82 ruling 26's way out.
    - The other browser's block is sent untouched, as today, since it is never
@@ -136,6 +141,8 @@ say that it is remembered until `headless=false`, and that it rules out
 
 - `test_session_caps.py`: the owned-arg refusals, both browsers, both blocks,
   `MOZ_HEADLESS`, the remembered wording; the option arg and its source.
+- `test_config_load.py`: the flag in `session.capabilities` stops the boot
+  with a `ConfigError` naming `headless`.
 - `test_workspaces.py` (where the cascade's tests are): `headless` remembered
   by an explicit `open_session()` and replayed after a reap; `false` beating
   a remembered `true`; no `?headless=` / `X-Headless` read.
@@ -146,14 +153,6 @@ say that it is remembered until `headless=false`, and that it rules out
 - `test_surfaces.py` and the goldens move with the schema.
 - No integration flow: nothing a person would see break that a unit test
   misses (AGENTS.md).
-
-## Open
-
-1. **The guard in `session.capabilities`.** With no `session.headless`
-   (ruling 2), refusing the flag in the operator's config too means nothing
-   server-wide can make browsers headless. Letting it through there would
-   make a browser headless that selenium-flow does not know is, so recording
-   and the live view would be offered on it. The agent leans to refusing it.
 
 ## Out of scope
 
