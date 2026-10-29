@@ -18,7 +18,7 @@ One site's saved data: its cookies, and the localStorage and sessionStorage of e
 |---|---|---|---|---|
 | `site` | string | **yes** | — | A host from the listing, such as app.example.com. |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -57,7 +57,7 @@ read_resource(uri="workspace://site-data/{site}")
 ```bash
 curl -X GET $SELENIUM_FLOW/site-data/{site} \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

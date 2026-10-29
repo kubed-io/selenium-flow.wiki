@@ -37,7 +37,7 @@ capabilities is the last resort, only for something no option above covers: extr
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -83,7 +83,7 @@ open_session()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 

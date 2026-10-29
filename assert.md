@@ -24,7 +24,7 @@ message is the sentence a failure shows, and in a flow it becomes the failing st
 | `wait_timeout` | integer | no | `30` |
 | `stable_for` | number | no | `0` |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -66,7 +66,7 @@ assert(script="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/assert \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE" \
+  -H "Sf-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "script": "…"

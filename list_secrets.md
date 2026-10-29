@@ -22,7 +22,7 @@ A secret listing allowed_urls may only be used on those sites. One that is not r
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -58,7 +58,7 @@ read_resource(uri="secret://secrets")
 ```bash
 curl -X GET $SELENIUM_FLOW/secrets \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

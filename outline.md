@@ -25,7 +25,7 @@ Content is listed before navigation, header, footer and sidebars, and region nam
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -67,7 +67,7 @@ outline()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/outline \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

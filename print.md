@@ -24,7 +24,7 @@ To give it to a person, give them the file's url: it opens in any browser withou
 | `landscape` | boolean | no | `false` |
 | `background` | boolean | no | `false` |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -66,7 +66,7 @@ print()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/print \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

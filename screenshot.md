@@ -29,7 +29,7 @@ save=false stores nothing; file_error says why a save failed, and the image stil
 | `save` | boolean | no | `true` |
 | `filename` | string | no | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -74,7 +74,7 @@ screenshot()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/screenshot \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 

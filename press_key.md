@@ -23,7 +23,7 @@ Not a reliable way to scroll: PageDown moves the page only when focus is on the 
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -63,7 +63,7 @@ press_key(key="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/press-key \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE" \
+  -H "Sf-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "key": "…"

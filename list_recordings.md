@@ -16,7 +16,7 @@ Newest first. One video per browser opened with record=true, filed shortly after
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -57,7 +57,7 @@ read_resource(uri="workspace://files/recordings")
 ```bash
 curl -X GET $SELENIUM_FLOW/files/recordings \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

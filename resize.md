@@ -19,7 +19,7 @@ Set a size before judging anything visual: the default window is small and varie
 | `width` | integer | no | — |
 | `height` | integer | no | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -60,7 +60,7 @@ resize()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/resize \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

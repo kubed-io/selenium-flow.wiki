@@ -18,7 +18,7 @@ workspace://network (an id looks like 3.7). Text comes back up to 100 kB, with t
 |---|---|---|---|
 | `id` | string | **yes** | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -61,7 +61,7 @@ network_body(id="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/network-body \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE" \
+  -H "Sf-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "id": "…"

@@ -85,7 +85,7 @@ What a page logged and fetched, kept when a session is opened with `capture=true
 |---|---|---|
 | [`network_body`](network_body) | `POST /browser/network-body` | Fetch the response body of one request the page made, by its id from |
 
-Every call names its workspace — an `X-Workspace` header or `?workspace=` on
+Every call names its workspace — an `Sf-Workspace` header or `?workspace=` on
 the URL. There is no session id anywhere; see [Workspaces](Workspaces).
 
 ---

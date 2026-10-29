@@ -31,7 +31,7 @@ The page reads the type from the filename's extension, so name it report.csv, no
 | `wait_timeout` | integer | no | `30` |
 | `file` | string | no | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -72,7 +72,7 @@ upload_file()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/upload \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

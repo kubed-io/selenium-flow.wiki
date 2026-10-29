@@ -20,7 +20,7 @@ On a client without background tasks it returns after about 90 seconds with hand
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -63,7 +63,7 @@ await_control()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/await-control \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 

@@ -19,7 +19,7 @@ The folder and name are both in the path — a screenshot moves out of its folde
 | `folder` | string | **yes** | — |
 | `name` | string | **yes** | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -59,7 +59,7 @@ keep_file(folder="screenshots", name="…")
 ```bash
 curl -X PUT $SELENIUM_FLOW/files/screenshots/my-flow/kept \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 

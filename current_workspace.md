@@ -24,7 +24,7 @@ Reading this never opens a browser: live is false when no session is open.
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -74,7 +74,7 @@ read_resource(uri="workspace://current")
 ```bash
 curl -X GET $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

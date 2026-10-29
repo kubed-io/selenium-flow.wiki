@@ -18,7 +18,7 @@ Call it when finished, and on failure paths too: browsers are scarce, and an aba
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -53,7 +53,7 @@ end_browser()
 ```bash
 curl -X DELETE $SELENIUM_FLOW/browser \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

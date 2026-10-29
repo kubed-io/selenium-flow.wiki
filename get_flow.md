@@ -18,7 +18,7 @@ Falls back to the shared library when this workspace has no flow of that name.
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -58,7 +58,7 @@ read_resource(uri="flow://flows/my-flow")
 ```bash
 curl -X GET $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

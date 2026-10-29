@@ -20,7 +20,7 @@ One save covers every site a call ended on, while the workspace keeps its histor
 |---|---|---|---|
 | `url` | string | no | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -61,7 +61,7 @@ save_site_data()
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/save-site-data \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 

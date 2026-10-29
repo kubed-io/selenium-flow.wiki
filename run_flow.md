@@ -20,7 +20,7 @@ Every step, in order, server-side, against this workspace's browser. Stops at th
 | `params` | object | no | — | The values this flow declares. |
 | `verbose` | boolean | no | `false` |  |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -64,7 +64,7 @@ run_flow(name="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/flows/my-flow/runs \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---

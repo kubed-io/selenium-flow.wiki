@@ -19,7 +19,7 @@ Check the other tools first: interact, write, extract and outline cover most nee
 | `script` | string | **yes** | — |
 | `url` | string | no | — |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -59,7 +59,7 @@ execute_script(script="…")
 ```bash
 curl -X POST $SELENIUM_FLOW/browser/script \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE" \
+  -H "Sf-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "script": "…"

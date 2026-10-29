@@ -22,7 +22,7 @@ The same name updates, a new one creates. Always writes to this workspace's own 
 | `timeout` | integer | no | — | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `steps` | array | **yes** | — |  |
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -62,7 +62,7 @@ save_flow(name="…", steps=[{"tool": "navigate", "args": {"url": "https://examp
 ```bash
 curl -X PUT $SELENIUM_FLOW/flows/my-flow \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE" \
+  -H "Sf-Workspace: $WORKSPACE" \
   -H 'Content-Type: application/json' \
   -d '{
     "steps": [

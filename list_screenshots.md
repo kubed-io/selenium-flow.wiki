@@ -16,7 +16,7 @@ Newest first. Works after the browser that took them is gone, because they are a
 
 _This action takes no parameters._
 
-Every call names its workspace: an `X-Workspace` header, or
+Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
 
 ## Returns
@@ -57,7 +57,7 @@ read_resource(uri="workspace://files/screenshots")
 ```bash
 curl -X GET $SELENIUM_FLOW/files/screenshots \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Workspace: $WORKSPACE"
+  -H "Sf-Workspace: $WORKSPACE"
 ```
 
 ---
