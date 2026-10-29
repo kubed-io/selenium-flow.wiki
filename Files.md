@@ -81,7 +81,7 @@ than just letting a screenshot sit in Screenshots.
 The same three listings and the two item folders are mirrored as JSON over
 HTTP: `GET /files`, `GET /files/screenshots`, `GET /files/downloads`, and
 `PUT /files/screenshots/{name}/kept` or `PUT /files/downloads/{name}/kept` to
-keep one. Every call names its workspace: an `X-Workspace` header, or
+keep one. Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`.
 
 ## Links

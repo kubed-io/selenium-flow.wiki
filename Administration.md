@@ -82,7 +82,7 @@ live browser — open right now:
 
 | Row shows | Means |
 |---|---|
-| a **name** | keyed with `?workspace=<name>` or `X-Workspace` |
+| a **name** | keyed with `?workspace=<name>` or `Sf-Workspace` |
 | *stdio* | the one client of a stdio server, which names nothing |
 | **live** | a session is open: a browser is attached and the Grid still has it |
 | **idle** | no session open — reaped, or ended here |

@@ -50,7 +50,7 @@ That starts the server *and* a Grid for it to drive, with auth off. Then:
 
 ```bash
 curl -X POST localhost:8000/browser \
-  -H 'X-Workspace: demo' -H 'Content-Type: application/json' \
+  -H 'Sf-Workspace: demo' -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com", "width": 1280, "height": 800}'
 ```
 

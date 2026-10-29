@@ -183,9 +183,13 @@ the root as well as under the prefix, so a probe never depends on that choice.
 
 An agentgateway in front of `/mcp` can register this server two ways. Set
 `mcp.provider` on neither: for Keycloak it makes the gateway rewrite the issuer,
-and RFC 9207 clients then reject it (agentgateway#3668). Send the workspace name
-as the `X-Workspace` header; the gateway drops the query string, so
-`?workspace=` never arrives.
+and RFC 9207 clients then reject it (agentgateway#3668).
+Behind agentgateway, the gateway sets `Sf-Workspace`, from `?workspace=`, the
+caller's `Sf-Workspace` or the token's user, and drops the query string. A
+caller's old `X-` header crosses and is refused. Claude.ai never sends the
+header: it reaches this server through the `-pub` gateway route, which names
+the workspace from `?workspace=`, or from the signed-in user when the URL names
+none, and sends it as `Sf-Workspace`.
 
 **The gateway holds the token.** It validates the caller's Keycloak JWT and
 sends the server's own token to the backend as `Authorization: Bearer <value>`.

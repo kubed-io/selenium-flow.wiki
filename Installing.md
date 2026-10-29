@@ -11,16 +11,18 @@ token. Where that token comes from is in [Administration](Administration).
 https://selenium.example.com/mcp
 ```
 
-Three query parameters change how the server treats you. Each has a header
+These query parameters change how the server treats you. Each has a header
 form that **wins over it**, so an administrator can pin a setting inside a
 credential and a caller cannot override it — except the workspace, where
 sending both is refused rather than one winning.
 
 | Parameter | Header | Does |
 |---|---|---|
-| `?workspace=<name>` | `X-Workspace` | Names your workspace. Required — see [Workspaces](Workspaces). The old `?session=` and `X-Session-Key` are refused |
+| `?workspace=<name>` | `Sf-Workspace` | Names your workspace. Required — see [Workspaces](Workspaces). |
+| `?browser=` | `Sf-Browser` | Which browser new sessions open: `chrome` or `firefox` |
+| `?version=` | `Sf-Version` | Which browser version new sessions ask the Grid for |
 | `?resources=off` or `on` | `X-MCP-Resources` | Whether you are given `list_resources` and `read_resource`. Unset, VS Code is and other clients are not |
-| `?width=`, `?height=`, `?page_load_timeout=`, `?script_timeout=` | `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout` | Per-client defaults for new sessions |
+| `?width=`, `?height=`, `?page_load_timeout=`, `?script_timeout=` | `Sf-Window-Width`, `Sf-Window-Height`, `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` | Per-client defaults for new sessions |
 
 Prefer the query parameter when one credential is shared between callers: each
 names itself in its own URL. Use the header when one credential should mean one
@@ -114,7 +116,7 @@ http://selenium-flow.flow.svc.cluster.local:8000/mcp?resources=off&workspace=my-
 ```
 
 Put the name in the **URL, not the credential**, when that credential is shared
-with anything else — an `X-Workspace` in the credential silently binds every
+with anything else — an `Sf-Workspace` in the credential silently binds every
 consumer of it to one browser.
 
 n8n cannot display an image returned by a tool, and its agent cannot see one
@@ -137,7 +139,7 @@ token.
 curl -X POST https://selenium.example.com/browser/extract \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -H "X-Workspace: my-workspace" \\
+  -H "Sf-Workspace: my-workspace" \
   -d '{"selector": {"xpath": "//h1"}}'
 ```
 

@@ -30,7 +30,7 @@ gets the blocking call. The blocking answer is streamed, so the gateway's
 `backendRequestTimeout` does not cut it off.
 
 A task's worker has no request, so the workspace it waits for is the one named
-when it was submitted. Behind the gateway that is the `X-Workspace` header.
+when it was submitted. Behind the gateway that is the `Sf-Workspace` header.
 
 ## What the answer means
 

@@ -119,7 +119,7 @@ Three things worth knowing:
 
 An explicit `browser` is validated strictly: `"chrom"` is an error rather than a
 quiet fall back to Chrome. The server-side default (`session.browser` /
-`SESSION_BROWSER`) and the client-side one (`?browser=` / `X-Browser`) are
+`SESSION_BROWSER`) and the client-side one (`?browser=` / `Sf-Browser`) are
 lenient like every other setting, so a typo in a deployment's environment
 cannot stop a browser opening.
 

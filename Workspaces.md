@@ -22,12 +22,10 @@ the browser that name is holding.
 | How to name it | Looks like | Use it when |
 |---|---|---|
 | a URL parameter | `…/mcp?workspace=research-bot` | the usual case — one credential, each caller named in its own URL |
-| a header | `X-Workspace: research-bot` | an operator pins one workspace to one credential, or a client may only send approved headers (Claude.ai custom connectors) |
+| a header | `Sf-Workspace: research-bot` | an operator pins one workspace to one credential |
 | stdio | nothing to do | one process serves one client, and it is named `stdio` |
 
-**The old names are refused.** `?session=` and `X-Session-Key` are a 400 that
-names the new spelling — even beside a new name — so a client wired the old way
-finds out on its first call.
+The old `X-` headers (`X-Workspace`, `X-Browser`, …) are refused with a 400 naming the new spelling.
 
 **Sending both is a 400.** Not a precedence one of them wins: a request carrying
 two names has two ideas about who is calling, and quietly picking one hides that
