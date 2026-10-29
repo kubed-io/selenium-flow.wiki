@@ -1,9 +1,9 @@
 # Resource URIs: `session://` for what dies with the browser
 
 **Status: DRAFT 2026-10-29, issue #99.
-Rulings 1-4 are Dr K's, from the issue thread of 10-29. Rulings 5-11 are the
-agent's proposals. Dr K has not yet ruled on them; each one says what it costs
-if it is wrong.** This spec builds on `2026-10-09-workspaces-rename-design.md`.
+Rulings 1-5 and 12 are Dr K's, from the issue thread of 10-29. Rulings 6-11
+are the agent's proposals. Dr K has not yet ruled on them; each one says what
+it costs if it is wrong.** This spec builds on `2026-10-09-workspaces-rename-design.md`.
 Its ruling 1 (no aliases) and ruling 8 ("session" is the live browser, and "no
 session is open in this workspace") are the rules this one follows.
 
@@ -69,9 +69,17 @@ Checked against the code on 2026-10-29.
 - **MCP on schemes** (spec 2025-11-25, Resources): a custom URI scheme MUST
   follow RFC 3986, whose scheme grammar allows `-`, `+` and `.`. A client reads
   a resource through the server that listed it, so two servers serving one
-  scheme do not collide in the protocol. A gateway that merges servers into one
-  does have to rename a clashing scheme. Dr K: agentgateway's `kb+skill://` is
-  that.
+  scheme do not collide in the protocol.
+- **agentgateway** (Dr K, 10-29):
+  - selenium-flow's backend has one target, selenium-flow alone, so no URI
+    is rewritten today;
+  - a backend with several targets namespaces every resource URI with its
+    target's name, `<target>+<uri>`, and mcp-kb's `kb+skill://` is that. So
+    `workspace://` cannot collide with another server's, even merged;
+  - the gateway rewrites URIs in the protocol only (lists, reads), never in
+    text or in tool arguments. mcp-kb handles that with its `Kb-Resource-Prefix`
+    setting (kubed-io/mcp-kb `catalogue/addressing.py`, its wiki's
+    `Agentgateway` page).
 - **Footprint of `files/downloads`:** 34 files, saga excluded.
   - Code: `http/files.py`, `mcp/completions.py`, `mcp/show.py`,
     `spec/schemas.py`, `spec/builder.py` (`_mcp_tools`),
@@ -94,10 +102,11 @@ Checked against the code on 2026-10-29.
    not an empty answer.
 4. **No aliases** (Dr K, 10-29; the rename spec's ruling 1). A URI that moved is
    refused with its new spelling, wherever a URI is taken.
-5. **Proposed: the two schemes stay plain words, `workspace://` and
-   `session://`.** No `selenium-flow://` scheme. See *The scheme* for the
-   comparison. Cost if wrong: one more rename of the same kind as this one,
-   with the same refusals, and there is still one user.
+5. **The two schemes stay plain words, `workspace://` and `session://`** (Dr K,
+   10-29). There is no `selenium-flow://` scheme and no
+   `<scheme>://<server>/<name>` pattern. A merged gateway backend already
+   namespaces every URI with its target's name, so these cannot collide. See
+   *The scheme*.
 6. **Proposed: `workspace://current` stays whole and keeps its URI and shape.**
    See *`current`*. Cost if wrong: a later split is additive, a new
    `session://current` beside it.
@@ -143,34 +152,51 @@ Checked against the code on 2026-10-29.
     tool that parses a file URI (`keep_file`, `upload_file`), so a saved flow
     names its own fix. Cost if wrong: none expected; this is the rename's rule
     narrowed.
+12. **If selenium-flow is ever merged behind agentgateway, it follows mcp-kb's
+    pattern** (Dr K, 10-29). The gateway would show a client `<target>+<uri>`
+    in the protocol and leave text and tool arguments alone. So selenium-flow
+    would need a resource-prefix setting, like mcp-kb's `Kb-Resource-Prefix`
+    (kubed-io/mcp-kb `catalogue/addressing.py`), that:
+    - **writes `<target>+` before every scheme it serves wherever it writes a
+      URI in text:** the handshake instructions, the failed-call hint
+      (`workspace/calls.py` `SEE_ERRORS` / `SEE_FAILED`), errors, and `show`'s
+      inventory;
+    - **strips it from URIs it receives in tool arguments:** `upload_file`,
+      `keep_file`, `show` and `read_resource`.
+
+    **Not built in this change.** It is recorded so the URI changes here do not
+    make it harder. The agent adds, for whoever builds it:
+    - Dr K named `workspace://`, `session://`, `skill://` and `ui://`. The
+      server also serves `flow://` and `secret://`, which would need the
+      prefix too.
+    - Text also includes the `uri` and `keep_with` fields inside tool results
+      and resource bodies (file listings, network rows, `network_body`). The
+      gateway rewrites only the protocol's own URI fields, not those.
+    - Stripping in the parsers (`names.retired_uri`'s callers,
+      `http/files.parse_uri`) also covers a saved flow's steps, which reach
+      those parsers without being tool arguments.
+    - `mcp-kb`'s `addressing.py` is the reference for the exact list.
 
 ## The scheme
 
-Dr K asked for two options to be compared, keeping the two schemes or using one
-named scheme, with a recommendation.
+Settled by Dr K, 10-29 (ruling 5): **`workspace://` and `session://`**.
 
-| | A: `workspace://` and `session://` | B: `selenium-flow://workspace/…` and `selenium-flow://session/…` |
-|---|---|---|
-| Says the lifetime | in the scheme | in the authority, the first segment |
-| Collides with another server's scheme | possible: both are generic words | no, for these two |
-| Behind a gateway that merges servers | a clashing scheme gets renamed (`sf+workspace://`?), and every hint, error, flow step and SKILL.md line that names the old spelling goes stale | these two are safe; `skill://` and `ui://` still clash and get renamed, as they would under A |
-| What else would move | nothing beyond downloads | every `workspace://` URI, and `flow://` and `secret://` would have to follow or stay generic |
-| Length in text an agent reads | `workspace://console`, 19 characters | `selenium-flow://workspace/console`, 33 characters, in every hint, error and tool description |
-| Matches the vocabulary | yes, word for word (rename spec, ruling 8) | yes, one level down |
-| Footprint | downloads only (34 files) | every resource URI: about 115 files including the goldens and wiki |
+One named scheme was weighed against them: `selenium-flow://workspace/…` and
+`selenium-flow://session/…`. It would have kept generic words from colliding
+with another server's. That turned out to be no reason:
 
-**Recommendation: A.** B's protection is partial. `skill://` and `ui://` are
-fixed by FastMCP's skill discovery and by MCP Apps, so this server can never
-have only one scheme. A gateway that merges it with mcp-kb has to rename
-`skill://` either way, and the text that names a skill URI goes stale either
-way. The real fix for a merged route is in the gateway, not in our names.
-Under A the URIs stay the words the rest of the design uses, at half the
-length, in the text a model reads on every call. A later move to a named scheme
-costs the same as this change, because there is one user and no aliases.
+- selenium-flow's gateway backend has one target, so nothing is merged today.
+- A merged backend namespaces every URI with its target's name
+  (`<target>+<uri>`), so the protocol never sees a collision either way.
+- A named scheme could not have been the only one anyway. `skill://` (FastMCP's
+  skill discovery) and `ui://` (MCP Apps) are not ours to rename.
+- It would have moved every resource URI, about 115 files where this change
+  touches 34, and nearly doubled each URI's length in the text a model reads.
 
-**What would flip it:** selenium-flow sharing a gateway route with another
-server that serves `workspace://` or `session://`. Then the text-goes-stale
-cost is real today, not hypothetical.
+What merging does break is text: the gateway rewrites URIs in the protocol, and
+the URIs selenium-flow writes in sentences and fields would keep the unprefixed
+spelling. That is ruling 12's resource prefix, and it is the same work whatever
+the schemes are called.
 
 ## Design
 
@@ -311,14 +337,14 @@ The handshake instructions list the schemes once (`mcp/tools.py:207`) and gain
 
 ## Open
 
-- Rulings 5-11 await Dr K.
-- Ruling 5 depends on one fact: does selenium-flow share a gateway route with
-  another server today?
+- Rulings 6-11 await Dr K.
 
 ## Out of scope
 
 - Any change to capture's lifetime, or to `network_body` (it is a tool, and
   already says "no session is open in this workspace").
 - Moving `flow://`, `secret://`, `skill://` or `ui://`.
+- The resource-prefix setting for a merged gateway backend (ruling 12): recorded
+  here, built only if selenium-flow is ever merged.
 - The admin API's paths and the Files pane's layout (ruling 9).
 - Rewriting saved flows (the rename's ruling 5).
