@@ -49,10 +49,11 @@ its folders or `session://downloads` — and:
 A name already in Files is never overwritten: the incoming file lands beside
 it as `name (1)`, `name (2)`, and so on — except keeping a **download** under a
 name already in Files, which replaces it, the way a second `report.pdf`
-replaces the first one you kept from the same site. `screenshots` and
-`downloads` are themselves reserved names inside Files: a file that would
-arrive under either one lands as `screenshots (1)` or `downloads (1)` instead,
-because those two path segments already mean the folders.
+replaces the first one you kept from the same site. `screenshots`,
+`recordings` and `downloads` are themselves reserved names inside Files: a file
+that would arrive under one lands as `screenshots (1)`, `recordings (1)` or
+`downloads (1)` instead, because those path segments mean the folders, or meant
+one.
 
 `keep_file` is **not idempotent** — a second call moves or copies again — and
 there is no tool to undo it. Removing a file, or clearing a whole section, is
