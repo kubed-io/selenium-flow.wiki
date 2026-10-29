@@ -69,7 +69,9 @@ inside a frame, and the window size. Reading it never opens a browser.
 A client whose model cannot read MCP resources reads it with
 `read_resource(uri="workspace://current")`. Over HTTP it is `GET /browser`.
 A `session://` URI from before the rename is refused with its `workspace://`
-spelling, so a saved flow that names one says how to fix it.
+spelling, and `workspace://files/downloads` with `session://downloads`, so a
+saved flow that names one says how to fix it. `session://downloads`, the open
+browser's downloads, is the one `session://` URI served.
 
 ## What happens when the browser goes away
 

@@ -53,7 +53,7 @@
 **[Files](Files)**
 - [`workspace://files`](list_files)
 - [`workspace://files/screenshots`](list_screenshots)
-- [`workspace://files/downloads`](list_downloads)
+- [`session://downloads`](list_downloads)
 - [`keep_file`](keep_file)
 
 **Site data**

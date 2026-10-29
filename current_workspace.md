@@ -16,7 +16,7 @@ Returns the workspace name, which browser it is, the page it is on, the window s
 
 grid_timeout is how many seconds the Grid lets a session in this workspace sit idle before it ends it; every call starts that clock again.
 
-capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation.
+capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation. What was captured is the workspace's, not the browser's: it stays readable after the session ends, until capture.ttl passes with nothing new or open_session is called without capture.
 
 Reading this never opens a browser: live is false when no session is open.
 

@@ -4,10 +4,10 @@ A workspace gets files three ways: the **site** downloads one, you make one
 with [`screenshot`](screenshot) or [`print`](print), or you `keep_file` one.
 A browser opened with `open_session(record=true)` adds a fourth: its video.
 They never merge into one list — [`workspace://files`](list_files) is Files'
-own listing, and it names three folders beside it,
-[`workspace://files/screenshots`](list_screenshots),
-[`workspace://files/recordings`](list_recordings) and
-[`workspace://files/downloads`](list_downloads), each with its own listing.
+own listing, and it names two folders beside it,
+[`workspace://files/screenshots`](list_screenshots) and
+[`workspace://files/recordings`](list_recordings), each with its own listing.
+The open browser's downloads are [`session://downloads`](list_downloads).
 
 | Section | Belongs to | Survives the browser | Cleared |
 |---|---|---|---|
@@ -39,7 +39,7 @@ per-file delete, and every rule about Downloads falls out of that:
 ## `keep_file(uri)`
 
 Takes the `uri` an entry already carries — from `workspace://files`,
-`workspace://files/screenshots` or `workspace://files/downloads` — and:
+its folders or `session://downloads` — and:
 
 - a **screenshot's** uri: **moves** it into Files;
 - a **download's** uri: **copies** it into Files, leaving the original on the
@@ -75,13 +75,13 @@ than just letting a screenshot sit in Screenshots.
 | a resource | `workspace://files/{name}` — one file in Files, as bytes |
 | a resource | `workspace://files/screenshots` — the listing |
 | a resource | `workspace://files/screenshots/{name}` — one screenshot, as bytes |
-| a resource | `workspace://files/downloads` — the listing |
-| a resource | `workspace://files/downloads/{name}` — one download, as bytes, while the browser is open |
+| a resource | `session://downloads` — the open browser's downloads; with no session open it says so |
+| a resource | `session://downloads/{name}` — one download, as bytes, while the browser is open |
 
-The same three listings and the two item folders are mirrored as JSON over
-HTTP: `GET /files`, `GET /files/screenshots`, `GET /files/downloads`, and
-`PUT /files/screenshots/{name}/kept` or `PUT /files/downloads/{name}/kept` to
-keep one. Every call names its workspace: an `Sf-Workspace` header, or
+The listings are mirrored as JSON over HTTP: `GET /files`,
+`GET /files/screenshots`, `GET /files/recordings` and `GET /browser/downloads`;
+`PUT /files/{folder}/{name}/kept` keeps one, from `screenshots`, `recordings` or
+`downloads`. Every call names its workspace: an `Sf-Workspace` header, or
 `?workspace=<name>`.
 
 ## Links
@@ -95,7 +95,7 @@ The three sections are signed over three different routes, because they are
 keyed by different things: `/files/{session_id}/{name}` for a download,
 keyed by the Grid's browser id; `/screenshots/{workspace}/{name}` and
 `/kept/{workspace}/{name}` for Screenshots and Files, keyed by the workspace name
-that outlives any browser. `workspace://files` and the admin UI hand these out
+that outlives any browser. `workspace://files`, `session://downloads` and the admin UI hand these out
 already signed — nothing needs to construct one.
 
 Screenshots, Recordings and Files need somewhere to live. Set `DATA_DIR`, the

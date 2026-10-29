@@ -87,7 +87,7 @@ services:
 
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want what a site
 downloads: without it the browser saves into a directory nothing can reach, and
-`workspace://files/downloads` never lists it. Screenshots and prints do not need
+`session://downloads` never lists it. Screenshots and prints do not need
 it; they need `DATA_DIR`. `shm_size` matters too — Chrome crashes under the
 default 64MB.
 
