@@ -2,13 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** selenium-flow's seven client headers are spelt `Sf-…`. Every old `X-` name, `X-Session-Key` included, is refused in one 400 that names each new header. `X-MCP-Resources` and every query parameter stay as they are.
+**Goal:** selenium-flow's seven client headers are spelt `Sf-…`. Every old `X-` name is refused in one 400 that names each new header, and the retired session names, `X-Session-Key` and `?session=`, are no longer known at all. `X-MCP-Resources` and every query parameter stay as they are.
 
 **Architecture:** `WORKSPACE_HEADER` and the header column of `SETTINGS` carry the new names. `CLIENT_HEADERS` and `from_client` are derived from that column, so they follow with no code of their own. One table, `OLD_HEADERS`, replaces `OLD_HEADER_NAME`/`OLD_HEADER`, and `Caller.from_request` turns whatever old names it finds into one lazy refusal, in the place `X-Session-Key`'s is set today. Everything else is words: what a model, a generated client and an operator read.
 
 **Tech Stack:** Python 3.11+, FastMCP 4, Starlette, pytest. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-10-29-sf-headers-design.md`, settled on #90 and kept as it is: rulings 1–13 stand, and this plan adds no ruling. Two of its line counts were short, and the tasks below cover the rest: README names the old headers at 48, 102, 105, 350 and 395, not only 102, and `spec/schemas.py:212`, `spec/builder.py:660` and the wiki's `Deployment.md:187` need the new name too.
+**Revised 10-29, after Tasks 1 and 2 landed:** Dr K revised ruling 10. The session names, `X-Session-Key` and `?session=`, are retired rather than refused, and ruling 13 follows: `?session=` is an unknown query parameter. Task 3 takes out what Tasks 1 and 2 built for them, and the docs task, now Task 4, says it. Tasks 1 and 2 are kept as they ran; where they name `X-Session-Key` or `OLD_QUERY`, Task 3 supersedes them.
+
+**Spec:** `docs/superpowers/specs/2026-10-29-sf-headers-design.md`, settled on #90: rulings 1–13 stand, ruling 10 as revised, and this plan adds no ruling. Two of its line counts were short, and the tasks below cover the rest: README names the old headers at 48, 102, 105, 350 and 395, not only 102, and `spec/schemas.py:212`, `spec/builder.py:660` and the wiki's `Deployment.md:187` need the new name too.
 
 ## Design
 
@@ -62,7 +64,7 @@ The spec is the design. This plan settles the following where the spec left the 
 2. **A proxy or HTTP library that adds `X-Version: 1.2` unasked** (ruling 11). A person expects a 400 naming `X-Version`, and the value never read as a version to pin. Task 1 tests both.
 3. **Headers in any case:** `SF-WORKSPACE: desk` names the workspace, and `X-WORKSPACE: desk` is refused. Task 1 tests both over HTTP.
 4. **An MCP client wired with `X-Workspace`.** A person expects the handshake and `tools/list` to answer, and the first tool call to fail with an error naming `Sf-Workspace`. A dead connector would say nothing at all. Task 1 tests both over the MCP transport.
-5. **`?session=desk` with `X-Browser: chrome`.** `?session=` keeps precedence, so the caller hears `OLD_QUERY` alone and fixes the header on the next round trip. Task 1 pins it, so a change to that order is a decision someone takes, not a drift.
+5. **`?session=desk` with `X-Browser: chrome`.** Superseded by ruling 10, revised: `?session=` is no name, so the caller hears `X-Browser`'s refusal alone. **A client still sending `X-Session-Key: desk` or `?session=desk`** expects to be told to name its workspace (`UNNAMED`), and with `?workspace=desk` beside it, to work in `desk`. Task 3 tests both.
 
 ---
 
@@ -225,7 +227,58 @@ Expected: PASS. The golden diff shows only the parameter's name and its descript
 
 ---
 
-### Task 3: What an operator and a maintainer read
+### Task 3: The session names are retired (ruling 10, revised)
+
+**Files:**
+- Modify: `kubed/selenium_flow/workspace/workspaces.py`: the module docstring's old-names paragraph (19–22), the comment above the old names (116–120), `OLD_PARAM`/`OLD_QUERY` (121–122), the `X-Session-Key` row of `OLD_HEADERS` (124), and `from_request`'s `?session=` branch (228–231)
+- Modify: `kubed/selenium_flow/spec/schemas.py`: the header parameter's last sentence (212) and the query parameter's (224–225)
+- Test: `tests/test_workspaces.py`, `tests/test_openapi.py` (67–68)
+- Regenerate: `tests/golden/openapi.json`; the wiki's generated pages
+
+**Interfaces:**
+- Produces: `OLD_PARAM` and `OLD_QUERY` no longer exist. `OLD_HEADERS` has seven rows, from `"X-Workspace"` on. Nothing in the code names `X-Session-Key` or `?session=`.
+
+- [ ] **Step 1: Write the failing tests.** In `tests/test_workspaces.py`, import `UNNAMED` if it is not already, drop `OLD_QUERY` from the imports, and add:
+
+```python
+@pytest.mark.parametrize("params, headers", [({}, {"x-session-key": "desk"}), ({"session": "desk"}, {})])
+def test_a_session_name_is_no_name(params, headers):  # ruling 10, revised
+    caller = caller_of(params, headers)
+    with pytest.raises(ValueError) as exc:
+        caller.name  # noqa: B018
+    assert str(exc.value) == UNNAMED
+    assert caller.library == GLOBAL_WORKSPACE
+
+@pytest.mark.parametrize("params, headers", [({"workspace": "desk"}, {"x-session-key": "other"}),
+                                             ({"workspace": "desk", "session": "other"}, {}),
+                                             ({"session": "other"}, {"sf-workspace": "desk"})])
+def test_a_session_name_beside_a_new_one_is_ignored(params, headers):  # ruling 10, revised
+    assert caller_of(params, headers).name == "desk"
+```
+
+Over HTTP, the two session rows leave `test_an_old_name_is_a_400_over_http` and become `test_a_session_name_is_unnamed_over_http`: `GET /browser?session=desk`, and `GET /browser` with `X-Session-Key: desk`, each answer 400 with `{"error": UNNAMED}`.
+
+Delete `test_x_session_key_points_straight_at_sf_workspace`, `test_the_old_query_keeps_precedence_over_old_headers` and `test_the_old_query_name_is_refused_naming_the_new_one`. The parametrised `test_each_old_header_is_refused_naming_its_new_one_even_beside_it` follows the table on its own.
+
+In `tests/test_openapi.py`, the second assertion becomes `assert "X-Workspace" not in names, f"{method} {path}"`, with its comment: *The old name is refused, so it is not published (ruling 2).*
+
+- [ ] **Step 2: Run them to see them fail**
+
+Run: `pytest tests/test_workspaces.py -v -k "session_name"`
+Expected: FAIL. `?session=` is `OLD_QUERY`, and `X-Session-Key` is a refusal naming `Sf-Workspace`.
+
+- [ ] **Step 3: Implement.** Remove `OLD_PARAM`, `OLD_QUERY`, the `X-Session-Key` row and the `?session=` branch, so `from_request` reads `if (renamed := _old_headers(headers)) is not None:`. The comment above `OLD_HEADERS` cites only the sf-headers spec's ruling 2. The docstring's old-names paragraph reads: *The old ``X-`` headers (``X-Workspace`` among them) are refused with the new spelling rather than ignored (spec 2026-10-29-sf-headers, ruling 2).* In `spec/schemas.py`, the header's description ends *Its old name, X-Workspace, is refused with a 400.*, and the query parameter's loses its last sentence.
+
+- [ ] **Step 4: Regenerate and run every check**
+
+Run: `GOLDEN_UPDATE=1 pytest tests/test_golden.py && python scripts/generate_wiki.py && pytest && ruff check . && python scripts/generate_openapi.py`
+Expected: PASS. The golden and the generated pages change only in those two descriptions. Then `grep -rniE "session-key|\?session=|OLD_QUERY|OLD_PARAM" kubed scripts tests` finds only the new tests.
+
+- [ ] **Step 5: Commit** `feat!: the retired X-Session-Key and ?session= are no longer recognised`.
+
+---
+
+### Task 4: What an operator and a maintainer read
 
 **Files:**
 - Modify: `README.md`: 48, 102, 105, 350, 395
@@ -239,19 +292,19 @@ Expected: PASS. The golden diff shows only the parameter's name and its descript
 
 Content:
 - **The header's row** in README:102, `WORKSPACES.md:19` and `Workspaces.md:25` reads: `` | **A header** | `Sf-Workspace: research-bot` | an operator pins one workspace to one credential | `` (ruling 12). Keep each file's own bolding.
-- **The old-names line** in README:105 and `Workspaces.md:28`: *The old `?session=` and the `X-` headers (`X-Session-Key`, `X-Workspace`, `X-Browser`, …) are refused with a 400 naming the new spelling.*
+- **The old-names line** in README:105 and `Workspaces.md:28`: *The old `X-` headers (`X-Workspace`, `X-Browser`, …) are refused with a 400 naming the new spelling.* Nothing in these files names `X-Session-Key` or `?session=` any more (ruling 10, revised).
 - **The gateway.** AGENTS.md:193 is replaced by *Design*'s gateway sentence, in bold like the rule it replaces. `Deployment.md:186–188` is replaced by the same sentence, and the `mcp.provider` sentence before it stays.
 - **AGENTS.md:521–525:** *``**`Sf-Workspace`**``, a header — what an admin pins inside a credential when one credential should mean one workspace, and what the gateway sets. A repeated header with two values is refused; it reports `named_by: header`.*
-- **AGENTS.md:531–534:** *The old names are refused, not ignored (specs 2026-10-09, ruling 1, and 2026-10-29-sf-headers, rulings 2 and 9): `?session=`, or any `X-` header that was ours (`X-Session-Key`, `X-Workspace`, `X-Browser`, `X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout`), anywhere in a request is a 400 naming each new spelling, even beside a new name. `X-MCP-Resources` is shared with mcp-kb and keeps its name. There are no aliases.*
+- **AGENTS.md:531–534:** *The old names are refused, not ignored (spec 2026-10-29-sf-headers, rulings 2 and 9): any `X-` header that was ours (`X-Workspace`, `X-Browser`, `X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout`), anywhere in a request, is a 400 naming each new spelling, even beside a new name. `X-MCP-Resources` is shared with mcp-kb and keeps its name. There are no aliases. The session names from before 10-09, `X-Session-Key` and `?session=`, are retired: the server does not know them, so a request sending one names nothing by it (ruling 10, revised).*
 - **AGENTS.md, live control:** `x-selenium-flow-workspace` becomes `sf-carried-workspace`.
 - **`Installing.md`'s table** gains `?browser=` / `Sf-Browser` and `?version=` / `Sf-Version`, which it has never listed (spec, *Where it lands*). Every other mention in these files swaps the header's name and nothing else.
-- **CHANGELOG**, the spec's line, word for word: ``- **BREAKING:** request headers are now `Sf-Workspace`, `Sf-Browser`, `Sf-Version`, `Sf-Window-Width`, `Sf-Window-Height`, `Sf-Page-Load-Timeout` and `Sf-Script-Timeout`; the `X-` names are refused with a 400 naming the new one.``
+- **CHANGELOG**, the spec's line, word for word: ``- **BREAKING:** request headers are now `Sf-Workspace`, `Sf-Browser`, `Sf-Version`, `Sf-Window-Width`, `Sf-Window-Height`, `Sf-Page-Load-Timeout` and `Sf-Script-Timeout`; the `X-` names are refused with a 400 naming the new one, and the retired `X-Session-Key` and `?session=` are no longer recognised.``
 
 - [ ] **Step 1: Write the content.**
 - [ ] **Step 2: Check nothing was missed**
 
 Run: `grep -rniE "x-(workspace|session-key|browser|version|window-width|window-height|page-load-timeout|script-timeout|selenium-flow-workspace)\b" README.md AGENTS.md skills kubed scripts docs --exclude-dir=superpowers --exclude-dir=saga`
-Expected: only lines that name an old header as refused: `OLD_HEADERS`, the OpenAPI description, the old-names lines above, and the generated pages that carry that description.
+Expected: only lines that name an old header as refused: `OLD_HEADERS`, the OpenAPI description, the old-names lines above, and the generated pages that carry that description; and the tests and the AGENTS.md line that say the session names are retired.
 
 - [ ] **Step 3: Regenerate, and run every check**
 

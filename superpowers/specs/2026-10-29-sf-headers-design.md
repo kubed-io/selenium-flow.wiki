@@ -4,7 +4,8 @@
 Rulings 1-6 and 13 are Dr K's, from the issue thread of 10-29. Rulings 7-12 are
 the agent's calls, confirmed by Dr K on 10-29; he corrected ruling 6 (the
 gateway sets the header rather than passing it through) and the wording of
-ruling 12.** This spec
+ruling 12. Dr K revised ruling 10 on 10-29: the session names are retired,
+not refused, which also simplifies ruling 13.** This spec
 builds on `2026-10-09-workspaces-rename-design.md`: its ruling 1 (no aliases,
 an old name is refused with the new spelling) is the rule this one follows.
 
@@ -76,7 +77,7 @@ Checked against the code on 2026-10-29.
    10-29), not only `X-Workspace`: one naming style.
 2. **No aliases** (Dr K, 10-29). The rename spec's ruling 1 stands: one user,
    no compatibility. An old `X-` name is refused with a 400 that names the new
-   header, the way `X-Session-Key` is today. This also settles what mcp-kb's
+   header. This also settles what mcp-kb's
    "both spellings at once, the new one wins" would have raised, and whether
    `named_by` tells spellings apart: there is only one spelling.
 3. **The prefix is `Sf-`** (Dr K, 10-29: the default "unless you find a reason
@@ -100,8 +101,9 @@ Checked against the code on 2026-10-29.
    2. the caller's `sf-workspace`;
    3. the token's user.
 
-   They stop reading `x-workspace`, `x-session-key` and `?session=`. An old name
-   then reaches the server and gets ruling 9's 400, so the gateway is no longer
+   They stop reading `x-workspace`, `x-session-key` and `?session=`. An old
+   `X-` name then reaches the server and gets ruling 9's 400 (the retired
+   `X-Session-Key` is ignored, ruling 10), so the gateway is no longer
    an alias of its own and ruling 2 holds behind it too. The change lands with
    the image bump. The pull request lists it, with the runner profiles and the
    `.mcp.json` entries, as changes outside this repo (*Outside this repo*).
@@ -128,10 +130,19 @@ Checked against the code on 2026-10-29.
    `Sf-Workspace`: rename the header; `X-Browser` is now `Sf-Browser`: rename
    the header". As in the rename's ruling 1, it is refused even when the new
    name is sent beside it. A blank old header counts as absent, the way
-   `_names` treats a blank `X-Session-Key` today.
-10. **`X-Session-Key`'s refusal points straight at `Sf-Workspace`** (agent's
-    call, confirmed by Dr K, 10-29), skipping the intermediate name. `?session=`'s refusal is unchanged,
-    since `?workspace=` keeps its name.
+   `_names` treats any blank value.
+10. **Revised: the session names are retired** (Dr K, 10-29, replacing the
+    agent's call, which he had confirmed, that `X-Session-Key`'s refusal
+    point straight at `Sf-Workspace`). `X-Session-Key` and `?session=` were
+    kept as refusals when "session" became "workspace" on 10-09. Both
+    refusals go, and the server no longer knows either name: neither is in the
+    table of old names, and nothing reads or refuses them. A request that sends
+    one is treated as if it had not. On its own it names no workspace, so it
+    hears `UNNAMED`, and the flow library falls back to the shared one. Beside
+    `Sf-Workspace` or `?workspace=`, the new name is read. Only the session
+    names go: `Sf-Workspace`, `?workspace=` and everything behind them stay as
+    this spec has them. It is a breaking change, and the CHANGELOG's
+    `**BREAKING:**` line says so beside the `Sf-` renames.
 11. **Generic old names are refused too** (agent's call under ruling 2,
     confirmed by Dr K, 10-29).
     `X-Version` and `X-Browser` are generic enough that a proxy or an HTTP
@@ -154,15 +165,13 @@ Checked against the code on 2026-10-29.
       the query string.
     - The docstring of `test_x_workspace_names_the_workspace_over_http`
       (`tests/test_routes.py:766`) and `workspaces.py:11` say the same.
-13. **Behind the gateway, an old `?session=` is ignored** (Dr K, 10-29).
-    `?session=` has been retired since 10-09, there is one user, and the
-    gateway gets no new logic for a dead name. Once ruling 6 has it stop
-    reading `?session=`, the gateway drops it with the rest of the query
-    string. The server never sees it, and the caller is named by the token's
-    user. Sent straight to the server, `?session=` is still refused, with its
-    unchanged message (ruling 10). Old headers are different: the gateway
-    forwards them, so they reach the server beside its `sf-workspace` and are
-    refused (ruling 9).
+13. **`?session=` is an unknown query parameter** (Dr K, 10-29, simplified
+    by ruling 10, revised). Behind the gateway or not, it is ignored like any
+    parameter the server does not read. The gateway gets no logic for a dead
+    name: once ruling 6 has it stop reading `?session=`, it drops it with the
+    rest of the query string, and the caller is named by the token's user.
+    Old `X-` headers are different: the gateway forwards them, so they reach
+    the server beside its `sf-workspace` and are refused (ruling 9).
 
 ## Design
 
@@ -179,7 +188,6 @@ Checked against the code on 2026-10-29.
 
   | Old (lowercase) | New |
   |---|---|
-  | `x-session-key` | `Sf-Workspace` |
   | `x-workspace` | `Sf-Workspace` |
   | `x-browser` | `Sf-Browser` |
   | `x-version` | `Sf-Version` |
@@ -189,9 +197,9 @@ Checked against the code on 2026-10-29.
   | `x-script-timeout` | `Sf-Script-Timeout` |
 
   If any of them is present and not blank, `named` and `named_by` are cleared
-  and the refusal of ruling 9 is set. This is the branch `X-Session-Key` takes
-  today, in the same place: after the `?session=` check, which keeps
-  precedence. The refusal stays lazy, raised by `Caller.name` and
+  and the refusal of ruling 9 is set. This is the branch that refused
+  `X-Session-Key`, in the same place; it and the `?session=` check before it
+  are gone (ruling 10, revised). The refusal stays lazy, raised by `Caller.name` and
   `Caller.library`. So `tools/list` and the handshake still answer, and the
   first call that needs the workspace hears the refusal. Over HTTP it is a 400,
   through `errors.py`'s existing handling of the `ValueError`. Over MCP it is a
@@ -229,8 +237,9 @@ Every sentence that names a header names the new one:
 - the handshake instructions (`mcp/tools.py:167`, "send an X-Workspace
   header"), which every client's model reads;
 - the OpenAPI header parameter (`spec/schemas.py:202-227`). Its name becomes
-  `Sf-Workspace`. Its description says the old names `X-Workspace` and
-  `X-Session-Key` are refused with a 400. Line 465 changes too;
+  `Sf-Workspace`. Its description says the old name `X-Workspace` is refused
+  with a 400, and `?workspace=`'s no longer mentions `?session=` (ruling 10,
+  revised). Line 465 changes too;
 - `spec/builder.py:65`, `flows/api.py:211`;
 - the docstrings in `routes.py:19`, `mcp/tools.py:14`, `mcp/clients.py:8,74`
   and `workspaces.py:11-19`.
@@ -273,7 +282,8 @@ Every sentence that names a header names the new one:
 - **CHANGELOG** `[Unreleased]`, one line: `**BREAKING:** request headers are
   now \`Sf-Workspace\`, \`Sf-Browser\`, \`Sf-Version\`, \`Sf-Window-Width\`,
   \`Sf-Window-Height\`, \`Sf-Page-Load-Timeout\` and \`Sf-Script-Timeout\`; the
-  \`X-\` names are refused with a 400 naming the new one.`
+  \`X-\` names are refused with a 400 naming the new one, and the retired
+  \`X-Session-Key\` and \`?session=\` are no longer recognised.`
 
 ## Tests (for the plan)
 
@@ -282,13 +292,14 @@ Every sentence that names a header names the new one:
   - each old name is refused with its new name, even beside the new one;
   - several old names give one refusal naming them all;
   - a blank old header is ignored;
-  - `X-Session-Key` names `Sf-Workspace`;
+  - `X-Session-Key` and `?session=` name nothing: alone, the caller is unnamed;
+    beside a new name, the new name is read (ruling 10, revised);
   - `X-MCP-Resources` still works.
 - `test_tasks_contract.py` / `test_await_control.py`: a task submitted with an
   old name is refused at submission, and a client-sent `sf-carried-workspace`
   is dropped.
 - `test_openapi.py:66-68`: `{"Sf-Workspace", "workspace"}` are present, and
-  none of `X-Workspace`, `X-Session-Key` and `session` is.
+  `X-Workspace` is not.
 - `test_routes.py`: the `test_x_workspace_*` tests renamed, with docstrings
   following ruling 12.
 - About 30 test files send the old literals. They change with the code,
@@ -317,5 +328,5 @@ to fix it.
 ## Out of scope
 
 - Renaming `X-MCP-Resources` and mcp-kb's `X-MCP-Prompts` (ruling 4).
-- Retiring the old-name refusals. They stay, as `X-Session-Key`'s has.
-- Refusing `?session=` at the gateway (ruling 13).
+- Retiring the `X-` refusals. They stay, until a later change retires them
+  the way ruling 10 (revised) retires the session names'.
