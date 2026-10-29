@@ -1,11 +1,13 @@
 # Resource URIs: `session://` for what dies with the browser
 
-**Status: DRAFT 2026-10-29, issue #99.
+**Status: DRAFT 2026-10-29, issue #99, finished on #100.
 Rulings 1-5 and 12 are Dr K's, from the issue thread of 10-29. Rulings 6-11
-are the agent's proposals. Dr K has not yet ruled on them; each one says what
-it costs if it is wrong.** This spec builds on `2026-10-09-workspaces-rename-design.md`.
-Its ruling 1 (no aliases) and ruling 8 ("session" is the live browser, and "no
-session is open in this workspace") are the rules this one follows.
+and 13 are the agent's proposals. Dr K has not yet ruled on them; each one says
+what it costs if it is wrong.** This spec builds on
+`2026-10-09-workspaces-rename-design.md`. Its ruling 1 (no aliases) and ruling 8
+("session" is the live browser, and "no session is open in this workspace") are
+the rules this one follows. The plan is
+`docs/superpowers/plans/2026-10-29-session-uris.md`.
 
 ## Brief
 
@@ -20,7 +22,7 @@ which subsystem produces it. Only what dies with the browser moves.
 
 ## Research that shaped it
 
-Checked against the code on 2026-10-29.
+Checked against the code on 2026-10-29, and again on #100.
 
 - **The capture buffer belongs to the workspace, not the browser.**
   - `capture/store.py`: `Capture._cache` is a `TTLCache` keyed by workspace
@@ -36,18 +38,26 @@ Checked against the code on 2026-10-29.
   "why didn't my action work".
 - **Downloads really are the browser's.** They are the Grid's managed downloads
   (`actions.grid.files(session_id)`). A link to one is signed over the browser
-  id (`links.file_url`), and they disappear when the browser ends. With no
-  browser open:
-  - the listing answers empty (`http/files.py` `listing_of`);
-  - an item read, `keep_file` and `upload_file(file=…)` refuse with "a download
-    is read from a browser, and none is open" (`http/files.py` ~561, ~617).
+  id (`links.file_url`, path `/files/{session_id}/{name}`), and they disappear
+  when the browser ends. With no browser open:
+  - the folder listing answers empty (`http/files.py` `listing_of`, through
+    `folder`);
+  - an item read and `upload_file(file=…)` refuse with "a download is read from
+    a browser, and none is open" (`read_file`, ~617), and `keep_file` with the
+    same words plus ": open_session first" (`keep`, ~561).
 
   Their URI today is `workspace://files/downloads[/{name}]`.
+- **`listing_of` is shared with the admin.** `sections` (the admin's Files
+  pane, through `http/admin/files.py`) calls it for downloads with an explicit,
+  possibly empty, `session_id` and expects `[]`. So a no-session refusal
+  belongs in `folder`, the resource's own reader, and never in `listing_of`.
+- **`root` asks the Grid only to count downloads** (`downloads_count`). With
+  the downloads folder gone from it, `workspace://files` never calls the Grid.
 - **Precedent for the no-session sentence.** `network_body` already refuses a
   body once the session has ended. Its message is `BODY_CLOSED`
   (`core/actions.py:80`): "no session is open in this workspace; a body lives
-  only as long as its browser". `faults.NoSession` is a `ValueError`, so over
-  HTTP it is a 400 and over MCP a tool error.
+  only as long as its browser". `faults.NoSession` is a `ValueError` and not in
+  `errors.GONE`, so over HTTP it is a 400 and over MCP a tool error.
 - **`workspace://current`** (`Workspaces.describe`, `GET /browser`) mixes the
   two lifetimes.
   - The workspace's: `workspace`, `named_by`, `principal`, `settings`, `url`
@@ -61,11 +71,28 @@ Checked against the code on 2026-10-29.
   - `skill://` is not. FastMCP's `list_skills` and the Skills extension find a
     skill by that scheme (AGENTS.md, "The URI shape is not ours to choose").
   - `ui://` is not. MCP Apps requires it.
-- **The refusal** is `names.retired_uri` (`names.py:224-233`). It rewrites any
-  `session://x` to `workspace://x`, and is called from `mcp/show.py:118`,
-  `mcp/mirror.py:173` and `http/files.py:183` (`parse_uri`, which `keep_file`
-  and `upload_file` go through). A direct MCP `resources/read` of a retired URI
-  is not refused, just not found. That is true today too.
+- **The refusal** is `names.retired_uri` (`names.py:222-233`). It rewrites any
+  `session://x` to `workspace://x`, and is called from `mcp/show.py:118`
+  (`row_for`), `mcp/mirror.py:173` (`read_resource`) and `http/files.py:183`
+  (`parse_uri`, which `keep_file`, `upload_file` and the item read go
+  through). A direct MCP `resources/read` of a retired URI is not refused, just
+  not found. That is true today too.
+- **Where else a downloads URI or the scheme list is written** (found on #100,
+  not in the first draft):
+  - `show`'s own description lists the schemes it draws: "a workspace://,
+    flow://, secret:// or skill:// URI" (`mcp/show.py` `DESCRIPTION`).
+  - `read_resource`'s answer for a binary file points at `workspace://files`
+    for the link, and only for a URI under `workspace://files/`
+    (`mcp/mirror.py` `_binary`).
+  - The app's Files view drills into a folder through the root listing's
+    `folders` (`FilesView.svelte`). The root's downloads entry is the only way
+    the app reaches downloads today.
+  - `test_wiki.py` counts each tree's operations by path prefix (`/files`
+    against `FILE_ENDPOINTS`), and `test_kept_files.py` builds every route as
+    `/files{template}`. Both assume `FILE_ROUTES` is under `/files`.
+  - `WorkspaceDetail.svelte`'s hit is the admin's
+    `DELETE /admin/workspaces/{key}/files/downloads`, which ruling 9 leaves
+    alone.
 - **MCP on schemes** (spec 2025-11-25, Resources): a custom URI scheme MUST
   follow RFC 3986, whose scheme grammar allows `-`, `+` and `.`. A client reads
   a resource through the server that listed it, so two servers serving one
@@ -82,12 +109,14 @@ Checked against the code on 2026-10-29.
     `Agentgateway` page).
 - **Footprint of `files/downloads`:** 34 files, saga excluded.
   - Code: `http/files.py`, `mcp/completions.py`, `mcp/show.py`,
-    `spec/schemas.py`, `spec/builder.py` (`_mcp_tools`),
-    `http/admin/files.py`, `http/admin/workspaces.py`.
-  - The UI: `WorkspaceDetail.svelte`, `FilesPane.svelte` and their tests.
-  - Docs: the skill's SKILL.md, README, AGENTS.md, and the wiki's `Files.md`,
-    `Workspaces.md`, `Administration.md`, `Deployment.md`, `Actions.md`,
-    `_Sidebar.md`, and the generated `list_downloads.md` and `list_files.md`.
+    `mcp/mirror.py`, `spec/schemas.py`, `spec/builder.py` (`_mcp_tools`,
+    `_file_paths`).
+  - The UI: `FilesView.test.ts` and `App.test.ts` fixtures; `ContextView`
+    (ruling 13).
+  - Docs: the skill's SKILL.md and `references/WORKSPACES.md`, README,
+    AGENTS.md, and the wiki's `Files.md`, `Workspaces.md`, `Deployment.md`,
+    `Actions.md`, `_Sidebar.md`, and the generated `list_downloads.md` and
+    `list_files.md`. `Administration.md`'s hit is the admin path and stays.
   - Tests: about ten files, and `tests/golden/openapi.json`.
 
 ## Rulings
@@ -118,33 +147,37 @@ Checked against the code on 2026-10-29.
    reading "no session is open in this workspace; a download lives only as long
    as the browser that took it". It is shaped like `BODY_CLOSED` and does not
    say "call open_session", because a new browser does not have the old one's
-   downloads. The listing raises it too, instead of answering empty (ruling 3).
-   The same sentence replaces "a download is read from a browser, and none is
-   open" in `keep_file`, `upload_file` and the item read. Cost if wrong: a
-   wording change.
+   downloads. The listing (`session://downloads`, `GET /browser/downloads`)
+   raises it too, instead of answering empty (ruling 3). The same sentence
+   replaces both of today's wordings in `keep_file`, `upload_file` and the item
+   read. The admin's Files pane keeps its empty Downloads section. Cost if
+   wrong: a wording change.
 9. **Proposed: the HTTP listing follows the URI:
-   `GET /browser/downloads`** replaces `GET /files/downloads`. `/browser` is
-   already the session's tree (`POST /browser` opens it, `GET /browser` is
-   `workspace://current`). `PUT /files/{folder}/{name}/kept` stays as it is,
-   with `downloads` still a valid `{folder}`: keeping lands *in* Files, and the
-   path names where the file is kept from. The admin API
-   (`/admin/workspaces/{key}/files/downloads`, the Files pane) is unchanged; it
-   is an operator's view of one workspace and not a URI. Cost if wrong: one
-   path, plus its OpenAPI entry.
+   `GET /browser/downloads`** replaces `GET /files/downloads`, tagged
+   `browser`. `/browser` is already the session's tree (`POST /browser` opens
+   it, `GET /browser` is `workspace://current`). `PUT /files/{folder}/{name}/kept`
+   stays as it is, with `downloads` still a valid `{folder}`: keeping lands
+   *in* Files, and the path names where the file is kept from. The admin API
+   (`/admin/workspaces/{key}/files/downloads`, the Files pane) and the signed
+   link path (`/files/{session_id}/{name}`) are unchanged; neither is a URI.
+   Cost if wrong: one path, plus its OpenAPI entry.
 10. **Proposed: Files stops listing downloads.**
     - `workspace://files` drops the downloads folder and its count, and its
       description names `session://downloads` once, as where the open
-      browser's downloads are.
+      browser's downloads are. It then never calls the Grid.
     - `downloads` stays a reserved name in Files (`RESERVED_IN_FILES`), so a
       `workspace://files/downloads/…` URI is always the moved one and can be
       refused (ruling 11) rather than read as a file.
 
     Cost if wrong: the reserved name could be freed later.
-11. **Proposed: the refusals** (`names.retired_uri`, which becomes a table):
+11. **Proposed: the refusals** (`names.retired_uri`, which becomes a table,
+    tried in order, the first prefix that matches wins; a prefix matches the
+    URI itself or the URI followed by `/`):
 
     | Given | Answer |
     |---|---|
     | `workspace://files/downloads` or `…/downloads/{name}` | "`…` is now `session://downloads[/{name}]`" |
+    | `session://files/downloads` or `…/downloads/{name}` (the spelling from before 10-09) | "`…` is now `session://downloads[/{name}]`", straight to where it is now |
     | `session://downloads` or `session://downloads/{name}` | served (no refusal) |
     | any other `session://x` (`files/…`, `current`, `site-data…`, `console…`, `network…`) | "`session://x` is now `workspace://x`", as today |
 
@@ -176,6 +209,13 @@ Checked against the code on 2026-10-29.
       `http/files.parse_uri`) also covers a saved flow's steps, which reach
       those parsers without being tool arguments.
     - `mcp-kb`'s `addressing.py` is the reference for the exact list.
+13. **Proposed: the app reaches downloads from `workspace://current`.** Ruling
+    10 takes the downloads chip out of the Files view, which was the app's only
+    way to them. `ContextView` gains a **Downloads** chip, shown while `live`,
+    that calls `show("session://downloads")`. It carries no count, since
+    `current` has none and counting would cost a Grid call on every read.
+    Cost if wrong: a person in the app reaches downloads only by asking the
+    model to show them.
 
 ## The scheme
 
@@ -231,8 +271,8 @@ Proposed: it stays whole, at `workspace://current` (ruling 6). The reasons:
   sanctioned shape: "this caller's workspace and the session open in it".
 
 Its description already says "the session (browser) open in it". Only the
-sentence about capture changes: it says the buffer is the workspace's and
-outlives the browser.
+sentence about capture changes: it says what was captured is the workspace's
+and outlives the browser.
 
 Considered and not proposed: nesting the browser's fields under a `session`
 key (`null` when none is open). It would show the vocabulary in the JSON, but
@@ -241,38 +281,53 @@ kept fields above still would not fit.
 
 ### Downloads
 
-- **`http/files.py`.** `DOWNLOADS` leaves `FOLDER_URI` and `ITEM_URI` and gets
-  `SESSION_DOWNLOADS = "session://downloads"` and its item template.
-  - `uri_of` and `parse_uri` learn the new prefix. `parse_uri` still returns
-    `(DOWNLOADS, name)`, so `keep_file`, `read_file` and `url_for` keep their
-    branches.
+- **`http/files.py`.** `FOLDER_URI[DOWNLOADS]` becomes `"session://downloads"`,
+  so `ITEM_URI[DOWNLOADS]` is `"session://downloads/{name}"`, and `uri_of`,
+  `describe` (and so `keep_with`) and every reader of `FOLDER_URI` follow with
+  no code of their own.
+  - `parse_uri` learns the `session://downloads/` prefix and still returns
+    `(DOWNLOADS, name)`, so `keep`, `read_file` and `url_for` keep their
+    branches. Under `workspace://files/` only `screenshots` and `recordings`
+    are folders.
   - `SHAPES`, `DESCRIPTION`, `FOLDER_DESCRIPTION` and `ITEM_DESCRIPTION` name
     the new URIs.
-  - The root listing drops the folder (ruling 10), and `register` registers
-    the two resources under their new URIs.
-- **The listing with no browser** raises ruling 8's `NoSession` instead of
-  answering `[]`. The admin's own listing (`http/admin/files.py`,
-  `http/admin/workspaces.py`) is a separate path and keeps saying "no browser
-  to have downloads at all" in its own shape.
-- **`describe`'s `keep_with`** for a download reads
-  `keep_file("session://downloads/<name>")`. It follows from `uri_of`.
+  - `root` drops the downloads folder (ruling 10), and `downloads_count` goes
+    with it. Without a `DATA_DIR`, `root` and the three Files folders answer
+    `OFF` (keeping is not enabled), since nothing they list comes from the
+    browser any more. `NOTHING` is left to `sections`, the admin's.
+  - `folder(…, DOWNLOADS)` with no browser raises ruling 8's `NoSession`
+    instead of answering `[]`, and its result loses `browser`, which would
+    always be true. `listing_of` is unchanged, so the admin's pane is too.
 - **`mcp/completions.py`:** `DOWNLOAD_NAMES` and its template key move.
+  Completions already swallow a failed read, so with no browser they suggest
+  nothing.
 - **`mcp/show.py`:** the downloads folder and item rows move to the
   `session://` URIs. Their component names (`folder`, `file`) do not change.
-  `test_show_inventory`'s exemption for the Grid's downloads stays: an idle
-  test workspace now gets an error, not an empty list.
-- **`spec/builder.py`:** `_mcp_tools`'s `downloads` entry points
-  `x-mcp-resource` at `session://downloads`. The path is `/browser/downloads`
-  (ruling 9), tagged `browser`. `spec/schemas.py:898-899` names the new URI.
+  `DESCRIPTION` names `session://` among the schemes it draws.
+  `test_show_inventory`'s exemption for the Grid's downloads stays, at the new
+  URI: an idle test workspace now gets an error, not an empty list.
+- **`mcp/mirror.py`:** a binary download read through `read_resource` points
+  at `session://downloads` for its link, as a file under `workspace://files/`
+  points at `workspace://files`.
+- **The HTTP listing.** `FILE_ROUTES` holds each route's whole path under the
+  mount (`/files`, `/files/screenshots`, `/files/recordings`,
+  `/browser/downloads`, `/files/{folder}/{name}/kept`), so `_routes`, the spec
+  builder and the tests read one table and none adds `/files` itself.
+  `downloads` stays in `FILE_ENDPOINTS`: it is still the files surface's, one
+  to one with its resource.
+- **`spec/builder.py` and `spec/schemas.py`:** `_mcp_tools` already reads
+  `FOLDER_URI[DOWNLOADS]`, so `x-mcp-resource` follows. `_file_paths` tags the
+  downloads operation `browser` and the rest `files`. `listDownloads`' and
+  `listFiles`' descriptions, `FileFolder` and `FolderList` lose downloads'
+  `browser` and say the new URI; `FileFolder`'s name enum loses `downloads`.
   The golden file is regenerated.
 
 ### The refusal
 
 `names.retired_uri` becomes a short ordered table of `(old prefix, new prefix)`
-pairs: `workspace://files/downloads` → `session://downloads` first, and then
-`session://` → `workspace://` for anything not under `session://downloads`
-(ruling 11). Its comment cites this spec beside the rename's ruling 5.
-`RETIRED_SCHEME` goes, since `session://` is no longer retired as a whole.
+pairs, as ruling 11 lists them. Its comment cites this spec beside the rename's
+ruling 5. `RETIRED_SCHEME` goes, since `session://` is no longer retired as a
+whole.
 
 ### Words a model reads
 
@@ -280,35 +335,36 @@ Proposed answer to the issue's item 4: no sweep. "Session" already means the
 live browser everywhere since the rename (its ruling 8). This change edits only
 the sentences that:
 
-- name a downloads URI: the tool docstrings in `mcp/tools.py`, `mcp/mirror.py`,
-  `core/actions.py:965`, and the skill's SKILL.md and references;
-- call the console or network "the browser's". They become the workspace's,
-  kept for `capture.ttl` after the browser goes.
+- name a downloads URI or the Files folders: the tool docstrings in
+  `mcp/tools.py` (`upload_file`), `core/actions.py:965`, `keep_file`'s
+  description, `show`'s and `read_resource`'s, and the skill's SKILL.md and
+  `references/WORKSPACES.md`;
+- describe what was captured: `workspace://current`'s capture sentence, and
+  the console and network listings, each say once that what was captured is
+  the workspace's and stays readable after the browser has gone.
 
-The handshake instructions list the schemes once (`mcp/tools.py:207`) and gain
-`session://downloads`.
+The handshake's reading pointer lists example URIs once (`mcp/tools.py:207`)
+and gains `session://downloads`.
 
 ## Where it lands
 
 - **Code:**
   - `names.py`, `http/files.py`, `mcp/completions.py`, `mcp/show.py`,
-    `mcp/mirror.py`, `mcp/tools.py`, `mcp/resources.py` (the capture sentence
-    of `DESCRIPTION`);
-  - `core/actions.py`, `spec/builder.py`, `spec/schemas.py`, `routes.py`
-    (`/browser/downloads`);
-  - `faults.py` only if `NoSession` needs a second message constant.
-- **The UI:** `ui/src`'s Files views take a listing entry's `uri` as given.
-  Check that nothing builds `workspace://files/downloads` by hand
-  (`WorkspaceDetail.svelte` has one hit), and update the test fixtures.
+    `mcp/mirror.py`, `mcp/tools.py`, `mcp/resources.py` (the capture
+    sentences);
+  - `core/actions.py` (a docstring), `spec/builder.py`, `spec/schemas.py`.
+  - `routes.py` does not change: the listing is the files surface's route,
+    registered by `http/files.py` at its new path.
+- **The UI:** `ContextView.svelte` (ruling 13), `lib/types.ts` (`browser` off
+  `FolderRef` and `FolderData`), and the fixtures in `FilesView.test.ts`,
+  `App.test.ts` and `ContextView.test.ts`.
 - **Generated:** `tests/golden/openapi.json`, and the wiki's tool and resource
-  pages via `python scripts/generate_wiki.py`. `list_downloads.md` moves with
-  its URI.
-- **Wiki, hand-written:** `Files.md`, `Workspaces.md`, `Administration.md`,
-  `Deployment.md`, `Actions.md`, `_Sidebar.md`. Earlier specs, plans and
-  `docs/saga/` are not edited.
-- **The skill:** `skills/selenium-flow/SKILL.md` (two hits) and any reference
-  naming downloads.
-- **README.md** (two hits) and **AGENTS.md**:
+  pages via `python scripts/generate_wiki.py`. `list_downloads.md` keeps its
+  name and says the new URI and path.
+- **Wiki, hand-written:** `Files.md`, `Workspaces.md`, `Deployment.md`,
+  `_Sidebar.md`. Earlier specs, plans and `docs/saga/` are not edited.
+- **The skill:** `skills/selenium-flow/SKILL.md` and `references/WORKSPACES.md`.
+- **README.md** (181, 197, 198) and **AGENTS.md**:
   - the `session://` paragraph under "Everything to read is a resource" narrows
     to ruling 11;
   - the vocabulary section gains one line: `session://` is what dies with the
@@ -320,24 +376,29 @@ The handshake instructions list the schemes once (`mcp/tools.py:207`) and gain
 ## Tests (for the plan)
 
 - `test_names.py`: each row of ruling 11's table, including that
-  `session://downloads/x` is not refused and `session://files/x` still is.
+  `session://downloads/x` is not refused, `session://files/downloads/x` goes
+  straight to `session://downloads/x`, and `session://files/x` still points at
+  `workspace://`.
 - `test_file_sections.py`, `test_file_surfaces.py`, `test_kept_files.py`,
   `test_resources.py`:
   - a download's `uri` and `keep_with` use `session://downloads`;
-  - the Files root has no downloads folder;
+  - the Files root has no downloads folder and makes no Grid call;
   - with no session, the listing, the item, `keep_file` and `upload_file` each
-    give ruling 8's sentence (400 over HTTP).
+    give ruling 8's sentence (400 over HTTP);
+  - the admin's sections still answer an empty Downloads with no browser.
 - `test_show.py` / `test_show_inventory.py`: the moved rows. `show` on a
   `workspace://files/downloads` URI is refused with the new spelling.
-- `test_surfaces.py` / `test_openapi.py`: `/browser/downloads` carries
-  `x-mcp-resource: session://downloads`, and `/files/downloads` is gone.
+- `test_openapi.py`: `/browser/downloads` carries
+  `x-mcp-resource: session://downloads` and the `browser` tag, and
+  `/files/downloads` is gone.
 - `test_wiki.py` and the golden file pass against regenerated output.
+- `ContextView.test.ts`: the chip while live, none while idle.
 - No integration flow (AGENTS.md): nothing a person would see break escapes a
   unit test.
 
 ## Open
 
-- Rulings 6-11 await Dr K.
+- Rulings 6-11 and 13 await Dr K.
 
 ## Out of scope
 
@@ -346,5 +407,6 @@ The handshake instructions list the schemes once (`mcp/tools.py:207`) and gain
 - Moving `flow://`, `secret://`, `skill://` or `ui://`.
 - The resource-prefix setting for a merged gateway backend (ruling 12): recorded
   here, built only if selenium-flow is ever merged.
-- The admin API's paths and the Files pane's layout (ruling 9).
+- The admin API's paths, the signed link paths and the Files pane's layout
+  (ruling 9).
 - Rewriting saved flows (the rename's ruling 5).
