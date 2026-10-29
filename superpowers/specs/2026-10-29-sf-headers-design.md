@@ -1,10 +1,10 @@
 # Request headers: `X-` becomes `Sf-`
 
-**Status: SETTLED 2026-10-29, issue #90, but for one question in *Open*.
-Rulings 1-6 are Dr K's, from the issue thread of 10-29. Rulings 7-12 are the
-agent's calls, confirmed by Dr K on 10-29; he corrected ruling 6 (the gateway
-sets the header rather than passing it through) and the wording of ruling
-12.** This spec
+**Status: SETTLED 2026-10-29, issue #90.
+Rulings 1-6 and 13 are Dr K's, from the issue thread of 10-29. Rulings 7-12 are
+the agent's calls, confirmed by Dr K on 10-29; he corrected ruling 6 (the
+gateway sets the header rather than passing it through) and the wording of
+ruling 12.** This spec
 builds on `2026-10-09-workspaces-rename-design.md`: its ruling 1 (no aliases,
 an old name is refused with the new spelling) is the rule this one follows.
 
@@ -154,6 +154,15 @@ Checked against the code on 2026-10-29.
       the query string.
     - The docstring of `test_x_workspace_names_the_workspace_over_http`
       (`tests/test_routes.py:766`) and `workspaces.py:11` say the same.
+13. **Behind the gateway, an old `?session=` is ignored** (Dr K, 10-29).
+    `?session=` has been retired since 10-09, there is one user, and the
+    gateway gets no new logic for a dead name. Once ruling 6 has it stop
+    reading `?session=`, the gateway drops it with the rest of the query
+    string. The server never sees it, and the caller is named by the token's
+    user. Sent straight to the server, `?session=` is still refused, with its
+    unchanged message (ruling 10). Old headers are different: the gateway
+    forwards them, so they reach the server beside its `sf-workspace` and are
+    refused (ruling 9).
 
 ## Design
 
@@ -309,14 +318,4 @@ to fix it.
 
 - Renaming `X-MCP-Resources` and mcp-kb's `X-MCP-Prompts` (ruling 4).
 - Retiring the old-name refusals. They stay, as `X-Session-Key`'s has.
-
-## Open
-
-1. **An old `?session=` behind the gateway.** Ruling 6 has the gateway stop
-   reading `?session=`, and the gateway drops the query string once it has read
-   it. If it drops `?session=` as well, the server never sees it, so ruling 2's
-   400 cannot fire. The caller is silently named by the token's user instead.
-   An old header does not have this problem, so long as the gateway forwards a
-   header it no longer reads: it reaches the server beside the gateway's
-   `sf-workspace` and is refused (ruling 9). Who refuses `?session=` behind the
-   gateway, if anyone, is Dr K's to say.
+- Refusing `?session=` at the gateway (ruling 13).
