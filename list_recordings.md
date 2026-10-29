@@ -27,7 +27,6 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `folder` | string |  |
 | `uri` | string |  |
 | `count` | integer |  |
-| `browser` | boolean | Present on downloads only: whether a browser is open to read them from. |
 | `files` | array |  |
 
 ## Errors
