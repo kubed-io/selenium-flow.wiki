@@ -1,9 +1,11 @@
 # Resource URIs: `session://` for what dies with the browser
 
-**Status: DRAFT 2026-10-29, issue #99, finished on #100.
+**Status: SETTLED 2026-10-29, issue #99, pull request #100.
 Rulings 1-5 and 12 are Dr K's, from the issue thread of 10-29. Rulings 6-11
-and 13 are the agent's proposals. Dr K has not yet ruled on them; each one says
-what it costs if it is wrong.** This spec builds on
+and 13 are the agent's calls, confirmed by Dr K when he approved the plan on
+10-29; each still says what it would cost if it were wrong. Two details were
+settled while #100 was built: ruling 9's listing publishes a 400 of its own,
+and ruling 11's prefix also matches before a `?`.** This spec builds on
 `2026-10-09-workspaces-rename-design.md`. Its ruling 1 (no aliases) and ruling 8
 ("session" is the live browser, and "no session is open in this workspace") are
 the rules this one follows. The plan is
@@ -136,32 +138,37 @@ Checked against the code on 2026-10-29, and again on #100.
    `<scheme>://<server>/<name>` pattern. A merged gateway backend already
    namespaces every URI with its target's name, so these cannot collide. See
    *The scheme*.
-6. **Proposed: `workspace://current` stays whole and keeps its URI and shape.**
-   See *`current`*. Cost if wrong: a later split is additive, a new
+6. **`workspace://current` stays whole and keeps its URI and shape** (agent's
+   call, confirmed by Dr K, 10-29). See *`current`*. Cost if wrong: a later split is additive, a new
    `session://current` beside it.
-7. **Proposed: the new URIs are `session://downloads` and
-   `session://downloads/{name}`.** No `files/` segment: Files is the
+7. **The new URIs are `session://downloads` and `session://downloads/{name}`**
+   (agent's call, confirmed by Dr K, 10-29). No `files/` segment: Files is the
    workspace's, and the session has nothing else that would need a folder.
    Cost if wrong: a rename of two templates.
-8. **Proposed: the no-session answer for downloads** is a `faults.NoSession`
-   reading "no session is open in this workspace; a download lives only as long
-   as the browser that took it". It is shaped like `BODY_CLOSED` and does not
+8. **The no-session answer for downloads** (agent's call, confirmed by Dr K,
+   10-29) is a `faults.NoSession` reading "no session is open in this
+   workspace; a download lives only as long as the browser that took it". It is shaped like `BODY_CLOSED` and does not
    say "call open_session", because a new browser does not have the old one's
    downloads. The listing (`session://downloads`, `GET /browser/downloads`)
    raises it too, instead of answering empty (ruling 3). The same sentence
    replaces both of today's wordings in `keep_file`, `upload_file` and the item
    read. The admin's Files pane keeps its empty Downloads section. Cost if
    wrong: a wording change.
-9. **Proposed: the HTTP listing follows the URI:
-   `GET /browser/downloads`** replaces `GET /files/downloads`, tagged
+9. **The HTTP listing follows the URI: `GET /browser/downloads`** (agent's
+   call, confirmed by Dr K, 10-29) replaces `GET /files/downloads`, tagged
    `browser`. `/browser` is already the session's tree (`POST /browser` opens
    it, `GET /browser` is `workspace://current`). `PUT /files/{folder}/{name}/kept`
    stays as it is, with `downloads` still a valid `{folder}`: keeping lands
    *in* Files, and the path names where the file is kept from. The admin API
    (`/admin/workspaces/{key}/files/downloads`, the Files pane) and the signed
    link path (`/files/{session_id}/{name}`) are unchanged; neither is a URI.
+   Its published 400 is its own, built on #100 (`spec/builder.py` `_FILE_400`):
+   "No session is open in this workspace: a download lives only as long as the
+   browser that took it. Or an unusable workspace name." The shared one is about
+   `DATA_DIR`, which does not apply here. `GET /files/downloads` is gone and
+   answers 404 like any unknown path (see *Open*).
    Cost if wrong: one path, plus its OpenAPI entry.
-10. **Proposed: Files stops listing downloads.**
+10. **Files stops listing downloads** (agent's call, confirmed by Dr K, 10-29).
     - `workspace://files` drops the downloads folder and its count, and its
       description names `session://downloads` once, as where the open
       browser's downloads are. It then never calls the Grid.
@@ -170,9 +177,11 @@ Checked against the code on 2026-10-29, and again on #100.
       refused (ruling 11) rather than read as a file.
 
     Cost if wrong: the reserved name could be freed later.
-11. **Proposed: the refusals** (`names.retired_uri`, which becomes a table,
-    tried in order, the first prefix that matches wins; a prefix matches the
-    URI itself or the URI followed by `/`):
+11. **The refusals** (agent's call, confirmed by Dr K, 10-29): `names.retired_uri`
+    becomes a table (`names.MOVED`), tried in order, and the first prefix that
+    matches wins. A prefix matches the URI itself, or the URI followed by `/`
+    or by `?` (the `?` added on #100, so `workspace://files/downloads?x=1` is
+    refused too):
 
     | Given | Answer |
     |---|---|
@@ -209,8 +218,8 @@ Checked against the code on 2026-10-29, and again on #100.
       `http/files.parse_uri`) also covers a saved flow's steps, which reach
       those parsers without being tool arguments.
     - `mcp-kb`'s `addressing.py` is the reference for the exact list.
-13. **Proposed: the app reaches downloads from `workspace://current`.** Ruling
-    10 takes the downloads chip out of the Files view, which was the app's only
+13. **The app reaches downloads from `workspace://current`** (agent's call,
+    confirmed by Dr K, 10-29). Ruling 10 takes the downloads chip out of the Files view, which was the app's only
     way to them. `ContextView` gains a **Downloads** chip, shown while `live`,
     that calls `show("session://downloads")`. It carries no count, since
     `current` has none and counting would cost a Grid call on every read.
@@ -256,7 +265,7 @@ the schemes are called.
 
 ### `current`
 
-Proposed: it stays whole, at `workspace://current` (ruling 6). The reasons:
+It stays whole, at `workspace://current` (ruling 6). The reasons:
 
 - **An agent asks one question.** It wants to know what it has and whether a
   browser is open. `live: false` answers the second part without an error, and
@@ -274,7 +283,7 @@ Its description already says "the session (browser) open in it". Only the
 sentence about capture changes: it says what was captured is the workspace's
 and outlives the browser.
 
-Considered and not proposed: nesting the browser's fields under a `session`
+Considered and not taken: nesting the browser's fields under a `session`
 key (`null` when none is open). It would show the vocabulary in the JSON, but
 it changes a shape that the UI, the OpenAPI document and agents read, and the
 kept fields above still would not fit.
@@ -331,7 +340,7 @@ whole.
 
 ### Words a model reads
 
-Proposed answer to the issue's item 4: no sweep. "Session" already means the
+The answer to the issue's item 4, confirmed with the plan: no sweep. "Session" already means the
 live browser everywhere since the rename (its ruling 8). This change edits only
 the sentences that:
 
@@ -398,7 +407,12 @@ and gains `session://downloads`.
 
 ## Open
 
-- Rulings 6-11 and 13 await Dr K.
+- **`GET /files/downloads`** now answers a plain 404, and this API's 404
+  otherwise means "the browser is dead, call `/browser/open`", so a client
+  retrying on 404 would open a browser for nothing. Rulings 4 and 9 and the
+  BREAKING changelog line cover the move as built. A 400 naming
+  `GET /browser/downloads` would be a refusal rather than an alias, but it adds
+  a route, so it waits on Dr K.
 
 ## Out of scope
 
