@@ -1,8 +1,10 @@
 # Request headers: `X-` becomes `Sf-`
 
-**Status: DRAFT 2026-10-29, issue #90. Rulings 1-6 are Dr K's, from the issue
-thread of 10-29, and are settled. Rulings 7-12 are the agent's calls, told to
-him on #90 and not yet confirmed; *Open* lists what is left.** This spec
+**Status: SETTLED 2026-10-29, issue #90, but for one question in *Open*.
+Rulings 1-6 are Dr K's, from the issue thread of 10-29. Rulings 7-12 are the
+agent's calls, confirmed by Dr K on 10-29; he corrected ruling 6 (the gateway
+sets the header rather than passing it through) and the wording of ruling
+12.** This spec
 builds on `2026-10-09-workspaces-rename-design.md`: its ruling 1 (no aliases,
 an old name is refused with the new spelling) is the rule this one follows.
 
@@ -42,8 +44,25 @@ Checked against the code on 2026-10-29.
 - **The docs say Claude.ai "only sends approved headers"**, and that this is why
   `X-Workspace` was chosen (#55). The claim is in README:102, AGENTS.md:522,
   `workspaces.py:11`, the skill's `references/WORKSPACES.md:19`, the wiki's
-  `Workspaces.md:25` and `tests/test_routes.py:766`. It was not verified for
-  this spec: there was no web access, and the cluster repo was out of reach.
+  `Workspaces.md:25` and `tests/test_routes.py:766`. **It is not how it works**
+  (Dr K, 10-29): Claude.ai never sends the header.
+- **The gateway sets the header** (Dr K, 10-29, from kubed-io/selenium
+  `components/mcp/components/gateway`). Both `policy.yaml` and
+  `policy-pub.yaml` set `x-workspace` on every request, taking the first of:
+  1. `?workspace=`;
+  2. `?session=`;
+  3. the caller's `x-workspace`;
+  4. `x-session-key`;
+  5. the token's user: `preferred_username`, or `azp` for a machine login.
+
+  The gateway drops the query string once it has read it. So today the gateway
+  is an alias of its own: an old name sent through it is translated, never
+  refused.
+- **The senders outside this repo** (Dr K, 10-29):
+  - kubed-io/github `runners/claude/mcp/docs.json` and `coder.json` send
+    `X-Workspace: ${CLAUDE_WORKSPACE}`;
+  - the cluster's `.mcp.json`;
+  - mcp-kb's `gateway.yaml` sets no selenium-flow header.
 - **Not request headers:** the OpenAPI vendor extensions `x-mcp-tool` and
   `x-mcp-resource`. OpenAPI requires an extension to start with `x-`.
 - **The UI sends none of these** (`ui/src` has no hit). The server sets no CORS
@@ -66,18 +85,28 @@ Checked against the code on 2026-10-29.
    - "SF" for Structured Fields (RFC 9651) is a syntax for values, not a prefix
      for names.
    - mcp-kb's `Kb-` is two letters too.
-
-   The IANA field name registry was not checked (*Open*).
+   - The IANA HTTP field name registry has nothing starting `Sf-` (Dr K,
+     10-29).
 4. **`X-MCP-Resources` stays this round** (Dr K, 10-29), in step with mcp-kb.
    It describes the client and both servers read it, so renaming it is its own
    change, across both servers and every gateway route that sets it.
 5. **`x-selenium-flow-workspace` is renamed, with no alias** (Dr K, 10-29). No
    client sends it.
-6. **The `-pub` gateway route must send the new header name** (Dr K, 10-29).
-   The pull request lists kubed-io/selenium, the runner profiles and the
-   `.mcp.json` entries as changes outside this repo (*Outside this repo*).
-7. **The new names** (agent's call): the same words as today with the prefix
-   swapped. Query parameters do not change.
+6. **The gateway sends the new name and stops translating the old ones** (Dr K,
+   10-29, correcting the draft's "the `-pub` route must send the new header
+   name"). Both `policy.yaml` and `policy-pub.yaml` set `sf-workspace`, from
+   the first of:
+   1. `?workspace=`;
+   2. the caller's `sf-workspace`;
+   3. the token's user.
+
+   They stop reading `x-workspace`, `x-session-key` and `?session=`. An old name
+   then reaches the server and gets ruling 9's 400, so the gateway is no longer
+   an alias of its own and ruling 2 holds behind it too. The change lands with
+   the image bump. The pull request lists it, with the runner profiles and the
+   `.mcp.json` entries, as changes outside this repo (*Outside this repo*).
+7. **The new names** (agent's call, confirmed by Dr K, 10-29): the same words as
+   today with the prefix swapped. Query parameters do not change.
 
    | Old | New | Query parameter |
    |---|---|---|
@@ -88,10 +117,12 @@ Checked against the code on 2026-10-29.
    | `X-Window-Height` | `Sf-Window-Height` | `?height=` |
    | `X-Page-Load-Timeout` | `Sf-Page-Load-Timeout` | `?page_load_timeout=` |
    | `X-Script-Timeout` | `Sf-Script-Timeout` | `?script_timeout=` |
-8. **The private header becomes `sf-carried-workspace`** (agent's call). It
+8. **The private header becomes `sf-carried-workspace`** (agent's call,
+   confirmed by Dr K, 10-29). It
    must never be `sf-workspace`: that is the public name, and the worker branch
    of `request_values()` tells the two apart.
-9. **One refusal names every old header the request sent** (agent's call), so a
+9. **One refusal names every old header the request sent** (agent's call,
+   confirmed by Dr K, 10-29), so a
    client fixes all of them in one round trip. Each is said the way `OLD_HEADER`
    says one, joined with "; ". For example: "`X-Workspace` is now
    `Sf-Workspace`: rename the header; `X-Browser` is now `Sf-Browser`: rename
@@ -99,18 +130,30 @@ Checked against the code on 2026-10-29.
    name is sent beside it. A blank old header counts as absent, the way
    `_names` treats a blank `X-Session-Key` today.
 10. **`X-Session-Key`'s refusal points straight at `Sf-Workspace`** (agent's
-    call), skipping the intermediate name. `?session=`'s refusal is unchanged,
+    call, confirmed by Dr K, 10-29), skipping the intermediate name. `?session=`'s refusal is unchanged,
     since `?workspace=` keeps its name.
-11. **Generic old names are refused too** (agent's call, under ruling 2).
+11. **Generic old names are refused too** (agent's call under ruling 2,
+    confirmed by Dr K, 10-29).
     `X-Version` and `X-Browser` are generic enough that a proxy or an HTTP
     library could add one unasked. After this change, such a request is a 400
     naming the header. Today the value is silently read as the browser or
     version to pin, which is worse.
 12. **The docs stop saying Claude.ai "only sends approved headers"** (agent's
-    call). They say instead that Claude.ai reaches this server through the
-    `-pub` gateway route, and that the route sends `Sf-Workspace`. If the route
-    forwards a header Claude.ai sets rather than pinning one, the sentence
-    follows what the route does: that is the cluster repo's to say.
+    call, confirmed by Dr K, 10-29, who supplied the wording). Claude.ai never
+    sends the header. The docs say instead that Claude.ai reaches this server
+    through the `-pub` gateway route. That route names the workspace from
+    `?workspace=`, or from the signed-in user when the URL names none, and
+    sends it as `Sf-Workspace`. A query name works there because the gateway
+    reads it before dropping the query string.
+    - The header's row in README, the skill's `WORKSPACES.md` and the wiki's
+      `Workspaces.md` drops the Claude.ai reason. Its reason is the one left:
+      an operator pins one workspace to one credential.
+    - AGENTS.md's "Behind agentgateway, `X-Workspace` crosses and
+      `?workspace=` does not" becomes: the gateway sets `Sf-Workspace` (from
+      `?workspace=`, the caller's `Sf-Workspace` or the token's user) and drops
+      the query string.
+    - The docstring of `test_x_workspace_names_the_workspace_over_http`
+      (`tests/test_routes.py:766`) and `workspaces.py:11` say the same.
 
 ## Design
 
@@ -250,14 +293,17 @@ These are listed in the pull request's body, and a person changes them. They
 land with the image bump, or every caller is refused, though the 400 says how
 to fix it.
 
-- **kubed-io/selenium**, `components/mcp/components/gateway`:
-  - the `-pub` route sends `Sf-Workspace` (ruling 6);
-  - any header allowlist lets `Sf-*` cross;
+- **kubed-io/selenium**, `components/mcp/components/gateway`, both
+  `policy.yaml` and `policy-pub.yaml` (ruling 6):
+  - they set `sf-workspace`, not `x-workspace`, from `?workspace=`, the
+    caller's `sf-workspace`, or the token's user (`preferred_username`, or
+    `azp` for a machine login);
+  - they stop reading `x-workspace`, `x-session-key` and `?session=`;
   - `X-MCP-Resources` stays as it is.
-- **kubed-io/github**, `runners/claude/mcp/*.json`.
-- **Claude Code `.mcp.json` entries.**
-- The cluster's `mcp/mcp-kb/gateway.yaml`, only if it sets a selenium-flow
-  header.
+- **kubed-io/github**: `runners/claude/mcp/docs.json` and `coder.json` send
+  `Sf-Workspace: ${CLAUDE_WORKSPACE}`.
+- **The cluster's `.mcp.json`**: the same rename.
+- mcp-kb's `gateway.yaml` sets no selenium-flow header and does not change.
 
 ## Out of scope
 
@@ -266,6 +312,11 @@ to fix it.
 
 ## Open
 
-1. Dr K to confirm rulings 7-12.
-2. A glance at the IANA HTTP field name registry for anything starting `Sf-`
-   (ruling 3). It could not be checked without web access.
+1. **An old `?session=` behind the gateway.** Ruling 6 has the gateway stop
+   reading `?session=`, and the gateway drops the query string once it has read
+   it. If it drops `?session=` as well, the server never sees it, so ruling 2's
+   400 cannot fire. The caller is silently named by the token's user instead.
+   An old header does not have this problem, so long as the gateway forwards a
+   header it no longer reads: it reaches the server beside the gateway's
+   `sf-workspace` and is refused (ruling 9). Who refuses `?session=` behind the
+   gateway, if anyone, is Dr K's to say.
