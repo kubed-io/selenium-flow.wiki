@@ -11,9 +11,8 @@
 | **HTTP** | `POST /browser/upload` |
 
 - text, for anything you wrote (JSON, CSV, markdown), with a filename;
-- file, any file this workspace has, by its uri from workspace://files — a
-  screenshot, a download or a file in Files — without its bytes passing
-  through you;
+- file, by its uri: a file in workspace://files or its folders, or a
+  download from session://downloads — without its bytes passing through you;
 - content, base64, for other binary.
 
 The page reads the type from the filename's extension, so name it report.csv, not report; without one, mime_type picks it.
