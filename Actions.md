@@ -53,10 +53,10 @@ What a workspace's browsers have produced, and how to keep one past the browser 
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`workspace://files`](list_files) | `GET /files` | Files' own listing, and its two folders. |
+| [`workspace://files`](list_files) | `GET /files` | Files' own listing, and its three folders. |
 | [`workspace://files/screenshots`](list_screenshots) | `GET /files/screenshots` | This workspace's saved screenshots, not yet kept. |
 | [`workspace://files/recordings`](list_recordings) | `GET /files/recordings` | This workspace's recordings, not yet kept. |
-| [`session://downloads`](list_downloads) | `GET /browser/downloads` | The downloads of the session open in this workspace. |
+| [`workspace://files/downloads`](list_downloads) | `GET /files/downloads` | The downloads of the session open in this workspace. |
 | [`keep_file`](keep_file) | `PUT /files/{folder}/{name}/kept` | Moves a screenshot or a recording into Files, or copies a download there. |
 
 ## Secrets

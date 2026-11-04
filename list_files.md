@@ -3,14 +3,14 @@
 
 # `workspace://files`
 
-> Files' own listing, and its two folders.
+> Files' own listing, and its three folders.
 
 |  |  |
 |---|---|
 | **MCP resource** | `workspace://files` |
 | **HTTP** | `GET /files` |
 
-Everything kept in Files, newest first, plus a count for workspace://files/screenshots and workspace://files/recordings — each its own listing, fetched separately so a caller who only wants to know whether there is anything to look at need not pay for either. The open browser's downloads are GET /browser/downloads.
+Everything kept in Files, newest first, plus a count for workspace://files/screenshots, workspace://files/recordings and workspace://files/downloads — each its own listing, fetched separately so a caller who only wants to know whether there is anything to look at need not pay for either.
 
 ## Parameters
 
