@@ -3,7 +3,10 @@
 **Status: SETTLED 2026-11-12, issue #103.
 Rulings 1-4 are Dr K's, from the issue thread of 11-12. Ruling 5 was proposed
 by the agent and confirmed by Dr K on 11-12, who gave its wording for
-AGENTS.md. Rulings 6-10 are the agent's calls, confirmed by Dr K on 11-12.**
+AGENTS.md. Rulings 6-10 are the agent's calls, confirmed by Dr K on 11-12.
+Approved by Dr K on 11-12, with the fixture names for the tests; finished on
+#120 against the code, and built by
+`docs/superpowers/plans/2026-11-12-x-workspace-alias.md`.**
 This spec builds on `2026-10-29-sf-headers-design.md` and reverses its
 ruling 2 ("no aliases") for one header, on purpose.
 
@@ -166,9 +169,14 @@ stay refused (ruling 5).
 ## Where it lands
 
 - **Code:** `workspace/workspaces.py`, `mcp/clients.py`, `spec/schemas.py`.
-- **Generated**, regenerated rather than edited: `tests/golden/openapi.json`,
-  and the wiki's tool pages (`python scripts/generate_wiki.py`) where they carry
-  the description.
+- **Generated**, regenerated rather than edited: `tests/golden/openapi.json`.
+  No generated wiki page carries the header's description, so
+  `python scripts/generate_wiki.py` is run and changes nothing.
+- **Two stale sentences in tests:** the docstring of
+  `test_sf_workspace_names_the_workspace_over_http`
+  (`tests/test_routes.py:767-769`, "Claude.ai never sends it"), and the comment
+  at `tests/test_openapi.py:67` ("The old name is refused"). The assertions
+  stay.
 - **README.md:105**, and the same line in the wiki's `Workspaces.md:28`. It
   becomes: `X-Workspace` is accepted as an alias of `Sf-Workspace`, for clients
   such as Claude.ai connectors that can only send allowlisted header names, and
@@ -205,7 +213,9 @@ stay refused (ruling 5).
   - `references/WORKSPACES.md`: the table at line 19 gains the connector row;
   - `references/CONFIGURATION.md:90`: the workspace row notes the alias, and
     `Sf-Workspace` stays the example;
-  - `TROUBLESHOOTING.md`, wherever it says `X-Workspace` is refused.
+  - `TROUBLESHOOTING.md` is not edited: it never says `X-Workspace` is
+    refused, and its "name your workspace" entry keeps `Sf-Workspace` as the
+    example (ruling 4).
 - **CHANGELOG `[Unreleased]`**, one line: "`X-Workspace` names the workspace
   again, as an alias of `Sf-Workspace`, for clients such as Claude.ai connectors
   that can only send allowlisted headers."
@@ -217,8 +227,9 @@ Earlier specs and plans, and `docs/saga/`, are history and are not edited.
 - **`test_workspaces.py`:**
   - `:74`, the parametrize over `OLD_HEADERS`, drops `X-Workspace` on its own.
   - `:84`: the several-old-names refusal no longer lists `X-Workspace`.
-  - `:98-99` inverts: `sf-workspace: kelly` with `x-workspace: desk` names
-    `kelly`.
+  - `:98-99` inverts: `sf-workspace: drk` with `x-workspace: desk` names
+    `drk`. The tests this adds or changes use `drk` and `desk` as names, never
+    a real person's (Dr K, 11-12).
   - New cases:
     - `x-workspace` alone names the workspace, with `named_by` `header`;
     - `x-workspace` plus `?workspace=` is `BOTH`;

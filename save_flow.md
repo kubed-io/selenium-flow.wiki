@@ -18,7 +18,7 @@ The same name updates, a new one creates. Always writes to this workspace's own 
 |---|---|---|---|---|
 | `name` | string | **yes** | — |  |
 | `description` | string | no | — |  |
-| `parameters` | object | no | — | A JSON Schema object: its properties are the parameters, each written ${name} in a step's args, and required lists the ones every run must supply. |
+| `parameters` | object | no | — |  |
 | `timeout` | integer | no | — | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `steps` | array | **yes** | — |  |
 
