@@ -1,10 +1,10 @@
 # Flows know where they apply: sites × paths, hinted when the page changes
 
-**Status: DRAFT 2026-11-12, issue #114.
-Rulings 1-8 are Dr K's, from the issue thread of 11-12. Rulings 9-14 are the
-issue's leanings, which Dr K asked to be adopted as rulings. Rulings 15-27 are
-the agent's calls. None of them is confirmed yet, and each says what it would
-cost if it were wrong. Ruling 25 (the pull side) is waiting on Dr K.** This
+**Status: SETTLED 2026-11-12, issue #114.
+Rulings 1-8 and 25 are Dr K's, from the issue thread of 11-12. Rulings 9-14 are
+the issue's leanings, which Dr K asked to be adopted as rulings. Rulings 15-24
+and 26-27 are the agent's calls, which Dr K accepted as written on 11-12. Each
+still says what it would cost if it were wrong.** This
 spec revises the saga's §F1.33 (a flow declares where it applies), §F1.34
 (`flow://here`), §F1.35 (`flows_here` on the status) and plan item E11
 (`docs/saga/Chapter_1_The_Flight_Plan.md`). Where they disagree, this spec wins.
@@ -286,16 +286,16 @@ Checked against the code on 2026-11-12.
 
     Cost if wrong: a move between modules.
 25. **The pull side: `flows_here` on `workspace://current`, and nothing more**
-    (agent's proposal; **waiting on Dr K**, the issue's item 6).
+    (Dr K, 11-12, the issue's item 6).
     - **Ship** `flows_here` on `workspace://current` and `GET /browser`, for the
       record's `url` and from the same catalogue. It is §F1.35 at no new cost,
       and it is what an agent that skimmed past a hint can reread. It reads the
       record, never the Grid, so a page that navigated by itself since the last
       call is not reflected (§F1.34's own trade).
-    - **Do not ship** `flow://here`. It would be a third answer to the same
-      question, with a `show` row and a view of its own.
-    - **Do not ship** `GET /flows?url=` (E11's HTTP filter) for an HTTP caller
-      with no browser. It is additive if a script or the admin UI ever needs it.
+    - **Not shipped:** `flow://here` and E11's `GET /flows?url=`. Both are noted
+      as possible later additions (see *Later*). Dr K: nothing asks for a
+      browserless "what fits this URL" today. The admin UI shows a workspace's
+      live browser, and a script has one.
 26. **Listings show where a flow applies** (agent's call). `library.summary`
     gains `sites` and `paths` when the document has them, so `flow://flows`,
     `GET /flows` and the admin's flow list show them with no further work.
@@ -368,7 +368,7 @@ plain modules (no `selenium`).
 | a flow run | the report's final `settle(url=visited)` | the run's last page differs from the record from before the run; steps never hint (ruling 20) |
 | a hand-back (`settle(url=None)`) | — | never |
 | `open_session`, `_held` | their own answers, after `remember` | always, for the page opened on (ruling 19) |
-| `workspace://current`, `GET /browser` | `describe` | always, for the record's `url` (ruling 25, pending) |
+| `workspace://current`, `GET /browser` | `describe` | always, for the record's `url` (ruling 25) |
 
 Both surfaces return the result dict, so the field reaches MCP (as structured
 content) and HTTP alike with no surface code (ruling 7).
@@ -381,7 +381,95 @@ content) and HTTP alike with no surface code (ruling 7).
 - `_page()` adds it, so every page-reporting response publishes it.
 - So do `open_session`'s response, the run report in `spec/schemas.py`, and the
   `workspace://current` schema.
+- `Flow` and `FlowSummary` in `spec/schemas.py` gain `sites` and `paths`
+  (arrays of strings, optional), described as ruling 23 matches them.
 - `tests/golden/openapi.json` is regenerated.
+
+### Examples
+
+These are what the builder should produce, for the flow in the brief, saved in
+workspace `acme` and visited on `http://localhost:8080/login?next=/admin`.
+
+**The flow as it is read** (`flow://flows/login`, `GET /flows/login`). The two
+new keys sit after `description`, in `DOCUMENT_KEYS` order:
+
+```json
+{
+  "name": "login",
+  "workspace": "acme",
+  "shared": false,
+  "description": "Sign in to the admin panel with an email and password",
+  "sites": ["localhost:8080", "example.com"],
+  "paths": ["/login", "/admin/login"],
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "email": {"type": "string"},
+      "remember": {"type": "boolean"}
+    },
+    "required": ["email"]
+  },
+  "timeout": 60,
+  "steps": [
+    {"tool": "write", "args": {"selector": {"css": "input[name=email]"}, "text": "${email}"}},
+    {"tool": "write", "args": {"selector": {"css": "input[name=password]"},
+                               "secret": {"name": "acme-admin", "key": "password"}}},
+    {"tool": "interact", "args": {"selector": {"css": "button[type=submit]"}}}
+  ]
+}
+```
+
+**Its entry in a listing** (`flow://flows`, `GET /flows`). `sites` and
+`paths` appear only when the document has them (ruling 26):
+
+```json
+{
+  "name": "login",
+  "workspace": "acme",
+  "description": "Sign in to the admin panel with an email and password",
+  "sites": ["localhost:8080", "example.com"],
+  "paths": ["/login", "/admin/login"],
+  "parameters": {"type": "object", "properties": {"email": {"type": "string"},
+                 "remember": {"type": "boolean"}}, "required": ["email"]},
+  "step_count": 3,
+  "shared": false
+}
+```
+
+**A result that lands there** (`navigate`, `POST /browser/navigate`). The
+shared library's `cookie-banner` (`paths: ["/**"]`, no `sites`) also applies,
+so it follows the workspace's own flow (ruling 17) and carries `shared`
+(ruling 16):
+
+```json
+{
+  "url": "http://localhost:8080/login?next=/admin",
+  "title": "Sign in",
+  "flows_here": [
+    {
+      "name": "login",
+      "uri": "flow://flows/login",
+      "description": "Sign in to the admin panel with an email and password",
+      "parameters": ["email", "remember"],
+      "required": ["email"]
+    },
+    {
+      "name": "cookie-banner",
+      "uri": "flow://flows/cookie-banner",
+      "description": "Dismiss the cookie consent banner",
+      "parameters": [],
+      "required": [],
+      "shared": true
+    }
+  ]
+}
+```
+
+The same `flows_here` appears on `workspace://current` and `GET /browser`
+while the record's page is this one (ruling 25). A later
+`navigate` to `http://localhost:8080/login?next=/billing` carries no
+`flows_here`, because only the query changed (ruling 18). One to
+`https://example.com/admin/login` carries it again.
 
 ### Words a model reads
 
@@ -460,10 +548,16 @@ content) and HTTP alike with no surface code (ruling 7).
 - No integration flow (AGENTS.md): nothing a person would see break escapes a
   unit test.
 
-## Open
+## Later
 
-- **Ruling 25**, the pull side: `flows_here` on `workspace://current`, and no
-  `flow://here` and no `GET /flows?url=`. Waiting on Dr K.
+Possible additions, not built here (ruling 25). Each one adds to what this spec
+builds and changes none of it:
+
+- **`flow://here`**: the flows that apply to the record's page, as a resource.
+  It needs a `show` row and view, and must not collide with
+  `flow://flows/{name}` (§F1.34).
+- **`GET /flows?url=`**: what applies to a given URL, for a caller with no
+  browser (E11).
 
 ## Out of scope
 
