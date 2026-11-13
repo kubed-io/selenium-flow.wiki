@@ -108,10 +108,13 @@ def test_page_of_keeps_a_route_as_written_without_its_query(url, kept):  # rulin
     ("https://p.test/docs#section", "https://p.test/docs#other", True),
     ("https://p.test/docs", "https://p.test/docs/#top", True),
     ("https://p.test/#/dashboard", "https://p.test/", False),                    # ruling 12, Review Focus 4
+    ("https://p.test/#/", "https://p.test/", True),                              # ruling 12, the root route
+    ("https://p.test/#/?x=1", "https://p.test/", False),
     ("https://p.test/#/workspace?file-id=A", "https://p.test/#/workspace?file-id=B", False),  # ruling 11
     ("https://p.test/a?p=1", "https://p.test/a", False),
     ("https://P.test:443/a", "https://p.test/a", True),
-    ("https://u:p@p.test/a", "https://p.test/a", True),
+    ("https://u:p@p.test/a", "https://p.test/a", False),                      # ruling 12, userinfo (Dr K)
+    ("https://u:p@p.test/a", "https://u:p@p.test/a/", True),
     ("about:blank", "about:blank", True),                                        # Review Focus 5
     ("about:blank", "https://p.test/", False),
 ])

@@ -141,9 +141,20 @@ Checked against the code on 2026-11-13.
     - `url=https://app.example/`, given while the app is on `/#/dashboard`,
       now navigates: no route is not the dashboard route. The caller named the
       root page. Today it would read the dashboard.
-    - The host is compared without case, a default port written out equals none
-      (`https://x:443/` is `https://x/`), and userinfo is not compared. Today
-      each of these caused a needless reload. Now none does.
+    - The host is compared without case, and a default port written out equals
+      none (`https://x:443/` is `https://x/`). Today each of these caused a
+      needless reload. Now neither does.
+    - Userinfo is still compared, as `normalize_url` compares it today (Dr K,
+      plan review, 2026-11-13). A caller who puts basic-auth credentials in
+      `url=` to get past a 401 on the page it is already on needs the browser
+      to navigate. A URL carrying userinfo is the same page only as another
+      URL carrying the same userinfo.
+    - For `ensure_url` only, the root route is the page with no route:
+      `https://app/#/` and `https://app/` are one page (task review, Task 1).
+      Vue Router's and Angular's hash modes rewrite `/` to `/#/` on load, so
+      without this, `url=https://app/` on such an app would reload it on every
+      call. The page key keeps `""` and `None` apart, so a `/#/` entry in
+      `paths` still matches the root route only (ruling 8).
     - A URL with no page key (`about:blank`, anything not http(s)) still
       compares as `normalize_url` has it, so `url="about:blank"` on a blank page
       does not navigate.
@@ -175,7 +186,7 @@ Checked against the code on 2026-11-13.
 | ruling 18 | a different page is a different host, port or path | a different host, port, path or route (ruling 2) |
 | ruling 21 | a path with `?` or `#` is refused | a path may carry one `#` and a route after it. The refusals name the fix (ruling 7) |
 | ruling 23 | the path is split on `/` and the fragment is never read | the route is matched as a second path, with the same `*` and `**` (rulings 3, 8) |
-| `references/INTERACTION.md` | `url=` compares with the fragment ignored | it compares host, port, path, route and both queries (rulings 2, 11, 12) |
+| `references/INTERACTION.md` | `url=` compares with the fragment ignored | it compares host, port, path, route, both queries and userinfo (rulings 2, 11, 12) |
 | AGENTS.md, *Site data* | below the top, a history URL keeps its origin and path | its origin, path and route (ruling 9) |
 
 Kept from the 11-12 spec: ruling 8 (discovery, never a leash; no shared code
@@ -207,8 +218,9 @@ def page_of(url: str) -> str: ...
 - `page_key` gains `route_of(url)` as its fourth member, with the same
   never-raises guarantee.
 - `same_page(a, b)`: when both have a page key, they are the same page if the
-  keys are equal, the queries (`urlsplit().query`) are equal, and the route
-  queries are equal. The route query is the text after the route's own `?`, or
+  keys are equal, the queries (`urlsplit().query`) are equal, the route
+  queries are equal, and the userinfo (the netloc before its last `@`, or `""`)
+  is equal, with a route of `""` counting as no route. The route query is the text after the route's own `?`, or
   `""`. When either has no page key, the answer is
   `normalize_url(a) == normalize_url(b)`, as it is today.
 - `page_of` is `origin_of(url) + path`, plus `"#" + fragment.split("?", 1)[0]`
@@ -324,7 +336,7 @@ by origin, and the top entry is still whole.
   - `page_of` keeping a route without its query, and dropping an anchor and
     `#access_token=`;
   - `same_page` over route, anchor, route query, real query, host case, default
-    port and `about:blank`;
+    port, userinfo and `about:blank`;
   - `ensure_url` navigates on a route change and on a route-query change, and not
     on an anchor change.
 - `test_places.py`:
