@@ -33,6 +33,8 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
+| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
+| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover and scroll_to, the first displayed, else the first. |
 | `action` | string | The gesture that was performed. |
 | `glided` | boolean | Whether the pointer travelled to the element in steps rather than jumping. Absent for scroll_to, which moves the page. |
 | `nudged` | boolean | Present when the pointer was already inside the target and had to step away first, so the move it was asked for was a move. |
