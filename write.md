@@ -33,15 +33,12 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
-| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
-| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover, scroll_to and drag's to, the first displayed. |
 | `value` | string | The field's value read back off the element, so a caller can confirm the text landed. Null for a write whose value came from a secret — that read is not performed at all, so the credential is never returned. |
 | `text_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 | `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
-| `flows_here` | array | Present only when this call left the browser on a different page (host, port or path) and saved flows say they apply there: at most 10, your workspace's own first. Run one with run_flow when its description is the task you were given and you have its required parameters; read its uri first when you are not sure. Being listed here makes a flow fit the page, not your task. |
 
 ## Errors
 

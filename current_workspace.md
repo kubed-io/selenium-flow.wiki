@@ -36,7 +36,6 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `principal` | object | Who the credential says you are: kind admin or oidc, with subject and username for oidc. Null on an open server. |
 | `browser` | string |  |
 | `url` | string | The page it is on. |
-| `flows_here` | array | Present only when saved flows say they apply to url: at most 10, this workspace's own first. Read from the record, so a page that moved by itself since the last call is not reflected. |
 | `live` | boolean | Whether a session is open in this workspace. |
 | `recording` | boolean | Whether the browser this workspace holds is being recorded. |
 | `capture` | boolean | Whether this workspace opens its browsers with capture on. |
