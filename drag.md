@@ -31,6 +31,8 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
+| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
+| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover, scroll_to and drag's to, the first displayed. |
 | `from` | object | Where the drag started, in viewport pixels. |
 | `to` | object | Where it was released, in viewport pixels. |
 | `glided` | boolean | Whether the travel was incremental. |

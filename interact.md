@@ -14,6 +14,8 @@ hover leaves the pointer where it put it, so a menu that opens on hover stays op
 
 The pointer jumps onto the element unless glide=true, which moves it in small steps, for interfaces that react to movement: sliders, sortable lists, menus that track direction. To drag something, use drag.
 
+When the selector matches several elements, the first that can be used is acted on, and matched and index say which. click, double_click and right_click answer received_by, the element at the point they pressed, with a warning when that is probably not what you meant. double_click and right_click press whatever is on top, so read it.
+
 Returns the URL and title after the action, so a navigation it caused shows.
 
 ## Parameters
@@ -33,10 +35,14 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
+| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
+| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover, scroll_to and drag's to, the first displayed. |
 | `action` | string | The gesture that was performed. |
 | `glided` | boolean | Whether the pointer travelled to the element in steps rather than jumping. Absent for scroll_to, which moves the page. |
 | `nudged` | boolean | Present when the pointer was already inside the target and had to step away first, so the move it was asked for was a move. |
 | `glide_note` | string | Why a requested glide was a jump instead. |
+| `received_by` | object | For click, double_click and right_click: what the gesture landed on, how many levels inside the selected element (0 is the element itself), and whether it paints anything there. depth is null when it landed outside the selected element, which only a double_click or right_click can do; a click is refused instead. |
+| `warning` | string | Present when the gesture landed outside the selected element, or deep inside it or on an unpainted part of it with no control in between: it may not be what you meant. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
