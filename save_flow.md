@@ -19,7 +19,7 @@ The same name updates, a new one creates. Always writes to this workspace's own 
 | `name` | string | **yes** | — |  |
 | `description` | string | no | — |  |
 | `sites` | array | no | — | Where this flow applies: hosts with an optional port, such as localhost:8080, example.com or *.example.com. A site with a port matches only that port; one without matches any. The scheme is ignored. Leave it out to match any site. A flow with neither sites nor paths is never named in flows_here. This is for finding a flow, never a restriction: a run is not stopped by it. |
-| `paths` | array | no | — | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. For an app that routes after #, add the route: /#/auth/* or /app/#/settings/**; an entry without # matches any route. The query is ignored, and so is any fragment that is not a route. Leave it out to match any path. |
+| `paths` | array | no | — | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. The query and fragment are ignored. Leave it out to match any path. |
 | `parameters` | object | no | — | A JSON Schema object: its properties are the parameters, each written ${name} in a step's args, and required lists the ones every run must supply. |
 | `timeout` | integer | no | — | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `steps` | array | **yes** | — |  |
@@ -36,7 +36,7 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `name` | string |  |
 | `description` | string |  |
 | `sites` | array | Where this flow applies: hosts with an optional port, such as localhost:8080, example.com or *.example.com. A site with a port matches only that port; one without matches any. The scheme is ignored. Leave it out to match any site. A flow with neither sites nor paths is never named in flows_here. This is for finding a flow, never a restriction: a run is not stopped by it. |
-| `paths` | array | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. For an app that routes after #, add the route: /#/auth/* or /app/#/settings/**; an entry without # matches any route. The query is ignored, and so is any fragment that is not a route. Leave it out to match any path. |
+| `paths` | array | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. The query and fragment are ignored. Leave it out to match any path. |
 | `parameters` | object |  |
 | `timeout` | integer | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `warnings` | array | Things that are valid and probably not what was meant — a flow whose first step acts on whatever page the browser happens to be on. Present only when there are any; the flow is saved either way. |
