@@ -29,6 +29,8 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `workspace` | string | The library it was read from. |
 | `shared` | boolean | True when it came from the shared global library. |
 | `description` | string |  |
+| `sites` | array | Where this flow applies: hosts with an optional port, such as localhost:8080, example.com or *.example.com. A site with a port matches only that port; one without matches any. The scheme is ignored. Leave it out to match any site. A flow with neither sites nor paths is never named in flows_here. This is for finding a flow, never a restriction: a run is not stopped by it. |
+| `paths` | array | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. The query and fragment are ignored. Leave it out to match any path. |
 | `parameters` | object | JSON Schema for the values a run accepts. |
 | `timeout` | integer | Seconds the whole run may take before no further step starts. Defaults to 120; a step already running is bounded by its own wait_timeout. |
 | `steps` | array |  |
