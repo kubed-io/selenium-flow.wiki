@@ -3,8 +3,9 @@
 **Status: SETTLED 2026-11-13, issue #116, pull request #124.
 Rulings 1-3 are Dr K's, from the issue thread of 11-12 (23:47 and 23:56). He
 approved the fix with a plan stage first, because it changes every selector
-wait. Rulings 4-14 are the agent's calls, written on #124 against the code. They
-stand or fall with the plan's approval (the `plan approved` label). Built by
+wait. Rulings 4-11 and 13 are the agent's calls, written on #124 against the
+code and confirmed by Dr K on 11-13 (01:01, "your other calls stand"). Rulings 12
+and 14 were the agent's, and Dr K replaced both on 11-13 at 01:01. Built by
 `docs/superpowers/plans/2026-11-13-click-matches.md`.**
 
 ## Brief
@@ -80,6 +81,10 @@ Checked against the code on 2026-11-13.
   of the element's first client rect (`getClientRects()[0]`), not of its
   bounding box. `js/center.js` takes the bounding box, because it serves the
   pointer.
+- **double_click and right_click** are `ActionChains(...).double_click(element)`
+  and `.context_click(element)` (`core/actions.py:634-641`). Each is a pointer
+  move to the element's in-view centre, the same point, then a press. Nothing
+  checks what is there, so they press whatever is on top, and they succeed.
 - **`outline` reads the same `reasonFor`** (`js/outline.js:109-125`). So a new
   reason shows up in its `reason` and `blocked_by` too, and its published
   description lists the reasons (`core/capabilities.py:233-238`,
@@ -161,32 +166,49 @@ Checked against the code on 2026-11-13.
       image, or has a non-blank text node of its own.
 
     Borders and shadows are not counted, because the centre is rarely on one.
-12. **No invented hover advice** (agent's call; Dr K's 23:47 "no hover advice
-    for a closed panel"). A hidden element gets a move only from a stated
-    opener (as today) or from a `:hover` rule the page's stylesheets actually
-    contain. That rule's hovered part must match a shown ancestor, and its
-    subject must match the hidden node with `:hover` removed. The rule must also
-    set `display`, `visibility` or `opacity`. Otherwise the sentence names what
-    hides the element and stops. A stylesheet the page cannot read (a
-    cross-origin sheet without CORS) is skipped. So a hover menu styled only
-    from one gets no move: a true, smaller answer, never an invented one.
-    `MOVES[""]` goes.
-13. **A click reports what received it** (agent's call; Dr K's 23:47). It runs
-    one script at the click point, after the pointer move and before
-    `element.click()`.
+12. **Hover advice is stated, or admitted to be a guess** (Dr K, 11-13 01:01,
+    replacing the agent's "no move at all"; his 23:47 "no hover advice for a
+    closed panel" stands).
+    - A hidden element gets a move from a stated opener (as today), or from a
+      `:hover` rule the page's stylesheets actually contain. That rule's hovered
+      part must match a shown ancestor, and its subject must match the hidden
+      node with `:hover` removed. The rule must also set `display`,
+      `visibility` or `opacity`.
+    - With neither, but a stylesheet the page could not read (a cross-origin
+      sheet without CORS: reading `cssRules` throws), the sentence admits the
+      guess and names no trigger: "A stylesheet on this page couldn't be read,
+      so if {detail} opens on mouse-over, hover what opens it."
+    - With neither and every stylesheet read, the sentence names what hides the
+      element and stops. `MOVES[""]` goes.
+    - The admitted guess is the error's only. `outline` gives `revealed_by` and
+      `open_with` for a found trigger alone, because its fields promise a
+      selector to act on (agent's call).
+13. **A click reports what received it** (agent's call; Dr K's 23:47). One
+    script runs at the click point, after the pointer move and before the
+    gesture.
     - When the receiver is the target or inside it, the result carries
       `received_by`: `{element, depth, painted}`. `depth` 0 is the target
       itself.
     - It also carries a `warning` when the receiver is at `depth` ≥ 1, is
       unpainted or deeper than 2 (`probe.DEEP`), and neither it nor anything
       between it and the target matches `probe.INTERACTIVE`.
-    - A receiver outside the target means WebDriver will refuse the click, and
-      the intercept says why (ruling 10).
-    - The script never fails a click. A probe that fails leaves the fields out.
+    - The script never fails a gesture. A probe that fails leaves the fields
+      out.
     - No refusal on a descendant hit.
-14. **`received_by` is `interact` click's only** (agent's call). double_click
-    and right_click are pointer actions: they press whatever is on top, and
-    their receiver is a separate question (see *Out of scope*).
+14. **double_click and right_click report their receiver too** (Dr K, 11-13
+    01:01, replacing the agent's "click only": "the same code path, and they
+    need it more than click does").
+    - They are pointer actions. They press whatever is at the point, and
+      WebDriver never refuses them. So a receiver outside the target is
+      reported, never refused (agent's call; ruling 1's "don't refuse"). The
+      result's `received_by` has `depth: null`, and its `warning` says what got
+      the gesture instead and why. The why is the same classification the probe
+      uses (ruling 10).
+    - For a click, a receiver outside the target means WebDriver refuses the
+      click, and the intercept says why (ruling 10). If WebDriver's own hit test
+      disagrees and the click succeeds, nothing is reported: WebDriver's answer
+      is the one that clicked.
+    - hover and scroll_to report no receiver: neither presses anything.
 
 ## Design
 
@@ -228,7 +250,8 @@ Checked against the code on 2026-11-13.
 - `overlayAbove(top, el)` (ruling 10);
 - `receiverAt(el, interactive)`;
 - `hoverReveals(up, node)`, over a lazily built list of the page's `:hover`
-  rules (ruling 12).
+  rules (ruling 12). Building it also records whether any stylesheet's
+  `cssRules` threw (`hoverUnread`).
 
 `reasonFor`'s covered branch uses `receiverAt`, and its fallback trigger loop
 uses `hoverReveals`. `receiverAt` answers:
@@ -236,11 +259,14 @@ uses `hoverReveals`. `receiverAt` answers:
 ```json
 {"element": "rect.frame-background", "inside": false, "under": false,
  "depth": null, "painted": true, "interactive": false, "overlay": false,
- "selector": {"css": "…"}}
+ "reason": "unpainted", "selector": {"css": "…"}}
 ```
 
-`selector` is set only when the receiver is outside the target. `interactive`
-is computed only when the selector list is passed.
+- `reason` is the ruling-10 class: null when inside, else `unpainted`,
+  `invisible_cover` or `covered`. It is computed here once, so the probe's
+  error and a pointer action's warning read the same answer.
+- `selector` is set only when the receiver is outside the target.
+- `interactive` is computed only when the selector list is passed.
 
 `reasonFor`'s answers, exactly:
 
@@ -250,6 +276,7 @@ is computed only when the selector list is passed.
 | `unpainted` | `{reason: 'unpainted', detail: <receiver>}` |
 | `invisible_cover` | `{reason: 'invisible_cover', detail: <receiver>, selector: {css}/{xpath}/null}` |
 | `covered` | `{reason: 'covered', detail: <receiver>, overlay: true/false}` |
+| `hidden` | as today, `{reason: 'hidden', detail, trigger, gesture}`, plus `unread: true` only when no trigger was found and a stylesheet could not be read |
 
 New files:
 
@@ -275,8 +302,13 @@ New files:
 
 - `{selector}` is `: try selector={json}` when one came back, else empty.
 - `covered` with `overlay: true` uses `overlay`.
-- `MOVES` keeps `click` and `hover` and loses `""`. `move_for` returns `""`
-  with no trigger.
+- `MOVES` keeps `click` and `hover`, loses `""`, and gains `unread`: " A
+  stylesheet on this page couldn't be read, so if {detail} opens on
+  mouse-over, hover what opens it." (Dr K's wording, ruling 12).
+- `move_for` returns:
+  - the trigger's move when there is a trigger;
+  - `unread`, formatted with the answer's `detail`, when `unread` is set;
+  - `""` otherwise.
 
 `SHORT`, one clause per reason, for the list in ruling 8:
 
@@ -294,8 +326,8 @@ New files:
 
 The list reads: "{N} elements match it, and none could be used: [0] …; [1] …;
 and {more} more." Then, past `CANDIDATES`: " Only the first 50 are tried;
-narrow the selector." Then, for the first listed match with a trigger:
-" [i]:{move}".
+narrow the selector." Then, for the first listed match whose `move_for` is not
+empty: " [i]:{move}".
 
 The functions:
 
@@ -305,21 +337,39 @@ The functions:
 - `usables(driver, elements) -> list[dict]`.
 - `received(driver, element) -> dict`: `receiver.js`'s answer with
   `INTERACTIVE`, or `{}`. It never raises.
-- `receiver_report(answer) -> dict`: `{"received_by": {...}}`, plus
-  `"warning"` (ruling 13), or `{}`. The warning:
+- `short(answer) -> str`: the `SHORT` clause for one answer. The list uses it,
+  and so does the outside warning.
+- `receiver_report(answer, gesture="click") -> dict`. `gesture` is `click`,
+  `double_click` or `right_click`, named in the copy as "click",
+  "double-click" and "right-click". It returns:
+  - `{}` for no answer, or for a click whose receiver is outside;
+  - `{"received_by": {element, depth, painted}}` for a receiver inside, plus
+    the **inside** warning under ruling 13;
+  - `{"received_by": {element, depth: None, painted}, "warning": …}` for a
+    double_click or right_click whose receiver is outside, with the
+    **outside** warning.
 
-  > The click landed on {element}, {depth} level(s) inside the element you
+  The inside warning ("level" is singular at depth 1):
+
+  > The {gesture} landed on {element}, {depth} levels inside the element you
   > selected{, which paints nothing there}, and nothing in between is a
   > control: only a handler on the selected element, or above it, sees the
-  > click. If you meant something inside it, select that instead.
+  > {gesture}. If you meant something inside it, select that instead.
 
-### The click (`core/actions.py`)
+  The outside warning, where `{why}` is `short()` of the answer's `reason`,
+  with `detail` = `element`, and `overlay`:
 
-In `interact`'s `gesture`, for a click:
+  > The {gesture} went to {element}, not to the element you selected, because
+  > {why}.{ If that is what you meant, it is selector={json}.}
 
-1. `hit = probe.received(driver, element)` after the move.
-2. `element.click()`.
-3. On success, `probe.receiver_report(hit)` is merged into the result.
+### The gestures (`core/actions.py`)
+
+In `interact`'s `gesture`, for click, double_click and right_click:
+
+1. `hit = probe.received(driver, element)` after the move, before the gesture.
+2. The gesture: `element.click()`, or the action chain.
+3. On success, `probe.receiver_report(hit, resolved)` is merged into the
+   result.
 
 On an intercept the message becomes: the driver's first line; when
 `at.found.matched > 1`, " The selector matched {m}; this was [{i}], the first
@@ -336,13 +386,15 @@ element=element)`.
     - `index`: "Which of them was used, counting from 0: the first that could
       be used, or for hover, scroll_to and drag's to, the first displayed."
   - On `interact`:
-    - `received_by` (`element` string, `depth` integer, `painted` boolean):
-      "Click only: what the click landed on, how many levels inside the
-      selected element (0 is the element itself), and whether it paints
-      anything there.";
-    - `warning`: "Present when the click landed deep inside, or on an
-      unpainted part of, the selected element, with no control in between: it
-      may not be what you meant."
+    - `received_by` (`element` string, `depth` integer or null, `painted`
+      boolean): "For click, double_click and right_click: what the gesture
+      landed on, how many levels inside the selected element (0 is the element
+      itself), and whether it paints anything there. depth is null when it
+      landed outside the selected element, which only a double_click or
+      right_click can do; a click is refused instead.";
+    - `warning`: "Present when the gesture landed outside the selected
+      element, or deep inside it or on an unpainted part of it with no control
+      in between: it may not be what you meant."
   - `OUTLINE_ELEMENTS.reason`: "Why it cannot be used: hidden, covered,
     unpainted (it paints nothing at its centre), invisible_cover (an invisible
     element is on top), zero_size, offscreen or disabled."
@@ -351,9 +403,10 @@ element=element)`.
 - **`mcp/tools.py`.**
   - `interact`'s description gains, before "Returns the URL…": "When the
     selector matches several elements, the first that can be used is acted
-    on, and matched and index say which. A click answers received_by, the
-    element at the click point, with a warning when that is probably not what
-    you meant."
+    on, and matched and index say which. click, double_click and right_click
+    answer received_by, the element at the point they pressed, with a warning
+    when that is probably not what you meant. double_click and right_click
+    press whatever is on top, so read it."
   - `outline`'s reasons sentence lists the two new ones, as in
     `OUTLINE_ELEMENTS`.
 
@@ -378,20 +431,25 @@ element=element)`.
     - the reasons at 110-112;
     - the `open_with: "hover"` bullet (119-120), which now holds only when the
       page has a `:hover` rule;
-  - `references/TROUBLESHOOTING.md`, "A click that appears to do nothing"
-    (128-139): read `received_by` and `warning` first, then `matched` and
-    `index`. An overlay is named only when the error says one is there.
+  - `references/TROUBLESHOOTING.md`:
+    - "A click that appears to do nothing" (128-139): read `received_by` and
+      `warning` first, then `matched` and `index`. An overlay is named only
+      when the error says one is there. A double_click or right_click that went
+      elsewhere says so in its `warning`.
+    - "The advice said hover and hovering did nothing" (151): an error that
+      says a stylesheet couldn't be read is guessing, so look for a control
+      that clicks it open.
 - **AGENTS.md:** a section "A selector may match several", after "A selector is
-  one object". It holds rulings 1-4, 6 and 13, and the "stated, never invented"
-  rule for the probe's advice (rulings 10 and 12).
+  one object". It holds rulings 1-4, 6, 13 and 14, and the rule for the
+  probe's advice (rulings 10 and 12): stated, or admitted to be a guess, never
+  invented.
 - **CHANGELOG `[Unreleased]`**, one line: "Clicks use the first visible match
   of a selector and say what received the click; click errors say what is at
   the point."
 
 ## Out of scope
 
-- `received_by` for double_click and right_click (ruling 14). Asked of Dr K
-  on #124.
-- Hover advice from cross-origin stylesheets (ruling 12). Asked of Dr K on #124.
+- Refusing a double_click or right_click whose receiver is outside the target
+  (ruling 14: reported, never refused).
 - `execute_script(url=…)` not navigating on a hash-only change (Dr K, 11-12).
   File it separately if it is real.
