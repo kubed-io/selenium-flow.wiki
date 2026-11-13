@@ -10,7 +10,7 @@
 | **MCP tool** | `outline` |
 | **HTTP** | `POST /browser/outline` |
 
-Use it to find selectors instead of reading HTML. When visible is false, reason says why: hidden (often a closed menu; revealed_by and open_with say what opens it), covered (blocked_by names what is on top), unpainted (it paints nothing at its centre), invisible_cover (an invisible element is on top), zero_size, offscreen or disabled.
+Use it to find selectors instead of reading HTML. When visible is false, reason says why: hidden (often a closed menu; revealed_by and open_with say what opens it), covered (blocked_by names what is on top), zero_size, offscreen or disabled.
 
 Content is listed before navigation, header, footer and sidebars, and region names each entry's landmark. A total above count means the list was cut: scope it with selector, filter by text, or raise limit. interactive=false lists every element.
 
