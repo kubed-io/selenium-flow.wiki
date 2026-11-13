@@ -7,7 +7,8 @@ wait. Rulings 4-11 and 13 are the agent's calls, written on #124 against the
 code and confirmed by Dr K on 11-13 (01:01, "your other calls stand"). Rulings 12
 and 14 were the agent's, and Dr K replaced both on 11-13 at 01:01. Ruling 13
 was amended on 11-13 at 14:06, from QA on a live instance: a selected control
-silences the inside warning. Built by
+silences the inside warning. Dr K ruled both changes at 14:16, and amended
+ruling 11 with them: `::before`/`::after` content is paint. Built by
 `docs/superpowers/plans/2026-11-13-click-matches.md`.**
 
 ## Brief
@@ -165,7 +166,17 @@ Checked against the code on 2026-11-13.
     - **anything else** is painted when it is a replaced element (`img`,
       `video`, `canvas`, `iframe`, `embed`, `object`, `input`, `textarea`,
       `select`), has a background colour with alpha above 0 or a background
-      image, or has a non-blank text node of its own.
+      image, or has a non-blank text node of its own;
+    - **and, for anything the SVG rule does not decide, also** when its
+      `::before` or `::after` draws (Dr K, 11-13 14:16): its computed
+      `content` is neither `none` nor `normal`, it is not `display: none`,
+      `visibility: hidden` or opacity 0 (a CSS tooltip waits there), and the
+      content is not an empty or blank string (an icon font's glyph, text, an
+      image), or it is one with a background colour or image (a drawn shape).
+      A hit on a pseudo-element is its element, so an icon-font `<i>` inside a
+      non-control no longer reads as unpainted. Where on the element it draws
+      is not asked, as for a text node; a stretched link's empty `::after`
+      stays unpainted.
 
     Borders and shadows are not counted, because the centre is rarely on one.
 12. **Hover advice is stated, or admitted to be a guess** (Dr K, 11-13 01:01,
@@ -200,8 +211,9 @@ Checked against the code on 2026-11-13.
       (glyph in `::before`, so unpainted) and an icon button's
       `span > svg > path` (depth 3). A link or a button sees a click anywhere
       inside it, so a selected control is never warned about. #116's
-      `<g cursor=pointer>` is not a control and keeps its warning. Counting
-      `::before`/`::after` content as paint is left to Dr K.
+      `<g cursor=pointer>` is not a control and keeps its warning, and so
+      does a plain `<div>` target clicked 3 levels deep. Dr K confirmed this at
+      14:16, with `::before`/`::after` content counted as paint (ruling 11).
     - The script never fails a gesture. A probe that fails leaves the fields
       out.
     - No refusal on a descendant hit.
