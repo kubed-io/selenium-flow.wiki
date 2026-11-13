@@ -146,7 +146,7 @@ What MCP clients are offered beyond tools.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `mcp.skill` | `MCP_SKILL` | `--mcp-skill` | `true` | Serve the agent skill: resources, the Skills extension, and the agents that use it. |
+| `mcp.skill` | `MCP_SKILL` | `--mcp-skill` | `true` | Serve the agent skill: resources and the Skills extension. |
 | `mcp.apps` | `MCP_APPS` | `--mcp-apps` | `true` | Offer MCP Apps views. |
 
 ## security
