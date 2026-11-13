@@ -30,8 +30,6 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
-| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
-| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover and scroll_to, the first displayed, else the first. |
 | `key` | string | The key that was sent. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |

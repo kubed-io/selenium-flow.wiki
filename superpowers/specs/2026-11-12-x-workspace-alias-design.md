@@ -5,7 +5,7 @@ Rulings 1-4 are Dr K's, from the issue thread of 11-12. Ruling 5 was proposed
 by the agent and confirmed by Dr K on 11-12, who gave its wording for
 AGENTS.md. Rulings 6-10 are the agent's calls, confirmed by Dr K on 11-12.
 Approved by Dr K on 11-12, with the fixture names for the tests; finished on
-#120 against the code, and built by
+#120 against the code, where Dr K added ruling 11 on 11-13; built by
 `docs/superpowers/plans/2026-11-12-x-workspace-alias.md`.**
 This spec builds on `2026-10-29-sf-headers-design.md` and reverses its
 ruling 2 ("no aliases") for one header, on purpose.
@@ -117,6 +117,10 @@ Checked against the code on 2026-11-12.
     member of the organisation. It comes before the token's user (ruling 3), so
     every member lands in one workspace and drives one browser. A name is an
     address, not a credential.
+11. **The release notes do not contradict themselves** (Dr K, 11-13, on
+    #120). The sf-headers line is still under `[Unreleased]`, so both land in
+    one release. It is amended to say "the other `X-` names are refused", and
+    the new line says the alias is accepted, with no "again".
 
 ## Design
 
@@ -216,9 +220,13 @@ stay refused (ruling 5).
   - `TROUBLESHOOTING.md` is not edited: it never says `X-Workspace` is
     refused, and its "name your workspace" entry keeps `Sf-Workspace` as the
     example (ruling 4).
-- **CHANGELOG `[Unreleased]`**, one line: "`X-Workspace` names the workspace
-  again, as an alias of `Sf-Workspace`, for clients such as Claude.ai connectors
-  that can only send allowlisted headers."
+- **CHANGELOG `[Unreleased]`** (ruling 11):
+  - the sf-headers line already there: "the `X-` names are refused with a 400
+    naming the new one" becomes "the other `X-` names are refused with a 400
+    naming the new one", and nothing else in it changes;
+  - one new line: "`X-Workspace` is accepted as an alias of `Sf-Workspace`, for
+    clients such as Claude.ai connectors that can only send allowlisted header
+    names."
 
 Earlier specs and plans, and `docs/saga/`, are history and are not edited.
 

@@ -23,11 +23,12 @@ the browser that name is holding.
 |---|---|---|
 | a URL parameter | `…/mcp?workspace=research-bot` | the usual case — one credential, each caller named in its own URL |
 | a header | `Sf-Workspace: research-bot` | an operator pins one workspace to one credential |
+| a Claude.ai connector | a static request header `X-Workspace: research-bot` | the connector can only send allowlisted header names. A connector's header is the same for every member of the organisation, so they all share one workspace and one browser. |
 | stdio | nothing to do | one process serves one client, and it is named `stdio` |
 
-The old `X-` headers (`X-Workspace`, `X-Browser`, …) are refused with a 400 naming the new spelling.
+`X-Workspace` is accepted as an alias of `Sf-Workspace`, for clients such as Claude.ai connectors that can only send allowlisted header names, and `Sf-Workspace` wins when both are sent. The other old `X-` headers (`X-Browser`, …) are refused with a 400 naming the new spelling.
 
-**Sending both is a 400.** Not a precedence one of them wins: a request carrying
+**A header and `?workspace=` together is a 400.** Not a precedence one of them wins: a request carrying
 two names has two ideas about who is calling, and quietly picking one hides that
 from whoever wired it up. A repeated name with two values is refused the same
 way.
