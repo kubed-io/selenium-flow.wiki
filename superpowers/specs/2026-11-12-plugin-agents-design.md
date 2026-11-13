@@ -2,8 +2,9 @@
 
 **Status: DRAFT SPEC, 2026-11-12, issue #119 (parent #115).** This was written
 from the issue's brainstorm. The pull request's agent writes the spec and plan of
-record from it. The *Rulings* are Dr K's. Anything marked *(call)* was decided by
-the spec agent, and Dr K accepted those calls on #119.
+record from it. The *Rulings* are Dr K's, and nothing in this draft is still open.
+Anything marked *(call)* was decided by the spec agent, and Dr K accepted those
+calls on #119 (Rulings 6 and 8).
 
 ## Brief
 
@@ -20,8 +21,9 @@ and `prompts/`, rather than as one plugin.
 - the `io.modelcontextprotocol/agents` extension.
 
 The first agent, the explorer, is its own sub-issue and builds after #114's URL
-hints land. Until then `plugin/agents/` does not exist, and the extension is
-tested against agents written by the tests.
+hints land. Until then `plugin/agents/` does not exist, so the extension is
+declared with an empty `agents/list` (Ruling 7) and is tested against agents
+written by the tests.
 
 ## Research that shaped it
 
@@ -121,6 +123,19 @@ own expansion, so it decides the question rather than assuming an answer.
    - names have no prefix;
    - the agents are gated on the skill's setting;
    - `plugin.json` has no `version`.
+7. **Declared from now on, with an empty `agents/list`** (Dr K, 2026-11-12,
+   #119). A hidden extension cannot be checked live until the explorer lands.
+   Declaring it now gives a client one consistent capability across both PRs.
+   This PR gets a CHANGELOG line, and the explorer's issue adds its agent.
+8. **The draft's later calls are accepted** (Dr K, 2026-11-12, #119):
+   - one `plugin` mapping and one `plugin/**` trigger;
+   - the wheel test expands the patterns the way setuptools does, or reads the
+     built wheel;
+   - the code is in `mcp/agents.py`;
+   - on a duplicate name, the first wins;
+   - no server-specific key yet.
+
+   Dr K puts the `image.yml` edit on the branch himself once the PR is open.
 
 ## Goal
 
@@ -184,7 +199,8 @@ FastMCP provider serves agents.
 
 - `EXTENSION_ID = "io.modelcontextprotocol/agents"`.
 - `agents_path()`: `plugin/agents`, packaged first, then the source tree. If
-  the folder is missing, there are no agents.
+  the folder is missing, there are no agents and `agents/list` is empty. Git
+  keeps no empty folder, so until the explorer lands the folder is missing.
 - `load(base=None, skills=…) -> list[dict]`. It reads every `*.md` under the
   folder, top level only *(call)*, sorted by name, and builds one entry per
   conforming file. A file that does not conform is logged with the reason and
@@ -225,17 +241,19 @@ FastMCP provider serves agents.
   there. It should be one middleware with `AdvertiseSkills` if that reads
   better, which is the builder's choice. Either way, both declarations have to
   survive each other.
-- `register(mcp, agents) -> bool`. It adds the extension and the middleware only
-  when there is at least one agent *(call)*. Returns whether it did. An empty
-  `agents/list` would advertise a feature with nothing in it. That also means
-  that until the explorer lands, production declares nothing.
+- `register(mcp, agents) -> None`. It always adds the extension and the
+  middleware, even with no agents (Ruling 7). An empty list is a valid answer:
+  `agents/list` returns `agents: []`, and `agents/get` returns
+  `Agent not found` for every name.
 
 ### Wiring
 
 In `server.py`, beside `skill.register` (`:303-304`): when `self.skill is not
 None`, load the agents with the skill's name as the only one that resolves, and
-register them (Ruling 6, the gate). With `mcp.skill` off, there are no agents,
-no declaration, and `agents/list` returns `Method not found`.
+register them (Ruling 6, the gate). With the skill served, the extension is
+declared whatever the folder holds (Ruling 7). With `mcp.skill` off, there are
+no agents and no declaration, and `agents/list` returns `Method not found`. The
+same is true when the skill fails to load, because `self.skill` is then `None`.
 
 `config.py`, `mcp.skill`'s description: "Serve the agent skill: resources, the
 Skills extension, and the agents that use it." `docs/Configuration.md` is then
@@ -283,7 +301,9 @@ in-memory `Client` and `client.session.send_request`. The agents are written int
    - a duplicate name.
 9. **Gates.**
    - `mcp={"skill": False}`: no declaration, and `agents/list` is `Method not found`.
-   - No `plugin/agents/` folder: no declaration either.
+   - No `plugin/agents/` folder, which is the shipped state until the explorer
+     lands: still declared, `agents/list` returns `agents: []` with the
+     result's three fields, and `agents/get` returns `Agent not found`.
 10. **Isolation.** Mutating a returned result does not change the next one.
 
 ### Moved paths
@@ -310,7 +330,9 @@ test. Keeping both would keep a check that cannot see the case that matters.
 ## `.github/`: Dr K's edits
 
 The PR's own CI fails until these are on the branch, because
-`test_everything_in_the_wheel_rebuilds_the_image` reads `image.yml`:
+`test_everything_in_the_wheel_rebuilds_the_image` reads `image.yml`. Dr K
+pushes them to the branch himself, between turns, once the PR is open
+(Ruling 8). The PR's agent never edits `.github/`:
 
 - `workflows/image.yml:49-50`: `skills/**` and `prompts/**` become one line,
   `plugin/**`.
@@ -331,17 +353,17 @@ The PR's own CI fails until these are on the branch, because
     - `io.kubed/agent` is the shared shape, and a server's own key holds only
       extras;
     - it is gated on the skill;
-    - it is declared only with at least one agent;
+    - it is declared even with no agents, answering an empty list;
     - the gateway refuses it, and in-cluster clients call the Service
       (Ruling 5).
 - **`CONTRIBUTING.md:63`** (the table row) and **`:127`**: the new paths.
-- **`README.md`.** The paths where they appear. A sentence on the agents
-  extension waits for the explorer, since until then there is nothing to
-  discover *(call)*.
+- **`README.md`.** The paths where they appear. A sentence on discovering
+  agents through `agents/list` waits for the explorer, because until then the
+  list is empty *(call)*.
 - **`kubed/selenium_flow/core/js.py:11`**: "the same way it maps `plugin/`".
-- **`CHANGELOG.md`.** No line, and the PR takes the `no changelog` label
-  *(call)*. With no agent shipped, nobody can notice the change. The explorer's
-  issue carries the line that announces both.
+- **`CHANGELOG.md` `[Unreleased]`.** One line (Ruling 7): "selenium-flow
+  declares the agents extension (`agents/list`, `agents/get`); no agents yet."
+  The explorer's issue adds its own line for the agent.
 
 ## Outside this repo
 
@@ -354,17 +376,22 @@ The PR's own CI fails until these are on the branch, because
 
 ## Live check after deploy
 
-The live check waits for the explorer, because until then nothing is declared.
-Once it is in, check in-cluster from the pod:
+Run in-cluster, from the pod, because the gateway refuses the methods
+(Ruling 5):
 
-- a legacy `initialize` carries the declaration;
-- `agents/list` names `explorer`;
-- `agents/get` carries `io.kubed/agent` with the skill's URI, and that URI reads
-  back.
+- a legacy `initialize` carries `io.modelcontextprotocol/agents` with
+  `{"listChanged": false}`, beside the Skills extension;
+- `agents/list` returns `agents: []`, with `resultType`, `ttlMs` and
+  `cacheScope`;
+- `agents/get` for any name returns `Agent not found`;
+- `skill://selenium-flow/SKILL.md`, the prompts and `skills/list` answer exactly
+  as before the move.
+
+The explorer's issue repeats the check with its agent in the list.
 
 ## Next round
 
-- The explorer (#115's sibling) adds `plugin/agents/explorer.md`, the changelog
-  line and the README sentence.
+- The explorer (#115's sibling) adds `plugin/agents/explorer.md`, its own
+  changelog line and the README sentence.
 - When FastMCP or the agents-wg draft moves: re-read the draft and check that
   the shape still matches mcp-kb's.
