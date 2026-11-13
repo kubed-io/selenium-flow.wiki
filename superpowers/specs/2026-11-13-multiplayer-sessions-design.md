@@ -1,8 +1,9 @@
 # Multiplayer: several sessions in a workspace, and tabs
 
 **Status: DRAFT 2026-11-13, issue #94, being brainstormed with Dr K.** Rulings 1-12
-are Dr K's, from the conversation of 11-12 and 11-13. Everything marked *(proposal)*
-still needs his read. The *Open* section lists what decides the rest. The design is
+and 15-16 are Dr K's, from the conversation of 11-12 and 11-13. Rulings 13-14 were
+proposed from the research and measurements below, and Dr K agreed with them so far.
+Everything marked *(proposal)* still needs his read. The *Open* section lists what decides the rest. The design is
 drawn in Penpot: Kubed › Selenium Flow › **Sessions**, which links the **Admin UI**
 file as a shared library. No plan yet.
 
@@ -47,6 +48,35 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
   - Chrome renders nothing in a hidden tab, and Firefox throttles hidden tabs' timers
     to 1 Hz. Two *windows* avoid both.
   - `browser.createUserContext` works through the Grid.
+- **Measured 2026-11-13: two windows of one Grid session** (a scratch spike over BiDi
+  `browsingContext.create {type: "window"}`, one session per browser):
+
+  | | Chrome 152 | Firefox 155 |
+  |---|---|---|
+  | 2 s timer in both windows, sent together | 2.01 s (parallel) | 2.12 s (parallel) |
+  | 1.5 s CPU loop in both windows, sent together | 1.51 s (parallel) | 1.55 s (parallel) |
+  | rAF frames in 1 s: window, window, background tab | 61, 61, 0 | 60, 60, 2 |
+  | `visibilityState`: window, window, background tab | visible, visible, hidden | visible, visible, hidden |
+  | classic `GET /title` on window A while BiDi runs 3 s in window B | 0.01 s | 0.02 s |
+
+  Windows run in parallel and both render. A background tab doesn't render. Classic
+  and BiDi mix without blocking each other. Not measured yet: BiDi
+  `input.performActions` in two windows at once.
+- **What the field does (read 2026-11-13).**
+  - **One browser per agent** for full isolation: browser-use, agent-browser,
+    Browserbase, Steel, Hyperbrowser, Browserless.
+  - **A context per agent in a shared browser**, with isolation a named opt-in:
+    Playwright (BrowserContext), Playwright MCP (`isolatedContext`,
+    `--shared-browser-context`), Chrome DevTools MCP (`isolatedContext`), Cloudflare.
+  - **Every call names its target** once callers share a connection. Chrome DevTools
+    MCP replaced its selected page with `pageId` for that case, and Browserbase asks for
+    `sessionId` on every call.
+  - **Agents acting as one user share a live cookie jar, one tab or window per task**
+    (Kernel, Browser MCP).
+  - **Saved profiles have one writer.** Kernel warns that the last save wins.
+  - **The hidden-tab failure is known elsewhere.** NousResearch/hermes-agent#135435:
+    17 subagents on hidden tabs of one Chrome, 11 of which lost their page. The fix
+    proposed there is a new window per agent.
 - **The Grid's cost of a browser (2026-11-12).** Each Chrome node holds one Grid
   session, KEDA caps nodes at 6, and a node is now limited to 8Gi after Penpot work
   ran it out of 4Gi seven times in a day.
@@ -89,6 +119,24 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
     only automates the name for Claude Code subagents that have no pinned header.
 12. **Slow down before building** (Dr K, 11-12). Talk it through and design it in
     Penpot first. Multiplayer use in the meantime is careful and one at a time.
+13. **A session is a lane of windows in the workspace's browser** (proposed 11-13 from
+    the research and measurements below; Dr K: "looks good so far").
+    - A session owns windows, and the windows hold tabs. It starts as one window.
+      Popups and windows its pages open join it.
+    - Sessions share the workspace's one Grid browser by default.
+    - `isolated` gives a session its own BiDi user context.
+    - Its own Grid browser is an escalation only.
+14. **Two agents in one session each get a window, not a tab** (11-13). A tab that
+    isn't showing doesn't render. Tabs are for one agent moving between its own pages.
+15. **BiDi is a transport, and classic stays** (Dr K, 11-13: "BiDi won't totally
+    replace; support it when we need it, and offer the choice between WebDriver and
+    BiDi when possible"). The transport is `auto | classic | bidi`. The BiDi action
+    layer gets its own follow-up spec.
+16. **A flow takes the options, not the tool calls** (Dr K, 11-13). One run of a flow
+    is one lane:
+    - `run_flow` carries `session` (and `transport`), and every step inherits them;
+    - a step can't name a session, a window or a transport;
+    - one flow can't reach across sessions or windows.
 
 ## Design *(proposal, to be settled)*
 
@@ -108,6 +156,35 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
   and its calls behave exactly as today.
 - **`end_browser` ends the caller's session only.** Ending the whole workspace is a
   separate admin action ("End all").
+
+### Lanes, isolation and transport *(rulings 13-15)*
+
+- **`open_session(session=…)` in a workspace whose browser is already open adds a
+  window lane.** It doesn't add a Grid session. The workspace's first session opens the
+  browser, and the browser closes when its last session ends.
+- **Classic commands lock the browser and switch to the lane's window first.** Lanes
+  then take turns, correctly. BiDi commands carry the lane's browsing context and run
+  in parallel. The two mix safely (measured).
+- **`isolated: true`** opens the lane in its own `browser.createUserContext`, seeded
+  from the workspace's saved site data. Only one isolated lane may save site data back
+  at a time; Kernel's last-save-wins warning applies.
+- **Its own browser:** a lane gets a Grid session of its own only when asked for, or
+  when it needs another browser, version or `headless`.
+- **`transport: auto | classic | bidi`**, per session, overridable per call:
+  - `auto` prefers BiDi where it covers the action: navigate, script, screenshot,
+    print, `locateNodes`, input actions, `setFiles`, user prompts, cookies and storage.
+  - It falls back to classic where classic is better, element click first of all (its
+    built-in scroll and interception check is what #116 reports on).
+  - The BiDi action layer is a follow-up spec. This one ships lanes with classic and
+    the lock.
+
+### Flows *(ruling 16)*
+
+- **`run_flow(name, session=…, transport=…)`** runs every step in that one lane.
+- **Steps can't carry `session`, `window` or `transport`.** `save_flow` refuses a step
+  that names one, with the fix ("set it on run_flow"). `flow://schema` leaves them out
+  of the step arguments.
+- **Popups during a run:** see Open 6.
 
 ### What a session keeps
 
@@ -150,13 +227,8 @@ Drawn in the Penpot file **Sessions**:
 
 ## Open
 
-1. **Is a session its own browser, or a window in a shared one?** This decides cost,
-   isolation and parallelism.
-   - **Its own Grid browser:** full isolation, and agents run in parallel even with
-     classic WebDriver. Each one is a Chrome node (8Gi, at most 6 nodes), and sign-ins
-     come only from saved site data.
-   - **A window in one browser:** cheap, with sign-ins shared live. Classic commands
-     take turns unless actions move to BiDi, and one crash ends every session.
+1. **Settled by ruling 13:** a session is a lane of windows in the workspace's
+   browser. `isolated` and its own browser are opt-ins.
 2. **Site data and History: workspace or session?**
    - The proposal is site data in the workspace (shared sign-ins, saves merged per
      site).
@@ -171,6 +243,9 @@ Drawn in the Penpot file **Sessions**:
    an agent is told when the Grid is full.
 5. **The hook** (ruling 11): whether selenium-flow's plugin (issue #115) ships it, and
    what name it gives an unnamed subagent (`agent_type`, or `agent_type-<short id>`).
+6. **Popups during a flow.** An SSO login opens a popup window. Can a flow follow a
+   window its own page opened (within its lane) and come back, or does it stay in the
+   one window it started in?
 
 ## Out of scope
 
