@@ -8,7 +8,9 @@ code and confirmed by Dr K on 11-13 (01:01, "your other calls stand"). Rulings 1
 and 14 were the agent's, and Dr K replaced both on 11-13 at 01:01. Ruling 13
 was amended on 11-13 at 14:06, from QA on a live instance: a selected control
 silences the inside warning. Dr K ruled both changes at 14:16, and amended
-ruling 11 with them: `::before`/`::after` content is paint. Built by
+ruling 11 with them: `::before`/`::after` content is paint. The
+`invisible_cover` wording of ruling 10 was amended on 11-13 under Dr K's #138
+ruling, after a reproduction in Penpot's View mode. Built by
 `docs/superpowers/plans/2026-11-13-click-matches.md`.**
 
 ## Brief
@@ -156,6 +158,14 @@ Checked against the code on 2026-11-13.
       overlay**: the only case that keeps "like a cookie banner or an
       overlay".
     - under anything else painted → **`covered`**, worded neutrally.
+    - Amended 11-13, #138, under Dr K's ruling to reproduce before changing
+      anything: in Penpot's View mode, Comments section, a transparent
+      `div.cursor-comments` (`pointer-events: auto`, absolute, `z-index` 1,
+      the frame's rectangle) lies on every element of the rendered frame, and
+      a WebDriver click on one is intercepted by it. The verdict was true. Only
+      its wording was misleading, so the class stays and the sentence now
+      says the cover takes the click, and that clicking it, or something
+      inside it, may be what is wanted (pull request #140).
 11. **"Painted" is decided once, in `helpers.js`** (agent's call; issue's
     open question). The probe and the click result share it:
     - **not painted** when the element or an ancestor has opacity 0, or the
@@ -319,7 +329,7 @@ New files:
 | `covered` | It exists, but {detail} is on top of it at its centre and would receive the click instead. If that is what you meant, act on it. |
 | `overlay` | It exists, but {detail} is on top of it, fixed or stacked above the page like a cookie banner or an overlay. Dismiss that first, or act on it instead. |
 | `unpainted` | It exists, but it paints nothing at its centre, so the click goes through to {detail} behind it. Click a painted part of it (its text or icon), or the element that carries the interaction. |
-| `invisible_cover` | It exists, but an invisible element, {detail}, is on top of it at its centre. It may be the real target{selector}. |
+| `invisible_cover` | It exists, but an invisible element, {detail}, is on top of it at its centre and takes the click there. Clicking that, or something inside it, may be what you want{selector}. (Amended 11-13, #138.) |
 | `zero_size`, `offscreen`, `disabled` | unchanged |
 
 - `{selector}` is `: try selector={json}` when one came back, else empty.
@@ -340,7 +350,7 @@ New files:
 | `covered` | `{detail} is on top of it` |
 | `covered`, overlay | `{detail}, an overlay, is on top of it` |
 | `unpainted` | `it paints nothing at its centre` |
-| `invisible_cover` | `an invisible {detail} is on top of it` |
+| `invisible_cover` | `an invisible {detail} on top of it takes the pointer there` (amended 11-13, #138) |
 | `zero_size` | `it has no size` |
 | `offscreen` | `it is outside the viewport` |
 | `disabled` | `it is disabled` |
