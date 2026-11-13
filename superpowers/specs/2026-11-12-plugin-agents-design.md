@@ -1,12 +1,10 @@
 # One `plugin/` folder, and the agents extension: `agents/list` and `agents/get`
 
-**Status: SPEC OF RECORD, 2026-11-13, pull request #126 (issue #119, parent
-#115).** Dr K approved the draft on #119 on 2026-11-13. This is that draft,
-finished by the pull request's agent after checking it against the code. The
-*Rulings* are Dr K's. Anything marked *(call)* is an agent's: the spec agent's
-calls were accepted in Rulings 6 and 8, and the ones this round added are listed
-under *Checked against the code*. The plan is
-[`plans/2026-11-12-plugin-agents.md`](../plans/2026-11-12-plugin-agents.md).
+**Status: DRAFT SPEC, 2026-11-12, issue #119 (parent #115).** This was written
+from the issue's brainstorm. The pull request's agent writes the spec and plan of
+record from it. The *Rulings* are Dr K's, and nothing in this draft is still open.
+Anything marked *(call)* was decided by the spec agent, and Dr K accepted those
+calls on #119 (Rulings 6 and 8).
 
 ## Brief
 
@@ -42,13 +40,12 @@ draft, the server serves definitions and the host builds and runs the agents.
   with `-32602` `Invalid agents cursor`. The result is one card per agent, in
   name order, of the form `{name, description, capabilities}`.
 - **`agents/get {name}`.** It returns
-  `{agent, instructions, modelRoutingHint, tools: [], _meta}`. `agent` is the
-  name. `instructions` is the Markdown body, omitted when blank. An unknown agent
-  fails with `-32602` `Agent not found`, `data: {"reason": "agent_not_found"}`.
-- **`model` → `modelRoutingHint`.** Lowercase the value and split it into words
-  at every run of characters that are not letters or digits. The family is the
-  first word that is `opus`, `sonnet` or `haiku`, whether `model` is an alias or
-  a full id:
+  `{agent, instructions, modelRoutingHint, tools: [], _meta}`. `instructions`
+  is the Markdown body, omitted when blank. An unknown agent fails with
+  `-32602` `Agent not found`, `data: {"reason": "agent_not_found"}`.
+- **`model` → `modelRoutingHint`.** Lowercase the value and split it into words.
+  The family is the first word that is `opus`, `sonnet` or `haiku`, whether
+  `model` is an alias or a full id:
   - `opus` → `{"role": "large", "vision": false}`
   - `sonnet` → `{"role": "medium", "vision": false}`
   - `haiku` → `{"role": "small", "vision": false}`
@@ -65,9 +62,8 @@ draft, the server serves definitions and the host builds and runs the agents.
   - A file that fails is skipped and never fails the boot.
 
 **FastMCP's legacy handshake drops extensions.** `add_extension` declares one in
-`server/discover` only, with the value its `settings()` method returns (`{}` by
-default). That is why `AdvertiseSkills` exists (skills-extension spec,
-2026-10-05), and agents need the same.
+`server/discover` only. That is why `AdvertiseSkills` exists (skills-extension
+spec, 2026-10-05), and agents need the same.
 
 **The gateway refuses the methods.** agentgateway 1.6 answers `skills/list`
 with `unsupported method` (agentgateway#3579), and the `kb-agents` mod's README
@@ -83,22 +79,15 @@ says the same of `agents/*`. In-cluster, the server answers them.
 - `tests/test_skill.py`, `test_every_skill_file_is_covered_by_package_data`,
   checks files against the patterns with `fnmatch`. In `fnmatch`, `*` matches a
   leading dot, so that test cannot see a dot-folder that setuptools leaves out.
-  `tests/test_prompts.py`, `test_every_prompt_file_is_covered_by_package_data`,
-  only asks whether some pattern ends in `*.md` or is `*`.
 
 No test builds a wheel. `package.yml` installs the built wheel and imports it,
 and that is all.
 
-**Setuptools skips dot-folders: settled.** The draft left this unverified.
-`setuptools/command/build_py.py` expands package-data with the stdlib's
-`from glob import glob`, as `glob(pattern, recursive=True)` joined onto the
-mapped root, and passes no `include_hidden`. The stdlib's `*` and `**` match no
-name that starts with a dot, so `**/*` misses `.claude-plugin/plugin.json`, and
-only a pattern that spells the dot, `.claude-plugin/*`, matches it. A file can
-still reach the wheel another way: with `include_package_data` (on by default
-for a `pyproject.toml` build), the files setuptools_scm finds in git are added as
-well. That is exactly why a built wheel cannot prove the pattern is right, and
-why the test models the pattern expansion instead.
+**Setuptools and dot-folders: not verified.** setuptools expands package-data
+patterns with its own copy of `glob`. The stdlib `glob` skips hidden names
+unless asked, and if setuptools' copy does too, `**/*` misses
+`.claude-plugin/plugin.json` without any error. The test below uses setuptools'
+own expansion, so it decides the question rather than assuming an answer.
 
 ## Rulings
 
@@ -147,41 +136,6 @@ why the test models the pattern expansion instead.
    - no server-specific key yet.
 
    Dr K puts the `image.yml` edit on the branch himself once the PR is open.
-9. **The README sentence waits for the explorer** (Dr K, 2026-11-13, #119). This
-   PR says nothing in the README about discovering agents.
-
-## Checked against the code
-
-What the draft said that the code changed, 2026-11-13:
-
-- **The dot-folder question is settled** (see *Research*). The test models
-  setuptools' expansion with the stdlib `glob` and reads no wheel. A wheel is
-  built once by hand, as a check, and is not a test.
-- **The extension's value comes from `ServerExtension.settings()`**, which
-  returns `{"listChanged": False}`. `AdvertiseAgents` copies the same value into
-  a legacy `initialize`.
-- **`agents/get` carries no `capabilities`.** The draft's *Design* said "every
-  entry field except name and description", which would have put `capabilities`
-  in it. *Research* and the issue both give the result as
-  `{agent, instructions, modelRoutingHint, tools: [], _meta}`. This spec follows
-  that list: `capabilities` is on the card only.
-- **The README names neither folder**, so the move changes nothing in it.
-  Its only nearby line, on `skills/list`, is a method name, not a path.
-- **Both package-data tests go**, not only the skill's *(call)*.
-  `test_every_prompt_file_is_covered_by_package_data` asks the same question less
-  well, and the new test covers every file under `plugin/`, prompts included.
-- **The shared frontmatter parse is a module of its own**, `mcp/frontmatter.py`
-  *(call)*. The draft said to share it either way. If `agents.py` imported it
-  from `skill_extension.py`, then deleting that module once FastMCP ships its own
-  (#5016) would break the agents. So both import the new module.
-- **Two middlewares, not one** *(call)*, for the same reason: `AdvertiseSkills`
-  goes when `skill_extension.py` does, and `AdvertiseAgents` stays. Each one adds
-  its own key and keeps the keys already there.
-- **The skills a file can resolve are the served skill's own name**, read from
-  `self.skill.skill_info.name`, not a constant.
-- **The comments in `pyproject.toml`** that explain the `skills/` and `prompts/`
-  mappings (`:148-152`, `:160-162`, `:166-171`) become one comment on the
-  `plugin` mapping.
 
 ## Goal
 
@@ -201,7 +155,6 @@ a routing hint, and the skills it relies on as URIs on this server.
 - Claude command format for the prompts (Ruling 3).
 - Serving `tools` in `agents/get`. It is always `[]`, as in kb. The frontmatter's
   `tools` reaches a host through `_meta`.
-- A README sentence on agents (Ruling 9).
 
 ## The design
 
@@ -215,22 +168,24 @@ plugin/
   agents/                      # created by the explorer's issue, not this one
 ```
 
-- **One mapping** *(call, Ruling 8)*: `"kubed.selenium_flow.mcp.plugin" = "plugin"` in
+- **One mapping** *(call)*: `"kubed.selenium_flow.mcp.plugin" = "plugin"` in
   `[tool.setuptools.package-dir]`. It replaces `…mcp.skills` and `…mcp.prompts`,
   both in `packages` and in `package-dir`. With one mapping, the image trigger
   is one string, `plugin/**`, and the packaging tests keep their shape.
+  Remapping each folder would need three trigger strings, which
+  `test_everything_in_the_wheel_rebuilds_the_image` would then require one by one.
 - **Package-data** for `kubed.selenium_flow.mcp.plugin`: `"*"`, `"**/*"`, and
-  `".claude-plugin/*"`. The third is what ships `plugin.json` (see *Research*).
+  `".claude-plugin/*"`, which is spelt out whatever the glob does with hidden
+  names.
 - **The skill's URI does not move.** `SkillProvider` names the skill after its
   own folder, `selenium-flow`, so it stays `skill://selenium-flow/…`.
 - **The modules find it the same way they do today.** First the packaged
   location, `Path(__file__).parent / "plugin" / …`; then the source tree,
   `parents[3] / "plugin" / …`.
-  - `mcp/skill.py`: the skill is `plugin/skills/selenium-flow`.
-  - `mcp/prompts.py`: the prompts are `plugin/prompts`.
-  - `mcp/agents.py`: the agents are `plugin/agents`.
-  - Each module keeps its own lookup, with `PLUGIN_DIR = "plugin"` beside its
-    own folder name.
+  - `mcp/skill.py`: `SKILLS_DIR` becomes a path under `plugin/` (`plugin/skills`).
+  - `mcp/prompts.py`: `PROMPTS_DIR` becomes a path under `plugin/` (`plugin/prompts`).
+  - A plugin root shared by both, say `PLUGIN_DIR = "plugin"`, is the builder's
+    choice.
 - **`plugin.json`** carries `name: selenium-flow` and a one-line `description`.
   It declares nothing else: the default folder names already say where things
   are, and `prompts/` is not a folder a Claude plugin reads (Ruling 3). No
@@ -246,43 +201,46 @@ FastMCP provider serves agents.
 - `agents_path()`: `plugin/agents`, packaged first, then the source tree. If
   the folder is missing, there are no agents and `agents/list` is empty. Git
   keeps no empty folder, so until the explorer lands the folder is missing.
-- `load(base=None, skills=())`. It reads every `*.md` directly in the folder,
-  not in subfolders *(call)*, sorted by file name, and builds one agent per
-  conforming file. A file that does not conform, or cannot be read as UTF-8, is
-  logged with the reason and skipped. Each agent holds:
-  - its **card** for `agents/list`: `name`, `description` with whitespace
-    collapsed, and `capabilities`, the frontmatter list if it is a list of
-    strings, else `[]`;
-  - its **detail** for `agents/get`: `agent` (the name); `instructions`, the
-    body stripped, absent when blank; `modelRoutingHint`, from `model` as in
-    *Research*, absent when it does not apply; `tools: []`; and `_meta`,
+- `load(base=None, skills=…) -> list[dict]`. It reads every `*.md` under the
+  folder, top level only *(call)*, sorted by name, and builds one entry per
+  conforming file. A file that does not conform is logged with the reason and
+  skipped. Each entry holds:
+  - `name` and `description`, from the frontmatter, with whitespace collapsed;
+  - `capabilities`, the frontmatter list if it is a list of strings, else `[]`;
+  - `instructions`, the body, stripped. The key is absent when the body is blank;
+  - `modelRoutingHint`, from `model` as in *Research*. The key is absent when it
+    does not apply;
+  - `_meta`, of the form
     `{"io.kubed/agent": {"frontmatter": <as parsed>, "skills": {…}}}`.
-- **`skills`.** The frontmatter's `skills` is a list of skill names. Each name in
-  `load`'s `skills` maps to `skill://<name>/SKILL.md`. Today that is only
-  `selenium-flow`, and only when the skill is served. Any other name is left
-  out, and the value is `{}` when none resolve. A `skills` that is not a list of
-  strings counts as none. A bare string is not read as a list of its letters.
-- **No `io.kubed.selenium-flow/agent` key** *(call, Ruling 8)*. Nothing needs the
-  file's path yet (Ruling 2 says only if needed).
-- **Two files with one name.** The first, in file-name order, is kept; the
-  second is logged and skipped *(call, Ruling 8)*. One plugin has nothing to
-  rename with, unlike kb's `@<plugin>`.
-- **Frontmatter parsing** is `mcp/frontmatter.py`, shared with
-  `skill_extension.py` (see *Checked against the code*): the header parse that
-  `_frontmatter` does today, which also returns the body now, and the JSON
-  round-trip check from `_problem`. The name rules (non-empty, no whitespace,
-  control or invisible characters, `/`, `@`) are the agents' own. A skill's name
-  has to equal its folder name instead.
-- `AgentsExtension(ServerExtension)` declares `settings() == {"listChanged":
-  False}` and binds two methods:
+- **`skills`.** The frontmatter's `skills` is a list of skill names. Each name
+  this server serves maps to `skill://<name>/SKILL.md`. Today that is only
+  `selenium-flow`, and only when the skill is served. A name it does not serve
+  is left out, and the value is `{}` when none resolve. A `skills` that is not a
+  list of strings counts as none.
+- **No `io.kubed.selenium-flow/agent` key** *(call)*. Nothing needs the file's
+  path yet (Ruling 2 says only if needed).
+- **Two files with one name.** The first, in path order, is kept; the second is
+  logged and skipped *(call)*. One plugin has nothing to rename with, unlike
+  kb's `@<plugin>`.
+- **Frontmatter parsing.**
+  - `skill_extension._frontmatter` already parses a header the right way. Share
+    it, in a small module both import or by importing it, rather than copying it.
+  - The JSON round-trip check in `_problem` applies here too, so the shared part
+    is that check plus the parse.
+  - The name rules (non-empty, no whitespace, control or invisible characters,
+    `/`, `@`) are agents' own. A skill's name has to equal its folder name
+    instead.
+- `AgentsExtension(ServerExtension)` binds two methods:
   - `agents/list` (`PaginatedRequestParams`) returns the cards;
   - `agents/get` (`GetAgentParams`, a `RequestParams` with a required, non-empty
-    `name`) returns the detail.
+    `name`) returns `{agent: name, …entry fields except name and description}`.
 
   Each result is a deep copy, as in `SkillsExtension`.
 - `AdvertiseAgents(Middleware)`: `on_initialize` adds
   `{EXTENSION_ID: {"listChanged": False}}` and keeps any extensions already
-  there, so it and `AdvertiseSkills` survive each other in either order.
+  there. It should be one middleware with `AdvertiseSkills` if that reads
+  better, which is the builder's choice. Either way, both declarations have to
+  survive each other.
 - `register(mcp, agents) -> None`. It always adds the extension and the
   middleware, even with no agents (Ruling 7). An empty list is a valid answer:
   `agents/list` returns `agents: []`, and `agents/get` returns
@@ -293,9 +251,8 @@ FastMCP provider serves agents.
 In `server.py`, beside `skill.register` (`:303-304`): when `self.skill is not
 None`, load the agents with the skill's name as the only one that resolves, and
 register them (Ruling 6, the gate). With the skill served, the extension is
-declared whatever the folder holds (Ruling 7), and whether or not the skill
-itself conforms to the Skills extension. With `mcp.skill` off, there are no
-agents and no declaration, and `agents/list` returns `Method not found`. The
+declared whatever the folder holds (Ruling 7). With `mcp.skill` off, there are
+no agents and no declaration, and `agents/list` returns `Method not found`. The
 same is true when the skill fails to load, because `self.skill` is then `None`.
 
 `config.py`, `mcp.skill`'s description: "Serve the agent skill: resources, the
@@ -320,8 +277,8 @@ in-memory `Client` and `client.session.send_request`. The agents are written int
 2. **The listing.** The cards are in name order, with the result's three fields.
    `description` has its whitespace collapsed, and `capabilities` defaults to `[]`.
 3. **`agents/get`** returns `agent`, `instructions`, `modelRoutingHint`,
-   `tools == []` and `_meta["io.kubed/agent"]`, and no `capabilities`.
-   `frontmatter` equals the file's header.
+   `tools == []` and `_meta["io.kubed/agent"]`. `frontmatter` equals the file's
+   header.
 4. **The routing hint.**
    - `opus`, `claude-opus-4-1`, `sonnet` and `haiku` map as in *Research*.
    - `inherit`, `gpt-5`, a missing model and a non-string model give no key.
@@ -329,48 +286,46 @@ in-memory `Client` and `client.session.send_request`. The agents are written int
    - `skills: [selenium-flow, nope]` gives
      `{"selenium-flow": "skill://selenium-flow/SKILL.md"}`.
    - That URI is one `resources/read` serves.
-   - `skills: selenium-flow`, a bare string, gives `{}`.
 6. **Refusals.**
    - An unknown name is `INVALID_PARAMS` `Agent not found`, with
      `data.reason == "agent_not_found"`.
-   - A missing or empty name is `INVALID_PARAMS`.
    - A cursor is `INVALID_PARAMS` `Invalid agents cursor`.
 7. **A blank body has no `instructions` key.**
 8. **Skipped, never fatal.** The server boots and serves the rest when the
    folder also holds:
    - no frontmatter;
    - a non-mapping;
-   - a name with a space, a `/` or an `@`, or a name that is not a string;
+   - a name with a space, a `/` or an `@`;
    - an empty description;
    - a YAML-only value;
-   - a duplicate name;
-   - a file that is not UTF-8.
-
-   A `.md` file in a subfolder and a file that is not `.md` are not read.
+   - a duplicate name.
 9. **Gates.**
    - `mcp={"skill": False}`: no declaration, and `agents/list` is `Method not found`.
    - No `plugin/agents/` folder, which is the shipped state until the explorer
      lands: still declared, `agents/list` returns `agents: []` with the
      result's three fields, and `agents/get` returns `Agent not found`.
-   - On a server with no Skills extension, the agents declaration stands alone.
 10. **Isolation.** Mutating a returned result does not change the next one.
 
 ### Moved paths
 
 - `tests/test_packaging.py`, `DATA_DIRS`: `skill.py`, `prompts.py` and
   `agents.py` all map to `"plugin"`.
-- `tests/test_skill.py` and `tests/test_prompts.py` lose their package-data
-  tests (see *Checked against the code*).
+- `tests/test_skill.py:95-101` and `tests/test_prompts.py:101` assert the new
+  mapping and patterns.
 
 ### The wheel (Ruling 4)
 
 This is a new test in `tests/test_packaging.py`. Every file under `plugin/`,
 `.claude-plugin/plugin.json` included, must be matched by the package-data
-patterns as setuptools expands them: the stdlib `glob.glob(pattern,
-root_dir=plugin, recursive=True)`, files only. With `.claude-plugin/*` taken
-out of the patterns, the same expansion must miss `plugin.json`, so that the
-test is proved able to fail. A second test pins `plugin.json`: it is JSON, its
-`name` is the skill's name, and it has no `version` and no `commands`.
+patterns **as setuptools expands them**, using setuptools' own glob function
+from the mapped root, not `fnmatch`. If setuptools exposes no stable function
+for that, the test builds the wheel (`pip wheel --no-deps`, or
+`python -m build --wheel` into `tmp_path`) and reads the names in the zip.
+That is slower but certain, and the plan picks one. Either way, if the
+`.claude-plugin/*` pattern were removed, the test must fail.
+
+`test_every_skill_file_is_covered_by_package_data` either goes or becomes this
+test. Keeping both would keep a check that cannot see the case that matters.
 
 ## `.github/`: Dr K's edits
 
@@ -392,8 +347,7 @@ pushes them to the branch himself, between turns, once the PR is open
 
 - **`AGENTS.md`.**
   - *The embedded skill*: the paths become `plugin/skills/selenium-flow/` and
-    the mapping is `plugin/`. The package-data sentence names the new test and
-    says why `.claude-plugin/*` is spelt out.
+    the mapping is `plugin/`.
   - A short paragraph on the agents extension covers:
     - the module;
     - `io.kubed/agent` is the shared shape, and a server's own key holds only
@@ -403,7 +357,9 @@ pushes them to the branch himself, between turns, once the PR is open
     - the gateway refuses it, and in-cluster clients call the Service
       (Ruling 5).
 - **`CONTRIBUTING.md:63`** (the table row) and **`:127`**: the new paths.
-- **`README.md`**: no change (Ruling 9, and *Checked against the code*).
+- **`README.md`.** The paths where they appear. A sentence on discovering
+  agents through `agents/list` waits for the explorer, because until then the
+  list is empty *(call)*.
 - **`kubed/selenium_flow/core/js.py:11`**: "the same way it maps `plugin/`".
 - **`CHANGELOG.md` `[Unreleased]`.** One line (Ruling 7): "selenium-flow
   declares the agents extension (`agents/list`, `agents/get`); no agents yet."
@@ -438,4 +394,4 @@ The explorer's issue repeats the check with its agent in the list.
 - The explorer (#115's sibling) adds `plugin/agents/explorer.md`, its own
   changelog line and the README sentence.
 - When FastMCP or the agents-wg draft moves: re-read the draft and check that
-  the shape still matches mcp-kb's, `agents/get`'s fields first.
+  the shape still matches mcp-kb's.
