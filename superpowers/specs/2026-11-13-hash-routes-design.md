@@ -165,6 +165,10 @@ Checked against the code on 2026-11-13.
     URL in History or in a hand-back summary is a URL, and must still open the
     screen it names. Matching drops the `!`, and History does not. Cost if
     wrong: two spellings of one screen show as two rows below the top.
+    A route containing `=` is dropped below the top, as an anchor is (final
+    review, Task 3 run). AngularJS hashbang apps rewrite an implicit-flow return
+    to `#/access_token=…`, which is shaped like a route but is a token. Cost if
+    wrong: a screen whose route holds `=` shows below the top as its path only.
 14. **Where the code lives** (this spec's call).
     - `urls.route_of(url) -> str | None` is the one definition of rulings 1
       and 6.
@@ -224,7 +228,7 @@ def page_of(url: str) -> str: ...
   `""`. When either has no page key, the answer is
   `normalize_url(a) == normalize_url(b)`, as it is today.
 - `page_of` is `origin_of(url) + path`, plus `"#" + fragment.split("?", 1)[0]`
-  when `route_of(url)` is not `None`.
+  when `route_of(url)` is not `None` and that part holds no `=`.
 
 ### `core/browser.ensure_url`
 
