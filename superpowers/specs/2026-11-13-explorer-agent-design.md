@@ -1,11 +1,13 @@
 # The explorer: an agent that tries a flow first
 
-**Status: DRAFT SPEC, 2026-11-13, issue #121 (parent #115).** This was written
-from the issue's brainstorm. The pull request's agent writes the spec and plan of
-record from it. The *Rulings* are Dr K's, and nothing in this draft is open. A *(call)*
-is the spec agent's and stands unless Dr K says otherwise. **The build waits
-for #114's code (PR #122) to merge**, because the habit reads `flows_here`. The
-spec and plan do not wait.
+**Status: SETTLED 2026-11-13, issue #121 (parent #115), pull request #129.
+Rulings 1–8 are Dr K's, from #115 and #121. He approved the draft on #129 on
+11-13. The draft was finished this round, not replaced. Checking it against the
+code added *Checked against the code* and three *(call)*s, listed under *Calls
+that stand*. A *(call)* is the agent's and stands unless Dr K says otherwise.
+**The build waits for the code of #119 and #114 (PR #122) to be on this branch's
+base**: the file is served by #119's `mcp/agents.py`, and its habit reads #114's
+`flows_here`. Built by `docs/superpowers/plans/2026-11-13-explorer-agent.md`.**
 
 ## Brief
 
@@ -22,10 +24,10 @@ extension that serves this file. #114 builds the hints this agent reads.
 
 ## What it builds on
 
-**#119** (`2026-11-12-plugin-agents-design.md`). `mcp/agents.py` loads every
-`plugin/agents/*.md`, top level only, and serves each one through `agents/list`
-and `agents/get`. The extension is declared from #119 on, with an empty list
-(#119 Ruling 7). This issue is what puts something in it.
+**#119** (`2026-11-12-plugin-agents-design.md`, and its plan). `mcp/agents.py`
+loads every `plugin/agents/*.md`, top level only, and serves each one through
+`agents/list` and `agents/get`. The extension is declared from #119 on, with an
+empty list (#119 Ruling 7). This issue is what puts something in it.
 
 What #119 requires of the file:
 
@@ -78,6 +80,36 @@ workspace's own flows before `global`'s. Each entry is:
   - a parameter cannot be filled;
   - the flow writes something the agent was not asked to write.
 - Never run a flow only because it is hinted.
+
+## Checked against the code
+
+Read on 11-13, on `issue-121` (base `issue-115`):
+
+- **Neither #119's code nor #114's is on the branch yet.** There is no `plugin/`,
+  no `mcp/agents.py` and no `flows_here` in `kubed/`. The interfaces this spec
+  and its plan use are taken from #119's plan (`2026-11-12-plugin-agents.md`):
+  - `agents.load(base=None, skills=()) -> list[Agent]`, where `Agent` has `name`,
+    `card` and `detail`;
+  - `agents.agents_path()`;
+  - a skipped file logs `agent file %s is skipped: …`.
+
+  If #119 lands with different names, the plan follows the code.
+- **The tool names are the registered ones.** Every name in Ruling 3 is a tool
+  today: the browser actions in `tests/test_surfaces.py`'s `EXPECTED`, with
+  `open_session` and `end_browser`, the three flow tools, `keep_file`, and `show`.
+  `show` is listed only to a client that renders apps, and `list_resources` /
+  `read_resource` only to one that cannot read resources.
+- **A save replaces without asking.** `flows/api.save_one` creates or replaces,
+  and nothing on the server knows which run saved a flow. So Ruling 4's
+  overwrite rule is the body's to keep, and there is no check to build.
+- **`flow://flows` lists the workspace's flows and the shared library's**, each
+  with `shared` (`flows/api.catalogue`). A flow saved in the workspace under a
+  shared flow's name shadows it: `read_one` and `run_flow` then find the
+  workspace's. That is why a name `flow://flows` lists at all counts as taken
+  (*Calls that stand*).
+- **The resources the body names are served**: `workspace://current`,
+  `flow://flows`, `flow://flows/{name}`, and the skill's files
+  (`tests/test_show_inventory.py`'s `FORMS`).
 
 ## Rulings
 
@@ -137,6 +169,8 @@ pages.
 - Any change to `mcp/agents.py`, the extension or the folder (#119).
 - Any change to `flows_here`, `sites` or `paths` (#114).
 - A session of its own. That is #94 (Ruling 6).
+- A server-side check on the overwrite rule or on sharing. The server cannot tell
+  the explorer's calls from the caller's (*Checked against the code*).
 - Doing the task it explored for. It explores and reports. A step that changes
   something on the site is taken only when the hand-off names it (Ruling 7).
 - An integration test. AGENTS.md's "less is more" applies, and an agent is not a
@@ -193,10 +227,15 @@ tools:
 ### The body: what it is told
 
 The body is prompt for the subagent, the way `mcp/tools.py`'s docstrings are
-prompt. It defers to the skill and #114's rule, and does not restate them.
+prompt. It defers to the skill and #114's rule, and does not restate them. It
+names every resource by its URI, a template in its template form
+(`flow://flows/{name}`), and **names no tool it does not have** *(call)*: a
+subagent told to call a tool its host withheld fails mid-run.
 
 1. **Read `skill://selenium-flow/SKILL.md` first**, before any browser call.
-   Read `references/FLOWS.md` before the first `save_flow`.
+   Read `skill://selenium-flow/references/FLOWS.md` before the first
+   `save_flow`. A URI it cannot read goes under *Couldn't*, and it carries on
+   with what the tool results say *(call)*.
 2. **Find the browser.** Read `workspace://current`. If a session is open, start
    there. If not, call `open_session` with no arguments (Ruling 4).
 3. **Try a flow first.** Whenever a result or `workspace://current` carries
@@ -211,12 +250,14 @@ prompt. It defers to the skill and #114's rule, and does not restate them.
    `save_flow` in the caller's workspace, with `sites` and `paths` set so that
    `flows_here` offers it on that page next time. Give each a name and
    description that say what it does. Never overwrite a flow it did not save in
-   this run (Ruling 4). If the name is taken, pick another.
+   this run (Ruling 4): before a save, read `flow://flows`, and a name listed
+   there at all, the workspace's or the shared library's, is taken unless this
+   run saved it *(call)*. If the name is taken, pick another.
 6. **Wait, don't fight, when a person holds the browser.** A refusal naming
    `await_control` means a person is in Control. Call it once. If Control is
    still held after that, stop and report.
-7. **Leave the browser open**, on the last page it reached. There is no
-   `end_browser` (Ruling 3). The caller decides.
+7. **Leave the browser open**, on the last page it reached. It has no tool that
+   ends the browser (Ruling 3), and the caller decides.
 8. **Stop and report** (*When it stops*, *The report*).
 
 ### Steps that change the site (Ruling 7)
@@ -245,7 +286,7 @@ changes something on the site. By default the explorer takes none of them.
 
 ### The report (Ruling 8)
 
-Plain Markdown, at most about 200 words:
+Plain Markdown, at most about 200 words, under five headings in this order:
 
 - **Found:** the answer to the question, or what it learned instead.
 - **Flows used:** the name of each, and whether it worked.
@@ -275,7 +316,7 @@ cannot stop is two agents taking turns on one page, and that is #94's.
 ## Testing
 
 A new `tests/test_explorer.py`, unit-marked, beside #119's
-`tests/test_agents_extension.py`:
+`tests/test_agents_extension.py`. The five accepted tests (Ruling 8):
 
 1. **It loads strictly.** `agents.load` over the shipped `plugin/agents/` returns
    `explorer`, and no file is skipped. This follows `tests/test_prompts.py`, which
@@ -284,11 +325,23 @@ A new `tests/test_explorer.py`, unit-marked, beside #119's
 2. **Every listed tool exists.** Each name in `tools` is a tool this server
    registers, so a rename fails here and not in a host.
 3. **None of the excluded tools is listed** (Ruling 3), `end_browser` and
-   `delete_flow` above all. The test pins the ruling.
+   `delete_flow` above all. The test pins the ruling: `tools` is Ruling 3's *In*
+   set exactly.
 4. **It names the skill by URI.** The body contains
    `skill://selenium-flow/SKILL.md`, and `_meta["io.kubed/agent"].skills` maps
    `selenium-flow` to it.
 5. **It routes.** `agents/get explorer` returns `modelRoutingHint` for `sonnet`.
+
+And four more, from the plan's *Review Focus*, each holding one thing a person
+would see break that the five do not:
+
+6. **No host-qualified name.** No `mcp__` anywhere in the file (Ruling 5).
+7. **The body and description name no tool outside `tools`** (*The body*'s call).
+8. **Every URI the body names is served**: a skill file that exists, or a
+   resource or template this server lists.
+9. **The prompt keeps its two promises**: the body has the report's five headings
+   in order, and the description carries the browser rule (Ruling 6), since
+   until #94 it is one of the only two places it is said.
 
 ## Documentation
 
@@ -318,6 +371,7 @@ A new `tests/test_explorer.py`, unit-marked, beside #119's
 
 In-cluster, from the pod:
 
+- a legacy `initialize` carries `io.modelcontextprotocol/agents`;
 - `agents/list` names `explorer`;
 - `agents/get explorer` carries `modelRoutingHint` and `io.kubed/agent`;
 - `skill://selenium-flow/SKILL.md` reads back.
@@ -333,3 +387,10 @@ the admin page. Check two things:
 - **The hand-off** *(call)*: until #94, the description and the report's
   *Browser* line are the only places sharing is made explicit. No server-side
   check is added.
+- **A taken name** *(call)*: any name `flow://flows` lists, the workspace's or
+  the shared library's, is taken unless this run saved it, because saving over a
+  shared flow's name shadows it for the caller.
+- **The body names no tool it does not have** *(call)*, so item 7 says "no tool
+  that ends the browser" rather than naming it; test 7 holds it.
+- **A URI it cannot read** *(call)* goes under *Couldn't*, and the explorer
+  carries on with what the tool results say, which still carry `flows_here`.
