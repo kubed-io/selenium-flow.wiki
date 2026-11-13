@@ -33,6 +33,8 @@ Every call names its workspace: an `Sf-Workspace` header, or
 
 | Field | Type | Notes |
 |---|---|---|
+| `matched` | integer | How many elements the selector matched. Present only when more than one did. |
+| `index` | integer | Which of them was used, counting from 0: the first that could be used, or for hover and scroll_to, the first displayed, else the first. |
 | `value` | string | The field's value read back off the element, so a caller can confirm the text landed. Null for a write whose value came from a secret — that read is not performed at all, so the credential is never returned. |
 | `text_from` | string | Present only when the value came from somewhere rather than being given: the kind of source it came from, never the value. |
 | `url` | string | Current URL after the action. |

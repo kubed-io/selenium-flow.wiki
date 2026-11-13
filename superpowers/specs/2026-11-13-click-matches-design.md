@@ -5,7 +5,10 @@ Rulings 1-3 are Dr K's, from the issue thread of 11-12 (23:47 and 23:56). He
 approved the fix with a plan stage first, because it changes every selector
 wait. Rulings 4-11 and 13 are the agent's calls, written on #124 against the
 code and confirmed by Dr K on 11-13 (01:01, "your other calls stand"). Rulings 12
-and 14 were the agent's, and Dr K replaced both on 11-13 at 01:01. Built by
+and 14 were the agent's, and Dr K replaced both on 11-13 at 01:01. Ruling 13
+was amended on 11-13 at 14:06, from QA on a live instance: a selected control
+silences the inside warning. Dr K ruled both changes at 14:16, and amended
+ruling 11 with them: `::before`/`::after` content is paint. Built by
 `docs/superpowers/plans/2026-11-13-click-matches.md`.**
 
 ## Brief
@@ -163,7 +166,17 @@ Checked against the code on 2026-11-13.
     - **anything else** is painted when it is a replaced element (`img`,
       `video`, `canvas`, `iframe`, `embed`, `object`, `input`, `textarea`,
       `select`), has a background colour with alpha above 0 or a background
-      image, or has a non-blank text node of its own.
+      image, or has a non-blank text node of its own;
+    - **and, for anything the SVG rule does not decide, also** when its
+      `::before` or `::after` draws (Dr K, 11-13 14:16): its computed
+      `content` is neither `none` nor `normal`, it is not `display: none`,
+      `visibility: hidden` or opacity 0 (a CSS tooltip waits there), and the
+      content is not an empty or blank string (an icon font's glyph, text, an
+      image), or it is one with a background colour or image (a drawn shape).
+      A hit on a pseudo-element is its element, so an icon-font `<i>` inside a
+      non-control no longer reads as unpainted. Where on the element it draws
+      is not asked, as for a text node; a stretched link's empty `::after`
+      stays unpainted.
 
     Borders and shadows are not counted, because the centre is rarely on one.
 12. **Hover advice is stated, or admitted to be a guess** (Dr K, 11-13 01:01,
@@ -190,8 +203,17 @@ Checked against the code on 2026-11-13.
       `received_by`: `{element, depth, painted}`. `depth` 0 is the target
       itself.
     - It also carries a `warning` when the receiver is at `depth` ≥ 1, is
-      unpainted or deeper than 2 (`probe.DEEP`), and neither it nor anything
-      between it and the target matches `probe.INTERACTIVE`.
+      unpainted or deeper than 2 (`probe.DEEP`), and neither it, the target,
+      nor anything between them matches `probe.INTERACTIVE`.
+    - Amended 11-13 14:06, from QA on a live instance (#124): the target was
+      first left out of that check, and three correct clicks were warned: a
+      card link `a > div > div > h3` (depth 3), an icon-font button's `<i>`
+      (glyph in `::before`, so unpainted) and an icon button's
+      `span > svg > path` (depth 3). A link or a button sees a click anywhere
+      inside it, so a selected control is never warned about. #116's
+      `<g cursor=pointer>` is not a control and keeps its warning, and so
+      does a plain `<div>` target clicked 3 levels deep. Dr K confirmed this at
+      14:16, with `::before`/`::after` content counted as paint (ruling 11).
     - The script never fails a gesture. A probe that fails leaves the fields
       out.
     - No refusal on a descendant hit.
@@ -393,8 +415,8 @@ element=element)`.
       landed outside the selected element, which only a double_click or
       right_click can do; a click is refused instead.";
     - `warning`: "Present when the gesture landed outside the selected
-      element, or deep inside it or on an unpainted part of it with no control
-      in between: it may not be what you meant."
+      element, or deep inside it or on an unpainted part of it when neither it
+      nor anything in between is a control: it may not be what you meant."
   - `OUTLINE_ELEMENTS.reason`: "Why it cannot be used: hidden, covered,
     unpainted (it paints nothing at its centre), invisible_cover (an invisible
     element is on top), zero_size, offscreen or disabled."

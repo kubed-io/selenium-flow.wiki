@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4, Starlette, pytest. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-x-workspace-alias-design.md`, settled on #103: rulings 1–10 stand, and this plan adds none. The spec is the design. It was finished this round, not replaced. Checked against the code on 11-12, three of its details were corrected in it: Dr K's fixture names (`drk`, `desk`), the generated wiki pages (they do not carry the header's description, so regenerating changes nothing), and `TROUBLESHOOTING.md` (it never says `X-Workspace` is refused, so it is not edited). It also gained two stale sentences in tests: the docstring at `tests/test_routes.py:767-769` and the comment at `tests/test_openapi.py:67`.
+**Spec:** `docs/superpowers/specs/2026-11-12-x-workspace-alias-design.md`, settled on #103: rulings 1–10 stand, and ruling 11 (the changelog's wording) is Dr K's, from #120 on 11-13. This plan adds none. The spec is the design. It was finished this round, not replaced. Checked against the code on 11-12, three of its details were corrected in it: Dr K's fixture names (`drk`, `desk`), the generated wiki pages (they do not carry the header's description, so regenerating changes nothing), and `TROUBLESHOOTING.md` (it never says `X-Workspace` is refused, so it is not edited). It also gained two stale sentences in tests: the docstring at `tests/test_routes.py:767-769` and the comment at `tests/test_openapi.py:67`.
 
 ## Design
 
@@ -271,7 +271,7 @@ Expected: PASS. `git -C docs status --porcelain` prints nothing: no generated pa
 - Modify: `AGENTS.md`: the "Behind agentgateway" rule (196), item 1 of *How a caller is identified* (524–526), the old-names paragraph (532)
 - Modify, inside `docs/`: `Workspaces.md` (22–28), `Deployment.md` (187–192)
 - Modify: `skills/selenium-flow/references/WORKSPACES.md` (16–19), `skills/selenium-flow/references/CONFIGURATION.md` (90)
-- Modify: `CHANGELOG.md` (`## [Unreleased]`)
+- Modify: `CHANGELOG.md` (`## [Unreleased]`: the sf-headers line at 29, and one new line)
 - Test: `tests/test_readme.py`, `tests/test_skill.py`, `tests/test_wiki.py`
 
 **Interfaces:** none produced.
@@ -284,7 +284,9 @@ Content:
 - **AGENTS.md:524–526**: *``**`Sf-Workspace`**``, a header — what an admin pins inside a credential when one credential should mean one workspace, and what the gateway sets. A repeated header with two values is refused; it reports `named_by: header`. `X-Workspace` is its alias, for a Claude.ai connector; a connector's header is the same for every member of the organisation, so they all share one workspace and one browser.*
 - **AGENTS.md:532**, the old-names paragraph: *The old names are refused, not ignored (spec 2026-10-29-sf-headers, rulings 2 and 9): any `X-` header that was ours and has no alias (`X-Browser`, `X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout`, `X-Script-Timeout`), anywhere in a request, is a 400 naming each new spelling, even beside a new name. `X-MCP-Resources` is shared with mcp-kb and keeps its name. The session names from before 10-09, `X-Session-Key` and `?session=`, are retired: the server does not know them, so a request sending one names nothing by it (ruling 10, revised).* Then, as its own paragraph, the spec's quoted rule word for word, from "**An `X-` name is an alias only when…**" to "(spec 2026-11-12-x-workspace-alias)."
 - **`Deployment.md:187–192`**: *Design*'s gateway sentence replaces 187–189 up to "refused." The rest reads: *A Claude.ai connector may send `X-Workspace` as a static request header; a connector's header is the same for every member of the organisation, so they all share one workspace and one browser. Without one, it reaches this server through the `-pub` gateway route, which names the workspace from `?workspace=`, or from the signed-in user when the URL names none, and sends it as `Sf-Workspace`.* The `mcp.provider` sentence before it stays.
-- **CHANGELOG**, under `## [Unreleased]`, the spec's line word for word: ``- `X-Workspace` names the workspace again, as an alias of `Sf-Workspace`, for clients such as Claude.ai connectors that can only send allowlisted headers.``
+- **CHANGELOG**, under `## [Unreleased]` (ruling 11). Both sf-headers and this change land in one release, so the notes must not contradict each other:
+  - In the sf-headers line (29), "the `X-` names are refused with a 400 naming the new one" becomes "the other `X-` names are refused with a 400 naming the new one". Nothing else in that line changes.
+  - Directly after it, one new line, word for word: ``- `X-Workspace` is accepted as an alias of `Sf-Workspace`, for clients such as Claude.ai connectors that can only send allowlisted header names.``
 - `SKILL.md`, `TROUBLESHOOTING.md`, `Installing.md` and every other mention of `Sf-Workspace` do not change (ruling 4: `Sf-` stays the name examples use).
 
 - [ ] **Step 1: Write the content.**
@@ -292,7 +294,7 @@ Content:
 - [ ] **Step 2: Check nothing was missed**
 
 Run: `grep -rniE "x-workspace" README.md AGENTS.md CHANGELOG.md skills kubed scripts docs --exclude-dir=superpowers --exclude-dir=saga`
-Expected: only the alias's own lines: `WORKSPACE_ALIAS` and its comments, the docstring, `clients.py`'s comment, the OpenAPI description, and the lines this task wrote. Nothing says `X-Workspace` is refused. The sf-headers line already under `[Unreleased]` ("the `X-` names are refused…") is left as it is: it does not name `X-Workspace`, and the new line beside it says what changed.
+Expected: only the alias's own lines: `WORKSPACE_ALIAS` and its comments, the docstring, `clients.py`'s comment, the OpenAPI description, and the lines this task wrote. Nothing says `X-Workspace` is refused. Then `grep -n "X-. names are refused\|names the workspace again" CHANGELOG.md` finds only the amended sf-headers line, reading "the other `X-` names are refused".
 
 - [ ] **Step 3: Run every check**
 
