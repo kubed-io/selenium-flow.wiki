@@ -2,9 +2,10 @@
 
 **Status: DRAFT SPEC, 2026-11-13, issue #121 (parent #115).** This was written
 from the issue's brainstorm. The pull request's agent writes the spec and plan of
-record from it. The *Rulings* are Dr K's. A *(proposed)* is the spec agent's and
-still open: Dr K settles it on #121 before `spec approved`. **The build waits for
-#114's code to merge.**
+record from it. The *Rulings* are Dr K's, and nothing in this draft is open. A *(call)*
+is the spec agent's and stands unless Dr K says otherwise. **The build waits
+for #114's code (PR #122) to merge**, because the habit reads `flows_here`. The
+spec and plan do not wait.
 
 ## Brief
 
@@ -113,6 +114,16 @@ workspace's own flows before `global`'s. Each entry is:
    `Sf-Session: explorer` header on its own MCP entry. Once it does, the explorer
    stops sharing and the rule goes. That is the follow-up. Nothing is built for
    it here.
+7. **Stop and report by default** (Dr K, 2026-11-13, #121). The explorer never
+   takes a step that changes something on the site unless the main agent's
+   hand-off names that exact step, such as "you may submit the search form" or
+   "you may sign in as X". It takes only that step, and only once. Anything
+   else that would change the site goes under *Couldn't* in the report, with
+   the step it would have taken.
+8. **The limits, the stop list, the report and the tests are accepted** (Dr K,
+   2026-11-13, #121), as drafted below: `model: sonnet`, `maxTurns: 40`,
+   *When it stops*, the five headings of *The report* in about 200 words, and
+   the five tests.
 
 ## Goal
 
@@ -126,8 +137,8 @@ pages.
 - Any change to `mcp/agents.py`, the extension or the folder (#119).
 - Any change to `flows_here`, `sites` or `paths` (#114).
 - A session of its own. That is #94 (Ruling 6).
-- Doing the task it explored for. It explores and reports; a submit that
-  changes something on the site is the caller's decision (*When it stops*).
+- Doing the task it explored for. It explores and reports. A step that changes
+  something on the site is taken only when the hand-off names it (Ruling 7).
 - An integration test. AGENTS.md's "less is more" applies, and an agent is not a
   browser action.
 
@@ -143,8 +154,10 @@ description: >-
   what it found, the flows it used, the flows it saved for next time. It drives
   your workspace's browser, so do not call selenium-flow tools until it reports.
   Hand it the question, the starting URL, and the values any flow will need.
-model: sonnet          # (proposed)
-maxTurns: 40           # (proposed)
+  It changes nothing on the site unless you name the exact step it may take,
+  e.g. "you may submit the search form" or "you may sign in as X".
+model: sonnet
+maxTurns: 40
 skills: [selenium-flow]
 tools:
   - open_session
@@ -165,15 +178,16 @@ tools:
 ```
 
 - **`description` is written for the main agent**, which reads it when deciding
-  whether to delegate. It says three things:
+  whether to delegate. It says four things:
   - what comes back;
   - the browser rule (Ruling 6);
-  - what to hand over.
+  - what to hand over;
+  - that a step which changes the site has to be named (Ruling 7).
 
   It names no tool by its host-qualified name.
-- **`model: sonnet`** *(proposed)*: exploring is many cheap steps. It routes as
+- **`model: sonnet`** (Ruling 8): exploring is many cheap steps. It routes as
   `medium`.
-- **`maxTurns: 40`** *(proposed)*. This is a Claude Code agent field. #119 passes
+- **`maxTurns: 40`** (Ruling 8). This is a Claude Code agent field. #119 passes
   it through in `_meta` and does not read it.
 
 ### The body: what it is told
@@ -188,7 +202,8 @@ prompt. It defers to the skill and #114's rule, and does not restate them.
 3. **Try a flow first.** Whenever a result or `workspace://current` carries
    `flows_here`, apply #114's rule to the step in hand before driving by hand.
    Run a flow only with values the caller handed over or the page shows; never
-   invent one.
+   invent one. A flow that would change something on the site counts as that
+   change, and runs only if the hand-off names it (Ruling 7).
 4. **Drive by hand only where no flow fits**, reading with `extract` and
    `outline` before reaching for `screenshot`, as the skill says.
 5. **Save what will be done again.** Some sequences done by hand will plainly
@@ -204,19 +219,31 @@ prompt. It defers to the skill and #114's rule, and does not restate them.
    `end_browser` (Ruling 3). The caller decides.
 8. **Stop and report** (*When it stops*, *The report*).
 
-### When it stops *(proposed)*
+### Steps that change the site (Ruling 7)
+
+Placing an order, sending a message, deleting, or submitting any form: each
+changes something on the site. By default the explorer takes none of them.
+
+- **The hand-off names a step**, for example "you may submit the search form"
+  or "you may sign in as X". The explorer takes that step, once.
+- **A second time**, or a step the hand-off does not name, is reported under
+  *Couldn't*, with the step it would have taken.
+- **A search or a login is not exempt.** It is taken only when it is named.
+- **When in doubt whether a step changes the site**, the explorer treats it as
+  if it does.
+
+### When it stops (Ruling 8)
 
 - **The question is answered.**
 - **Something it was not given blocks it:** a login, a CAPTCHA, a value no flow
   or page supplies.
-- **The next step would change something on the site:** placing an order,
-  sending a message, deleting, or submitting a form beyond a search or a login
-  it was handed. It reports the step instead of taking it.
+- **The next step would change something on the site** and the hand-off does
+  not name it (Ruling 7). It reports the step instead of taking it.
 - **A person still holds Control** after one `await_control`.
 - **It is near `maxTurns`.** It keeps the last few turns for the report, so a
   cut-off run still says what it found.
 
-### The report *(proposed)*
+### The report (Ruling 8)
 
 Plain Markdown, at most about 200 words:
 
@@ -224,7 +251,9 @@ Plain Markdown, at most about 200 words:
 - **Flows used:** the name of each, and whether it worked.
 - **Flows saved:** for each, the name, what it does, and its required
   parameters.
-- **Couldn't:** each blocker and why, including a step it stopped short of.
+- **Couldn't:** each blocker and why. For a step that would have changed the
+  site, it names the step it would have taken (Ruling 7), so the main agent can
+  name it in the next hand-off.
 - **Browser:** the page it left the browser on, as an origin and path. No query
   string, because a query can carry a token.
 
@@ -299,9 +328,8 @@ the admin page. Check two things:
 - the report has the shape above;
 - a flow it saved appears in `flows_here` on the next visit.
 
-## Open, to settle before `spec approved`
+## Calls that stand
 
-1. **Limits:** `model: sonnet`, `maxTurns: 40`, and *When it stops* as drafted.
-2. **The hand-off:** whether the description and the report's *Browser* line are
-   enough until #94.
-3. **The report:** the five headings and the 200 words.
+- **The hand-off** *(call)*: until #94, the description and the report's
+  *Browser* line are the only places sharing is made explicit. No server-side
+  check is added.
