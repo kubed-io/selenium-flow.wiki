@@ -37,6 +37,8 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `glided` | boolean | Whether the pointer travelled to the element in steps rather than jumping. Absent for scroll_to, which moves the page. |
 | `nudged` | boolean | Present when the pointer was already inside the target and had to step away first, so the move it was asked for was a move. |
 | `glide_note` | string | Why a requested glide was a jump instead. |
+| `received_by` | object | For click, double_click and right_click: what the gesture landed on, how many levels inside the selected element (0 is the element itself), and whether it paints anything there. depth is null when it landed outside the selected element, which only a double_click or right_click can do; a click is refused instead. |
+| `warning` | string | Present when the gesture landed outside the selected element, or deep inside it or on an unpainted part of it when neither it nor anything in between is a control: it may not be what you meant. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
