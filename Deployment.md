@@ -233,9 +233,9 @@ the client id: the admin door would then accept an ID token.
 The REST routes and signed links stay token-only; the gateway routes `/mcp`
 alone.
 
-### A session's lifetime is the Grid's job
+### A session's lifetime is the Grid's job, after the keep-alive
 
-Nothing here runs a cleanup loop, and nothing should. The Grid expires idle
+Nothing here runs a cleanup loop, and nothing should. This server keeps a browser alive for `session.keep_alive` (900 s) after its workspace's last call, with one cheap WebDriver command every few minutes; past that the Grid's timer runs. The Grid expires idle
 browsers on `SE_NODE_SESSION_TIMEOUT` and the workspace store expires its own
 keys on `WORKSPACE_TTL`. If the Grid reaped a browser this server remembered, the next call notices
-and reopens it at the page it was last on, with the same settings.
+and reopens it at the page it was last on, with the same settings, and says so.

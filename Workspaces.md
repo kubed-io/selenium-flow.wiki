@@ -125,11 +125,12 @@ leaks its slot.
 | | Who owns it | Typical |
 |---|---|---|
 | how long a session's browser lives idle | the Grid — `SE_NODE_SESSION_TIMEOUT` | 300s idle |
+| how long a browser is kept alive after its last call | `session.keep_alive` | 900s |
 | how long a workspace is remembered | `WORKSPACE_TTL` | 86400s, slid forward on every call |
 | where that is remembered | `WORKSPACE_STORE` | `memory`, or `redis` to share it |
 
-Nothing runs a cleanup loop, and nothing should — the Grid expires browsers, the
-store expires its own keys.
+Nothing runs a cleanup loop, and nothing should — the Grid expires browsers once the
+keep-alive lets them go, the store expires its own keys.
 
 ## Always close
 
