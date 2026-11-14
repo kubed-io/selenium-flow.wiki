@@ -1,5 +1,18 @@
 # Request headers: `X-` becomes `Sf-`
 
+> **History.** Shipped in #90. What it asked for now lives in the living spec:
+> [surfaces](../specs/surfaces.md) (SURF-8 to SURF-14). Ruling 1, 3 and 7 (the seven `Sf-` names
+> and the prefix) are SURF-8 and SURF-12; ruling 2 and 9 and 11 (old names refused, all named in one
+> sentence, even beside a new one) are SURF-10; ruling 4 (`X-MCP-Resources` stays) is SURF-13;
+> ruling 10 and 13 (the session names are not read) are SURF-11 and WS-4; ruling 5 and 8 (the
+> private carried header is `sf-carried-workspace`) are WS-5; ruling 12 (the words name
+> `Sf-Workspace` only) is SURF-14. Ruling 6 is the gateway's, outside this repo.
+> **Overtaken:**
+> - Ruling 2: `X-Workspace` is no longer refused. It is an alias of `Sf-Workspace` (SURF-9); the
+>   other six `X-` names are still refused.
+> - Ruling 6: the gateway also reads the caller's `X-Workspace`, after `Sf-Workspace`.
+> - Ruling 12: Claude.ai does send a header, an allowlisted one, so the docs say so.
+
 **Status: SETTLED 2026-10-29, issue #90.
 Rulings 1-6 and 13 are Dr K's, from the issue thread of 10-29. Rulings 7-12 are
 the agent's calls, confirmed by Dr K on 10-29; he corrected ruling 6 (the

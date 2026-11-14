@@ -1,5 +1,17 @@
 # show: one MCP App tool that draws a resource
 
+> **History.** Shipped in #56. What it asked for now lives in the living spec:
+> [surfaces](../specs/surfaces.md) (SURF-26 to SURF-30). Ruling 1, 2 and 6 (one `show(uri)` tool,
+> `session_files` gone, listed by the client's own MCP Apps declaration) are SURF-15 and SURF-26;
+> ruling 3 (one view per resource URI) is SURF-27. Ruling 4 and 5 and the shell's views are in
+> [admin-ui](../specs/admin-ui.md).
+> **Overtaken:**
+> - The six showable URIs: `mcp.show.VIEWS` has a row for every URI the server serves, thirteen
+>   components (SURF-27).
+> - `session://current` is `workspace://current`, and `session://files` is `workspace://files`.
+> - The result is `{component, uri, data}` with a count line for six components (SURF-28), and a
+>   result over 100,000 characters is refused (SURF-30).
+
 **Status: BUILT on branch `show` (PR #56), 2026-10-05; final review fixes in; live
 test pending. Plan: `docs/superpowers/plans/2026-10-04-show.md`.** Dr K reads this
 as it grows and drops rulings in chat; every ruling is recorded under *Rulings*.

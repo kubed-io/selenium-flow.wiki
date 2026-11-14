@@ -1,5 +1,14 @@
 # Request headers: `X-Workspace` is an alias of `Sf-Workspace`
 
+> **History.** Shipped in #103 and #120. What it asked for now lives in the living spec:
+> [surfaces](../specs/surfaces.md) (SURF-9 to SURF-11, SURF-14). Rulings 1 to 3 and 6 (an alias
+> that `Sf-Workspace` beats, and that is a header in every other rule) are SURF-9; ruling 4 and 5
+> (an alias only where a supported client cannot send the `Sf-` name) are SURF-10; ruling 7 and 8
+> (no second OpenAPI parameter, the words name `Sf-Workspace`) are SURF-14; ruling 9 (a task's
+> worker ignores a saved `X-Workspace`) is WS-5. Ruling 10 and 11 are about documents and the
+> changelog, which hold them.
+> **Overtaken:** nothing.
+
 **Status: SETTLED 2026-11-12, issue #103.
 Rulings 1-4 are Dr K's, from the issue thread of 11-12. Ruling 5 was proposed
 by the agent and confirmed by Dr K on 11-12, who gave its wording for

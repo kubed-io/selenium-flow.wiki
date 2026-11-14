@@ -1,5 +1,15 @@
 # show draws every resource
 
+> **History.** Shipped from issue #63. What it asked for now lives in the living spec:
+> [surfaces](../specs/surfaces.md) (SURF-26 to SURF-30). Ruling 1 (one file from its listing entry)
+> is SURF-29; ruling 5 (a document's data is its text, JSON or a fenced block) is SURF-28; ruling
+> 7, 8 and 15 (component names, `ui://` exempt, the description names the schemes) are SURF-26 and
+> SURF-27; ruling 9 (the guard that holds every URI to a view) is SURF-44. The shell's rulings (2,
+> 3, 4, 6, 10 to 14 and 16) are in [admin-ui](../specs/admin-ui.md).
+> **Overtaken:**
+> - The inventory of 25 forms: console, network and one request have since gained views, and
+>   `session://downloads` is its own scheme.
+
 **Status: DESIGNED 2026-10-09 by Claude, unattended; open for Dr K on issue #63.**
 Epic E7 of the programme spec
 (`2026-10-09-workspaces-and-observability-design.md`, cited as *programme

@@ -514,3 +514,73 @@ None found that I would call a bug. Two things to look at:
    "control of this browser was handed back ... the page may have changed" although nothing was ever
    held (ruling 23 chose this, because the in-flight call was already told control was asked for).
    Worth a second look at the wording only.
+
+### surfaces.md (D4)
+
+Form: design says X, code does Y (spec follows the code) or "designed, not found".
+
+#### Design vs code
+
+1. package-restructure: a shared route mounter `http/mount.py`. Not found. `routes.py`,
+   `flows/api.py` and `http/files.py` each mount their own table; `routes.mount` only normalises
+   the prefix.
+2. package-restructure: "one wrapper replaces all four" request wrappers. `http.answer.answer`
+   serves browser, flows, files and site-data, but `GET /secrets` (`secrets.secrets_route`) builds
+   its own response by hand (no body read, no `ADMIN` principal), and the admin door keeps its own
+   `guarded` decorator. Spec says what exists (SURF-37).
+3. package-restructure: `errors.as_response`, `mcp/annotations.py`, `mcp/guidance.py`, `session/`.
+   Code: `http.answer.as_response`, `core/annotations.py`, `core/guidance.py`, `workspace/`.
+4. package-restructure: one shape for guidance (`{"read", "section", "prompt"}`). Not found.
+   `core/guidance.py` shares only the URI builder; a run's `hint` is an object, the status's
+   `guidance` a string (its docstring says so).
+5. package-restructure: guidance at the first `open_session` and in the "no browser yet" refusal.
+   Designed, not found: the refusal (`Workspaces.resolved`) names `open_session` and no skill URI.
+6. package-restructure: "x-mcp extensions rejected". Code publishes `x-mcp-tool` and
+   `x-mcp-resource` on every operation (`spec/builder.py`); sf-headers later lists them as
+   unchanged. Spec follows the code (SURF-36).
+7. package-restructure: "the published spec contains no MCP-only vocabulary". Designed, not found
+   as a test; operation descriptions are the tool descriptions verbatim. (`press_key` names
+   `execute_script`, which is also an HTTP operation.)
+8. package-restructure: `openapi.yaml` "gitignored, untracked". True. The D4 entry lists it as
+   code to read: the file on disk is a stale build (Oct 2): it has `/files/downloads`, lacks
+   `/browser/downloads`, `/files/recordings`, `/browser/await-control`, `/browser/network-body`.
+   Spec links the served document and `tests/golden/openapi.json` instead.
+9. sf-headers ruling 2: "`X-Workspace` refused, no aliases". Overtaken by the alias design;
+   `OLD_HEADERS` holds six names. Ruling 6: gateway stops reading `x-workspace`. The wiki
+   (`Deployment.md` 187-195) says the gateway reads the caller's `X-Workspace`. Outside this repo,
+   not checked.
+10. sf-headers ruling 11: generic old names refused. Code agrees. The design's "today the value is
+    silently read" is history.
+11. show-design: six showable URIs, `session://` names, `session_files` removed. Code: 13
+    components, `workspace://` names. `session_files` is gone. Done, history only.
+12. show-everything: "25 URI forms" and the research counts. Overtaken by capture (console,
+    network, request), `session://downloads` and `workspace://site-data` templates.
+13. show-everything ruling 2 (screenshot from its signed link), 3, 4, 6, 10 to 14, 16 (shell
+    behaviour). Not read in code: they are `ui/` and belong to admin-ui.md.
+14. show-design: `show` "listed only for a client that renders apps, as `session_files` was; elsewhere
+    still answers". Code agrees (`HideMirrors`), and `show.register` returns `{show}` as an
+    app tool whether or not apps are enabled, so with `mcp.apps` off it is hidden from everyone.
+
+#### Code vs code, or surprises
+
+15. `http.answer.read_body` turns an unparseable JSON body into `{}`. `POST /browser` then opens
+    with defaults and `PUT /flows/{name}` complains about missing steps. Written as is (SURF-35).
+16. MCP logs a failure with status 503 at ERROR with a traceback (`QuietCallerMistakes`: anything
+    not a 4xx), HTTP logs it at WARNING with the message (`as_response`). SURF-24 and SURF-42 say
+    each as it is.
+17. `tests/golden/openapi.json` `servers` carries an in-cluster service hostname
+    (`selenium-flow.flow...svc.cluster.local`). It is in a public repo and in `spec/builder.py`.
+18. `GET /browser` builds its `Caller` as `Caller(name, "request", ...)`, dropping the client and
+    flags: MCP's `workspace://current` reports `named_by` as `header`, `query` or `stdio`, HTTP
+    always `request`. Written as is (SURF-33).
+
+#### Wiki repeats the spec (for D16)
+
+- `Installing.md` 21-25: the header and parameter table (SURF-8, SURF-12, SURF-13).
+- `Actions.md` 88 and `Deployment.md` 187-195: naming, alias, gateway (SURF-9).
+- Generated tool pages and README 103: Claude.ai row (SURF-9).
+
+#### Likely bug for Dr K
+
+- Item 15: a malformed JSON body is read as empty rather than refused. For `POST /browser` that
+  silently opens a browser with the defaults.

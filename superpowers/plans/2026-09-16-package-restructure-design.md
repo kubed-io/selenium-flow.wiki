@@ -1,5 +1,22 @@
 # The refit: one package with rooms, one way to answer a request
 
+> **History.** Shipped on the cleanup branch that followed #35. What it asked for now lives in the
+> living spec: [surfaces](../specs/surfaces.md). The one answer to a request is SURF-37 and
+> SURF-39, the one meaning of a failure SURF-40 to SURF-42, the tool annotations SURF-7 and the
+> OpenAPI document built from the same table as the tools SURF-2 and SURF-36.
+> **Overtaken:**
+> - The layout: `session/` is `workspace/`, the annotations module is `core/annotations.py`, the
+>   guidance module is `core/guidance.py`, and `errors.as_response` is `http.answer.as_response`.
+> - `http/mount.py` was never built: `routes.py`, `flows/api.py` and `http/files.py` each mount
+>   their own table.
+> - One wrapper for four: `GET /secrets` builds its own response, and the admin door keeps its own
+>   `guarded` decorator (SURF-37).
+> - One shape for guidance: a run's `hint` is still an object and the status's `guidance` a string.
+>   No guidance is emitted at the first `open_session` or in the "no session is open" refusal.
+> - The rejected `x-mcp` extensions: the document carries `x-mcp-tool` and `x-mcp-resource` on
+>   every operation (SURF-36).
+> - Not about the surfaces: the orphan-row skip and the packaging test are not in this area.
+
 Design record for the cleanup round that follows #35. Written 2026-09-16,
 before any code moved.
 
