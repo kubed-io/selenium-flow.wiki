@@ -65,7 +65,7 @@ How workspaces are kept.
 
 ## session
 
-How a session opens a browser.
+How a session opens a browser, and how long it is kept alive.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
@@ -74,6 +74,7 @@ How a session opens a browser.
 | `session.height` | `SESSION_HEIGHT` | `--session-height` | — | Window height for new sessions. |
 | `session.page_load_timeout` | `SESSION_PAGE_LOAD_TIMEOUT` | `--session-page-load-timeout` | — | Seconds a page may take to load. |
 | `session.script_timeout` | `SESSION_SCRIPT_TIMEOUT` | `--session-script-timeout` | — | Seconds a script may run. |
+| `session.keep_alive` | `SESSION_KEEP_ALIVE` | `--session-keep-alive` | `900` | Seconds a browser is kept alive after its last call, 0 for off; each holds a Grid slot. |
 | `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
 | `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | `{}` | W3C capabilities every new session sends, under the caller's, as a JSON object. |
 
