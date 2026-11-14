@@ -65,7 +65,7 @@ How workspaces are kept.
 
 ## session
 
-How a session opens a browser.
+How a session opens a browser, and how long it is kept alive.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
@@ -74,6 +74,7 @@ How a session opens a browser.
 | `session.height` | `SESSION_HEIGHT` | `--session-height` | — | Window height for new sessions. |
 | `session.page_load_timeout` | `SESSION_PAGE_LOAD_TIMEOUT` | `--session-page-load-timeout` | — | Seconds a page may take to load. |
 | `session.script_timeout` | `SESSION_SCRIPT_TIMEOUT` | `--session-script-timeout` | — | Seconds a script may run. |
+| `session.keep_alive` | `SESSION_KEEP_ALIVE` | `--session-keep-alive` | `900` | Seconds a browser is kept alive after its last call, 0 for off; each holds a Grid slot. |
 | `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
 | `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | `{}` | W3C capabilities every new session sends, under the caller's, as a JSON object. |
 
@@ -182,6 +183,14 @@ The Settings tab of the admin UI shows every value and where it came from.
 
 `session.page_load_timeout`: with no bound, one hung page holds a Grid slot
 until the Grid reaps it.
+
+## Keeping a browser alive
+
+`session.keep_alive` keeps a workspace's browser alive for that many seconds after its last call, so an agent that pauses for a few minutes in another tool comes back to the same page, not a new browser. Past it the Grid's own idle timeout (`SE_NODE_SESSION_TIMEOUT`) runs, so a browser can last up to the window plus that timeout after its last call.
+
+Each browser kept alive holds one Grid slot. Where nodes run one session each and autoscale, that is one node pod, so a long window can leave others waiting for a browser. `0` turns it off.
+
+Capture does not follow it: a browser opened with `capture=true` stops capturing after the Grid's timeout without a call, and the next call picks capture up again. A person watching in the live view keeps a browser alive anyway, through the Grid. A node timeout of 60 seconds or less cannot be held reliably: the keep-alive pings at most once a minute.
 
 ## The environment is lenient, the file is not
 

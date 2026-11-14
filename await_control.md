@@ -36,6 +36,7 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `outline` | object | The current page's elements, as outline maps them. |
 | `page_error` | string | Present instead of page and outline when they could not be read. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
+| `reopened` | object | Present only on the first result after this workspace's browser was replaced by a new one. What lived only in the old page is gone. Said once. |
 | `message` | string | What happened, in a sentence. |
 
 ## Errors

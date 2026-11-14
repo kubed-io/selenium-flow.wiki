@@ -32,6 +32,7 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
+| `reopened` | object | Present only on the first result after this workspace's browser was replaced by a new one. What lived only in the old page is gone. Said once. |
 | `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
 | `flows_here` | array | Present only when this call left the browser on a different page (host, port, path or hash route) and saved flows say they apply there: at most 10, your workspace's own first. Run one with run_flow when its description is the task you were given and you have its required parameters; read its uri first when you are not sure. Being listed here makes a flow fit the page, not your task. |
 
@@ -79,8 +80,8 @@ save after signing out saves you signed out.
 Every browser opened in the workspace has it all back before `open_session`
 returns, including the one that replaces a reaped browser: cookies first, then
 each site's storage, then the page's sessionStorage, then the first page.
-`open_session` names the sites in `site_data`; after a silent reopen, the call
-that noticed carries that report once. `open_session(restore_site_data=false)`
+`open_session` names the sites in `site_data`; after a reopen, the first result
+carries that report once, beside `reopened`. `open_session(restore_site_data=false)`
 opens with nothing and deletes what was saved, which is how you start as a new
 user; where the workspace has been is kept.
 

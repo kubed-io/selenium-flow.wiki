@@ -78,7 +78,7 @@ browser's downloads, is the one `session://` URI served.
 
 The Grid reaps idle browsers on its own timeout, so a remembered id can name one
 that is already gone. The next call notices, reopens, and returns to the page it
-was last on with the same settings — the refresh is invisible.
+was last on with the same settings, and its result says so once in `reopened`.
 
 "The same settings" includes **which browser it was**. That is why the choice is
 stored as a setting rather than beside them: a Firefox session that came back as
@@ -125,11 +125,12 @@ leaks its slot.
 | | Who owns it | Typical |
 |---|---|---|
 | how long a session's browser lives idle | the Grid — `SE_NODE_SESSION_TIMEOUT` | 300s idle |
+| how long a browser is kept alive after its last call | `session.keep_alive` | 900s |
 | how long a workspace is remembered | `WORKSPACE_TTL` | 86400s, slid forward on every call |
 | where that is remembered | `WORKSPACE_STORE` | `memory`, or `redis` to share it |
 
-Nothing runs a cleanup loop, and nothing should — the Grid expires browsers, the
-store expires its own keys.
+Nothing runs a cleanup loop, and nothing should — the Grid expires browsers once the
+keep-alive lets them go, the store expires its own keys.
 
 ## Always close
 

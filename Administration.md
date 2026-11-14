@@ -118,7 +118,7 @@ safe to click: the caller loses the browser's live state — a login, a
 half-filled form — but not its place, and its next `open_session` carries on.
 
 You do not have to click it at all. An abandoned browser expires on its own: the
-Grid reaps it after `SE_NODE_SESSION_TIMEOUT` seconds idle (300 by default), and
+Grid reaps it once `session.keep_alive` (15 minutes) has passed since its last call and then `SE_NODE_SESSION_TIMEOUT` (300 s) idle, and
 where the browser nodes autoscale, the node then scales back to zero. The button
 is for not waiting out those minutes while a slot sits held — the Grid runs a
 handful of browsers in total, so a stale one is capacity somebody else needs.
