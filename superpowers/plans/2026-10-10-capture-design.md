@@ -1,5 +1,25 @@
 # Console and network capture
 
+> **History.** Shipped in #64. What it asked for now lives in the living spec:
+> [capture](../specs/capture.md) (CAP-2 to CAP-80). The rulings hold as follows: one connection and
+> a clean close (1, 7) in CAP-6, CAP-9 to CAP-13 and CAP-17; the stored buffer and the unstored tail
+> (2) in CAP-32 to CAP-37 and CAP-49 to CAP-50; static requests and debug entries counted, not kept
+> (3, 4) in CAP-34; subscribing before the first page (6) in CAP-6 to CAP-7; alignment of Chrome's
+> replay (9) in CAP-14; buffer sizes and expiry (10) in CAP-33 and CAP-36; the body on demand (11)
+> in CAP-67 to CAP-73; the hint (12) in CAP-51 to CAP-56; masking at capture (13, 21) in CAP-58 to
+> CAP-66; the spare tab (15) in CAP-18.
+> **Overtaken:**
+> - Ruling 11: the body is not fetched through the session's connection. It goes over a private
+>   channel, and a text body over 8,000,000 bytes is refused unasked (CAP-70, CAP-71).
+> - Ruling 10: a request keeps headers while their names and values fit 16,384 bytes a side, and a
+>   name is cut to 256 characters, not 32 headers of 4 kB (CAP-65).
+> - Section 7: `network_body` is `POST /browser/network-body`, not a `GET` under
+>   `/browser/network/{id}`. `Capture.mark` returns the running totals, not a `seq` (CAP-54).
+> - Ruling 21: the forms, tiers and ranks hold as written (CAP-59, CAP-62, CAP-63).
+> - Not carried into the spec, because the code does not show them: rulings 17 and 18 (what the Grid
+>   does at the deadline, and when Chrome reports a fetch's failure), and the admin tabs and `show`
+>   rows of sections 8 and 9 (`admin-ui.md`, `surfaces.md`).
+
 **Status: DESIGNED 2026-10-10, branch `issue-64-capture` (#64). Plan:
 `docs/superpowers/plans/2026-10-10-capture.md`.** Epic E3 of the programme
 `2026-10-09-workspaces-and-observability-design.md` (cited `programme R<n>`),

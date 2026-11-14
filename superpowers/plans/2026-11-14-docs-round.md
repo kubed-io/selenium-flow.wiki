@@ -775,3 +775,22 @@ Code read: all of `flows/` but the files half of `store.py`, `workspace/workspac
 18. `status: ok` with a failed `onError: continue` step is tested as intended
     (`test_the_run_status_and_a_step_status_are_different_questions`). A run where every step failed
     and continued reports `ok`. Spec FLOW-32 states it; say if it should change.
+
+### capture (CAP)
+
+Design: plans/2026-10-10-capture-design.md. The spec follows the code in each pair.
+
+1. Section 7 says `network_body` is `GET /browser/network/{id}/body`. The code (`core/capabilities.py`) is `POST /browser/network-body`, tool and route. CAP-67.
+2. Ruling 11 says the body is fetched "through the session's connection" and capped at 100 kB. The code fetches on a private channel (`Channels.open_channel(private=True)`), refuses a text body over 8,000,000 bytes (`BODY_FETCH_LIMIT`), and cuts at 100,000 bytes after the scrub (`cut_body`). The design's own section 7 and final-review notes say the same as the code. CAP-70 to CAP-73.
+3. Section 4 says `Capture.mark(workspace) -> seq` and `caused(workspace, since_seq)`. The code's `mark` returns `Mark(errors_total, failed_total)`, and `caused` subtracts the totals. CAP-54.
+4. Ruling 10 says "at most 32 headers of 4 kB each". The code also caps each side at 16,384 bytes of names and values, and a name at 256 characters (`HEADER_BYTES`, `HEADER_NAME_CAP`). The design's final-review notes agree. CAP-65.
+5. Ruling 13 says `request.cookies[].value` become `•••`. The code keeps no cookie list in a row: BiDi cookies are only learned for masking (`Masker.cookies`), and the `Cookie` header shows `•••`. CAP-59, CAP-61.
+6. Ruling 13 says arguments are masked. The code never keeps console `args` (`merge.console_entry`). CAP-19.
+7. Designed, not found: ruling 17 (the deadline close counts as Grid activity) and ruling 18 (Chrome reports a fetch failure only once its body is read). Both describe the Grid's or the browser's behaviour; nothing in the code asserts them. Not in the spec.
+8. Designed, not found: `references/TROUBLESHOOTING.md` gains "a call failed and the page said why" (section 7). Not checked, and plugin content is `plugin.md`'s.
+9. Section 5 says the open path is awaited for `POST /browser {"capture": true}`. The code has the same path for both surfaces (`Workspaces._opened`); the HTTP body field was not opened in this area.
+
+#### Likely bugs, for Dr K
+
+- The admin's `POST /admin/workspaces/{key}/network/{id}/body` returns the masked and cut body but skips the workspace scrub (`http/admin/capture.py`, `admin_request_body`), while the `network_body` tool scrubs with every leashed secret (`Workspaces._scrubbed` for `network_body`). A secret in scope on an origin the browser never bound is masked in one and not the other. The route's docstring says "Not scrubbed (ruling 17)", which cites no ruling in the capture design. Written into CAP-78 as it is, and not as a requirement to keep.
+- The first call after `capture.ttl` of quiet has no hint: `Calls._mark` gets None from `Capture.mark` when the buffer expired, so `end` skips the count even though capture is held again for the call (CAP-55).
