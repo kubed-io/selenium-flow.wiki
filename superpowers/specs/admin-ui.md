@@ -349,3 +349,16 @@ views, with notes in `design/session.md` and `design/README.md` in the project d
 **UI-63.** *(proposed)* Where the drawing and the code differ, the code is the truth, and the drawing is
 redrawn in the round that notices. A change to a view edits the drawing, and a change to behaviour
 edits this file.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**UI-64.** *(proposed)* A workspace with more than one session shows a dropdown of its sessions in
+the row with `← Workspaces` (UI-27). With one session there is no dropdown. Picking a session
+refocuses the session's tabs (UI-65) on it.
+
+**UI-65.** *(proposed)* Session, Console, Network and Live are the picked session's tabs. Files and
+Flows are the workspace's. Replaces, when built, UI-28's table for those six tabs. Where Site data
+and History belong is open.

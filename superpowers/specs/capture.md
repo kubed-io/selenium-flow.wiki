@@ -348,3 +348,13 @@ browser's masker and cut to 100,000 bytes, and it does not pass the workspace sc
 - events dropped by a full queue or an expired wait (CAP-17, CAP-60);
 - cookie values or their names as rows, beyond the masked `Cookie` and `Set-Cookie` headers;
 - anything from a browser opened without `capture=true`.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**CAP-81.** *(proposed)* What a session's pages logged and requested is that session's, and a reader
+of the console or network sees one session's rows. Replaces, when built, CAP-32's "one buffer per
+workspace" and CAP-37's "Captured rows belong to the workspace". How rows are keyed, and whether
+they outlive the session's browser as CAP-37 says today, are open.

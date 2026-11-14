@@ -297,3 +297,16 @@ route and a flow step end in that method through `Workspaces.act`, so all three 
 The page scripts are files in `js/`, concatenated into one string because `execute_script` has no
 module loader, and `reasonFor`, a click's receiver and `outline` share `helpers.js`, so the error and
 the map cannot disagree about one element.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**ACT-43.** *(proposed)* Every session can switch between its tabs and follow the popup windows its
+pages open, whether or not another agent shares it.
+
+**ACT-44.** *(proposed)* An action reaches the browser over one of two transports, classic WebDriver
+or BiDi, chosen as `auto`, `classic` or `bidi`. Classic stays for every action, and BiDi is used
+where it is needed. Where the choice is set, beyond `run_flow` (FLOW-50), and what `auto` picks for
+each action are open; the BiDi action layer has a design of its own.

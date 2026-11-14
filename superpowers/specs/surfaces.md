@@ -298,3 +298,25 @@ the admin API exist over HTTP only.
 `test_routes` that the document describes the routes served, `test_show_inventory` that every
 resource has a view, and `test_golden` the shapes under `tests/golden/` and that a tool and its
 endpoint answer alike. A golden changes only with the contract.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**SURF-45.** *(proposed)* SURF-8's table gains the header and the query parameter that pin a
+connection to a session (WS-50). If the parameter is `?session=`, this replaces SURF-11's
+"`?session=` is read nowhere".
+
+**SURF-46.** *(proposed)* A tool or route that acts on a session takes `session`, the loose name of
+WS-50, on every call: a request carries nothing else that tells two callers on one connection
+apart.
+
+## Proposed: ownership and roles
+
+Not built. The reasoning, and the questions still open, are in
+[the ownership design](../plans/2026-11-14-workspace-ownership-design.md).
+
+**SURF-47.** *(proposed)* `tools/list` leaves out every tool the caller's roles do not allow
+(AUTH-54), and such a tool is refused when called. Replaces, when built, SURF-15's "The list varies
+by caller in two ways" and, for a tool left out by role, "A hidden tool stays callable".

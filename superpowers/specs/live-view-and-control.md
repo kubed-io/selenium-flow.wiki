@@ -299,3 +299,14 @@ text, the password, the link's query, a page's URL or title, or a Grid id.
 **LIVE-41.** The `live` section holds `enabled` (default true), `password_file` (default none, a
 blank value reads as none), `grace` (default 30, at least 15) and `await_cap` (default 90, at least
 30). Spellings and precedence are in [config.md](config.md).
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**LIVE-42.** *(proposed)* Agents that share a session may contend for its control. An agent asks
+for control, waits, and is handed it, as a person is (LIVE-16 to LIVE-20). Replaces, when built,
+LIVE-15's "Only a person in a live-view tunnel can hold control" and "No tool, route or flow step
+takes, grants, refuses or releases control". Who wins a race, whether a holder can refuse, the
+timeout that hands control back and what the waiting agent is told are open.

@@ -298,3 +298,27 @@ same checks run in `auth.doors` for a `Settings` built in code, as the same `Con
 with the reason one of `no numeric exp`, `nbf not numeric or in the future`, `no allowed role`,
 `not the admin UI's client` or `no admin role`. A refusal FastMCP makes (signature, `iss`, `aud`,
 `exp`) is logged by FastMCP. None of this area's lines carries a token or a claim other than `sub`.
+
+## Proposed: ownership and roles
+
+Not built. The reasoning, and the questions still open, are in
+[the ownership design](../plans/2026-11-14-workspace-ownership-design.md).
+
+**AUTH-50.** *(proposed)* A workspace created by an OIDC caller takes that caller's roles. Which of
+its roles count, what counts as creating a workspace, and how long the workspace keeps them are
+open. Replaces, when built, AUTH-21's "a workspace has no owner".
+
+**AUTH-51.** *(proposed)* A later caller that names a workspace holding roles must hold one of them.
+Replaces, when built, AUTH-21's "any admitted caller may ... name any workspace". What a refused
+caller is told is open.
+
+**AUTH-52.** *(proposed)* The admin sees every workspace, whatever roles it holds.
+
+**AUTH-53.** *(proposed)* Each surface, `mcp`, `console` and `api`, has its own roles, and a caller
+reaches a surface only while holding one of them. Which doors each name covers, and whether `api`
+admits a JWT at all (AUTH-6 says the Token door never does), are open.
+
+**AUTH-54.** *(proposed)* A tool can have its own roles, and a caller may call it only while holding
+one of them. `execute_script`, `delete_flow` and binding a secret are the examples the brief names.
+`tools/list` leaves out what a caller may not call (SURF-47). Replaces, when built, AUTH-21's "No
+tool, route or resource differs by principal".

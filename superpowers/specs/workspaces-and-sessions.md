@@ -298,3 +298,44 @@ with `config.RETIRED_SESSION_KEYS`. Before anything reads the data directory, `D
 is renamed to `DATA_DIR/workspaces/` when only the first exists. Both present, or a rename that
 fails, stops the boot. A `sessions` folder in the flat layout (flows, files or screenshots directly
 in it) is a workspace and is left alone.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**WS-47.** *(proposed)* A workspace holds several sessions at once, and an agent that joins a
+workspace gets its own session. What a workspace is, how it is named (WS-1 to WS-4) and the `global` library do not
+change. Replaces, when built, the glossary's "at most one at a time" and the intro's "at most one".
+
+**WS-48.** *(proposed)* A session has a name, given when it starts. `open_session` answers with it.
+
+**WS-49.** *(proposed)* A call that names no session is about the workspace's default session, the
+first one opened in it. There is no `main` session. When nobody named the first session, it takes
+a generated name, such as `swift-otter`.
+
+**WS-50.** *(proposed)* A session's name reaches a call one of two ways:
+
+- pinned from outside: a header or a query parameter on the connection names the session, and no
+  call on that connection reaches another session;
+- loose: with nothing pinned, the caller names the session on the call, as the `session` argument.
+
+A pinned name wins over the argument, and the argument over the default (WS-49). Which header and
+parameter, and what a call whose argument differs from the pinned name is told, are open. If the
+parameter is `?session=`, this replaces WS-4's "`X-Session-Key` and `?session=` name nothing" for
+`?session=`.
+
+**WS-51.** *(proposed)* A session is a lane of windows in the workspace's one Grid browser. It starts
+as one window, and windows and popups its pages open join it. A window holds tabs. Sessions share
+that browser, and its cookies and storage, by default. A session gets a Grid browser of its own only
+as an escalation. Opening a session while another is open adds a lane and ends nothing, which
+replaces, when built, WS-13's step that ends the held browser when the open is for a new session.
+
+**WS-52.** *(proposed)* A session opened `isolated` gets its own BiDi user context, so its cookies
+and storage are its own.
+
+**WS-53.** *(proposed)* Two agents in one session each get a window of it. Tabs are for one agent
+moving between its own pages, because a tab that is not showing does not render.
+
+**WS-54.** *(proposed)* A workspace's files and flows are the workspace's, shared by every session
+in it. Whether its site data and History are the workspace's or each session's is open.

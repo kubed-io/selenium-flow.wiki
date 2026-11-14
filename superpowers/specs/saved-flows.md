@@ -298,3 +298,16 @@ annotated destructive, `save_flow` and `delete_flow` idempotent. The HTTP routes
 `GET /schemas/flow`, all behind the server's token and not rows of the capability table. An HTTP save
 takes the keys of FLOW-2 from the body and ignores any other; an HTTP run reads `verbose` as a
 boolean, so the string `"false"` is false.
+
+## Proposed: several sessions in a workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+
+**FLOW-50.** *(proposed)* One run of a flow is one lane. `run_flow` takes `session` and `transport`
+(ACT-44), and every step runs in that session over that transport.
+
+**FLOW-51.** *(proposed)* A step names no session, window or transport, so one flow never reaches
+across sessions or windows. Replaces, when built, FLOW-6's "`args` holds exactly the arguments the
+named tool takes when called directly" for `session` and `transport`. How `save_flow` refuses a step
+that names one, and whether a run may follow a popup window its own page opened, are open.

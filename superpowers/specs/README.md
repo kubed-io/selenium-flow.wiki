@@ -30,6 +30,9 @@ is in CONTRIBUTING.md.
 | [Config](config.md) | CFG | Every setting, its three spellings, precedence, validation, the Settings tab |
 | [Plugin](plugin.md) | PLG | The `plugin/` folder: the embedded skill, the Skills extension, prompts, agents and the agents extension |
 
+Work not built yet is in a `## Proposed:` section at the end of an area file: several sessions in a
+workspace in WS, SURF, ACT, LIVE, FLOW, CAP and UI, and ownership and roles in AUTH and SURF.
+
 Area files avoid the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/secrets.md` would answer to the same address as
 `Secrets.md`.
