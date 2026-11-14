@@ -358,4 +358,14 @@ and storage are its own.
 moving between its own pages, because a tab that is not showing does not render.
 
 **WS-54.** *(proposed)* A workspace's files and flows are the workspace's, shared by every session
-in it. Whether its site data and History are the workspace's or each session's is open.
+in it. Site data goes with the session (WS-60). Whether History is the workspace's or each
+session's is open.
+
+**WS-59.** *(proposed)* A caller that names no session gets the session named after its token's
+`sub`. A caller with no `sub` gets the default session (WS-49). A `sub` is never tied to a session:
+callers with the same credentials tell themselves apart by naming their sessions.
+
+**WS-60.** *(proposed)* A session's cookies and saved site data go with the session, whoever calls.
+Two callers that name the same session share it, whatever their `sub`. Whether each session's
+cookies are also separate from every other session's by default is open, and would replace WS-51's
+"share ... by default" and WS-52.

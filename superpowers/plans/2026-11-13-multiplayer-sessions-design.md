@@ -159,6 +159,24 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
     - a step can't name a session, a window or a transport;
     - one flow can't reach across sessions or windows.
 
+17. **Cookies and site data go with the session, whoever calls** (Dr K, 11-14: "the cookies and
+    site data stuff should be bound to the session even if two subs declared the same session
+    name ... it should be loose like this since we can't really truly tell the difference").
+    Two callers that name the same session share it, cookies and all, whatever their `sub`. One
+    can watch what the other does, and they can take turns. Settles Open 10 (a different `sub`
+    gets nothing of its own without asking: the session's name decides) and the site-data half of
+    Open 2. Whether it also changes ruling 13's default is Open 17.
+18. **A `sub` isn't tied to a session** (Dr K, 11-14: "i don't think we can force a sub to a
+    session, if i tell an agent to spawn subagents it would have subagents using the same sub,
+    this is where the subagents can simply name their session themselves"). Callers with the same
+    credentials tell themselves apart by naming their session. Settles Open 7: a name, pinned or
+    on the call, decides the session, and the `sub` never overrides it.
+19. **The `sub` is the default name** (Dr K, 11-14: "the subs are good default names though"). A
+    caller that names no session gets the session named after its `sub`. Settles Open 9, and
+    Open 8 follows: a second `sub` that names no session gets its own. *A reading, to confirm:*
+    a caller with no `sub` (auth off, the token, stdio) keeps ruling 4's default, the first
+    session opened, with a generated name.
+
 ### Dr K's leanings, 2026-11-14 (not rulings)
 
 On how this meets #66, in his words: "I feel these two issues will work together and effect each
@@ -284,6 +302,8 @@ Drawn in the Penpot file **Sessions**:
 
 ### Raised by #66, 2026-11-14
 
+Rulings 17 to 19 have since settled 7, 8, 9 and 10. Their text stays for the reasoning.
+
 The options and their costs are in the ownership design; the numbers are its Open list.
 
 7. **How the three sources of identity stack:** the token's `sub`, a pinned name, a name on the
@@ -319,6 +339,15 @@ The options and their costs are in the ownership design; the numbers are its Ope
     14's windows run in parallel only once the BiDi action layer exists.
 16. **`?session=` is documented as ignored** (WS-4, SURF-11). Using it as the pin means a client
     still sending a stale `?session=` starts pinning.
+
+17. **Does ruling 17 give every session its own cookies?** Ruling 13 has sessions share the
+    browser's cookies, with `isolated` as the opt-in. Ruling 17 binds cookies and site data to the
+    session.
+    - **Each session has its own cookie jar** (a BiDi user context per session), and
+      `save_site_data` saves under the session's name. A new session starts signed out unless it
+      is seeded from saved data. `isolated` stops being an option, because it is the rule.
+    - **Sessions keep sharing the browser's cookies** (ruling 13), and only the saved site data is
+      kept per session. Two sessions then still see each other's sign-ins live.
 
 ## Out of scope
 

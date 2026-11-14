@@ -82,6 +82,14 @@ So a request has three sources of identity, strongest first: the token's `sub`, 
    (`mcp`, `console`, `api`) and per tool (`execute_script`, `delete_flow`, secret binding), which
    also filter `tools/list`. Held by AUTH-50 to AUTH-54 and SURF-47.
 
+2. **Who shares a session is decided by its name, not by the `sub`** (Dr K, 11-14; rulings 17 to
+   19 of the multiplayer design). Two `sub`s that name the same session share it. A `sub` isn't
+   tied to a session. The `sub` is the default name. Settles Open 1, 2 and 3 here.
+3. **A workspace's roles live in its workspace config** (Dr K, 11-14: "then we could easily have a
+   place for roles on the workspace"). The workspace config is a feature of its own, issue #161: a
+   file in the root of the workspace's folder that the admin UI edits. Ownership is built on it.
+   Settles where the roles live and how long a workspace keeps them (the second half of Open 5).
+
 ### Dr K's leanings, 2026-11-14 (not rulings)
 
 On how this meets #94, in his words: "I feel these two issues will work together and effect each
@@ -105,6 +113,12 @@ like the sub/role could be the session name by default if a name wasn't given."
 - **Nothing changes with auth off** (Open 6).
 
 ## Open
+
+Rulings 2 and 3 have since settled 1, 2, 3 and the second half of 5. Their text stays for the
+reasoning. Open 4 in plainer words: ruling 1 lets in a later caller that holds one of the
+creator's roles, and every token that reaches `/mcp` holds the `mcp` role, so as written nobody is
+kept out. With the roles listed in the workspace's config (ruling 3), the question becomes whether
+that list is written by hand, copied from the creator when the workspace is made, or both.
 
 Ordered by how much each changes what gets built. Each has the options and what they cost; a
 recommendation is the agent's, marked as such.
@@ -210,6 +224,11 @@ recommendation is the agent's, marked as such.
     loses the workspace. Recommended as stated; say if not.
 14. **The admin API's `owner` field.** It means `stdio` or `named`. Renaming it before ownership
     lands keeps the word free. Recommended.
+
+15. **`X-Role`.** Dr K, 11-14: "i'm pretty sure there is an x-role that may apply here too". The
+    well-known `X-` headers stay aliases of the `Sf-` ones (SURF-9). What a role header would mean
+    is open: a caller choosing which of its roles to act under, a way to pass a role where no token
+    can be sent, or nothing the server should trust. A header alone is a claim, not proof.
 
 ## Out of scope
 
