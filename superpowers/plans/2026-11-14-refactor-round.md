@@ -1,7 +1,7 @@
 # The refactor round: less code, fewer comments, a leaner test suite
 
-> **History.** Planned 2026-11-14, after the docs round. Nothing has shipped. The work is one
-> parent issue with a sub-issue per package below, each built by the agent flow when Dr K starts
+> **History.** Planned 2026-11-14, after the docs round. Nothing has shipped. The work is parent
+> issue #147 with a sub-issue per package below, each built by the agent flow when Dr K starts
 > it. The Progress table is the state of the round.
 
 ## What it is for
@@ -72,6 +72,18 @@ directory, proven by `ast_same.py`), then the repeated shapes, one abstraction p
 
 | Package | Issue | Pull request | State | Code lines after | Comment lines after |
 |---|---|---|---|---|---|
+| R1 | #148 | | todo | | |
+| R2 | #149 | | todo | | |
+| R3 | #150 | | todo | | |
+| R4 | #151 | | todo | | |
+| R5 | #152 | | todo | | |
+| R6 | #153 | | todo | | |
+| R7 | #154 | | todo | | |
+| R8 | #155 | | todo | | |
+| R9 | #156 | | todo | | |
+| R10 | #157 | | todo | | |
+| R11 | #158 | | todo | | |
+| R12 | #159 | | todo | | |
 
 ## Found on the way
 
