@@ -14,6 +14,8 @@ page (full_page), returned as an image. Use it only when the look is the answer;
 
 By default the capture is also kept with the workspace's files. To show a person what you saw, give them the file's url: it opens in any browser without a token, and ![](url) works. Do not describe the image instead.
 
+Pixels cannot be scrubbed: a page showing a secret's value in a field that is not a password field shows it here.
+
 save=false stores nothing; file_error says why a save failed, and the image still comes back.
 
 ## Parameters

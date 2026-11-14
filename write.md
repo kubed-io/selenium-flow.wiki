@@ -12,7 +12,7 @@
 
 you can see it landed. clear (default true) replaces what is there; submit=true presses Enter afterwards.
 
-To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret://secrets lists them. The server types it and you never see it: value comes back null. A secret works only on the sites it allows, checked against the page you are on, so navigate there first.
+To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret://secrets lists them. The server types it and you never see it: value comes back null. A secret works only on the sites it allows, checked against the page you are on, so navigate there first. A value typed from a secret, or any value of a secret allowed on this site, comes back as [secret:name/key] in every later read here.
 
 ## Parameters
 
