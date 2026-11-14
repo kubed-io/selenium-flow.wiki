@@ -11,8 +11,8 @@ save after signing out saves you signed out.
 Every browser opened in the workspace has it all back before `open_session`
 returns, including the one that replaces a reaped browser: cookies first, then
 each site's storage, then the page's sessionStorage, then the first page.
-`open_session` names the sites in `site_data`; after a silent reopen, the call
-that noticed carries that report once. `open_session(restore_site_data=false)`
+`open_session` names the sites in `site_data`; after a reopen, the first result
+carries that report once, beside `reopened`. `open_session(restore_site_data=false)`
 opens with nothing and deletes what was saved, which is how you start as a new
 user; where the workspace has been is kept.
 

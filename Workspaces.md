@@ -78,7 +78,7 @@ browser's downloads, is the one `session://` URI served.
 
 The Grid reaps idle browsers on its own timeout, so a remembered id can name one
 that is already gone. The next call notices, reopens, and returns to the page it
-was last on with the same settings — the refresh is invisible.
+was last on with the same settings, and its result says so once in `reopened`.
 
 "The same settings" includes **which browser it was**. That is why the choice is
 stored as a setting rather than beside them: a Firefox session that came back as
