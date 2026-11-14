@@ -347,12 +347,13 @@ parameter is `?session=`, this replaces WS-4's "`X-Session-Key` and `?session=` 
 
 **WS-51.** *(proposed)* A session is a lane of windows in the workspace's one Grid browser. It starts
 as one window, and windows and popups its pages open join it. A window holds tabs. Sessions share
-that browser, and its cookies and storage, by default. A session gets a Grid browser of its own only
+that browser, and each has its own cookies and storage (WS-52). A session gets a Grid browser of its own only
 as an escalation. Opening a session while another is open adds a lane and ends nothing, which
 replaces, when built, WS-13's step that ends the held browser when the open is for a new session.
 
-**WS-52.** *(proposed)* A session opened `isolated` gets its own BiDi user context, so its cookies
-and storage are its own.
+**WS-52.** *(proposed)* Each session has its own BiDi user context, so its cookies and storage are
+its own and it signs in on its own. One session can sign out, or sign in as another user, while
+another stays signed in. Callers that want to share a sign-in name the same session (WS-60).
 
 **WS-53.** *(proposed)* Two agents in one session each get a window of it. Tabs are for one agent
 moving between its own pages, because a tab that is not showing does not render.
@@ -366,6 +367,7 @@ session's is open.
 callers with the same credentials tell themselves apart by naming their sessions.
 
 **WS-60.** *(proposed)* A session's cookies and saved site data go with the session, whoever calls.
-Two callers that name the same session share it, whatever their `sub`. Whether each session's
-cookies are also separate from every other session's by default is open, and would replace WS-51's
-"share ... by default" and WS-52.
+Two callers that name the same session share it, whatever their `sub`. `save_site_data` saves
+under the session, and a session that is reopened gets its own site data back. Replaces, when
+built, the site-data area's "a workspace's record has ... `site_data`" (SITE-2) with one per
+session. Whether a new session starts empty or is seeded from another's saved data is open.

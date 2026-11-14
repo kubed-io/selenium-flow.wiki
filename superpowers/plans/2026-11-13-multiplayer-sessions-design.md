@@ -177,6 +177,16 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
     a caller with no `sub` (auth off, the token, stdio) keeps ruling 4's default, the first
     session opened, with a generated name.
 
+20. **Each session has its own cookies and site data** (Dr K, 11-14, later: "it might actually be
+    a good idea to bind the site-data stuff to the session so each one can login independently.
+    Imagine if one was testing how to logout while another was testing some feature you need to be
+    logged in to see, or maybe two sessions were the diff between logging into some app with
+    different roles. One workspace is basically some app/project I am working on and that app may
+    have these login differences"). This changes ruling 13's default: every session gets its own
+    user context, so `isolated` is the rule and not an option. Sessions still share the workspace's
+    one browser, as lanes of windows. Callers that want one sign-in between them name the same
+    session (ruling 17). Settles Open 17 and the site-data half of Open 2. Opens 18.
+
 ### Dr K's leanings, 2026-11-14 (not rulings)
 
 On how this meets #66, in his words: "I feel these two issues will work together and effect each
@@ -340,7 +350,7 @@ The options and their costs are in the ownership design; the numbers are its Ope
 16. **`?session=` is documented as ignored** (WS-4, SURF-11). Using it as the pin means a client
     still sending a stale `?session=` starts pinning.
 
-17. **Does ruling 17 give every session its own cookies?** Ruling 13 has sessions share the
+17. **Settled by ruling 20: yes.** Does ruling 17 give every session its own cookies? Ruling 13 has sessions share the
     browser's cookies, with `isolated` as the opt-in. Ruling 17 binds cookies and site data to the
     session.
     - **Each session has its own cookie jar** (a BiDi user context per session), and
@@ -348,6 +358,15 @@ The options and their costs are in the ownership design; the numbers are its Ope
       is seeded from saved data. `isolated` stops being an option, because it is the rule.
     - **Sessions keep sharing the browser's cookies** (ruling 13), and only the saved site data is
       kept per session. Two sessions then still see each other's sign-ins live.
+
+18. **What a new session starts with.** With its own cookies (ruling 20), a second session starts
+    signed out.
+    - **Empty, always.** Simple, and what two roles in one app want.
+    - **Seeded on request** from another session's saved site data, as an option on
+      `open_session`. *The orchestrating session's recommendation:* this one, with empty as the
+      default.
+    - **Seeded from the default session without asking.** Convenient, and it brings back the
+      shared sign-in ruling 20 moves away from.
 
 ## Out of scope
 
