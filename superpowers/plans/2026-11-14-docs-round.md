@@ -430,3 +430,87 @@ Also: the programme's E6 (ownership and per-surface roles), never built, left ou
 2. Low: `http/admin/live.py` `admit`: for an expired bound link the log line names `by` as given.
    It is safe because only a correct signature yields `expired`, so `by` was minted by this server.
    Noted because the other branch uses `someone`.
+
+### live-view-and-control.md (D5, LIVE)
+
+Designs: `plans/2026-10-27-live-view-design.md` (872 lines) and `plans/2026-10-27-live-control-design.md`
+(620 lines). Both got History headers. Code read: `live/` (all), `http/admin/live.py`,
+`mcp/control.py`, `mcp/waiting.py`, `workspace/locks.py`, `workspace/calls.py`, and the hosts
+(`Workspaces._said`, `paste`, `handed_back`, `_refuse`, `secrets.perform_write`, `flows/api.run_for`,
+`flows/engine._drive`, `core/actions` `_at`, `screenshot`, `paste`).
+
+#### Design says one thing, code does another
+
+1. Granting with no call running. Control design ruling 1 says control is "granted at once" with no
+   call running. Code (`Controls.ask`): the viewer is always told `requested` first, even with no
+   call in flight, because the grant waits to follow the person's pages (up to 15 s). `test_live_control`
+   says so in a comment. Spec: LIVE-17.
+2. Live view ruling 35 (nothing refused or paused; a notice as a text block, with words "took control
+   of this browser at 01:42 UTC and may be typing in it") is overtaken by the control design: calls are
+   refused (409) and the notice is a `control` field plus a text hint with different words. Spec:
+   LIVE-21 to LIVE-27. The live view header says so.
+3. Private header. Control design ruling 31: `x-selenium-flow-workspace`. Code (`mcp/clients.CARRIED`):
+   `sf-carried-workspace`. The spec says only "a private header".
+4. `may_control`. Live view design: the tunnel takes a `may_control` check that always says yes. Code:
+   `Tunnel.on_ask` and `Controls.ask`; no check exists. Spec: LIVE-18 states control is never refused.
+5. Mint 404 reasons. Design lists three (`switched off`, `no browser`, `no live view`). Code adds
+   `this browser is headless: it has no live view` (`HEADLESS`, after the headless design), checked
+   third. Spec: LIVE-2.
+6. Paste cap. Design: "capped at 10 000 characters" and the popover's `maxlength`. Code
+   (`Actions.paste`): cuts to `PASTE_CAP` after dropping a trailing newline, never refuses an oversize
+   text, and answers `typed` as the length after the cut. Spec: LIVE-37.
+7. Audit lines. Design shows three lines. Code adds `asked for control of <ws> (<session>)` (written
+   when a request is made) and `switched to watch` as well as to control; `left` names the mode.
+   Spec: LIVE-39.
+8. A tunnel's ending is corrected to `4001` when the Grid no longer lists the browser (`Tunnel._checked`,
+   3 s, only for a viewer leaving or the hub closing). The design's close table lacks it. Spec: LIVE-14.
+9. `dial` and `open_socket`. Design: `bidi/connection.py`'s `_connect` becomes public `dial(url, *,
+   max_size)`. Code: `dial` exists and `open_socket` wraps it with a 5 s timeout and is what the live
+   socket calls. No behaviour differs (max_size defaults to the 16 MiB `MAX_MESSAGE`).
+10. Control design ruling 12 puts the 409 `responses` entry in `spec/`. Present
+    (`spec/builder.CONTROLLED`). No drift; listed because the sentence there ("Call POST
+    /browser/await-control, then retry.") differs from the refusal's own.
+11. Hand-back summary can carry `reopened` and `site_data` (`Workspaces.handed_back` copies them from
+    `settle`). Not in the design. Not specced, because a hand-back never reopens a browser, so it should
+    never appear (see likely bugs).
+
+#### Designed, not found
+
+- Live view "The UI" section (noVNC lazy load, channel wrapper, presence timing in the page,
+  fullscreen, the paste popover, states, `liveUnavailable`, the renames) and "Bundle and CI" (size
+  budgets, workflow file lists, the LICENSE file): `ui/` and CI, UI's file (D11). Only the server routes
+  are in LIVE.
+- "The Grid side, and the ingress" (ESO generator, chart values, ingress refusing `/se/vnc`): not in
+  this repo.
+- Control design "Docs" (SKILL.md routing line, `references/WORKSPACES.md`, AGENTS.md, CHANGELOG): not
+  checked here; SKILL.md is PLG's.
+- Control design "Done when" and the live checks on the cluster: not code.
+
+#### Design is stale but still true of the code (kept out of the spec)
+
+- Live view says the page "learns `grace` from the mint answer" and the heartbeat is "fixed at 10 s".
+  True; the spec says it (LIVE-3).
+- Control design says `Notices` "appends a TextContent". It builds a new `ToolResult`. Same effect.
+
+#### Wiki and docs repeat the spec or are stale (for D15/D16, not fixed here)
+
+- `docs/Administration.md` (the list table) calls the pill `live` / `idle`; the live view design renamed
+  it `open` / `idle`. The payload key is still `live`.
+- README.md:407, `docs/Home.md:58`, `docs/Deployment.md:61` and `:85`,
+  `plugin/skills/selenium-flow/references/CONFIGURATION.md:43` say the Grid's noVNC is on
+  `localhost:7900`. `docker-compose.yaml` no longer publishes 7900 and sets `SE_VNC_NO_PASSWORD`, as the
+  live view design (ruling 33) says. Deployment.md:85 still shows a `7900:7900` port in an example.
+- `docs/notes/await_control.notes.md` repeats LIVE-28, LIVE-29 and LIVE-34 (cap, tasks, progress
+  every 15 s, answer meaning). D16 should link instead.
+
+#### Likely bugs, for Dr K
+
+None found that I would call a bug. Two things to look at:
+
+1. `Workspaces.handed_back` copies `reopened` and `site_data` from `settle` into the summary. With no
+   reopen in a hand-back they never appear, so it is harmless, but a reaped browser read at the wrong
+   moment could attach a reopen notice to a hand-back that the agent then reads as the person's work.
+2. A request withdrawn before the grant leaves an unsaid hand-back, so the agent's next result says
+   "control of this browser was handed back ... the page may have changed" although nothing was ever
+   held (ruling 23 chose this, because the in-flight call was already told control was asked for).
+   Worth a second look at the wording only.

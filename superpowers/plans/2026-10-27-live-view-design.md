@@ -1,5 +1,30 @@
 # Live view: watch, and type into, a workspace's browser from the admin UI
 
+> **History.** Shipped in #88, from issue #83. What it asked for now lives in the living spec:
+> [live-view-and-control](../specs/live-view-and-control.md) (LIVE-2 to LIVE-14 and LIVE-36 to
+> LIVE-41). The rulings hold as follows: the Grid's own VNC with the hub as the only door and one
+> generated password in rulings 1 to 4 and 8 (LIVE-6; the ingress and the Secret are the Grid
+> repo's); the tunnel's life, the visible tab and no hard cap in rulings 7, 13 and 14 (LIVE-12 to
+> LIVE-14); the hub address and the proxy answering both handshakes in rulings 10 and 11 (LIVE-5,
+> LIVE-7, LIVE-8); the defaults, the 60 s exact link and `by` in rulings 15 and 30 (LIVE-3,
+> LIVE-12, LIVE-41); the gate and Watch enforced by the proxy in rulings 16 and 21 to 25 (LIVE-9 to
+> LIVE-11, LIVE-17); the audit line in rulings 17 and 20 (LIVE-39, LIVE-40); the socket mount in
+> ruling 26 (LIVE-4); `live_enabled` in ruling 32 (LIVE-2); paste through WebDriver in rulings 31
+> and 34 (LIVE-36 to LIVE-38). Rulings 5 and 6 are scope (no `open_session` option, no live view in
+> `show`). Rulings 9, 12, 18, 19, 27 to 29 and 33 shape the page, the build and the code layout and
+> belong to [admin-ui](../specs/admin-ui.md) and the code.
+> **Overtaken:**
+> - Ruling 35 (nothing is refused or paused while a person has control, the notice is a text block
+>   with its own words) is replaced by [the control design](2026-10-27-live-control-design.md):
+>   calls are refused (LIVE-21 to LIVE-24) and the notice is structured (LIVE-25, LIVE-26).
+> - The mode `requested` joins `watch` and `control` on the socket (LIVE-11, LIVE-17), and
+>   `Tunnel.on_ask` replaces the `may_control` check that always said yes.
+> - The mint's 404 reasons gain `this browser is headless: it has no live view` (LIVE-2).
+> - `dial` is wrapped by `bidi.connection.open_socket`, which the live socket uses.
+> - Paste cuts the text to 10,000 characters and says how many it typed, where the design reads as
+>   a cap (LIVE-37).
+> - Audit: a new `asked for control` line exists, and the `left` line names the mode (LIVE-39).
+
 **Status: APPROVED 2026-10-27 (Dr K, on #83). Finished on pull request #88.**
 Rulings 1–20 are settled. Rulings marked *agent's call* were told to Dr K on the
 issue, or were first written here, and Dr K approved the spec with them in it.

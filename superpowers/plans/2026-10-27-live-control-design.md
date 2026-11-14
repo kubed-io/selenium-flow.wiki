@@ -1,5 +1,22 @@
 # Live control: a person's control as a workspace state, with `await_control`
 
+> **History.** Shipped in #93, from issue #91. What it asked for now lives in the living spec:
+> [live-view-and-control](../specs/live-view-and-control.md) (LIVE-15 to LIVE-35). The rulings hold
+> as follows: the request, the grant and the hand-back in rulings 1, 7, 13, 14, 23 and 25
+> (LIVE-16 to LIVE-20); every surface refused, `Controlled` as a 409, one sentence, flows stopped
+> in rulings 2, 3, 12, 24 and 32 (LIVE-21 to LIVE-24); what answers under control in rulings 10,
+> 11, 21 and 22 (LIVE-22, LIVE-23); the structured notice and its once-only hand-back in rulings 5
+> and 18 (LIVE-25 to LIVE-27); `await_control` in rulings 4, 6, 8, 9, 15 to 17, 29 and 30 and R1
+> to R5 (LIVE-28 to LIVE-34); the person's pages in rulings 19, 20, 26 to 28 and R7 (LIVE-33,
+> LIVE-35). R6 (one helper for the next waiting tool) is `mcp/waiting.py`, and rulings 31 and 33
+> are code layout.
+> **Overtaken:**
+> - Ruling 1 grants control at once when no call is running. The viewer is told `requested` first
+>   even then, because the grant waits for the pages to be followed (LIVE-17).
+> - Ruling 31 names the private header `x-selenium-flow-workspace`. It is `sf-carried-workspace`.
+> - The docs, SKILL.md, AGENTS.md and CHANGELOG items and the Live tab's wording are not
+>   requirements; the tab is in [admin-ui](../specs/admin-ui.md).
+
 **Status: DRAFT 2026-10-27 (Dr K, on #91; finished on #93).** Rulings marked
 *Dr K* are settled. Rulings marked *agent's call* were put to Dr K on the issue
 or on #93, and he reads them before approving. The requirements R1–R7 come from
