@@ -1,0 +1,236 @@
+# The docs round: designs to a living spec
+
+> **History.** In progress. Started 2026-11-14 as the docs round of the cleanup round. It turns
+> the dated designs into a living spec, one file per area under
+> [specs/](../specs/README.md), and then rewrites the README, CONTRIBUTING, AGENTS.md and the
+> hand-written wiki pages around it. D1 is done: all 31 designs moved from `specs/` to `plans/`
+> with their names unchanged, `specs/README.md` holds the area index, ids, glossary and
+> architecture, and this file holds the map. Each area package writes one area file, gives the
+> designs it consumed a History header, and adds what it finds to Drift below.
+
+## Area map
+
+Fourteen areas. The plan named twelve (D2 to D13). D1 changed it:
+
+- D2's workspaces area split in two: `session-settings.md` (D2b) takes the settings cascade,
+  which is three designs and 1,227 lines on its own.
+- `files.md` added as `workspace-files.md` (D10b): no area covered downloads, screenshots, kept
+  files or signed links, and recordings are a file section, so they move here from capture.
+- `http-and-headers.md` renamed `surfaces.md`: it also holds the MCP surface, resources and
+  `show`, which are not HTTP.
+- The session monitor moves from the admin UI to workspaces and sessions: it is the browser's
+  lifecycle, and the admin's live list is one of its readers.
+- `package-restructure` moves from the plugin to surfaces (its "one way to answer a request") and
+  to the README's architecture.
+- `actions.md`, `flows.md`, `secrets.md` and `configuration.md` were renamed, because a GitHub
+  wiki page answers to its basename in any folder and any case, and those four would shadow the
+  top-level pages `Actions`, `Flows`, `Secrets` and `Configuration`.
+
+Designs and plans are in `docs/superpowers/plans/`. Code paths are under `kubed/selenium_flow/`
+unless they start with a top-level folder. *Also* lists designs whose main area is elsewhere.
+
+### D2 `workspaces-and-sessions.md`, WS
+
+- Designs: `2026-10-09-workspaces-rename-design`, `2026-10-09-workspaces-and-observability-design`
+  (the programme: R1 to R7, E1, E2), `2026-10-09-session-monitor-design`,
+  `2026-10-29-session-uris-design`, `2026-11-14-reopen-notice-keep-alive-design`. *Proposed, for
+  D14:* `2026-11-13-multiplayer-sessions-design`.
+- Plans: `2026-10-09-workspaces-rename`, `2026-10-09-workspaces-and-observability`,
+  `2026-10-09-session-monitor`, `2026-10-29-session-uris`, `2026-11-14-reopen-notice-keep-alive`.
+- Code: `workspace/workspaces.py`, `workspace/store.py`, `workspace/locks.py`,
+  `workspace/calls.py`, `monitor/`, `mcp/resources.py`, `mcp/clients.py`, `names.py`,
+  `core/browser.py` (the Grid client).
+- Tests: `test_workspaces`, `test_workspace_monitor`, `test_monitor`, `test_monitor_events`,
+  `test_locks`, `test_session_open`, `test_node_lost`, `test_grid_listing`,
+  `test_grid_connections`, `test_resources`, `test_names`, `test_shutdown`.
+- Wiki: `Workspaces`, `current_workspace`, `open_session`, `end_browser`.
+
+### D2b `session-settings.md`, SET
+
+- Designs: `2026-10-26-session-capabilities-design`, `2026-10-27-session-touch-ups-design`,
+  `2026-10-28-headless-design`.
+- Plans: the three of the same names.
+- Code: `workspace/settings.py`, `core/session_caps.py`, `core/defaults.py`, the open path in
+  `core/browser.py`.
+- Tests: `test_session_caps`, `test_browser_choice`, `test_script_timeout`,
+  `test_untrusted_certificate`, `test_session_open` (shared with D2).
+- Wiki: `open_session`, `notes/open_session.notes.md`.
+
+### D3 `auth-and-roles.md`, AUTH
+
+- Designs: `2026-10-04-oidc-groundwork-design`, `2026-10-09-admin-oidc-design`. *Also:* the
+  programme's E6 (ownership and per-surface roles), never built.
+- Plans: `2026-10-04-oidc-groundwork`, `2026-10-09-admin-oidc`.
+- Code: `http/auth.py`, `principal.py`, `http/links.py`, `http/admin/signed.py`, the `auth` and
+  `oidc` sections of `config.py`.
+- Tests: `test_auth`, `test_oidc_http`, `test_principal`, `test_config_oidc`, `jwks.py`.
+- Wiki: `Administration` (The token), `Installing`.
+
+### D4 `surfaces.md`, SURF
+
+- Designs: `2026-09-16-package-restructure-design`, `2026-10-29-sf-headers-design`,
+  `2026-11-12-x-workspace-alias-design`, `2026-10-04-show-design`,
+  `2026-10-09-show-everything-design`. *Also:* `2026-10-29-session-uris-design` (the URI schemes).
+- Plans: the five of the same names.
+- Code: `core/capabilities.py`, `core/annotations.py`, `mcp/tools.py`, `routes.py`,
+  `http/answer.py`, `spec/`, `mcp/mirror.py`, `mcp/show.py`, `mcp/apps.py`, `mcp/failures.py`,
+  `mcp/completions.py`, `mcp/progress.py`, `errors.py`, `faults.py`, `http/slashes.py`,
+  `http/access_log.py`, `openapi.yaml`.
+- Tests: `test_surfaces`, `test_routes`, `test_openapi`, `test_http_answer`, `test_show`,
+  `test_show_inventory`, `test_discoverability`, `test_errors`, `test_failures`, `test_golden`
+  with `golden/`, `test_tasks_contract`.
+- Wiki: `Installing` (the URL and headers), `Actions`, the generated tool pages.
+
+### D5 `live-view-and-control.md`, LIVE
+
+- Designs: `2026-10-27-live-view-design`, `2026-10-27-live-control-design`.
+- Plans: the two of the same names.
+- Code: `live/`, `http/admin/live.py`, `mcp/control.py`, `mcp/waiting.py`.
+- Tests: `test_live_audit`, `test_live_control`, `test_live_pages`, `test_live_rfb`,
+  `test_live_tunnel`, `test_live_tunnels`, `test_admin_live`, `test_await_control`,
+  `test_control_hosts`, `test_control_notice`, `test_paste`.
+- Wiki: `Administration`, `await_control`, `notes/await_control.notes.md`.
+
+### D6 `browser-actions.md`, ACT
+
+- Designs: `2026-10-02-optimal-shape-design`, `2026-11-13-click-matches-design`. *Also:*
+  `2026-11-13-hash-routes-design` (`url=` moves between screens).
+- Plans: `2026-10-02-optimal-shape`, `2026-11-13-click-matches`.
+- Code: `core/actions.py`, `core/recipe.py`, `core/probe.py`, `core/pointer.py`, `core/keys.py`,
+  `core/assertion.py`, `core/coerce.py`, `core/js.py` with `js/`, `core/guidance.py`,
+  `core/cancel.py`, `urls.py`.
+- Tests: `test_actions_contract`, `test_matches`, `test_probe`, `test_probe_js`, `test_pointer`,
+  `test_assert`, `test_outline`, `test_coercion`, `test_js`, `test_js_behaviour`, `tests/js/`,
+  `test_guidance`, `test_urls`, `test_unresolved_host`.
+- Wiki: `Actions`, the generated tool pages, `notes/extract.notes.md`.
+
+### D7 `saved-flows.md`, FLOW
+
+- Designs: `2026-11-12-flow-sites-paths-design`, `2026-11-13-hash-routes-design`.
+- Plans: the two of the same names.
+- Code: `flows/` (all but the files half of `store.py`).
+- Tests: `test_flows`, `test_flowapi`, `test_flowdoc`, `test_flowrun`, `test_flowshape`,
+  `test_places`, `test_run_progress`.
+- Wiki: `Flows`, `save_flow`, `run_flow`, `get_flow`, `list_flows`, `delete_flow`, `flow_schema`.
+
+### D8 `secrets-and-scope.md`, SEC
+
+- Designs: `2026-11-14-secret-scope-design` (rulings 25 to 27 are in it). *Also:*
+  `2026-09-26-configuration-design` (secrets in the config file).
+- Plans: `2026-11-14-secret-scope`.
+- Code: `secrets.py`, `binding.py`, `redaction.py`, `flows/redact.py`, `workspace/scrub.py`,
+  `workspace/origins.py`, `mcp/scrubbed.py`, `capture/masking.py`.
+- Tests: `test_secrets`, `test_secret_scope`, `test_binding`, `test_redaction`,
+  `test_scrub_coverage`, `test_config_secrets`, `test_admin_secrets`.
+- Wiki: `Secrets`, `write`, `list_secrets`.
+
+### D9 `site-data.md`, SITE
+
+- Designs: `2026-09-30-site-data-design`. *Also:* `2026-11-14-reopen-notice-keep-alive-design`
+  (what a reopen restores and says).
+- Plans: `2026-09-30-site-data`.
+- Code: `site_data/`, `http/admin/site_data.py`.
+- Tests: `test_site_data`, `test_site_data_restore`, `test_site_data_save`,
+  `test_site_data_surface`, `test_site_data_views`, `test_site_data_workspaces`, `test_spare_tab`,
+  `test_history`, `test_admin_site_data`, `site_data_fakes.py`.
+- Wiki: `save_site_data`, `notes/save_site_data.notes.md`, `get_site_data`, `list_site_data`.
+
+### D10 `capture.md`, CAP
+
+- Designs: `2026-10-10-capture-design`. *Also:* the programme's R8 to R11 and E3.
+- Plans: `2026-10-10-capture`.
+- Code: `capture/`, `bidi/`, `http/admin/capture.py`, the hint in `workspace/calls.py`.
+- Tests: `test_capture_align`, `test_capture_hint`, `test_capture_masking`, `test_capture_merge`,
+  `test_capture_open`, `test_capture_resources`, `test_capture_store`, `test_capture_views`,
+  `test_bidi_channel`, `test_bidi_connection`, `test_monitor_capture`, `test_network_body`,
+  `test_admin_capture`, `capture_events.py`, `bidi_fakes.py`.
+- Wiki: `network_body`, `notes/network_body.notes.md`, `Actions` (Console and network).
+
+### D10b `workspace-files.md`, FILE
+
+- Designs: `2026-10-08-recordings-design`. The Hangar has no design here; its decisions are in
+  `docs/saga/Chapter_4_The_Hangar.md`.
+- Plans: `2026-10-08-recordings`, `2026-09-24-the-hangar`, `2026-10-22-flows-panel-at-picked-row`
+  (its file media types).
+- Code: the files half of `flows/store.py`, `http/files.py`, `http/links.py`,
+  `http/admin/files.py`, `recordings/`, `core/naming.py`.
+- Tests: `test_files_and_admin`, `test_file_caller_order`, `test_file_folders`,
+  `test_file_sections`, `test_file_surfaces`, `test_kept_files`, `test_screenshot_saving`,
+  `test_recording_collector`, `test_recording_mounts`, `test_recording_mp4`,
+  `test_recording_open`, `test_recording_store`, `test_recording_surfaces`, `test_admin_files`.
+- Wiki: `Files`, `keep_file`, `notes/keep_file.notes.md`, `upload_file`, `list_files`,
+  `list_downloads`, `list_screenshots`, `list_recordings`, `screenshot`,
+  `notes/screenshot.notes.md`, `print`.
+
+### D11 `admin-ui.md`, UI
+
+- Designs: `2026-09-25-svelte-admin-ui-design`. *Also:* `2026-10-09-admin-oidc-design` (the login
+  view), `2026-10-26-session-capabilities-design` (the Session tab),
+  `2026-09-26-configuration-design` (the Settings tab), `2026-10-09-session-monitor-design` (the
+  live list).
+- Plans: `2026-09-25-svelte-admin-ui`, `2026-09-25-svelte-admin-ui-traceability`,
+  `2026-09-24-the-hangar`, `2026-10-22-flows-panel-at-picked-row`.
+- Code: `ui/src/`, `http/admin/__init__.py`, `http/admin/page.py`, `http/admin/workspaces.py`,
+  `http/admin/flows.py`, the app shell in `mcp/apps.py`.
+- Tests: `test_admin_routes`, `test_admin_events`, `test_admin_settings`, `test_admin_flows`,
+  `test_ui_serving`, the UI's own tests (`ui/src/**/*.test.ts`),
+  `tests/integration/test_admin_ui.py`.
+- Wiki: `Administration`.
+
+### D12 `config.md`, CFG
+
+- Designs: `2026-09-26-configuration-design`.
+- Plans: `2026-09-26-configuration`.
+- Code: `config.py`, `main.py`, the Configuration page in `scripts/generate_wiki.py`.
+- Tests: `test_config_load`, `test_config_schema`, `test_config_wiring`, `test_main`.
+- Wiki: `Configuration` (generated), `notes/Configuration.notes.md`, `Deployment`.
+
+### D13 `plugin.md`, PLG
+
+- Designs: `2026-10-05-skills-extension-design`, `2026-11-12-plugin-agents-design` (the file
+  restored on this branch), `2026-11-13-explorer-agent-design`.
+- Plans: the three of the same names.
+- Code: `mcp/skill.py`, `mcp/skill_extension.py`, `mcp/agents.py`, `mcp/prompts.py`,
+  `mcp/frontmatter.py`, `plugin/`.
+- Tests: `test_skill`, `test_skills_extension`, `test_agents_extension`, `test_explorer`,
+  `test_prompts`, `test_packaging`.
+- Wiki: `Installing` (Claude Code).
+
+### Not in an area
+
+- The architecture section of `specs/README.md` draws on `2026-09-16-package-restructure-design`
+  and `2026-10-02-optimal-shape-design`, and is held by `test_boundaries`.
+- Never built, so no area holds them yet: the programme's E4 (telemetry, `/metrics` and traces)
+  and E6 (ownership). Each is a candidate for *(proposed)* if Dr K wants it in the spec.
+- Tests that check docs and CI, for D15 and D17: `test_wiki`, `test_readme`, `test_pr_report`.
+  `tests/bench/` and `tests/integration/` (Grid-only) are read by whichever area they exercise.
+
+## Inbound references
+
+Lines naming `superpowers/specs/2026-`, counted after the move. All of them now point at a file
+that is in `plans/`.
+
+| File | Lines |
+|---|---|
+| `AGENTS.md` | 6, and line 8 links the folder `docs/superpowers/specs/` as the home of designs |
+| `kubed/selenium_flow/monitor/__init__.py` | 1 (module docstring) |
+| `docs/saga/Chapter_4_The_Hangar.md` | 2 (the saga is frozen) |
+| `plans/2026-10-08-recordings.md`, `plans/2026-10-10-capture.md` | 4 each |
+| `plans/2026-09-25-svelte-admin-ui.md`, `2026-09-30-site-data.md`, `2026-10-09-session-monitor.md`, `2026-10-09-show-everything.md`, `2026-10-09-workspaces-and-observability.md`, `2026-10-28-headless.md` | 2 each |
+| The other 22 plans | 1 each |
+
+No test, script or sidebar reads these paths: `tests/test_wiki.py` checks only top-level pages
+and basename clashes, `scripts/generate_wiki.py` reads `docs/notes/`, and `_Sidebar.md` does not
+link `superpowers/`. Designs link each other by bare file name, which still resolves, since they
+moved together.
+
+Outside this repo, `plugins/ultrapowers/commands/spec-draft.md` in kubed-io/skills tells the spec
+agent to write a draft design under `docs/superpowers/specs/` (D17).
+
+## Drift
+
+Where a design and the code disagree. The spec follows the code; a pair where the code looks
+wrong is flagged for Dr K.
+
+| Area | Design and ruling | The code | Flag for Dr K |
+|---|---|---|---|
