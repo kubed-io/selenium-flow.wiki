@@ -584,3 +584,44 @@ Form: design says X, code does Y (spec follows the code) or "designed, not found
 
 - Item 15: a malformed JSON body is read as empty rather than refused. For `POST /browser` that
   silently opens a browser with the defaults.
+
+### session-settings.md (SET)
+
+Pairs are design vs code. The spec follows the code.
+
+1. **Header names.** Capabilities design (rulings 10, 21 table) and touch-ups ruling 4 say
+   `X-Browser`, `X-Version`; code reads `Sf-Browser`, `Sf-Version`, `Sf-Window-Width/Height`,
+   `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` (`workspace/settings.py` `SETTINGS`), and refuses the
+   `X-` names (`workspaces.OLD_HEADERS`). The sf-headers design overtook it. SET-3.
+2. **Insecure and saved site data (likely bug, for Dr K).** Docstring and touch-ups ruling 6 say "an
+   insecure browser gets no saved site data". Code only skips the restore into an insecure browser
+   (`Actions._set_up`, `INSECURE_SKIP`). Nothing refuses `save_site_data` from one, so a bad-cert
+   sign-in can be saved and restored into the next normal browser. Capabilities ruling 23 gives the
+   reason for the rule as "an insecure Firefox browser still got saved site data". Not specced
+   beyond SET-26's restore.
+3. **MCP `browser` is case-sensitive.** `mcp/tools.py` `Browser = Literal[BROWSERS]` with only
+   `_blank_is_unset`; `Firefox` is refused by the schema on MCP, while `normalize_browser` accepts
+   it on HTTP and in headers. Other enum arguments use `_lowered`. Minor inconsistency; SET-5 says
+   the tool takes lowercase.
+4. **`settings` in the open result vs `workspace://current`.** Design says the result's `settings`
+   "gains" version and capabilities and that `workspace://current` shows "what is remembered". Code:
+   the result's `settings` is built in `Actions._set_up` (measured width/height, true flags only);
+   the record stores the resolved cascade (width as asked, `false` flags kept). SET-45, SET-46.
+5. **Headless ruling 8 (window not capped by screen)**: withdrawn in the design, and not in the
+   code or docstring. Not specced. Ruling 9 (error on a display-less node): never measured, no code.
+   Designed, not found.
+6. **Capabilities ruling 12, "wait as long as the Grid does"**: code passes no timeout to
+   `webdriver.Remote` (`Grid.open`) and sets no default socket timeout. Whether Selenium's own
+   `ClientConfig` default is unbounded was not checked (Selenium is not installed here). SET-36
+   says only that the open sets none.
+7. **Touch-ups rulings 7, 8, 9, 10 and the pills of 15** (INSECURE row, CAPTURE `off`, `1400×1000`,
+   per-workspace fold, source pills): UI work in `ui/src`; not read, left to admin-ui.md. The
+   payload fields they need were checked (SET-47).
+8. **Touch-ups ruling 5** puts "whether the Grid listing answered" "at the top level or on each
+   row"; code puts `grid_listed` on each row (`http/admin/workspaces.py`).
+9. **Unbounded values.** Designs never state bounds; code has none for width, height or timeouts
+   (config `SessionSettings` has plain `int | None`). SET-4 records that. A width of 0 is stored but
+   sets nothing (`if width or height`).
+10. **Wiki repeats the spec.** `open_session.md` is generated; `notes/open_session.notes.md`
+    repeats the version/capabilities rules, the owned-key list and the 400/503 rule, and names
+    `Sf-Browser` correctly. D16 to trim.

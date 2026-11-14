@@ -1,5 +1,22 @@
 # Session capabilities, and named options for the ones we treat specially
 
+> **History.** Shipped in #87 (issue #82). What it asked for now lives in the living spec:
+> [session-settings](../specs/session-settings.md) (SET-2 to SET-48). The rulings hold as follows:
+> the named options and their cascade in SET-2, SET-7 to SET-16; what is remembered and replayed in
+> SET-8, SET-17 to SET-19 (rulings 7, 13, 17); `latest` and a version belonging to its browser in
+> SET-12 and SET-13 (rulings 19, 20); the four capability layers, owned keys and the vendor merge in
+> SET-27 to SET-35 (rulings 5, 9, 13 to 15, 18, 23, 26 to 29); the Grid's refusals and the 503's
+> wording in SET-36 to SET-40 (rulings 12, 16, 24, 25); the result's fields in SET-44 to SET-47
+> (rulings 30, 31 are the admin's and are in admin-ui).
+> **Overtaken:**
+> - Ruling 7, "store the inputs": a workspace keeps only what a caller passed, and each stored
+>   setting records its source (SET-8; the touch-ups design).
+> - Ruling 10, `X-Version`: the header is `Sf-Version`, and the `X-` names are refused (SET-3).
+> - Ruling 11, the idle card shows no source: every row shows its source pill.
+> - Ruling 16, a version always blames the caller: a version from config alone does not (SET-40).
+> - Ruling 20, only a remembered version is dropped on a browser switch: every lower layer's is
+>   (SET-12).
+
 **Status: SETTLED 2026-10-26, issue #82 / PR #87.** Rulings 1–22 were read by
 Dr K against the thread on #82 and found matching. Rulings 23–31 are the plan
 agent's calls, made checking this spec against the code on PR #87, and were

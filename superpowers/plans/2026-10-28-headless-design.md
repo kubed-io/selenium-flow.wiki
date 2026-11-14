@@ -1,5 +1,15 @@
 # Headless: a remembered setting that rules out recording and the live view
 
+> **History.** Shipped in #97 (issue #86), except ruling 8. What it asked for now lives in the
+> living spec: [session-settings](../specs/session-settings.md) (SET-2 to SET-48). The rulings hold
+> as follows: a named option and not a raw flag in SET-25 and SET-30 (rulings 1, 7); remembered like
+> `insecure`, with no parameter, header or config default, in SET-2, SET-8 and SET-9 (ruling 2);
+> record refused with the two wordings in SET-23 (rulings 3, 4); no live view in SET-24 (ruling 5);
+> the flag refused in raw and config capabilities in SET-30 and SET-35 (ruling 6). Ruling 8, the
+> window not capped by the screen, was never borne out and is not in the spec; nor is ruling 9's
+> no-display error, which was never measured; ruling 10's wording is in SET-48.
+> **Overtaken:** nothing.
+
 **Status: SETTLED 2026-10-28, issue #86, pull request #97, for rulings 1-7 and
 9-10. One question is open: ruling 8 is not borne out by the measurement (see
 its note and *Research*), and its claims are withheld pending Dr K.**

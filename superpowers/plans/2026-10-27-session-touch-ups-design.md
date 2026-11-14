@@ -1,5 +1,18 @@
 # Session touch-ups: the cascade's edges, and what the live test found
 
+> **History.** Shipped in #92 and amends the capabilities design. What it asked for now lives in
+> the living spec: [session-settings](../specs/session-settings.md) (SET-2 to SET-48). The rulings
+> hold as follows: only what a caller passed is remembered, config and client read afresh in SET-8
+> and SET-10 (ruling 1); a version stays with its browser in SET-12 (ruling 2); a remembered owned
+> key on an explicit open in SET-34 (ruling 3); who a version's refusal blames in SET-39 and SET-40
+> (ruling 4); the Grid listing's `grid_listed` in SET-47 (ruling 5); an untrusted certificate in
+> SET-41 (ruling 6); a passed version pinning its browser in SET-11 (ruling 12); `resize` as the
+> caller's in SET-15 (ruling 13); a record with no sources in SET-20 (ruling 14); each setting's
+> source in SET-8 and SET-47 (rulings 11, 15). Rulings 7 to 10 and the pills in 15 are the
+> admin UI's, and are in admin-ui.
+> **Overtaken:**
+> - `X-Version` in ruling 4: the header is `Sf-Version` (SET-3).
+
 **Status: SETTLED 2026-10-27, issue #92.** Every ruling below was settled on
 the issue's thread, and nothing is open. This spec follows
 `2026-10-26-session-capabilities-design.md` (#82 / PR #87) and amends that
