@@ -1,5 +1,22 @@
 # Configuration: one setting, three spellings
 
+> **History.** Shipped in #47. What it asked for now lives in the living spec:
+> [config](../specs/config.md) (CFG-1 to CFG-61). The rulings hold as follows: pydantic-settings
+> and one naming rule in CFG-2 to CFG-5; precedence default < config < env < args, no default
+> file location and a strict file with a lenient environment in CFG-8, CFG-16 and CFG-21 to CFG-22;
+> a stopped boot with the reason in CFG-25 to CFG-32; no references for ordinary settings and the
+> three sensitive ones in CFG-39 and CFG-40; `secrets.entries` in the file only, with a key that is
+> `file`, `env` or `value`, in CFG-5, CFG-41 to CFG-44; the read-only Settings tab and its payload
+> in CFG-48 to CFG-52; no hot reload in CFG-53.
+> **Overtaken:**
+> - `session.store` and `session.ttl` became `workspace.store` and `workspace.ttl`, and the old
+>   names are refused (CFG-24).
+> - The file is validated alone before the merge, not once after it (CFG-25).
+> - Help text names the file path as `config:`, not `file:` (the generated flag help).
+> - The settings table grew: `live.*`, `recording.*`, `capture.ttl`, `oidc.*`, `mcp.*`,
+>   `security.frame_ancestors` and others, each owned by its area (CFG-1).
+> - *Not in this repository*: "The cluster install".
+
 Design record for the configuration file. Written 2026-09-26, before any code
 moved. Planned from Dr K's brief of the same day.
 

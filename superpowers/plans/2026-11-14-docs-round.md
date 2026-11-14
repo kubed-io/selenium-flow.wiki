@@ -881,3 +881,114 @@ Format: design or plan says / code does / spec id / likely bug for Dr K.
 3. A signed Downloads link carries the Grid session id in its path (`/files/<session_id>/<name>`). Nothing
    else in this area exposes a Grid id, and the recording rules say the id stays on disk. Not a bug for
    downloads, but worth a ruling if the id is meant to stay private.
+
+### config.md (D12, CFG)
+
+Design: `plans/2026-09-26-configuration-design.md`. Plan: `plans/2026-09-26-configuration.md`
+(not read beyond its opening).
+
+#### Design says one thing, code does another
+
+1. Validation passes. Design: "validates once" after merging the three dicts. Code (`config.load`):
+   the file is validated alone first (a malformed `redis: broken` would otherwise be overwritten by
+   `REDIS_HOST` and accepted), then the merged result, then `oidc_problem` and `recording_problem`.
+   Spec: CFG-25.
+2. Help text. Design: `(env: SESSION_TTL · file: session.ttl · default: 86400)`. Code
+   (`config.parser`): `(env: ... · config: session.ttl · default: ...)`, and `unset` for an empty
+   default. Spec: not restated; the wiki's intro says "config".
+3. `session.store` and `session.ttl`. Design: they are the session's settings. Code: they are
+   `workspace.store` and `workspace.ttl`, and the old names are refused (`_retired_session`), which
+   the design's "no aliases" implies but never specified. Spec: CFG-24.
+4. `FLOW_DATA_DIR`. Design says nothing about refusing it. Code refuses it and a `flow` file section
+   with a message (`_retired`). Spec: CFG-24.
+5. `session.keep_alive`, `live.*`, `recording.*`, `capture.ttl`, `security.frame_ancestors`,
+   `link_ttl`, `public_base_url`, `mcp.*`, `oidc.*` and `data.dir` post-date the design's settings
+   table. The design's table is not the settings; `config.leaves()` is. Spec: CFG-1 maps each to
+   its area.
+6. Sensitive set. Design: `auth.token`, `redis.url`, `redis.password`. Code: the same three, and
+   `tests/test_config_schema.py` holds it. No drift; listed because `oidc.*` has no sensitive
+   field and the design's cluster install passed the token through `AUTH_TOKEN`.
+7. Description rule. Design: "one-sentence description". Code adds a test: at most 100 characters,
+   ending in a full stop (`test_every_leaf_has_a_one_sentence_description`). Spec: CFG-46.
+8. `log_level` description. Code's field says "DEBUG, INFO, WARNING or ERROR." and the `Literal`
+   also accepts `CRITICAL`. Spec follows the `Literal` (CFG-35).
+
+#### Designed, not found
+
+- Design "Documentation" (README stays high level, wiki gets the full breakdown): the wiki half is
+  generated (CFG-47); the README's text was not read.
+- Design "The cluster install" (gateway route, policy, `config.yaml`, `.mcp.json`): lives in the
+  cluster repo.
+- Design "The Settings tab" header link to the wiki, the legend, the tooltip and the order of the
+  top tabs: drawn in `ui/`, not config's code. admin-ui.md holds them.
+- Design "The Secrets tab changes" (`origins`, `key_sources`, warn pills): secrets-and-scope.md and
+  admin-ui.md.
+- Design "Penpot": a drawing, not code.
+
+#### Likely bugs or soft spots for Dr K
+
+1. Redis unreachable at start ends in a traceback, not `selenium-flow: <reason>`. `StoreUnavailable`
+   is a `RuntimeError`, `main` catches only `ConfigError`, and `store.from_settings` documents that
+   it is left to propagate. The message is good (host without userinfo) and the exit is non-zero,
+   but a config mistake the operator can fix reads as a crash. Spec: CFG-34 states what happens.
+2. The Settings tab shows `session.capabilities` unmasked (`describe` strips userinfo only from the
+   five `URL_LEAVES`). W3C capabilities can carry a proxy with credentials
+   (`proxy.httpProxy: http://user:pass@host`, or `--proxy-server=` in `goog:chromeOptions.args`).
+   An admin sees it. Not specced as a feature; CFG-51 states the five.
+3. `port`, `workspace.ttl`, `session.width`/`height`/timeouts have no bound. A negative port or a
+   zero ttl loads and fails later. Not flagged as wrong, noted because the bounded keys are
+   deliberate (`ge`, `le`) and these are not.
+4. `--config-file ""` falls through to `CONFIG_FILE`, because a blank flag counts as not set
+   (CFG-10). Consistent with the rule; noted because an operator might read it as "no file".
+
+#### Wiki repeats or contradicts the spec (D16)
+
+- `Configuration.md` (generated) intro and `notes/Configuration.notes.md` both state the
+  precedence; the notes' "A boolean setting accepts true/false, 1/0, yes/no and on/off" is
+  pydantic's rule and is in no code of ours. Not in the spec.
+- `notes/Configuration.notes.md`: "`enableServiceLinks: false` on the pod" is deployment advice for
+  the `REDIS_PORT` trap (CFG-23). Spec states the trap, not the remedy.
+- `Deployment` was not read.
+
+#### Differs from mcp-kb
+
+Compared with `mcp-kb/docs/superpowers/specs/config-and-sources.md`. Not changed; listed only.
+
+1. File discovery. mcp-kb: `--config` or `CONFIG`, default `/etc/mcp-kb/config.yaml`. selenium-flow:
+   `--config-file` or `CONFIG_FILE`, no default and no search, so no file is a valid start. Spec:
+   CFG-16.
+2. What the file may hold. mcp-kb: the file says what to serve, flags and environment say how to
+   run, and no setting is in both (CFG-2). selenium-flow: every setting but `secrets.entries` is in
+   all three places and the highest layer wins. Spec: CFG-8.
+3. Environment overrides. mcp-kb has two variables (`CONFIG`, `CACHE_DIR`). selenium-flow has one
+   per setting, derived from the path, case-insensitive, with unknown names dropped. Spec: CFG-3,
+   CFG-22.
+4. Schema publication. mcp-kb: `mcp-kb schema` prints the JSON Schema and `config.schema.json` is
+   in the repository (CFG-3). selenium-flow: no JSON Schema of the config is generated or
+   published; the models are the schema and the wiki page is generated from them. Spec: CFG-45.
+5. Credential references. mcp-kb: a source's `auth.password` must be `{env: NAME}`, resolved when a
+   backend connects, and an unset variable fails only that fetch. selenium-flow: a secret key is
+   `{file}`, `{env}` or an inline `{value}`, resolved when the value is bound, and an unresolved
+   key is listed and refused at bind. An ordinary setting, `auth.token` included, takes a plain
+   value in any layer and has no reference form. Spec: CFG-41, CFG-42.
+6. Validation errors. mcp-kb: exit code 2, `mcp-kb: <reason>`, a URL's userinfo masked as `***@`,
+   and exit code 3 for a refused fetch credential. selenium-flow: exit code 1 through
+   `SystemExit("selenium-flow: <reason>")`, every problem listed with where it came from (file,
+   variable, flag), no input ever echoed, and argparse's code 2 only for an unknown flag. Spec:
+   CFG-26, CFG-27, CFG-32.
+7. Unknown keys. Both refuse them in the file. selenium-flow also drops unknown environment names
+   by design (Kubernetes service links); mcp-kb has no per-setting environment names to filter.
+   Spec: CFG-21, CFG-22.
+8. Validation scope. mcp-kb: the whole config is validated before anything is fetched. selenium-flow:
+   the file alone, then the merged result, then cross-field rules; checks that touch the machine
+   (the recording inbox, the data directory, Redis) run while the server is built and Redis is not a
+   `ConfigError`. Spec: CFG-25, CFG-33, CFG-34.
+9. Reload. Neither reloads the config file. mcp-kb refreshes its sources on a timer and on
+   `POST /reindex`; selenium-flow re-reads only secret directories (30 s cache), secret key files
+   and variables at bind, and the live-view password file. Spec: CFG-53, CFG-54.
+10. Retired names. selenium-flow refuses a few old names (`FLOW_DATA_DIR`, `session.store`,
+    `session.ttl`) with the new name; mcp-kb's spec names none.
+
+The two that matter most: 4 (no published schema, so no editor completion or CI check of a config
+file) and 2 (one precedence model against a split by purpose), which decides how a deployment
+composes a file and variables.
