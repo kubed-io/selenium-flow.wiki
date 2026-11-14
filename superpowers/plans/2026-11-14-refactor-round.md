@@ -28,6 +28,12 @@ makes a requirement there untrue has changed behaviour.
   agents extensions, request headers, MCP instructions), read mcp-kb's version first and move
   towards the same names and module boundaries. List each difference kept, and why, in the pull
   request. The docs round's record lists the known differences under "Differs from mcp-kb".
+- The spec names code where a reader needs the boundary: about one requirement in seven mentions a
+  module, function or class. A package that renames or moves one updates the spec's mention in the
+  same pull request (`grep -rn "<name>" docs/superpowers/specs`). The behaviour a requirement
+  states doesn't change; the name it points at may.
+- A comments commit drops saga citations (`§F1.n`) with the rest of the history. When no code
+  cites one, the last package removes the table of them at the end of [the ledger](Ledger.md).
 - Each pull request ends with the numbers: code, comment and docstring lines before and after
   (`radon raw`), the test count, and coverage.
 
