@@ -24,9 +24,6 @@ message is the sentence a failure shows, and in a flow it becomes the failing st
 | `wait_timeout` | integer | no | `30` |
 | `stable_for` | number | no | `0` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

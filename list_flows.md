@@ -16,9 +16,6 @@ Its own, plus the shared global library. A flow of its own wins a name collision
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

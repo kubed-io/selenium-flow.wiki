@@ -19,9 +19,6 @@ Check the other tools first: interact, write, extract and outline cover most nee
 | `script` | string | **yes** | — |
 | `url` | string | no | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

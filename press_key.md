@@ -23,9 +23,6 @@ Not a reliable way to scroll: PageDown moves the page only when focus is on the 
 | `url` | string | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

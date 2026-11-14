@@ -21,9 +21,6 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 | `index` | integer | no | — |
 | `wait_timeout` | integer | no | `30` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

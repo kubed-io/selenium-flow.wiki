@@ -16,9 +16,6 @@ Newest first. Works after the browser that took them is gone, because they are a
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

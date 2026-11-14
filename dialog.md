@@ -20,9 +20,6 @@ An open dialog blocks every other command, so if a call fails on an unexpected a
 | `text` | string | no | — |
 | `wait_timeout` | integer | no | `10` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

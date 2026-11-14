@@ -18,9 +18,6 @@ Every other action also takes url, and navigates there first only if the browser
 |---|---|---|---|
 | `url` | string | **yes** | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

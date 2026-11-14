@@ -24,9 +24,6 @@ To give it to a person, give them the file's url: it opens in any browser withou
 | `landscape` | boolean | no | `false` |
 | `background` | boolean | no | `false` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

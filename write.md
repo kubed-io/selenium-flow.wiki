@@ -26,9 +26,6 @@ To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret:
 | `wait_timeout` | integer | no | `30` |
 | `secret` | SecretRef | no | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

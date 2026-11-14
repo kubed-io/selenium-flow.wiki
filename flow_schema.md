@@ -16,9 +16,6 @@ Every tool that may be a step and the parameters each takes, derived from the li
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 _An object._

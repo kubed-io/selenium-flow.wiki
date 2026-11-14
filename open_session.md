@@ -37,9 +37,6 @@ capabilities is the last resort, only for something no option above covers: extr
 | `fresh` | boolean | no | `false` |
 | `restore_site_data` | boolean | no | `true` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

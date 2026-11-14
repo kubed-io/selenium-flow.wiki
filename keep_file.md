@@ -19,9 +19,6 @@ The folder and name are both in the path — a screenshot moves out of its folde
 | `folder` | string | **yes** | — |
 | `name` | string | **yes** | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

@@ -20,9 +20,6 @@ Every step, in order, server-side, against this workspace's browser. Stops at th
 | `params` | object | no | — | The values this flow declares. |
 | `verbose` | boolean | no | `false` |  |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

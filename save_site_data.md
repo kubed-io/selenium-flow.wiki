@@ -20,9 +20,6 @@ One save covers every site a call ended on, while the workspace keeps its histor
 |---|---|---|---|
 | `url` | string | no | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

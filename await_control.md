@@ -20,9 +20,6 @@ On a client without background tasks it returns after about 90 seconds with hand
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

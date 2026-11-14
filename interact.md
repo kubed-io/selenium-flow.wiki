@@ -28,9 +28,6 @@ Returns the URL and title after the action, so a navigation it caused shows.
 | `wait_timeout` | integer | no | `30` |
 | `glide` | boolean | no | `false` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

@@ -18,9 +18,6 @@ Deleting one that is not there is not an error. A flow in the shared `global` li
 |---|---|---|---|
 | `name` | string | **yes** | — |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

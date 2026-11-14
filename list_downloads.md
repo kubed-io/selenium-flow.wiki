@@ -16,9 +16,6 @@ Newest first, read from the browser itself. With no session open it is a 400 say
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

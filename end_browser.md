@@ -18,9 +18,6 @@ Call it when finished, and on failure paths too: browsers are scarce, and an aba
 
 _This action takes no parameters._
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |

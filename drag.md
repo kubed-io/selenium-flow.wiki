@@ -24,9 +24,6 @@ The pointer presses, glides and releases with short holds at each end, which dra
 | `wait_timeout` | integer | no | `30` |
 | `glide` | boolean | no | `true` |
 
-Every call names its workspace: an `Sf-Workspace` header, or
-`?workspace=<name>`. Sending both is refused. See [Workspaces](Workspaces).
-
 ## Returns
 
 | Field | Type | Notes |
