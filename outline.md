@@ -10,7 +10,7 @@
 | **MCP tool** | `outline` |
 | **HTTP** | `POST /browser/outline` |
 
-Use it to find selectors instead of reading HTML. When visible is false, reason says why: hidden (often a closed menu; revealed_by and open_with say what opens it), covered (blocked_by names what is on top), unpainted (it paints nothing at its centre), invisible_cover (an invisible element is on top), zero_size, offscreen or disabled.
+Use it to find selectors instead of reading HTML. When visible is false, reason says why: hidden (often a closed menu; revealed_by and open_with say what opens it), covered (blocked_by names what is on top), unpainted (it paints nothing at its centre), invisible_cover (an invisible element on top, named in blocked_by, takes the click; clicking it, or something inside it, may be what you want), zero_size, offscreen or disabled.
 
 Content is listed before navigation, header, footer and sidebars, and region names each entry's landmark. A total above count means the list was cut: scope it with selector, filter by text, or raise limit. interactive=false lists every element.
 
@@ -39,7 +39,7 @@ Every call names its workspace: an `Sf-Workspace` header, or
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 | `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
-| `flows_here` | array | Present only when this call left the browser on a different page (host, port or path) and saved flows say they apply there: at most 10, your workspace's own first. Run one with run_flow when its description is the task you were given and you have its required parameters; read its uri first when you are not sure. Being listed here makes a flow fit the page, not your task. |
+| `flows_here` | array | Present only when this call left the browser on a different page (host, port, path or hash route) and saved flows say they apply there: at most 10, your workspace's own first. Run one with run_flow when its description is the task you were given and you have its required parameters; read its uri first when you are not sure. Being listed here makes a flow fit the page, not your task. |
 
 ## Errors
 
