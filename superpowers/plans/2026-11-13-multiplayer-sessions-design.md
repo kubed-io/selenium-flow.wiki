@@ -84,6 +84,24 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
   - **The hidden-tab failure is known elsewhere.** NousResearch/hermes-agent#135435:
     17 subagents on hidden tabs of one Chrome, 11 of which lost their page. The fix
     proposed there is a new window per agent.
+- **Measured 2026-11-14 on the cluster Grid** (Chrome 152, Firefox 155), for ruling 20: one Grid
+  session, two BiDi user contexts (`browser.createUserContext`, 11 ms each), a window in each
+  (`browsingContext.create` with `userContext`), one site.
+  - A cookie, a localStorage item and a sessionStorage item set in window A are not seen in
+    window B or in the browser's default window, and B setting its own leaves A's alone. Both
+    browsers.
+  - A second window in A's user context sees A's cookie and localStorage. So a session can hold
+    several windows that share its sign-in.
+  - `storage.getCookies` and `storage.setCookie` with `partition.userContext` read and write one
+    session's jar, httpOnly cookies included.
+  - Removing a user context closes its windows and leaves the others signed in.
+  - **Firefox differs in two ways.** `storage.getCookies` with no partition returns every user
+    context's cookies (Chrome returns only the default's), so a save must always name the
+    session's user context. And classic WebDriver's cookie commands see and delete nothing in a
+    window outside the default user context, so cookie work for a session goes over BiDi.
+  - Classic WebDriver lists every window and can switch to any of them, in both browsers.
+  - Not tested: a real sign-in through an app's login form, downloads, and permissions per
+    session.
 - **The Grid's cost of a browser (2026-11-12).** Each Chrome node holds one Grid
   session, KEDA caps nodes at 6, and a node is now limited to 8Gi after Penpot work
   ran it out of 4Gi seven times in a day.
