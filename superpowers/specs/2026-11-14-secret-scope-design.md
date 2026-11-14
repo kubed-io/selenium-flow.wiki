@@ -4,7 +4,8 @@
 Dr K's, from #143 (11-13 22:09 to 11-14 00:49). Dr K approved the spec on
 11-14 (`spec approved`). Rulings 13-24 are the agent's, written on #144
 against the code (2026-11-14); 15, 19 and 22 change something #143's notes
-proposed and are named in the reply for Dr K. Built by
+proposed and are named in the reply for Dr K. Rulings 25-27 are Dr K's, on
+#144 after live QA (11-14 14:31 to 14:33). Built by
 `docs/superpowers/plans/2026-11-14-secret-scope.md`.**
 
 ## Brief
@@ -191,6 +192,26 @@ Checked against the code on 2026-11-14, `main` at the branch point.
 24. **`extract`, `outline` and `write`'s read-back never return a password
     input's `value`**, on any site, whatever the catalogue holds (Dr K's
     research, point 5).
+
+### Dr K's, on #144
+
+25. **A signed file link serves the file as it is, unscrubbed**, a kept text
+    file included (14:33). Scrubbing text media types over the link is
+    overkill for now; its text is read scrubbed through its `workspace://`
+    resource. Decided, not a gap.
+26. **In capture, a child frame whose origin is `""`** (about:blank, srcdoc)
+    **inherits its parent's or opener's secrets** (14:33), as built; one with
+    neither waits for every leashed secret. A top-level opaque origin stays
+    known-empty (ruling 13).
+27. **A text is scrubbed whole, then cut, and nothing is matched by prefix**
+    (14:31; replaces the final review's cut-tail rule). Masking the start of
+    a value at a text's end answered a guess: `execute_script` returning
+    `Zq7-m…` came back masked only when the guess was right, so a value could
+    be read a character at a time (confirmed live). Where the server cuts
+    (`network_body`'s 100 000 bytes, `outline`'s 80-character names), it
+    scrubs the whole text first and cuts after (`core/actions.CUTS`,
+    `redaction.clip`); a cut that would land inside a marker lands before it.
+    A trailing `…` a caller wrote is only text.
 
 ## Design
 
