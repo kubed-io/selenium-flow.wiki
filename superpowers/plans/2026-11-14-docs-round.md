@@ -1195,3 +1195,32 @@ The two that matter most: (4) kb rewrites `plugin:skill` names and plugin-root p
 agents and prompts and selenium-flow rewrites nothing, so a skill or agent written for one does not
 carry to the other as written; and (11) the `_meta` shapes differ, so a host reading both servers
 reads `io.kubed/agent` from selenium-flow and `io.kubed.mcp-kb/agent` from kb.
+
+## The second pass (2026-11-14, after #163)
+
+The first pass left four things, done here.
+
+- **The spec against a rebuild.** A cold read asked whether the server could be rebuilt from the
+  spec alone. Behaviour held; a cross-cutting layer was written nowhere. Four area files close it:
+  [protocol](../specs/protocol.md), [errors and logging](../specs/errors-and-logging.md),
+  [grid](../specs/grid.md) and [runtime](../specs/runtime.md). The glossary gained nine terms. Every
+  cross-reference between area files resolved (194 of 194).
+- **The plugin's skill.** Its references lost fourteen false or unverified claims.
+- **The plans folder.** [The ledger](Ledger.md) replaces 33 implementation plans and the four saga
+  chapters: 55,981 lines in 67 files became 16,796 in 37.
+- **The next features.** Flow tags and the workspace config have designs and proposed requirements.
+
+| What | After the first pass | After the second |
+|---|---|---|
+| Spec | 15 files, 4,864 lines, 792 requirements | 19 files, 5,980 lines, 926 requirements, 36 of them proposed |
+| Plans and saga | 71 files, 61,627 lines | 37 files, 16,796 lines |
+| The plugin's markdown | 2,314 lines | 2,064 lines |
+
+### Likely bugs found in the second pass
+
+1. **An unreachable Grid logs differently by surface.** Over MCP every 5xx, a 503 from an unreachable Grid included, logs an ERROR with a traceback. Over HTTP the same 503 is one WARNING line.
+2. **A failed keep on `print` loses the rendered file.** It raises a 500, where `screenshot` returns the image with a `file_error`.
+3. **Some log calls skip the safe formatter.** Several `log.debug(..., exc_info=True)`, `log.error` and `log.warning` calls in `core/actions.py`, `core/probe.py`, `core/pointer.py` and `core/naming.py` don't go through `faults.formatted`. A Grid URL carrying userinfo that reached one could appear in a log.
+4. **`Cancelled` has no status mapping** and would answer 500 if it ever escaped.
+5. **Two readers of the VNC capability disagree.** `Grid.sessions()` reads `se:vnc`, and the record's `ran` reads `se:vncEnabled`.
+6. **One cap is written in two requirements.** FILE-22 repeats SURF-35's body caps. The limits table in `runtime.md` names SURF-35 as the owner.
