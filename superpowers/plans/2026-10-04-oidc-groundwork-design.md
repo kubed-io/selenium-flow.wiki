@@ -1,5 +1,25 @@
 # OIDC groundwork: the MCP door accepts a forwarded JWT
 
+> **History.** Shipped in #54. What it asked for now lives in the living spec:
+> [auth-and-roles](../specs/auth-and-roles.md) (AUTH-2 to AUTH-23 and AUTH-45 to AUTH-49). The
+> rulings hold as follows: the gateway at the edge with `/mcp` verifying the forwarded token in
+> AUTH-7 to AUTH-12; the token staying the admin login and the signing key in AUTH-3, AUTH-10 and
+> AUTH-23; the admin UI keeping the token field with OIDC below it in AUTH-34 and AUTH-35; session
+> names naming a context and one user with no ownership in AUTH-21; roles checked on the in-cluster
+> door in AUTH-11; the configurable route prefix in the surfaces area.
+> **Overtaken:**
+> - Everywhere: the session became the workspace. `session://current` is `workspace://current`,
+>   and the `X-Session-Key` header is `Sf-Workspace`.
+> - *Non-goals*: the admin UI, the admin API and the live list now admit an admin-UI JWT, and a
+>   JWT holding an admin role is the admin there (AUTH-15, AUTH-16). The REST routes, signed links
+>   and `/ready` and `/info` are as designed (AUTH-5, AUTH-6).
+> - *The verifier*: it also refuses a token with no numeric `exp` and one whose `nbf` is not a
+>   number or is more than 60 seconds ahead (AUTH-11), and its JWKS refetch floor is the verifier's
+>   own, 60 seconds, not FastMCP's (AUTH-14). The `Principal` gained `opener()` (AUTH-20).
+> - *The cluster install*: the gateway route, `config.yaml` block and `.mcp.json` change are in the
+>   cluster repo and the wiki's Deployment page, not in the spec.
+> - *Next round*: ownership and per-tool roles are not built. Nothing in the spec covers them.
+
 **Status: DESIGNED 2026-10-04 on branch `oidc`; not yet built. Plan:
 `docs/superpowers/plans/2026-10-04-oidc-groundwork.md`.** Dr K reads this as it
 grows and drops rulings in chat; every ruling is recorded under *Rulings*.

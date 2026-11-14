@@ -1,5 +1,24 @@
 # The admin UI signs in with OIDC
 
+> **History.** Shipped in #69. What it asked for now lives in the living spec:
+> [auth-and-roles](../specs/auth-and-roles.md) (AUTH-15 to AUTH-17, AUTH-20, AUTH-29 to AUTH-44
+> and AUTH-47). The rulings hold as follows: Authorization Code with PKCE and no server callback
+> in AUTH-36; tokens in memory and the stored markers in AUTH-34, AUTH-39 and AUTH-43; the server
+> token staying in `sessionStorage` in AUTH-34; renewal and sign-out in AUTH-41, AUTH-42 and
+> AUTH-44; the admin check being the verifier minus its role plus `azp` and an admin role in
+> AUTH-15 and AUTH-16; 401 against 403 in AUTH-15; two settings in AUTH-47; the `data-oidc`
+> attribute in AUTH-33; the event stream and signed links keeping the token's HMAC in AUTH-23 and
+> AUTH-29; a framed page opening a tab in AUTH-35; `opened_by` in AUTH-20. Ruling 12 (no library)
+> is a choice of implementation and holds no requirement.
+> **Overtaken:**
+> - Everywhere: the session became the workspace, so the admin routes are under
+>   `/admin/workspaces/{key}`.
+> - *Signed links*: the live view added links bound to a viewer with `by` and a 60 second life,
+>   and the admin API's live mint and paste admit through the same door (AUTH-30 to AUTH-32).
+> - *Next round*: a `script-src` policy, RP-initiated logout, a backend-for-frontend and sign-in in
+>   a frame are not built. The principal reaches the live view's audit lines (AUTH-22) and no
+>   others.
+
 **Status: DESIGNED 2026-10-09 on branch `issue-62-oidc` (issue #62, programme
 E5); planned, not yet built. Assumes E1 (#60) merged. Plan:
 `docs/superpowers/plans/2026-10-09-admin-oidc.md`. Penpot: *Admin UI* → page

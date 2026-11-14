@@ -359,3 +359,74 @@ Designs: `plans/2026-10-09-workspaces-rename-design.md`, `2026-10-09-workspaces-
   browser's first result says it was replaced and why.
 - `current_workspace.md`, `open_session.md` and `end_browser.md` are generated; nothing to note
   beyond what `Workspaces.md` repeats.
+
+### auth-and-roles.md (D3, AUTH)
+
+Designs: `plans/2026-10-04-oidc-groundwork-design.md`, `plans/2026-10-09-admin-oidc-design.md`.
+Also: the programme's E6 (ownership and per-surface roles), never built, left out of the spec.
+
+#### Design says one thing, code does another
+
+1. Naming. Groundwork: `session://current`, the `X-Session-Key` header, a "session" as the thing
+   named. Code: `workspace://current`, `Sf-Workspace`. Spec: AUTH-19. In both History headers.
+2. Groundwork non-goals ("no admin role from a JWT", admin API and admin UI token-only). Overtaken
+   by the admin-OIDC design: the admin door admits an admin-UI JWT. Spec: AUTH-15, AUTH-16.
+3. JWKS refresh. Groundwork: cached an hour, refetch for an unknown `kid` at most once a minute,
+   both FastMCP's. Code: FastMCP's own floor is switched off (`jwks_refresh_interval=0`) and
+   `OidcVerifier._fetch_jwks` is the one 60 second floor, with its own shielding and reuse of a
+   good body. The one-hour cache is FastMCP's and is not in this repo, so the spec holds only the
+   floor. Spec: AUTH-14.
+4. Extra token checks. Groundwork lists signature, `iss`, `aud`, `exp`, role. Code (`verify_jwt`)
+   also refuses a token with no numeric `exp`, and one whose `nbf` is not a number or is more than
+   60 seconds ahead. Spec: AUTH-11.
+5. The principal's `opener()` is not in the groundwork's `Principal` sketch; the admin-OIDC design
+   adds `opened_by` (ruling 11). Spec: AUTH-20.
+6. Live view links. Neither design mentions links bound to a viewer (`by`, 60 seconds exact) or the
+   socket's 4401 close; they come from the live-view and live-control designs. Written in the spec
+   from `links.sign(by=...)` and `http/admin/live.py`. Spec: AUTH-30 to AUTH-32.
+7. Admin-OIDC "Next round" lists "the principal in logs". Code: the principal's name reaches the
+   live view's audit lines (`audit.viewer_of`) and nowhere else. Spec: AUTH-22.
+
+#### Designed, not found
+
+- Groundwork "Documentation": README, AGENTS.md rules, CHANGELOG lines and the wiki's
+  Configuration and Deployment text are outside this area's code; not checked.
+- Groundwork "The cluster install" (gateway route, policy, `config.yaml`, `.mcp.json`): lives in the
+  cluster repo, not here. Not in the spec.
+- Groundwork "Settings: `oidc.*` section description" for `oidc.audience` and the table of env
+  names: the config area's. The spec holds only the cross-field rules.
+
+#### Wiki repeats or contradicts the spec (D16)
+
+- `Administration.md`, The token: "`GET /health` and `GET /openapi.yaml` are always open". The open
+  set is larger: `/started`, `/ready`, `/info`, `/openapi.json`, the page, `/live.js`, the `/admin`
+  redirect (AUTH-5).
+- `Administration.md`, The admin UI: "There are no accounts" and the sign-in card's own text
+  ("The server's token is the whole credential") in `ui/src/admin/Login.svelte` read as false once
+  `oidc.client_id` adds the OIDC button. The admin-OIDC design called the card "unchanged".
+- `Administration.md`, Sharing one: repeats AUTH-23 to AUTH-27 in plain words; fine, but it names
+  one route per section and the live view's bound link is not mentioned.
+- `Administration.md`, The token: the bare token as the whole header works on `/admin/*` too, not
+  only "the HTTP endpoints"; on `/mcp` it is a 401 (AUTH-7).
+
+#### Stale comments for the code round (R3)
+
+- `http/auth.py` module docstring: "It used to be answered by two hand-rolled copies...", a
+  spec citation and "The split is deliberate".
+- `http/admin/signed.py` docstrings say "three routes" for a factory that mounts four, and cite
+  "Copilot, PR #41"; `http/links.py` cites `§F1.10`, `http/answer.py` cites "Copilot, #36", "§F4.19".
+- `principal.py` module docstring: "nothing decides anything from it yet (spec 2026-10-04)" is
+  out of date; `opener()` cites a ruling.
+
+#### Likely bugs, flagged for Dr K
+
+1. Audit and control names collide. `audit.viewer_of` names the token `admin` and an OIDC admin by
+   `preferred_username`. A Keycloak user called `admin` or `open` therefore has the same viewer
+   name as the token holder or as an open server. The live view's control and its audit lines
+   (`live/control.py` `controlling(key, who)`) are keyed by that string, so two different people
+   are one controller and one name in the log. Both hold the admin door, so it is not an escalation,
+   but the audit line cannot tell them apart. Not specced as a rule; AUTH-22 states what the code
+   does.
+2. Low: `http/admin/live.py` `admit`: for an expired bound link the log line names `by` as given.
+   It is safe because only a correct signature yields `expired`, so `by` was minted by this server.
+   Noted because the other branch uses `someone`.
