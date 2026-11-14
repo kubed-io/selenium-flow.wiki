@@ -1,5 +1,26 @@
 # Flows know where they apply: sites × paths, hinted when the page changes
 
+> **History.** Shipped in #114. What it asked for now lives in the living spec:
+> [saved-flows](../specs/saved-flows.md) (FLOW-19 to FLOW-29). The rulings hold as follows: `sites`
+> and `paths` as separate lists, ports, `*.` and `*`/`**`, the matching rules, a missing axis meaning
+> any and never a leash (1, 2, 8, 9, 10, 11, 23) in FLOW-19 to FLOW-24; unreadable places listed and
+> never hinted (22) in FLOW-24; the strict save refusals (21) in FLOW-24; the hint's entry, its
+> ten-entry cap with the workspace first, `global` yielding to a same-named own flow and the cache
+> keyed on the library's revision with no time limit (3, 5, 13, 16, 17) in FLOW-25 and FLOW-26; when a
+> result hints, `open_session` always, steps never and the run's report once (6, 7, 12, 15, 18, 19,
+> 20, 24) in FLOW-27 to FLOW-29; `flows_here` on `workspace://current` (25) in FLOW-28; places in
+> listings and on `save_flow` (26) in FLOW-17 and FLOW-41. Ruling 4 (run a hinted flow only when it
+> fits the task) and 14 live in the plugin's skill, not the spec.
+> **Overtaken:**
+> - Rulings 10, 18, 21 and 23 were revised by [hash-routes](2026-11-13-hash-routes-design.md): a page
+>   is host, port, path and route, and a path entry may carry one `#route` (FLOW-21 to FLOW-24,
+>   FLOW-27).
+> - Ruling 5 and 24: the cache is `FlowStore._placed`, keyed on `FlowStore.revision`; there is no
+>   `store.version()` and no `FlowStore.catalogue`. The listing's `catalogue` is `flows.api.catalogue`
+>   and does not feed the hint.
+> - The saga's `flow://here` and `GET /flows?url=` were not built (ruling 25).
+
+
 **Status: SETTLED 2026-11-12, issue #114.
 Rulings 1-8 and 25 are Dr K's, from the issue thread of 11-12. Rulings 9-14 are
 the issue's leanings, which Dr K asked to be adopted as rulings. Rulings 15-24

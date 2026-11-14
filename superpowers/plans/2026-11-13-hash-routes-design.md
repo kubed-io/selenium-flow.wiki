@@ -1,5 +1,18 @@
 # Hash routes: one definition of a page, and flows placed by screen
 
+> **History.** Shipped in #137 (part of #134). What it asked for now lives in the living spec:
+> [saved-flows](../specs/saved-flows.md) (FLOW-19 to FLOW-29). The rulings hold as follows: what a
+> route is and `route_of` (1, 6) in FLOW-23; a path entry with `#` matching path plus route, and
+> its edge cases (3, 8) in FLOW-22 and FLOW-23; the save refusals that name the fix (7) in FLOW-24;
+> a route change being a new page that hints (2) in FLOW-27; placeless flows said to be never hinted
+> (5) in FLOW-19. History and reopen keeping a route (4, 9, 13) are in
+> [site-data](../specs/site-data.md) (SITE-44), and `url=` comparing the route and its query (2, 11,
+> 12) is in [browser-actions](../specs/browser-actions.md). The Move to global line (10) is in the
+> admin UI's spec.
+> **Overtaken:** nothing; it revised rulings 10, 18, 21 and 23 of
+> [flow-sites-paths](2026-11-12-flow-sites-paths-design.md), which now read as it says.
+
+
 **Status: SETTLED 2026-11-13, issue #137 (part of #134). Rulings 1-5 are Dr K's,
 from the #134 thread of 11-13. Rulings 6-10 are the agent's calls from the issue,
 which Dr K approved with it. Rulings 11-14 are this spec's calls. Each one says

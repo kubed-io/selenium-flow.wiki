@@ -710,3 +710,68 @@ The following have no design file; the spec follows the code and the commit name
   stripping (ACT-31); its "nothing from hidden elements" is `element.text` (true).
 - The generated `docs/<tool>.md` pages carry the argument and result descriptions the spec links to;
   not compared line by line.
+
+### saved-flows.md (D7, FLOW)
+
+Designs: `plans/2026-11-12-flow-sites-paths-design.md`, `plans/2026-11-13-hash-routes-design.md`.
+Code read: all of `flows/` but the files half of `store.py`, `workspace/workspaces.py` (`Caller`,
+`settle`, `_touch`, `_hinted`), `urls.py` (`route_of`, `page_key`), `names.py`, `mcp/progress.py`.
+
+#### Design says one thing, code does another
+
+1. Cache and catalogue names. Sites-paths rulings 5 and 24: `store.version()` keys the cache and
+   `FlowStore.catalogue(workspace)` builds it. Code: `FlowStore.revision` (name, inode, size, mtime)
+   keys `FlowStore._placed`; there is no `version()` and no `FlowStore.catalogue`. `flows.api.catalogue`
+   is the listing and does not feed the hint. Spec: FLOW-25.
+2. Ruling 22, "its reason is logged once per version". Code logs when `_placed` rebuilds a library, so
+   it repeats if the 256-library LRU evicts the entry. Spec says only that the log names the flow and
+   no value (FLOW-24).
+3. Rulings 10, 18, 21, 23 of the 11-12 design (query and fragment ignored, page is host/port/path, a
+   path with `#` refused, fragment never read). Overtaken by hash-routes: the code matches a route.
+   The History headers say so. Spec: FLOW-21 to FLOW-24, FLOW-27.
+4. Ruling 19, a silent reopen "does not hint by itself". Not checked against `resolve`; the spec says
+   nothing about it.
+5. Ruling 25 names `GET /browser` as carrying `flows_here`. Code and tests confirm it only for
+   `workspace://current` and the OpenAPI response of `current_workspace`; the spec says
+   `workspace://current` (FLOW-28).
+
+#### Designed, not found
+
+6. Sites-paths ruling 14: `references/FLOWS.md` teaches `sites` and `paths`. That is the plugin's
+   skill (PLG), not read here.
+7. Ruling 4 (an agent runs a hinted flow only when it fits the task) is skill text, not server
+   behaviour. Left out of the spec; the History header says where it lives.
+
+#### Wiki (note, D16 fixes)
+
+8. `Flows.md` examples write `args: {css: "#email", text: ...}`. Save refuses that: `write has no
+   parameter 'css'; it goes inside selector`. The step needs `selector: {css: ...}`.
+9. `Flows.md` says a secret's step line reads `text=<hidden>`. The line reads
+   `text=[secret:<name>/<key>]` (`redaction.marker`, `report.summarise`).
+10. `Flows.md` table row "unnamed, or named `global`": `global` cannot be named
+    (`valid_workspace_name` refuses it). `stdio` is listed correctly.
+11. `Flows.md` does not mention `sites`, `paths`, `timeout`, `warnings`, `flows_here`, the 120 s
+    default budget or `onError: continue` leaving `status: ok`.
+12. `save_flow.md` says "`workspace` is required in practice"; true, an unnamed caller is refused
+    (FLOW-16).
+
+#### Code comments out of date (not edited here)
+
+13. `flows/document.py` module docstring: "it does not store flows, that is `flows.py`" and "running
+    them, which is E3". The store is `flows/store.py` and the run is `flows/engine.py`. Also cites
+    the saga's section numbers throughout.
+14. `flows/store.py` carries `PENDING_DIR`, a files-half constant.
+
+#### Likely bugs, for Dr K
+
+15. The admin save (`flows.api.save_text`) validates but never refuses an unknown top-level key, and
+    `flowdoc.validate` ignores them. A typo such as `parameter:` or `step:` in the editor saves clean
+    and is ignored at run. The agent paths cannot reach it (the MCP signature and the HTTP save pick
+    `DOCUMENT_KEYS`), so only the editor can store one.
+16. The admin save does not drop `workspace` or `shared` from the YAML as `save_one` does, so a
+    pasted `GET /flows/{name}` body stores them in the file. Harmless to a run, noise in the editor.
+17. A run's order is: browser resolved, flow read, params checked. A missing flow in a workspace with
+    no browser answers `no session is open`, not `no flow called`. Spec FLOW-30 states the order.
+18. `status: ok` with a failed `onError: continue` step is tested as intended
+    (`test_the_run_status_and_a_step_status_are_different_questions`). A run where every step failed
+    and continued reports `ok`. Spec FLOW-32 states it; say if it should change.
