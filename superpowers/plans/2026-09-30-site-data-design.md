@@ -1,5 +1,26 @@
 # Site data: a session comes back signed in
 
+> **History.** Shipped in #49 and #50 (round 1) and #51 (round 2). What it asked for now lives in
+> the living spec: [site-data](../specs/site-data.md) (SITE-2 to SITE-63). The rulings hold as
+> follows: explicit save, full snapshot, no setter and the masked httpOnly value in SITE-10, SITE-13
+> and SITE-50; history as where the workspace went, secrets joining and never making a row in
+> SITE-39 to SITE-46 and SITE-53 to SITE-54; Forget and Clear touching only the record in SITE-56
+> to SITE-60; `restore_site_data=false` deleting the snapshot and keeping the history in SITE-33;
+> the service worker fallback in SITE-15 and SITE-24.
+> **Overtaken:**
+> - Everywhere: the session became the workspace. `SessionRecord` is `Workspace`, `session.ttl` is
+>   `workspace.ttl`, `session://site-data` is `workspace://site-data`, the admin routes are under
+>   `/admin/workspaces/{key}`, and `Grid.bidi` is the `bidi/` package's channel.
+> - *The model*, `history`: below the top entry a URL also keeps its hash route (never the route's
+>   query), not only origin and path (SITE-44).
+> - *The model*, `site_data`: a cookie also stores `value_type`; the size cap leaves out the page's
+>   own sessionStorage last of all (SITE-5, SITE-8).
+> - *The hint*: a silent reopen now always says `reopened`, whether or not site data came back, and
+>   a failing first call carries the notice as a note on its error (SITE-38). *Known, for the next
+>   round*: the item on the intercept that outlived its tab is fixed and the intercept matches only
+>   the spare path (SITE-22, SITE-25); the others still hold (SITE-27, and the lost-storage window
+>   on the drift list).
+
 Design record for saving and restoring cookies, localStorage and
 sessionStorage, and for the history of where a session has been. Round 1
 was written 2026-09-30 and shipped in #49 and #50. Round 2 was written

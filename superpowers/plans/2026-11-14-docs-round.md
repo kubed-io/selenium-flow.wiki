@@ -234,3 +234,75 @@ wrong is flagged for Dr K.
 
 | Area | Design and ruling | The code | Flag for Dr K |
 |---|---|---|---|
+
+### site-data.md (D9, SITE)
+
+Design: `plans/2026-09-30-site-data-design.md`. Also read: `plans/2026-11-14-reopen-notice-keep-alive-design.md`
+(its site-data parts only).
+
+#### Design says one thing, code does another
+
+1. Naming throughout. Design: `SessionRecord`, `session.ttl`, `session://site-data`,
+   `session://current`, `/admin/sessions/{key}/...`, `Grid.bidi`. Code: `Workspace`, `workspace.ttl`,
+   `workspace://site-data`, `workspace://current`, `/admin/workspaces/{key}/...`, the `bidi/`
+   package's `Channel`. The spec follows the code. The design's History header lists it.
+2. History URL below the top entry. Design: origin and path only. Code (`urls.page_of`, used by
+   `Workspace.pruned`): origin, path and a hash route, never the route's query; a route containing
+   `=` is dropped. Spec: SITE-44.
+3. Reopen with nothing saved. Design (and `plans/2026-09-30` line "reopen says nothing unless site
+   data came back"): silent. Code: a reopen always sets `reopened` on the first result (the reopen
+   design overtook it); `site_data` rides beside it only when the restore said something. Spec:
+   SITE-38.
+4. Size cap order. Design: origins visited longest ago go first. Code adds the order after that:
+   the page's localStorage last of the origins, and the page's sessionStorage only when no origin is
+   left. Spec: SITE-8.
+5. Snapshot cookie shape. Design example lacks `value_type`; code stores it (`transfer.capture`)
+   and sends it back to `storage.setCookie`. Spec: SITE-5.
+6. Failed-step history. Design's last "Known" bullet says only steps that moved the page enter the
+   history. Code (`flows/api.run_for`): every step with `ok` and a `url`, so a step that stays on a
+   page still enters, but a failed one never does. Spec: SITE-42 states what the code does.
+7. Design "Behind them" says the history_rev is "every entry's origin and URL, in order". Matches;
+   no drift. Listed because `site_data_rev` and `history_rev` live in `http/admin/workspaces.py`,
+   not `http/admin/site_data.py`.
+
+#### Designed, not found
+
+- The design's skill change (`SITE_DATA.md`: one save covers every site, no arrival hint). Not
+  checked: the plugin's skill belongs to PLG's file.
+- The design's drawing and tab copy ("Nowhere yet.", "Nothing saved - an agent calls
+  `save_site_data` after signing in.", the Forget and Clear confirm text, folding rows, the "saved
+  2m ago" pill). The UI lives in `ui/`, which is UI's file; SITE covers only the routes behind them.
+
+#### Design is stale but still true of the code (kept in spec as a limit)
+
+- No overall time budget on the spare-tab loops (SITE-27). Each BiDi command waits 5 s
+  (`bidi/connection.REPLY_TIMEOUT`).
+- Every touch rewrites a record that can hold up to 1 MB of site data (not specced).
+- History's secrets are joined per request, so a catalogue change shows on the next fetch, not via
+  `history_rev` (not specced).
+
+#### Wiki repeats the spec (for D16, not fixed here)
+
+- `save_site_data.notes.md` (and the generated `save_site_data.md`) state the restore order, the
+  hidden tab, the limits (IndexedDB, one tab's sessionStorage, 100 sites, service worker fallback,
+  httpOnly `•••`, Redis durability) that SITE-6, SITE-8, SITE-15, SITE-29, SITE-50, SITE-62 and
+  SITE-63 hold.
+- `get_site_data.md`, `list_site_data.md` repeat SITE-47 to SITE-50.
+
+#### Likely bugs (flagged, not specced)
+
+1. A save can drop a newly visited origin's earlier storage. `snapshot.snapshot` builds `origins`
+   from the history at write time, but `kept` holds only origins that were attempted and failed. An
+   origin that entered the history after `Workspaces.visited` was read (a call landing during the
+   save) is neither in `read` nor in `kept`, so its previous storage is lost. The design lists it
+   as "Next". The fix is to keep previous storage for every history origin the save did not
+   attempt.
+2. An `http`/`https` filter in `transfer.capture` (`wanted`) means a history origin with another
+   scheme (for example `file://`, `chrome://`) is never read and never named in `skipped`, so its
+   earlier storage is dropped silently. Low impact; no such origin can be restored either.
+3. `open_browser` deletes the snapshot only when it is `restorable`. A snapshot that holds only
+   `saved_at` (reachable only from a hand-edited record) survives `restore_site_data=false`.
+   Harmless; noted for completeness.
+4. The admin `GET .../site-data` and `GET .../history` return non-httpOnly cookie values and
+   storage values unscrubbed (they go through `guarded`, not the scrub that the agent resources
+   get). Probably intended for an admin; worth Dr K's confirmation against the secrets area.
