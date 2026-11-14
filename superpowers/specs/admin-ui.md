@@ -373,3 +373,13 @@ refocuses the session's tabs (UI-65) on it.
 **UI-65.** *(proposed)* Session, Console, Network and Live are the picked session's tabs. Files and
 Flows are the workspace's. Replaces, when built, UI-28's table for those six tabs. Where Site data
 and History belong is open.
+
+## Proposed: flow tags and the workspace's config
+
+Not built. See [the flow tags design](../plans/2026-11-14-flow-tags-design.md) and
+[the workspace config design](../plans/2026-11-14-workspace-config-design.md).
+
+**UI-70.** *(proposed)* The Flows tab filters its list by tag (FLOW-52).
+
+**UI-71.** *(proposed)* The admin UI edits a workspace's config (WS-61), and a change takes effect
+without a restart.

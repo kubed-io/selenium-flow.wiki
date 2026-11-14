@@ -371,3 +371,18 @@ Two callers that name the same session share it, whatever their `sub`. `save_sit
 under the session, and a session that is reopened gets its own site data back. Replaces, when
 built, the site-data area's "a workspace's record has ... `site_data`" (SITE-2) with one per
 session. Whether a new session starts empty or is seeded from another's saved data is open.
+
+## Proposed: a config for each workspace
+
+Not built. The reasoning, and the questions still open, are in
+[the workspace config design](../plans/2026-11-14-workspace-config-design.md).
+
+**WS-61.** *(proposed)* A workspace can have a config: one YAML or JSON file in the root of its
+folder. Its name and what it may hold are open. It never holds a secret's value.
+
+**WS-62.** *(proposed)* The workspace's config is read and written while the server runs. The
+server's own config stays as it was read at start ([config.md](config.md)).
+
+**WS-63.** *(proposed)* A workspace that has saved a config is kept, where a workspace without one
+expires as today. Replaces, when built, WS-9's "Nothing deletes a workspace: it expires" for a
+workspace with a config. What is kept is open.

@@ -311,3 +311,14 @@ Not built. The reasoning, and the questions still open, are in
 across sessions or windows. Replaces, when built, FLOW-6's "`args` holds exactly the arguments the
 named tool takes when called directly" for `session` and `transport`. How `save_flow` refuses a step
 that names one, and whether a run may follow a popup window its own page opened, are open.
+
+## Proposed: tags
+
+Not built. The reasoning, and the questions still open, are in
+[the flow tags design](../plans/2026-11-14-flow-tags-design.md).
+
+**FLOW-52.** *(proposed)* A flow document has an optional key `tags`, a list of strings. What a tag
+may be is open.
+
+**FLOW-53.** *(proposed)* A library listing carries each flow's `tags`. Tags group flows and never
+place them: which flows a page offers stays with `sites` and `paths` (FLOW-19).
