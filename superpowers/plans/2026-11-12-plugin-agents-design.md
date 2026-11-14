@@ -1,5 +1,17 @@
 # One `plugin/` folder, and the agents extension: `agents/list` and `agents/get`
 
+> **History.** Shipped in #126. What it asked for now lives in the living spec:
+> [plugin](../specs/plugin.md). The folder and its packaging (Rulings 3, 4 and 8, the one mapping)
+> are PLG-2 to PLG-7; the extension, its gate and its declaration (Rulings 6 and 7) are PLG-30 and
+> PLG-31; loading, names and the duplicate rule (Ruling 8) are PLG-33 to PLG-35; the `_meta` shape
+> (Ruling 2) is PLG-40; the route (Ruling 5) is the cluster's and has no requirement. Ruling 9, the
+> README sentence, is not a requirement.
+> **Overtaken:**
+> - `plugin/agents/` exists: the explorer shipped, so the empty-list case is only what an empty
+>   folder gives (PLG-30).
+> - The status banner and the *Next round* section describe the pull request, not the code.
+
+
 **Status: SPEC OF RECORD, 2026-11-13, pull request #126 (issue #119, parent
 #115).** Dr K approved the draft on #119 on 2026-11-13. This is that draft,
 finished by the pull request's agent after checking it against the code. The

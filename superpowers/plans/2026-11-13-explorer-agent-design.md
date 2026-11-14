@@ -1,5 +1,13 @@
 # The explorer: an agent that tries a flow first
 
+> **History.** Shipped in #129. What it asked for now lives in the living spec:
+> [plugin](../specs/plugin.md) (PLG-44 to PLG-53). The tools (Ruling 3) are PLG-46; the
+> no-overwrite and no-argument `open_session` rules (Ruling 4) are PLG-47 and PLG-49; bare tool names
+> (Ruling 5) are PLG-46; the stop-and-report default (Ruling 7) is PLG-50; the limits, the stop list
+> and the report (Ruling 8) are PLG-45, PLG-51 and PLG-52. Ruling 6, sharing the caller's browser,
+> holds until a session of its own exists and is in PLG-45.
+
+
 **Status: SETTLED 2026-11-13, issue #121 (parent #115), pull request #129.
 Rulings 1–8 are Dr K's, from #115 and #121. He approved the draft on #129 on
 11-13. The draft was finished this round, not replaced. Checking it against the

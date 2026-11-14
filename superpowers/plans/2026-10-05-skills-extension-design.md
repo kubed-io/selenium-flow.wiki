@@ -1,5 +1,16 @@
 # The Skills extension: `skills/list` and `skills/get` for the embedded skill
 
+> **History.** Shipped on the `skills-extension` branch. What it asked for now lives in the living
+> spec: [plugin](../specs/plugin.md) (PLG-13 to PLG-22). Ruling 1, server side only with no
+> conditional declaration, shows as PLG-17 and PLG-18; the entry, digests and results are PLG-19 to
+> PLG-22. Ruling 2, the secrets view in the app, belongs to [admin-ui](../specs/admin-ui.md).
+> **Overtaken:**
+> - The `AdvertiseSkills` middleware and `SkillsExtension` are unchanged, but the shared header
+>   parse moved to `mcp/frontmatter.py` (PLG-35).
+> - The skill folder moved from `skills/selenium-flow` to `plugin/skills/selenium-flow` (PLG-2,
+>   PLG-4).
+
+
 **Status: SPEC, 2026-10-05, branch `skills-extension`. Plan:
 `docs/superpowers/plans/2026-10-05-skills-extension.md`.** Dr K reads this as it
 grows and drops rulings in chat; every ruling is recorded under *Rulings*.

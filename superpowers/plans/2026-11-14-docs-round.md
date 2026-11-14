@@ -992,3 +992,122 @@ Compared with `mcp-kb/docs/superpowers/specs/config-and-sources.md`. Not changed
 The two that matter most: 4 (no published schema, so no editor completion or CI check of a config
 file) and 2 (one precedence model against a split by purpose), which decides how a deployment
 composes a file and variables.
+
+#### D13 plugin.md (PLG)
+
+Design against code (spec follows the code):
+
+1. Skills-extension Ruling 1 says "no conditional declaration". The code (and the design's own
+   `register` text) declares the extension only when the skill conforms (PLG-18). The ruling means
+   the gateway, so this is wording, but the two read as opposed.
+2. Skills-extension *The entry* says the frontmatter is "the YAML between the first two `---`
+   lines". `frontmatter.split` needs the first line to be `---` and ends at a line that is `---`
+   after `rstrip` (PLG-35). A file with a blank line before the first `---` has no entry.
+3. `pyproject.toml`'s comment says a wheel without `plugin/` "serves none of it and says nothing".
+   `skill.load` logs `no packaged skill at <path>` (PLG-13).
+4. `prompts.py` carries its own `_split`, and the plugin-agents design says one header parse is
+   shared by both extensions (`mcp/frontmatter.py`). The prompts loader is not one of its users
+   (PLG-26). Behaviour differs, see the likely bugs.
+5. Explorer design, test list: it names five tests; `test_explorer.py` has twelve, including the turn
+   budget. Not a requirement drift; recorded so the plan is not read as the whole suite.
+
+Designed, not found: none.
+
+Likely bugs, for Dr K (not specced):
+
+- `prompts._split` takes `text.startswith("---")` and `partition("\n---")`. A first line of `----` or
+  `---x` opens a header, and any later line that merely begins with `---` closes it, including one
+  inside a multi-line `description`. `frontmatter.split` requires a line that is exactly `---`. A
+  CRLF prompt keeps a `\r` at the start of its body. No shipped prompt trips it.
+- `test_the_format_matches_the_one_skills_mcp_serves` only checks the shape of the shipped files. It
+  does not compare the loader with skills-mcp's, so the "copy must not drift" rule has no test.
+
+Wiki: `Installing.md` mentions the skill and the mirror tools in prose that repeats PLG-54, PLG-55
+and PLG-58. Not fixed (D16).
+
+### Differs from mcp-kb
+
+mcp-kb specs read: skills.md, agents.md, prompts.md (head), scoping-and-instructions.md (INS).
+
+Skills and the Skills extension:
+
+1. Address space: mcp-kb serves libraries, `skill://<library>/<folder>/<name>/...`, plus `_index.md`,
+   `_files.md`, library files and plugin-root fallbacks. selenium-flow has one skill at
+   `skill://selenium-flow/...`, no `_index.md`, no `_files.md`, no folder or library segment.
+2. Who serves the resources: mcp-kb implements its own listing, read and template
+   (`skill://{library}/{+path}`). selenium-flow hands the folder to FastMCP's `SkillProvider`, with
+   every file listed as a resource and no template. `resources/list` is a row per file here, an index
+   row per library there (a `listing=full` setting adds skills).
+3. `_manifest`: mcp-kb's is `{"skill", "files": [{path, size, hash}]}` of the disk bytes, nested
+   skills included. selenium-flow's is FastMCP's own shape.
+4. Placeholders: mcp-kb rewrites `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_SKILL_DIR}` and qualified
+   `plugin:skill` names in `SKILL.md` (SKL-25, SKL-52, SKL-55) and prefixes `skill://` for a gateway
+   (SKL-41). selenium-flow serves every file as written and has no prefix.
+5. Entry digests: both digest the bytes a read returns. In kb that includes its substitutions and
+   prefix; here only FastMCP's newline normalisation (PLG-20).
+6. Conformance: kb needs `SKILL.md` to start with `---` and a newline; selenium-flow uses
+   `frontmatter.split`, which also rejects an unterminated header. Both check JSON survival, the name
+   and a 1 to 1024 description. kb treats a nested-too-deep or non-string-key header as absent;
+   selenium-flow treats a non-string key as a JSON-survival failure (the entry is dropped, the skill is
+   still served).
+7. Scope: kb filters every method by library, category and tag, and a scope can be refused (SKL-50).
+   selenium-flow has no scope and the entry is the same for every caller.
+8. Declaration: kb declares the Skills extension always; selenium-flow only when the skill conforms
+   (PLG-18). Both declare on `server/discover` and on `initialize`, whether or not the client did. In
+   selenium-flow the `initialize` declaration comes from the `AdvertiseSkills` middleware.
+9. `resources/directory/read`: kb answers `-32601`; selenium-flow does not mention it (FastMCP's
+   answer).
+10. Paging: the same on both: `cursor` fails with `-32602` `Invalid skills cursor`; the result envelope
+    (`resultType`, `ttlMs: 0`, `cacheScope: "private"`) is the same. `skills/get` refusals match
+    (`Skill not found`).
+
+Agents and the Agents extension:
+
+11. `_meta` key: kb `io.kubed.mcp-kb/agent` with `plugin`, `library`, `path`, `frontmatter`,
+    `servers` and `skills`; selenium-flow `io.kubed/agent` with `frontmatter` and `skills` only. kb
+    plans to add the shared key beside its own.
+12. Sources: kb reads agents from Claude-format plugins, `agents/` with subfolders, or a manifest
+    list. selenium-flow reads `*.md` directly in `plugin/agents/`, no subfolders, no manifest list.
+13. Names: kb prefixes the card name with the library and subfolders
+    (`<library>_<subfolder>_<name>`) and renames a clash to `<name>@<plugin>`. selenium-flow serves the
+    bare name and skips a duplicate (the first by file name wins).
+14. `instructions`: kb rewrites qualified skill names and `${CLAUDE_PLUGIN_ROOT}` and applies the
+    prefix (AGT-17); selenium-flow serves the stripped body as written (PLG-41).
+15. `_meta` `skills`: kb accepts a list or a comma string, resolves qualified and bare names, trims
+    entries and keys by the entry as written. selenium-flow accepts a list of strings only and resolves
+    only the served skill's own name.
+16. Freshness: kb re-reads a live-fetch agent on `agents/get`; selenium-flow reads once at build.
+17. Capability: both declare `{"listChanged": false}` and send no list-changed. selenium-flow gates the
+    extension on the skill being served; kb's is not gated on a skill.
+18. Errors: `Invalid agents cursor`, `Agent not found` with `data.reason` and the `-32602` code match;
+    kb adds a refused-scope failure and `/health` reporting, selenium-flow neither.
+19. Model hint: kb's and selenium-flow's are alike (first of opus, sonnet, haiku by position). kb also
+    omits `inherit` explicitly; selenium-flow omits it as a word that is none of the three.
+
+Prompts:
+
+20. Dialects: kb reads three (`mcp-kb`, `claude`, `copilot`) and picks one by rule; selenium-flow reads
+    one, the `mcp-kb`/skills-mcp format, and skips a file that does not fit.
+21. Title and name: kb publishes a `title` and names a prompt `<library>_<name>`; selenium-flow takes
+    the file stem and publishes no title.
+22. Rendering: kb also renders `${CLAUDE_PLUGIN_ROOT}`, qualified names and the gateway prefix;
+    selenium-flow renders only `{{ }}`. A value of `None` or `""` counts as not given on both.
+23. Parsing: kb's header parse treats a non-string key as a skip with a reason in `/health`;
+    selenium-flow's `_split` skips with a log line and has the weaknesses listed above.
+24. Listing: kb lists prompts by scope and also offers `list_prompts` and `get_prompt` mirror tools;
+    selenium-flow lists them the same to every caller and has no prompt mirror (its mirror is two
+    resource tools).
+
+Instructions:
+
+25. kb builds its instructions per request from the catalogue, scope, whether the client reads
+    resources and whether it declared the Skills extension (INS-2, INS-3), and names libraries and
+    skill names. selenium-flow's are one fixed text with a skill pointer, chosen by whether the skill
+    is served and whether the client reads resources. Neither mentions agents or prompts.
+26. Capability test: selenium-flow decides "reads resources" from a table of client names (`Visual Studio
+    Code`) and a flag (`clients.reads_resources`). Not compared with kb's test (http-and-tools.md, not read).
+
+The two that matter most: (4) kb rewrites `plugin:skill` names and plugin-root placeholders in skills,
+agents and prompts and selenium-flow rewrites nothing, so a skill or agent written for one does not
+carry to the other as written; and (11) the `_meta` shapes differ, so a host reading both servers
+reads `io.kubed/agent` from selenium-flow and `io.kubed.mcp-kb/agent` from kb.
