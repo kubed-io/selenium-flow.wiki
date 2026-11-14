@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+, asyncio, anyio, `websockets>=15` (asyncio client and, in tests, server), pytest + pytest-asyncio (`asyncio_mode = "auto"`), Svelte 5 + vitest for the card.
 
-**Spec:** `docs/superpowers/specs/2026-10-09-session-monitor-design.md` (cited as *spec*; its rulings as *ruling n*). Programme: `docs/superpowers/specs/2026-10-09-workspaces-and-observability-design.md`.
+**Spec:** `docs/superpowers/plans/2026-10-09-session-monitor-design.md` (cited as *spec*; its rulings as *ruling n*). Programme: `docs/superpowers/plans/2026-10-09-workspaces-and-observability-design.md`.
 
 **This plan is written against E1's code** (#60, branch `issue-60-workspaces` at `8d33c6e`), and reconciled with it on 2026-10-09: every path, name, anchor and find-and-replace block below was applied, task by task, to a scratch copy of that tree, and the suite passed after each task (see *Reconciled with E1*, at the end). Names used: `kubed/selenium_flow/workspace/workspaces.py` (`Workspaces`, `Caller`), `workspace/store.py` (`Workspace`, the record), `http/admin/workspaces.py` (`Broadcast`, `workspaces_payload`), `tests/test_workspaces.py`, `tests/golden/admin-workspaces.json`, `ui/src/lib/WorkspaceSummary.svelte`, `WorkspaceRow` in `ui/src/lib/types.ts`, the collector's `Owed.workspace`, the server's `self.workspaces`. If E1 changes again before it merges, run `git grep -n -E "class Workspaces\b|class Workspace\b|class Broadcast|WorkspaceRow|def workspaces_payload"` before Task 1 and use E1's spelling wherever this plan names one. Where a block quotes a comment, it is E1's comment as it stands at `8d33c6e`.
 
@@ -243,7 +243,7 @@ Expected: collection error, `ModuleNotFoundError: No module named 'kubed.seleniu
 """The session monitor: which sessions are open, ended and owed, said on a bus.
 
 See `events.py` for the bus, and the session monitor spec
-(docs/superpowers/specs/2026-10-09-session-monitor-design.md) for why it is
+(docs/superpowers/plans/2026-10-09-session-monitor-design.md) for why it is
 the way it is.
 """
 

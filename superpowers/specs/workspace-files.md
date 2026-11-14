@@ -325,6 +325,12 @@ cause, a reap included).
 queue, so a restart rebuilds it. A note that is not JSON or names no valid Grid id is skipped with a
 warning. A Grid id is 8 to 64 letters, digits and `-`, starting with a letter or digit.
 
+**FILE-62.** A storage error reading a workspace's notes is a fault of that workspace, not a broken
+note. `notes(on_error=)` reads every other workspace on, and only an unreadable data directory
+raises. It walks the root with `lstat`, not `workspaces()`. The collector owes what it read, logs
+the rest once per streak and reads again each tick. Only bad JSON, a bad id or a non-file is
+skipped.
+
 **FILE-56.** A sweep matches an `.mp4` in the inbox whose path below it (folders and name) holds
 an owed Grid id, however deep. A name ending `.partial`, `.part` or `.tmp` is skipped. A path
 that holds more than one owed id matches none.

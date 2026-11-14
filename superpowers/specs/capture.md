@@ -305,7 +305,7 @@ anything is asked, naming `workspace://network/{id}`.
 
 **CAP-71.** The body is asked with `network.getData` on a connection of its own, never the one
 capture holds, because Chrome answers in one frame and a frame over 16 MiB closes its socket. A
-frame too large is a 400. The browser's error for a body it no longer holds, or whose collector is
+frame too large is a 400. The browser's error for a body it does not hold, or whose collector is
 gone, is a 404 in this server's words. Any other error is a fixed 500.
 
 **CAP-72.** A body that the browser returns as base64 is binary, with its decoded size. Otherwise

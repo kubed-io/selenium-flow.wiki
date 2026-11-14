@@ -23,9 +23,9 @@ string.
 @testing-library/svelte, `@modelcontextprotocol/ext-apps` 2.0.3, `marked`
 18.1.0 (new).
 
-**Spec:** `docs/superpowers/specs/2026-10-09-show-everything-design.md` — read
+**Spec:** `docs/superpowers/plans/2026-10-09-show-everything-design.md` — read
 *Rulings*, *Constraints* and *Design* first. Programme:
-`docs/superpowers/specs/2026-10-09-workspaces-and-observability-design.md`, R17.
+`docs/superpowers/plans/2026-10-09-workspaces-and-observability-design.md`, R17.
 Penpot: file *Admin UI*, page *App · show*, boards `site-data`, `site`, `file`,
 `document`, `context` (read only).
 

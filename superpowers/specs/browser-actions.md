@@ -28,10 +28,14 @@ turn (WS-39), reattaches, goes to `url` when one was named and the browser is el
 the element, runs the action's body, and reads where the page is.
 
 **ACT-3.** What a caller can get wrong is refused before the browser is touched, so a refusal costs
-no page load: a bad selector or `url` scheme; an unknown mouse, frame or dialog action, print format
-or key; `send_text` without `text`; a `drag` with no destination, with both a destination and an
-offset, or with an offset of zero; an upload with no source or several; an `assert` whose
-`stable_for` is not shorter than `wait_timeout`.
+no page load:
+
+- a bad selector or `url` scheme;
+- an unknown mouse, frame or dialog action, print format or key;
+- `send_text` without `text`;
+- a `drag` with no destination, with both a destination and an offset, or with an offset of zero;
+- an upload with no source or several;
+- an `assert` whose `stable_for` is not shorter than `wait_timeout`.
 
 **ACT-4.** The result is the body's fields, then `matched` and `index` (ACT-11), then the page state
 (ACT-12), later keys replacing earlier. The page is read once.
@@ -42,13 +46,21 @@ one whose browser is ended, stops at its next poll and answers as ended (`core.c
 
 ## Selectors
 
-**ACT-6.** A selector is one object with exactly one of `xpath` or `css`, a non-empty string; a JSON
+**ACT-6.** A selector is one object with exactly one of `xpath` or `css`, a non-empty string. A JSON
 string is parsed, which a multipart form needs. Id, name, tag, class and link text are reachable
-through those two. One naming both, neither or another key is refused with a sentence that names what
-was given and shows an example, and so is a value that is not an object. Never a fallback from one to the other.
-`interact`, `write`, `extract` and `upload_file` require one. `drag` requires one for the source and
-takes the destination as `to` or `by_x`/`by_y`. `press_key`, `outline` and `screenshot` take an
-optional one, and `frame` one for `switch` as an alternative to `index`. The rest take none.
+through those two.
+
+One naming both, neither or another key is refused with a sentence that names what was given and
+shows an example, and so is a value that is not an object. There is never a fallback from one to the
+other.
+
+Which actions take one:
+
+- `interact`, `write`, `extract` and `upload_file` require one.
+- `drag` requires one for the source and takes the destination as `to` or `by_x`/`by_y`.
+- `press_key`, `outline` and `screenshot` take an optional one.
+- `frame` takes one for `switch` as an alternative to `index`.
+- The rest take none.
 
 ## Waiting and which match
 
@@ -68,11 +80,17 @@ first match.
 
 **ACT-9.** A timeout reads `no clickable element matched '<value>' within <n>s` (`no element
 matched` for the other waits), then `The browser is at '<url>'; if that is not the page you
-expected, the wait is not the problem.`, then, for a clickable wait only, what the page says: with no
-match `Nothing on the page matches it.`; with one, that element's reason (ACT-10); with several,
-`<n> elements match it, and none could be used:` and the first five as `[i] <reason>`, `and <n>
-more`, `Only the first 50 are tried; narrow the selector.` past 50, and the move of the first listed
-match that has one. The page's answer never replaces the timeout.
+expected, the wait is not the problem.`
+
+Then, for a clickable wait only, what the page says:
+
+- with no match: `Nothing on the page matches it.`;
+- with one: that element's reason (ACT-10);
+- with several: `<n> elements match it, and none could be used:` and the first five as
+  `[i] <reason>`, `and <n> more`, `Only the first 50 are tried; narrow the selector.` past 50, and
+  the move of the first listed match that has one.
+
+The page's answer never replaces the timeout.
 
 **ACT-10.** The reasons an element cannot be used, tried in this order, from `reasonFor` in
 `js/helpers.js`, shared by the timeout, a click's intercept and `outline`. What is on top is read from
@@ -87,13 +105,17 @@ the whole stack at the click point (`elementsFromPoint`):
 - `covered`: the target is under something painted, an overlay when that or an ancestor not
   containing the target is fixed, sticky or has `z-index` above 0.
 
-Only an overlay is said to be "like a cookie banner or an overlay". A hidden element's move is
-stated or admitted to be a guess: a control the page says opens it (`aria-controls` naming it, or the
-nearest ancestor carrying `aria-expanded` or holding a control that does) is offered with `click` when
-it carries `aria-expanded` and `hover` otherwise; failing that, a shown ancestor with `hover` when a
-`:hover` rule in a readable stylesheet reveals the node through it. With neither, and a stylesheet
-that could not be read, the sentence says so and names no trigger; with every sheet read it names what
-hides the element and stops.
+Only an overlay is said to be "like a cookie banner or an overlay".
+
+A hidden element's move is stated or admitted to be a guess:
+
+- A control the page says opens it is offered with `click` when it carries `aria-expanded` and
+  `hover` otherwise. That control is an `aria-controls` naming the element, or the nearest ancestor
+  carrying `aria-expanded` or holding a control that does.
+- Failing that, a shown ancestor is offered with `hover`, when a `:hover` rule in a readable
+  stylesheet reveals the node through it.
+- With neither, and a stylesheet that could not be read, the sentence says so and names no trigger.
+- With every sheet read and neither, it names what hides the element and stops.
 
 **ACT-11.** When more than one element matched, `interact`, `drag`, `write` and `press_key` return
 `matched` (how many) and `index` (which, from 0), and never when one matched. A selector matching
@@ -149,25 +171,39 @@ pointer actions that press whatever is at the centre. All but `scroll_to` move t
 element first and act second, so afterwards it is where a person's would be.
 
 **ACT-20.** For the three that press, a script runs at the click point after the move and before the
-gesture: the in-view centre of the target's first client rect, which is the point WebDriver clicks.
+gesture. The point is the in-view centre of the target's first client rect, which is the point
+WebDriver clicks.
+
 When the topmost element there is the target or inside it, the result has `received_by`
-`{element, depth, painted}`, `depth` 0 being the target, and a `warning` when the receiver is at
-depth 1 or more, is unpainted or deeper than 2, and neither it, the target nor anything between is a
-control (matches `probe.INTERACTIVE`). A selected link or button never warns.
+`{element, depth, painted}`, `depth` 0 being the target. It also has a `warning` when the receiver:
+
+- is at depth 1 or more, is unpainted or is deeper than 2; and
+- neither it, the target nor anything between is a control (matches `probe.INTERACTIVE`).
+
+A selected link or button never warns.
 
 **ACT-21.** A double_click or right_click whose receiver is outside the target is reported, never
 refused: `received_by` has `depth` null and a `warning` says what took it and why, with its checked
-selector. A click whose receiver is outside is WebDriver's to refuse, and if it lands nothing is
-reported. hover and scroll_to report no receiver. A failed probe leaves its fields out and never
-fails the gesture. An intercepted click raises the driver's first line, then, when several matched,
-`The selector matched <n>; this was [<i>], the first that could be used.`, then the reason (ACT-10)
-of the element that was clicked, not of the selector's first match.
+selector.
+
+- A click whose receiver is outside is WebDriver's to refuse, and if it lands nothing is reported.
+- hover and scroll_to report no receiver.
+- A failed probe leaves its fields out and never fails the gesture.
+
+An intercepted click raises the driver's first line, then, when several matched, `The selector
+matched <n>; this was [<i>], the first that could be used.`, then the reason (ACT-10) of the element
+that was clicked, not of the selector's first match.
 
 **ACT-22.** An element is painted when no ancestor has opacity 0, it is not `visibility:hidden`, and
-it is a replaced element (`img`, `video`, `canvas`, `iframe`, `embed`, `object`, `input`, `textarea`,
-`select`), has a background colour with alpha above 0, a background image, a non-blank text node of
-its own, or a `::before` or `::after` that draws; an SVG element other than `<svg>` is painted by a
-fill or stroke that is not `none` or transparent. Borders and shadows do not count.
+one of these holds:
+
+- it is a replaced element (`img`, `video`, `canvas`, `iframe`, `embed`, `object`, `input`,
+  `textarea`, `select`);
+- it has a background colour with alpha above 0, a background image, a non-blank text node of its
+  own, or a `::before` or `::after` that draws;
+- it is an SVG element other than `<svg>` with a fill or stroke that is not `none` or transparent.
+
+Borders and shadows do not count.
 
 **ACT-23.** The pointer report has `glided` when a move was sent, `nudged` when the pointer was
 already inside the target and `glide_note` when a requested glide was a jump. A move onto a target
@@ -189,27 +225,35 @@ the window is clamped to its edge and `clamped` says where. The result has `from
 ## Typing and keys
 
 **ACT-26.** `write` waits for a clickable element, clears it unless `clear` is false, types `text`
-and returns `value`, the field's value read back. A password field is never read back, nor is a
-bound secret's field: with the read turned off it is not made. A bound write into an element that
-hosts another document (`iframe`, `frame`, `object`, `embed`, `fencedframe`, `portal`) is refused,
-since the keys would reach a document the leash never read. `submit=true` reads the value first,
-because submitting makes the element stale, then sends Enter and settles (ACT-13).
+and returns `value`, the field's value read back.
+
+- A password field is never read back, nor is a bound secret's field: with the read turned off it is
+  not made.
+- A bound write into an element that hosts another document (`iframe`, `frame`, `object`, `embed`,
+  `fencedframe`, `portal`) is refused, since the keys would reach a document the leash never read.
+- `submit=true` reads the value first, because submitting makes the element stale, then sends Enter
+  and settles (ACT-13).
 
 **ACT-27.** `press_key` with a selector waits for a clickable element and sends the key there. With
 none it sends to the document's active element, `<body>` when nothing has focus, because sending to
 `<body>` itself takes focus off the element that had it.
 
-**ACT-28.** A key is one character, a name in any spelling (`ArrowLeft`, `arrow_left` and
-`arrow-left` are one key), or a combination joined with `+` such as `Control+a`, where a `+` after a
-`+` is the plus key; a combination is one sequence, each modifier held for the keys after it. An
-unknown name is refused naming it and listing every key name.
+**ACT-28.** A key is one of:
+
+- one character;
+- a name in any spelling (`ArrowLeft`, `arrow_left` and `arrow-left` are one key);
+- a combination joined with `+` such as `Control+a`, where a `+` after a `+` is the plus key. A
+  combination is one sequence, each modifier held for the keys after it.
+
+An unknown name is refused naming it and listing every key name.
 
 ## Frames, dialogs and the window
 
 **ACT-29.** `frame` takes `switch`, `parent` or `default`; `switch` needs a selector or an index, and
 a selector wins when both are given. The frame the session is in is state on the Grid: it lasts across
 calls until something switches back, `in_frame` reports it, and every locator looks in that frame
-only.
+only. `in_frame` is `window !== window.top`, never `window.self`, which a page can forge with
+`self = top`.
 
 **ACT-30.** `dialog` takes `accept` (the default), `dismiss`, `read` or `send_text`. It waits up to
 `wait_timeout` for a dialog, reads its message before answering, and returns `action` and `message`.
@@ -222,16 +266,24 @@ that changes what the workspace stores, so a reopened browser has that size.
 **ACT-31.** `extract` waits for presence and returns `text`, what a person sees, and `html`, the
 element's `innerHTML` with no password input's `value` attribute in it, in a `<template>` too.
 
-**ACT-32.** `outline` returns `elements`, `count` and `total`. By default the elements are the
-actionable ones (links, buttons, form controls, `summary`, `label`, `iframe`, anything with an
-`onclick`, a `tabindex`, `contenteditable`, an ARIA state or a widget role); `interactive=false`
-lists every element. `text` keeps those whose name contains it, ignoring case. `limit` (default 50,
-never negative) cuts the list while `total` still counts what matched.
+**ACT-32.** `outline` returns `elements`, `count` and `total`.
+
+- By default the elements are the actionable ones: links, buttons, form controls, `summary`, `label`,
+  `iframe`, and anything with an `onclick`, a `tabindex`, `contenteditable`, an ARIA state or a
+  widget role. `interactive=false` lists every element.
+- `text` keeps those whose name contains it, ignoring case.
+- `limit` (default 50, never negative) cuts the list while `total` still counts what matched.
 
 **ACT-33.** Content comes before navigation, banner, footer and sidebar chrome, each entry carrying
 its `region`. An entry has `role`, `name`, `visible` and a selector checked to match exactly that
-element: `#id`, then `data-testid`, `data-test`, `data-qa`, `name`, `aria-label`, `placeholder`,
-`title` or `href` when unique, then `normalize-space()` XPath on its own text, then a full CSS path.
+element. The selector is the first of these that fits:
+
+1. `#id`;
+2. `data-testid`, `data-test`, `data-qa`, `name`, `aria-label`, `placeholder`, `title` or `href`,
+   when unique;
+3. `normalize-space()` XPath on its own text;
+4. a full CSS path.
+
 A not-visible entry has `reason` (ACT-10), `blocked_by` when the reason names something, and for a
 hidden one with a found trigger `revealed_by` and `open_with`. `expanded` appears with
 `aria-expanded`.
@@ -270,14 +322,19 @@ was when the answer held, and `stable_for` when one was asked.
 did not hold for <n>s` when it had been true. The script is never echoed, since it can carry a
 literal.
 
-**ACT-40.** `upload_file` takes exactly one source: `text` (written as UTF-8), `content` (base64) or
-`file` (a `workspace://files` or `session://downloads` URI of the workspace); none or several is
-refused, an empty string counts as not given, and no source is a path on the server. Only a flow run
-can name another library for `file`, through the row's `library_arg`. The page sees `filename`
-reduced to its basename with leading dots removed (`upload` when nothing is left), with an extension
-added when there is none, from `mime_type` else `.txt` for text; the extension decides the type the
-page reports. The bytes are written to a temporary directory, removed afterwards, and Selenium ships
-them to the Grid node, whose browser cannot see this filesystem.
+**ACT-40.** `upload_file` takes exactly one source:
+
+- `text`, written as UTF-8;
+- `content`, base64;
+- `file`, a `workspace://files` or `session://downloads` URI of the workspace.
+
+None or several is refused, an empty string counts as not given, and no source is a path on the
+server. Only a flow run can name another library for `file`, through the row's `library_arg`.
+
+The page sees `filename` reduced to its basename with leading dots removed (`upload` when nothing is
+left), with an extension added when there is none, from `mime_type` else `.txt` for text. The
+extension decides the type the page reports. The bytes are written to a temporary directory, removed
+afterwards, and Selenium ships them to the Grid node, whose browser cannot see this filesystem.
 
 ## Failures
 

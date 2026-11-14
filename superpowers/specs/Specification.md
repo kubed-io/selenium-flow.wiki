@@ -47,7 +47,7 @@ basename, ignoring case and folder, so `specs/secrets.md` would answer to the sa
 - A behaviour change edits its area file in the same pull request.
 - Requirements cite each other by id, and code by symbol name (`Workspaces.act`), never by line
   number.
-- Statements only: present tense, no dates, issue numbers or "used to". Public repo: no hostnames
+- Statements only: present tense, no dates, issue numbers or history. Public repo: no hostnames
   or personal names. The maintainer is Dr K, and examples use `example.com`.
 
 ## Glossary
@@ -133,6 +133,11 @@ The words below mean one thing each, here and in the code.
 One Python package, `kubed/selenium_flow`, served by FastMCP over stdio or HTTP. It holds no
 browser: each browser lives on the Grid, and a workspace's name leads back to it. It runs as one
 replica, because the MCP transport session lives in its memory.
+
+Beyond the MCP transport session, a replica holds in process memory, whatever the record store is:
+the per-session lock, the monitor's watches and bus, capture buffers and held BiDi connections,
+live-view tunnels, control episodes and Docket's tasks. A second replica would let two calls drive
+one browser and would watch nothing the first opened.
 
 | Package | Responsible for |
 |---|---|

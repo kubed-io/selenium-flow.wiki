@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python ≥3.10, FastMCP 4.0.x (`fastmcp.server.extensions`), `mcp_types`, PyYAML, pytest (asyncio auto mode).
 
-**Spec:** `docs/superpowers/specs/2026-10-05-skills-extension-design.md`
+**Spec:** `docs/superpowers/plans/2026-10-05-skills-extension-design.md`
 
 ## Global Constraints
 

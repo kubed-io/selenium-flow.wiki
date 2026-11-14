@@ -18,7 +18,7 @@ Nothing else reads it this round.
 `JWTVerifier`, `RSAKeyPair`, `get_access_token`), pydantic 2, Starlette,
 pytest + pytest-asyncio; kustomize + agentgateway 1.6 CRDs in the cluster repo.
 
-**Spec:** `docs/superpowers/specs/2026-10-04-oidc-groundwork-design.md` — read
+**Spec:** `docs/superpowers/plans/2026-10-04-oidc-groundwork-design.md` — read
 *Rulings*, *Non-goals* and *The design* before any task.
 
 ## Global Constraints

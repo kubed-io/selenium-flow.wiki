@@ -16,7 +16,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4, Starlette, pydantic-settings, anyio, pytest. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-14-reopen-notice-keep-alive-design.md`. It is new: no draft was on the branch.
+**Spec:** `docs/superpowers/plans/2026-11-14-reopen-notice-keep-alive-design.md`. It is new: no draft was on the branch.
 - It records Dr K's rulings 1–11 from #133 (11-14), with which he approved the spec.
 - It adds the agent's rulings 12–27, made when the design was checked against the code. They are confirmed by approving this plan.
 - The spec's *Design* is what this builds. Every name, value and sentence below comes from it.

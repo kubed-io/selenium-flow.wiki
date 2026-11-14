@@ -5,7 +5,7 @@ from anything else over plain HTTP. The same actions, the same server, and a bro
 you left it.
 
 The [README](https://github.com/kubed-io/selenium-flow) is the tour. This is the manual. The exact
-rules are in [the spec](https://github.com/kubed-io/selenium-flow/wiki/README).
+rules are in [the spec](https://github.com/kubed-io/selenium-flow/wiki/Specification).
 
 ## Where to go
 

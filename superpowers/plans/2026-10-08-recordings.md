@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+ (CI 3.10–3.14), FastMCP 4.0.x (`lifespan`), Starlette 1.7 (`FileResponse` with Range), `watchfiles` ≥ 1.3 (`awatch`), pydantic-settings, pytest (`asyncio_mode = "auto"`); Svelte 5 + vitest for `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-10-08-recordings-design.md` — read *Rulings* and *Design* §1–§10 before any task. The Penpot file *Admin UI*, page *Session · Files*, flow **Recordings**, is the drawing Task 7 builds.
+**Spec:** `docs/superpowers/plans/2026-10-08-recordings-design.md` — read *Rulings* and *Design* §1–§10 before any task. The Penpot file *Admin UI*, page *Session · Files*, flow **Recordings**, is the drawing Task 7 builds.
 
 ## Global Constraints
 
@@ -55,7 +55,7 @@
 The spec's §10 lists what was researched and not run. Two items are settled already and only need recording; the rest are measured here. Nothing in this task is kept but the notes.
 
 **Files:**
-- Modify: `docs/superpowers/specs/2026-10-08-recordings-design.md` (§10 only)
+- Modify: `docs/superpowers/plans/2026-10-08-recordings-design.md` (§10 only)
 
 - [ ] **Step 1: Record the two settled items.** Under §10 write, as results:
 
@@ -113,7 +113,7 @@ then, every few seconds, the `exec` from Step 2 with `p` chosen as the file cont
 - [ ] **Step 7: Commit.**
 
 ```bash
-git add docs/superpowers/specs/2026-10-08-recordings-design.md
+git add docs/superpowers/plans/2026-10-08-recordings-design.md
 git commit -m "Recordings: what the spike measured
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -2139,7 +2139,7 @@ CSS (`app.css` or the components' `<style>`): `.thumb .play` — a 28px circle, 
 ### Task 8: Docs, compose, and the whole-branch check
 
 **Files:**
-- Modify: `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docker-compose.yaml`, `skills/selenium-flow/references/SESSIONS.md`, `skills/selenium-flow/references/CONFIGURATION.md`, `docs/superpowers/specs/2026-10-08-recordings-design.md` (status line, §10 item 1)
+- Modify: `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docker-compose.yaml`, `skills/selenium-flow/references/SESSIONS.md`, `skills/selenium-flow/references/CONFIGURATION.md`, `docs/superpowers/plans/2026-10-08-recordings-design.md` (status line, §10 item 1)
 
 - [ ] **Step 1: README — a `## Recording` section** (after the files section; keep the README's voice):
 

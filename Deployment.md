@@ -97,7 +97,28 @@ to the same storage. Keep `SE_NODE_MAX_SESSIONS=1` on recording nodes. In
 `docker-compose.yaml` it is opt-in: run
 `mkdir -p data/recordings && chmod -R 777 data` once (Docker creates a missing
 bind-mount folder as root, and the image runs as 65534), then uncomment the
-recording lines. The README's Recording section has the delivery options.
+recording lines.
+
+The Grid has no endpoint to download a recording, so delivery is yours to choose:
+
+- **A shared volume.** Mount the same directory at the nodes' `/videos` and at `RECORDING_DIR`.
+- **rclone, to anything.** Set `SE_UPLOAD_DESTINATION_PREFIX` and an `RCLONE_CONFIG_<REMOTE>_*`
+  remote on the nodes. Leave `--inplace` out of `SE_UPLOAD_OPTS`, so rclone writes `*.partial` and
+  renames, which this server waits for.
+- **A local folder**, for stdio or compose: bind-mount it into the Grid container at `/videos`.
+
+A recording is matched to its session by the Grid's session id anywhere in its path below
+`RECORDING_DIR`. So keep `SE_VIDEO_FILE_NAME=auto` (a fixed name gives every session one file), and
+keep `SE_VIDEO_FILE_NAME_SUFFIX=true` or `SE_VIDEO_SESSION_SUBFOLDER=true` so the id is in the path.
+The full rules are in the [spec](https://github.com/kubed-io/selenium-flow/wiki/workspace-files).
+
+## Upgrading
+
+`$DATA_DIR/sessions/` moves itself to `workspaces/` at first boot, and both present stops the boot.
+Roll the upgrade out with `Recreate` (or scale to 0), so an old pod does not keep writing
+`sessions/`. With Redis, `REDIS_PREFIX=selenium-flow:session:` keeps the old records. From
+`FLOW_DATA_DIR`, move each workspace folder into `workspaces/` by hand, then set `DATA_DIR`. A
+workspace named `workspaces` or `recordings` that holds the old layout is refused until you rename it.
 
 ## Kubernetes
 

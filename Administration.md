@@ -58,6 +58,10 @@ is behind a token, a signature or a sign-in.
 read-only), and the Grid's own console framed beside them. It is a view for an operator, not for an
 agent: an MCP client can only reach its own workspace, and nothing over MCP lists the others.
 
+The Grid's console is a tab framed same-origin. Put the Grid at `/` and this server under a path on
+one host, and the console's live view needs no cross-origin exception
+([Deployment](Deployment)).
+
 The sign-in box asks for the server's token, which already lets its holder drive every browser
 through the API. When `oidc.client_id` is set it also offers **Sign in with OIDC** for a person with
 an admin role (`oidc.admin_roles`). The token stays in `sessionStorage`, so it does not outlive the

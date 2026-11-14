@@ -12,7 +12,7 @@
 
 **Tech Stack:** Python 3.11+, pytest, `cachetools`, `concurrent.futures`, page scripts in `js/` (jsdom in tests), Svelte/TypeScript for the admin UI's secret card.
 
-**Spec:** `docs/superpowers/specs/2026-11-14-secret-scope-design.md`, written this round on #144 from #143's notes. No draft was on the branch. Rulings 1-12 are Dr K's; 13-24 are the agent's. The spec's *Design* is what this builds, and its sentences (the refusals, `ScrubFailed`, the descriptions, the changelog) are the exact copy. This plan does not repeat them.
+**Spec:** `docs/superpowers/plans/2026-11-14-secret-scope-design.md`, written this round on #144 from #143's notes. No draft was on the branch. Rulings 1-12 are Dr K's; 13-24 are the agent's. The spec's *Design* is what this builds, and its sentences (the refusals, `ScrubFailed`, the descriptions, the changelog) are the exact copy. This plan does not repeat them.
 
 ## Global Constraints
 

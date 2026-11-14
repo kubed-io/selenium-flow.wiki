@@ -10,7 +10,7 @@
 
 **Revised 10-29, after Tasks 1 and 2 landed:** Dr K revised ruling 10. The session names, `X-Session-Key` and `?session=`, are retired rather than refused, and ruling 13 follows: `?session=` is an unknown query parameter. Task 3 takes out what Tasks 1 and 2 built for them, and the docs task, now Task 4, says it. Tasks 1 and 2 are kept as they ran; where they name `X-Session-Key` or `OLD_QUERY`, Task 3 supersedes them.
 
-**Spec:** `docs/superpowers/specs/2026-10-29-sf-headers-design.md`, settled on #90: rulings 1–13 stand, ruling 10 as revised, and this plan adds no ruling. Two of its line counts were short, and the tasks below cover the rest: README names the old headers at 48, 102, 105, 350 and 395, not only 102, and `spec/schemas.py:212`, `spec/builder.py:660` and the wiki's `Deployment.md:187` need the new name too.
+**Spec:** `docs/superpowers/plans/2026-10-29-sf-headers-design.md`, settled on #90: rulings 1–13 stand, ruling 10 as revised, and this plan adds no ruling. Two of its line counts were short, and the tasks below cover the rest: README names the old headers at 48, 102, 105, 350 and 395, not only 102, and `spec/schemas.py:212`, `spec/builder.py:660` and the wiki's `Deployment.md:187` need the new name too.
 
 ## Design
 

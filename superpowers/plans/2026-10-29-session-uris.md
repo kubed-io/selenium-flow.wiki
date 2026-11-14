@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4, Starlette, pytest; Svelte 5 and vitest for one chip in `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-10-29-session-uris-design.md`, the draft from #99, finished in this pull request. Rulings 1-5 and 12 are Dr K's. Rulings 6-11 and 13 are proposals awaiting him. This plan builds them as proposed. If he rules otherwise, the task that owns the ruling changes, and the *Design* lines below name which.
+**Spec:** `docs/superpowers/plans/2026-10-29-session-uris-design.md`, the draft from #99, finished in this pull request. Rulings 1-5 and 12 are Dr K's. Rulings 6-11 and 13 are proposals awaiting him. This plan builds them as proposed. If he rules otherwise, the task that owns the ruling changes, and the *Design* lines below name which.
 
 ## Design
 

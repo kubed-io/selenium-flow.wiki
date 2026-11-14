@@ -101,6 +101,10 @@ most one fetch starts in 60 seconds:
   succeeded, with no request, and is refused when it failed.
 - A caller's cancellation does not cancel the fetch.
 
+FastMCP's own `jwks_refresh_interval` floor is passed as 0, so this is the only floor. FastMCP's
+fetches under a lock, unshielded: a first caller cancelled mid-fetch would take the fetch with it and
+refuse every waiter for the interval.
+
 An unreachable issuer refuses the token and the server keeps running. A key published after a
 fetch is unknown for up to 60 seconds.
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, Selenium 4.48+, FastMCP 4, pytest; Svelte 5 runes and Vitest with jsdom in `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-10-27-session-touch-ups-design.md`, written on #92 and finished here rather than replaced. Rulings 1–15 are settled, and nothing in it is open. This round only corrected its *Where the code is* line numbers and the pill styles' location against `issue-92`; the rulings did not change.
+**Spec:** `docs/superpowers/plans/2026-10-27-session-touch-ups-design.md`, written on #92 and finished here rather than replaced. Rulings 1–15 are settled, and nothing in it is open. This round only corrected its *Where the code is* line numbers and the pill styles' location against `issue-92`; the rulings did not change.
 
 ## Design
 

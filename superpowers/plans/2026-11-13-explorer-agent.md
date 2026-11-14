@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, pytest, FastMCP 4's in-memory `Client`, #119's `kubed.selenium_flow.mcp.agents`. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-13-explorer-agent-design.md`. Dr K approved the draft on #129 on 11-13 (Rulings 1–8). It was finished this round, not replaced. Checking it against the code added *Checked against the code* and three *(call)*s:
+**Spec:** `docs/superpowers/plans/2026-11-13-explorer-agent-design.md`. Dr K approved the draft on #129 on 11-13 (Rulings 1–8). It was finished this round, not replaced. Checking it against the code added *Checked against the code* and three *(call)*s:
 - a taken flow name is any name `flow://flows` lists;
 - the body names no tool it does not have;
 - a URI it cannot read is reported.

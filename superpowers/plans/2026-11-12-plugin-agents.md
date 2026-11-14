@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4 (`ServerExtension`, `MethodBinding`, `Middleware`), `mcp` 2 (`MCPError`), `mcp_types`, PyYAML, setuptools package-data. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-plugin-agents-design.md`. Dr K approved the draft on #119 (Rulings 1–9). It was finished this round, not replaced. Checked against the code on 11-13, it gained *Checked against the code*:
+**Spec:** `docs/superpowers/plans/2026-11-12-plugin-agents-design.md`. Dr K approved the draft on #119 (Rulings 1–9). It was finished this round, not replaced. Checked against the code on 11-13, it gained *Checked against the code*:
 - the dot-folder question is settled (setuptools expands with the stdlib `glob`, which skips dot-names);
 - the declared value comes from `ServerExtension.settings()`;
 - `agents/get` carries no `capabilities`;

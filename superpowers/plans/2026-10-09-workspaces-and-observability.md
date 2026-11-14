@@ -9,7 +9,7 @@
 → code workflow in an order that lets specs proceed in parallel and code merge
 without conflict.
 
-**Spec:** `docs/superpowers/specs/2026-10-09-workspaces-and-observability-design.md`
+**Spec:** `docs/superpowers/plans/2026-10-09-workspaces-and-observability-design.md`
 (the programme; cited as `programme R<n>` / `programme E<n>`).
 
 **Design:** Penpot file *Admin UI* — every board the epics need is drawn.
@@ -52,7 +52,7 @@ Epic agents read it; they do not edit it (programme R15).
 ## The issues
 
 One issue per epic. The body is the epic's section of the programme spec,
-verbatim, with the pointer `Programme: docs/superpowers/specs/2026-10-09-workspaces-and-observability-design.md`
+verbatim, with the pointer `Programme: docs/superpowers/plans/2026-10-09-workspaces-and-observability-design.md`
 on top. Labels: `enhancement` at creation; `agent` is Dr K's to add, since it
 starts a paid spec run and fixes the order.
 

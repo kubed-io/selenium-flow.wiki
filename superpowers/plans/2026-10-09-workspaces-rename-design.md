@@ -1,7 +1,7 @@
 # Workspaces: the rename
 
 > **History.** Shipped. The vocabulary is the glossary in
-> [specs/README.md](../specs/README.md); the rest is held by
+> [specs/Specification.md](../specs/Specification.md); the rest is held by
 > [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md): naming (WS-1 to WS-4), the store
 > and its prefix (WS-8 to WS-10), the admin's End (ruling 10, WS-17), the `session://` refusal
 > (ruling 5, WS-45), and the retired config names and the data directory's move (rulings 2, 3 and

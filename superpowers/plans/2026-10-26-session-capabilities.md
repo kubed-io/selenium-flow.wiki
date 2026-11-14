@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, Selenium 4.48+, pydantic 2 (`JsonValue`), pydantic-settings, FastMCP 4, pytest; Svelte 5 runes and Vitest with jsdom in `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-10-26-session-capabilities-design.md`, finished on this branch rather than replaced. Rulings 1–22 are #82's, read by Dr K. Round 1 added rulings 23–31, from checking the spec against the code at the head of `issue-82`; they were read right on the pull request. Round 2 settled ruling 23's open question (Dr K): `insecure` always sends `acceptInsecureCerts`, `true` or `false`, on every browser, with the source `option`. Nothing is open.
+**Spec:** `docs/superpowers/plans/2026-10-26-session-capabilities-design.md`, finished on this branch rather than replaced. Rulings 1–22 are #82's, read by Dr K. Round 1 added rulings 23–31, from checking the spec against the code at the head of `issue-82`; they were read right on the pull request. Round 2 settled ruling 23's open question (Dr K): `insecure` always sends `acceptInsecureCerts`, `true` or `false`, on every browser, with the source `option`. Nothing is open.
 
 ## Design
 

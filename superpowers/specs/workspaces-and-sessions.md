@@ -41,6 +41,15 @@ submission's headers (`sf-carried-workspace`), never by a workspace header the s
 **WS-6.** No MCP tool or `/browser` endpoint takes or returns a Grid session id. The open's result
 drops it, with what was sent and what ran (`OPEN_PRIVATE`). The admin API may show it.
 
+**WS-55.** Nothing on the MCP surface lists workspaces. No tool or resource returns more than the
+caller's own, and `workspace://current` is that shape. The admin's view of every workspace is HTTP
+routes and the UI, never a tool or a resource. `tests/test_files_and_admin.py` holds it with
+`test_the_mcp_surface_never_lists_other_workspaces`: there is no `grid://sessions` resource and no
+`browser_sessions` tool.
+
+**WS-56.** A workspace name is an address, not a credential. A caller holding the token, or a valid
+JWT, who knows a name drives that workspace's browser. Sharing a browser is by name only.
+
 ## The record and its store
 
 **WS-7.** The store maps a name to one record (`workspace.store.Workspace`), never a browser:
@@ -231,6 +240,12 @@ nothing and goes on listing until the Grid lists the session gone or it ends. A 
 window starts the pings again. A person in the live view touches the session
 ([live-view-and-control.md](live-view-and-control.md)).
 
+**WS-57.** The server runs no cleanup loop. The Grid expires an idle browser once the keep-alive
+stops pinging it, and the store expires a record by its TTL. The only background tasks are waits
+that end when nothing is owed: the admin broadcast while a page listens, the recordings collector
+while a recording is owed, the session monitor while a session is watched, and a Control grant's
+poll while a request waits.
+
 ## One call at a time
 
 **WS-39.** A call that drives a browser holds that browser's turn (`locks.driving`, keyed by Grid
@@ -245,6 +260,11 @@ the hold's ending flag: a running `assert` raises `cancel.Ended` at its next pol
 under an ending is answered as the ending, and a call queued before the end raises it at its turn
 without touching the browser. `Ended` is a 404. `locks.behind` marks a queue without holding a
 thread ([live-view-and-control.md](live-view-and-control.md)).
+
+**WS-58.** A waiting call holds one of the 40 worker threads that FastMCP's sync tools and
+Starlette's routes share (anyio's default limiter), and it does not notice its client giving up.
+About 40 calls queued on one session stall every other workspace, `end_browser` and `/ready`. The
+limit is not raised.
 
 ## The Grid client
 

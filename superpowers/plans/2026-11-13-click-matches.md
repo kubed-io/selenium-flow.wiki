@@ -11,7 +11,7 @@
 
 **Tech Stack:** Python 3.11+, Selenium 4 (plain WebDriver), page scripts in `js/` run by `execute_script`, pytest, jsdom (via `tests/js/run.mjs`) for the scripts. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-13-click-matches-design.md`, written this round on #124 from #116's notes. No draft was on the branch. Rulings 1-3, 12 and 14 are Dr K's; he replaced the agent's 12 and 14 on 11-13 (01:01). The other rulings are the agent's, and Dr K confirmed them at the same time. The spec's *Design* is what this builds. Its tables (`reasonFor`'s answers, `SENTENCES`, `SHORT`, the warning, the descriptions) are the exact copy. This plan does not repeat them.
+**Spec:** `docs/superpowers/plans/2026-11-13-click-matches-design.md`, written this round on #124 from #116's notes. No draft was on the branch. Rulings 1-3, 12 and 14 are Dr K's; he replaced the agent's 12 and 14 on 11-13 (01:01). The other rulings are the agent's, and Dr K confirmed them at the same time. The spec's *Design* is what this builds. Its tables (`reasonFor`'s answers, `SENTENCES`, `SHORT`, the warning, the descriptions) are the exact copy. This plan does not repeat them.
 
 ## Global Constraints
 

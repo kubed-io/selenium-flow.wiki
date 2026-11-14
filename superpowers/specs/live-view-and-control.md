@@ -94,7 +94,7 @@ malformed JSON, an object of another type or a `mode` other than `watch` or `con
 bad control message`. A tunnel starts in `watch` and says so first,
 `{"type":"mode","mode":"watch"}`, and says the mode now in force after every `mode` frame.
 `{"type":"presence"}` resets the grace timer (LIVE-12). `{"type":"mode","mode":"control"}` asks for
-control and is answered `watch` while the tunnel is not yet piping (control cannot be taken before
+control and is answered `watch` while the tunnel is not piping (control cannot be taken before
 the screen shows), the mode in force when the viewer is already requesting or holding, and else as
 LIVE-17 says. `{"type":"mode","mode":"watch"}` gives control up or withdraws the request.
 
@@ -109,7 +109,7 @@ keeps the view or on viewers per browser.
 
 **LIVE-13.** A tunnel ends one way, the first recorded; both sockets close and the reason is cut to
 123 bytes. Code and reason: 4000 `nobody was watching` (the grace ran out); 4001 `the browser ended`
-(`session.ended`, or the Grid no longer lists it); 4002 `the Grid closed the live view` (the hub
+(`session.ended`, or the Grid stops listing it); 4002 `the Grid closed the live view` (the hub
 closed or could not be dialled); 4003 what the node or viewer did (a handshake or the password
 failed); 4004 LIVE-2's reason and 4401 `unauthorized` or the expired-link sentence (refused at
 connect); 4005, 4006 and 4007 (LIVE-10, LIVE-11); 1011 `the live view failed`; 1001 `the server is
@@ -206,7 +206,7 @@ after its own sentence. HTTP results, a caller naming no workspace and a call th
   Call await_control for what they did, or look at the page before carrying on.`
 
 **LIVE-27.** A hand-back is said once per workspace, to the first MCP result after the release or to
-an `await_control` that returns it. A new episode forgets one not yet said. `await_control` is
+an `await_control` that returns it. A new episode forgets one that was not said. `await_control` is
 passed through whole, since its answer says control itself.
 
 ## `await_control`

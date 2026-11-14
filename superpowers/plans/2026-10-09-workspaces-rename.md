@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10–3.14, FastMCP 4, Starlette, pydantic-settings, pytest (+xdist); Svelte 5, vitest, svelte-check, eslint.
 
-**Spec:** `docs/superpowers/specs/2026-10-09-workspaces-rename-design.md` (and its programme, `2026-10-09-workspaces-and-observability-design.md`, R1).
+**Spec:** `docs/superpowers/plans/2026-10-09-workspaces-rename-design.md` (and its programme, `2026-10-09-workspaces-and-observability-design.md`, R1).
 
 ## Global Constraints
 

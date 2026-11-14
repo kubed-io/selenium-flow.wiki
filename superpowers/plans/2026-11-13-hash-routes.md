@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, `urllib.parse`, pytest; Svelte 5 and vitest for the one UI change.
 
-**Spec:** `docs/superpowers/specs/2026-11-13-hash-routes-design.md`, rulings 1-14. The spec is the design. This plan adds only the order of work and the tests.
+**Spec:** `docs/superpowers/plans/2026-11-13-hash-routes-design.md`, rulings 1-14. The spec is the design. This plan adds only the order of work and the tests.
 
 ## Design
 

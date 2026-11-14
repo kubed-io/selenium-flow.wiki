@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4, Starlette, pytest. No `ui/` change.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-x-workspace-alias-design.md`, settled on #103: rulings 1–10 stand, and ruling 11 (the changelog's wording) is Dr K's, from #120 on 11-13. This plan adds none. The spec is the design. It was finished this round, not replaced. Checked against the code on 11-12, three of its details were corrected in it: Dr K's fixture names (`drk`, `desk`), the generated wiki pages (they do not carry the header's description, so regenerating changes nothing), and `TROUBLESHOOTING.md` (it never says `X-Workspace` is refused, so it is not edited). It also gained two stale sentences in tests: the docstring at `tests/test_routes.py:767-769` and the comment at `tests/test_openapi.py:67`.
+**Spec:** `docs/superpowers/plans/2026-11-12-x-workspace-alias-design.md`, settled on #103: rulings 1–10 stand, and ruling 11 (the changelog's wording) is Dr K's, from #120 on 11-13. This plan adds none. The spec is the design. It was finished this round, not replaced. Checked against the code on 11-12, three of its details were corrected in it: Dr K's fixture names (`drk`, `desk`), the generated wiki pages (they do not carry the header's description, so regenerating changes nothing), and `TROUBLESHOOTING.md` (it never says `X-Workspace` is refused, so it is not edited). It also gained two stale sentences in tests: the docstring at `tests/test_routes.py:767-769` and the comment at `tests/test_openapi.py:67`.
 
 ## Design
 

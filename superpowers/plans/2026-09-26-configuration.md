@@ -20,7 +20,7 @@ A token-gated `GET /admin/settings` feeds a new Svelte pane.
 the image through fastmcp), PyYAML, FastMCP 4, Starlette, pytest; Svelte 5,
 Vite and vitest in `ui/`.
 
-**Spec:** `docs/superpowers/specs/2026-09-26-configuration-design.md`. The
+**Spec:** `docs/superpowers/plans/2026-09-26-configuration-design.md`. The
 drawing is the Penpot file *Admin UI*, version *Configuration design, round 5 —
 keys without their section prefix*, on page **Admin**, boards `settings`, `settings-no-config`
 and `secrets`.

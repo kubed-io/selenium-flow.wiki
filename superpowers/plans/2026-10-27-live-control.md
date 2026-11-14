@@ -15,7 +15,7 @@
 
 **Tech Stack:** Python 3.11+, FastMCP 4.1.4 with `fastmcp[tasks]` (`fastmcp-tasks` 4.1.4, pydocket, `memory://`), Starlette, asyncio/anyio, WebDriver BiDi through `bidi/`, pytest with `asyncio_mode = "auto"`; Svelte 5, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-10-27-live-control-design.md`. The issue's draft, finished on this branch rather than replaced:
+**Spec:** `docs/superpowers/plans/2026-10-27-live-control-design.md`. The issue's draft, finished on this branch rather than replaced:
 - round 1 checked it against the code and added rulings 21–33;
 - it corrected rulings 11 and 14, and fixed the refusal's words (24);
 - nothing is open.

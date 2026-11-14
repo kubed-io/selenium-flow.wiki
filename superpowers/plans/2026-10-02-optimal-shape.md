@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+, FastMCP 4, Selenium 4 (WebDriver + BiDi), Starlette, Redis, pytest; Svelte 5, Vite 8, vitest 5.
 
-**Spec:** `docs/superpowers/specs/2026-10-02-optimal-shape-design.md` — read its "The core abstraction", "Behaviour contract", "Plan of record" and "Rulings" before any task.
+**Spec:** `docs/superpowers/plans/2026-10-02-optimal-shape-design.md` — read its "The core abstraction", "Behaviour contract", "Plan of record" and "Rulings" before any task.
 
 ## Global Constraints
 

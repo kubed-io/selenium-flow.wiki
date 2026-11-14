@@ -326,7 +326,7 @@ comments and not the copy on screen. A failed read alerts `Could not read that f
 sends the text as `PUT {yaml}`, and the box stays open with an alert on error.
 
 **UI-57.** Move sends `POST …/move {to}` and delete sends `DELETE`. Afterwards the flow closes, the
-hash returns to `…/flows` and the list reloads. A listing that no longer holds the open flow closes
+hash returns to `…/flows` and the list reloads. A listing that does not hold the open flow closes
 it and resets the hash. Otherwise the listing reload also reloads the open flow. A deep link to a flow opens it only once the listing says it exists.
 
 **UI-58.** A flow file's shape is never trusted. A `steps` that is not a list, a `parameters` that is
@@ -340,6 +340,17 @@ a `show` result (`context`, `console`, `network`, `request`, `file`, `files`, `f
 `flow`, `sites`, `site`, `secrets`, `document`), from the data the result carries. The views are
 read-only: no clear, keep or delete. The table from URI to component is `mcp/show.py`
 ([surfaces.md](surfaces.md)).
+
+**UI-66.** The shell drills down by calling `show` through `callServerTool`, never `sendMessage`.
+
+**UI-67.** The shell shares the shown URI with `updateModelContext`, best effort. Nothing depends on
+it.
+
+**UI-68.** claude.ai ignores `size-changed` and reads the document's height. `App.svelte` sets
+`documentElement.style.height` as well as letting `autoResize` report it.
+
+**UI-69.** `read_resource` carries no app. It is the model's reading tool, and an app on it would be
+drawn on every read.
 
 ## The design source
 

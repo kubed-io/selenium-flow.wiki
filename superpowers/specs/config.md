@@ -123,7 +123,7 @@ not refused. A bare section name (`REDIS`, `SESSION`) is dropped too.
 **CFG-23.** An environment variable that is a setting is used as that setting. A Service named
 `redis` injects `REDIS_PORT=tcp://...`, a real setting with a bad value, and stops the start.
 
-**CFG-24.** A name the server used to read is refused, never dropped, where dropping would start
+**CFG-24.** A retired name is refused, never dropped, where dropping would start
 a server quietly missing a feature. `FLOW_DATA_DIR` and a `flow` section in the file are refused
 as `FLOW_DATA_DIR is now DATA_DIR, ...`. `SESSION_STORE` and `SESSION_TTL` are refused naming
 `WORKSPACE_STORE` and `WORKSPACE_TTL`, and so are `session.store` and `session.ttl` in the file.
@@ -172,7 +172,7 @@ is refused naming `session.capabilities`. The keys are in [session-settings.md](
 
 **CFG-32.** `main` catches a `ConfigError` from `load` and from building the server, and exits
 with `SystemExit("selenium-flow: <message>")`, which is exit code 1 with the message on stderr.
-Nothing listens. Logging is not yet configured when `load` fails.
+Nothing listens. Logging is not configured when `load` fails.
 
 **CFG-33.** Checks that need the machine, and not only the settings, raise `ConfigError` while the
 server is built: a `recording.dir` that is not a readable and writable directory, a data

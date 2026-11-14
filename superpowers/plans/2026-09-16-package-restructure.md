@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10–3.14, FastMCP 4.0.3, Starlette, pytest, setuptools + setuptools_scm, redocly (spec lint), ruff (E501 at 88 chars).
 
-**Spec:** `docs/superpowers/specs/2026-09-16-package-restructure-design.md`
+**Spec:** `docs/superpowers/plans/2026-09-16-package-restructure-design.md`
 
 ## Global Constraints
 

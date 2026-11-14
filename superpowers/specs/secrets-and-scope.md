@@ -184,7 +184,7 @@ Adding an origin to a leash is a rotation.
 
 **SEC-35.** One browser holds each workspace's slot in the scrubber and in the origins. It takes
 a free slot on its first call or is given it by `open_session`. A reopen that keeps the pages
-carries the reaped browser's forms to the new one. A browser that is ended, replaced or not yet
+carries the reaped browser's forms to the new one. A browser that is ended, replaced or not
 given the slot is stale.
 
 **SEC-36.** A stale call is scrubbed with everything the workspace holds and every usable secret,

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10–3.14, FastMCP 4 (`JWTVerifier`, `MultiAuth`), Starlette, pydantic-settings, pytest (asyncio auto); Svelte 5, TypeScript, WebCrypto, vitest + jsdom, svelte-check, eslint.
 
-**Spec:** `docs/superpowers/specs/2026-10-09-admin-oidc-design.md` (programme `2026-10-09-workspaces-and-observability-design.md`, E5, R13–R14; groundwork `2026-10-04-oidc-groundwork-design.md`).
+**Spec:** `docs/superpowers/plans/2026-10-09-admin-oidc-design.md` (programme `2026-10-09-workspaces-and-observability-design.md`, E5, R13–R14; groundwork `2026-10-04-oidc-groundwork-design.md`).
 
 **Assumes E1 (#60) merged:** the code is the post-rename tree — `workspace/`, `Workspaces`, `Workspace`, `X-Workspace`, `/admin/workspaces/…`, `http/admin/workspaces.py`. Rebase on `main` once #60 lands and before Task 1.
 

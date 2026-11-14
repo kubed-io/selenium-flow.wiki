@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, `urllib.parse`, `cachetools`, FastMCP 4, Starlette, pytest. No UI change.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-flow-sites-paths-design.md`, settled and approved on 11-12 (rulings 1-27). This plan does not edit it. Where the code differs from what the spec says about it, *Design* says so and the plan follows the code.
+**Spec:** `docs/superpowers/plans/2026-11-12-flow-sites-paths-design.md`, settled and approved on 11-12 (rulings 1-27). This plan does not edit it. Where the code differs from what the spec says about it, *Design* says so and the plan follows the code.
 
 ## Design
 

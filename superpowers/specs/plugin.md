@@ -123,6 +123,10 @@ fails with `-32602` and `Skill not found`.
 **PLG-22.** `skills/list` has one page. Any `cursor` fails with `-32602` and `Invalid skills cursor`.
 Each result is a deep copy of the entry, so one caller's edit changes nothing for the next.
 
+**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`.
+FastMCP has no support for the Skills extension of its own (FastMCP #5016), so the file can be
+deleted once it has.
+
 ## The prompts
 
 **PLG-23.** `prompts.register` publishes every `plugin/prompts/*.md` file as an MCP prompt, named by

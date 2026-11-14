@@ -21,7 +21,7 @@ that read and clear both.
 **SITE-1.** The record, its store, its expiry and the reopen itself are in
 [workspaces-and-sessions.md](workspaces-and-sessions.md). The scrub of a result or a resource is in
 [secrets-and-scope.md](secrets-and-scope.md). The BiDi client is in the architecture page of
-[README.md](README.md). How the Site data and History tabs draw is in [admin-ui.md](admin-ui.md);
+[Specification.md](Specification.md). How the Site data and History tabs draw is in [admin-ui.md](admin-ui.md);
 this file holds the routes behind them.
 
 ## What is stored
@@ -84,7 +84,7 @@ kept under its own origin; a page with no origin (`about:blank`, `data:`) saves 
 other origins and an empty `session`.
 
 **SITE-15.** An origin that cannot be read is named in `skipped` as `{site, reason}` and keeps its
-storage from the previous snapshot. When the spare tab cannot be created, every origin not yet read
+storage from the previous snapshot. When the spare tab cannot be created, every origin left unread
 is named with that failure's text. An origin whose service worker answered the spare tab is named
 with the reason `a service worker answered: save while on this site`. A save made while on that
 site reads its storage directly.
@@ -197,7 +197,7 @@ with the URL and the time (`Workspace.visited`, reached through `Workspaces.sett
 withheld, and a page with no origin, record nothing, though the call still slides the record's
 expiry. A browser's open records the page it landed on.
 
-**SITE-41.** A result from a browser the record no longer names records no page.
+**SITE-41.** A result from a browser the record does not name records no page.
 
 **SITE-42.** A flow run records, in one write at its end, each successful step's URL that its
 report shows and then the run's own URL, in order, except the run's URL when redaction touched it.

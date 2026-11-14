@@ -8,7 +8,7 @@
 
 **Tech Stack:** Svelte 5.57.1, Vite 8.3.1, @sveltejs/vite-plugin-svelte 7.3.1, TypeScript 6.0.3, Vitest 5.0.2 + jsdom 30.1.1 + @testing-library/svelte 5.4.2, ESLint 10 + eslint-plugin-svelte 3.23.0, svelte-check 4.7.6, @modelcontextprotocol/ext-apps 2.0.0; Python 3.10+, Starlette, pytest; Node 24.
 
-**Spec:** `docs/superpowers/specs/2026-09-25-svelte-admin-ui-design.md` (approved by Dr K, 2026-09-25). Rulings: saga `Chapter_4_The_Hangar.md` §F4.14–§F4.17. **Read both before any task.** The spec's *Behaviour inventory* (A1…C1) is the parity contract every task cites.
+**Spec:** `docs/superpowers/plans/2026-09-25-svelte-admin-ui-design.md` (approved by Dr K, 2026-09-25). Rulings: saga `Chapter_4_The_Hangar.md` §F4.14–§F4.17. **Read both before any task.** The spec's *Behaviour inventory* (A1…C1) is the parity contract every task cites.
 
 ## Global Constraints
 
@@ -111,7 +111,7 @@ Rules: "Becomes" names an inventory item (spec, A1…C1) **and** the test file +
 - [ ] **Step 3: Commit**
 
 ```bash
-git add docs/superpowers/plans/2026-09-25-svelte-admin-ui-traceability.md docs/superpowers/specs/2026-09-25-svelte-admin-ui-design.md
+git add docs/superpowers/plans/2026-09-25-svelte-admin-ui-traceability.md docs/superpowers/plans/2026-09-25-svelte-admin-ui-design.md
 git commit -m "Map every page test to the behaviour it protects before the page moves"
 ```
 

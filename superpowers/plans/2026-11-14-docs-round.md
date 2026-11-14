@@ -1,12 +1,31 @@
 # The docs round: designs to a living spec
 
-> **History.** In progress. Started 2026-11-14 as the docs round of the cleanup round. It turns
-> the dated designs into a living spec, one file per area under
-> [specs/](../specs/README.md), and then rewrites the README, CONTRIBUTING, AGENTS.md and the
-> hand-written wiki pages around it. D1 is done: all 31 designs moved from `specs/` to `plans/`
-> with their names unchanged, `specs/README.md` holds the area index, ids, glossary and
-> architecture, and this file holds the map. Each area package writes one area file, gives the
-> designs it consumed a History header, and adds what it finds to Drift below.
+> **History.** Done 2026-11-14, the docs round of the cleanup round. It turned the dated designs
+> into a living spec and rewrote the docs around it. The designs moved from `specs/` to `plans/`
+> with their names unchanged and each has a History header pointing at the area that holds what it
+> asked for. The spec is `docs/superpowers/specs/`: [Specification.md](../specs/Specification.md)
+> (the area index, ids, glossary and architecture) and fourteen area files of numbered
+> requirements. README.md is the short advertisement, CONTRIBUTING.md holds the contributor rules,
+> AGENTS.md holds what an agent needs, and the hand-written wiki pages are plain English for a user
+> and link to the spec. The generated tool pages are untouched and `docs/saga/` is frozen. The
+> area map and the Drift section below are the record of how the areas were drawn and where a design
+> and the code disagreed.
+
+## After
+
+| Doc | Before | After |
+|---|---|---|
+| `docs/superpowers/specs/` | 12,327 lines of dated designs | 4,852 lines in 15 files, 790 numbered requirements (25 of them proposed) |
+| `README.md` | 430 | 174 |
+| `CONTRIBUTING.md` | 272 | 344 |
+| `AGENTS.md` | 1,498 | 86 |
+| Hand-written wiki pages (ten) | 1,586 | 1,296 |
+| `docs/notes/` (inputs to the generated pages) | 313 | 274 |
+
+The ten pages are Home, Actions, Administration, Configuration, Deployment, Files, Flows,
+Installing, Secrets and Workspaces. Before is `origin/master`; the specs' before is the designs
+that moved to `plans/`. CONTRIBUTING grew because the rules that were scattered through README.md
+and AGENTS.md live there now.
 
 ## Area map
 
@@ -198,7 +217,7 @@ unless they start with a top-level folder. *Also* lists designs whose main area 
 
 ### Not in an area
 
-- The architecture section of `specs/README.md` draws on `2026-09-16-package-restructure-design`
+- The architecture section of `specs/Specification.md` draws on `2026-09-16-package-restructure-design`
   and `2026-10-02-optimal-shape-design`, and is held by `test_boundaries`.
 - Never built, so no area holds them yet: the programme's E4 (telemetry, `/metrics` and traces)
   and E6 (ownership). Each is a candidate for *(proposed)* if Dr K wants it in the spec.
@@ -207,8 +226,8 @@ unless they start with a top-level folder. *Also* lists designs whose main area 
 
 ## Inbound references
 
-Lines naming `superpowers/specs/2026-`, counted after the move. All of them now point at a file
-that is in `plans/`.
+Lines that named `superpowers/specs/2026-` before the move. All of them now point at the file in
+`plans/`.
 
 | File | Lines |
 |---|---|
@@ -230,82 +249,11 @@ agent to write a draft design under `docs/superpowers/specs/` (D17).
 ## Drift
 
 Where a design and the code disagree. The spec follows the code; a pair where the code looks
-wrong is flagged for Dr K.
-
-| Area | Design and ruling | The code | Flag for Dr K |
-|---|---|---|---|
-
-### site-data.md (D9, SITE)
-
-Design: `plans/2026-09-30-site-data-design.md`. Also read: `plans/2026-11-14-reopen-notice-keep-alive-design.md`
-(its site-data parts only).
-
-#### Design says one thing, code does another
-
-1. Naming throughout. Design: `SessionRecord`, `session.ttl`, `session://site-data`,
-   `session://current`, `/admin/sessions/{key}/...`, `Grid.bidi`. Code: `Workspace`, `workspace.ttl`,
-   `workspace://site-data`, `workspace://current`, `/admin/workspaces/{key}/...`, the `bidi/`
-   package's `Channel`. The spec follows the code. The design's History header lists it.
-2. History URL below the top entry. Design: origin and path only. Code (`urls.page_of`, used by
-   `Workspace.pruned`): origin, path and a hash route, never the route's query; a route containing
-   `=` is dropped. Spec: SITE-44.
-3. Reopen with nothing saved. Design (and `plans/2026-09-30` line "reopen says nothing unless site
-   data came back"): silent. Code: a reopen always sets `reopened` on the first result (the reopen
-   design overtook it); `site_data` rides beside it only when the restore said something. Spec:
-   SITE-38.
-4. Size cap order. Design: origins visited longest ago go first. Code adds the order after that:
-   the page's localStorage last of the origins, and the page's sessionStorage only when no origin is
-   left. Spec: SITE-8.
-5. Snapshot cookie shape. Design example lacks `value_type`; code stores it (`transfer.capture`)
-   and sends it back to `storage.setCookie`. Spec: SITE-5.
-6. Failed-step history. Design's last "Known" bullet says only steps that moved the page enter the
-   history. Code (`flows/api.run_for`): every step with `ok` and a `url`, so a step that stays on a
-   page still enters, but a failed one never does. Spec: SITE-42 states what the code does.
-7. Design "Behind them" says the history_rev is "every entry's origin and URL, in order". Matches;
-   no drift. Listed because `site_data_rev` and `history_rev` live in `http/admin/workspaces.py`,
-   not `http/admin/site_data.py`.
-
-#### Designed, not found
-
-- The design's skill change (`SITE_DATA.md`: one save covers every site, no arrival hint). Not
-  checked: the plugin's skill belongs to PLG's file.
-- The design's drawing and tab copy ("Nowhere yet.", "Nothing saved - an agent calls
-  `save_site_data` after signing in.", the Forget and Clear confirm text, folding rows, the "saved
-  2m ago" pill). The UI lives in `ui/`, which is UI's file; SITE covers only the routes behind them.
-
-#### Design is stale but still true of the code (kept in spec as a limit)
-
-- No overall time budget on the spare-tab loops (SITE-27). Each BiDi command waits 5 s
-  (`bidi/connection.REPLY_TIMEOUT`).
-- Every touch rewrites a record that can hold up to 1 MB of site data (not specced).
-- History's secrets are joined per request, so a catalogue change shows on the next fetch, not via
-  `history_rev` (not specced).
-
-#### Wiki repeats the spec (for D16, not fixed here)
-
-- `save_site_data.notes.md` (and the generated `save_site_data.md`) state the restore order, the
-  hidden tab, the limits (IndexedDB, one tab's sessionStorage, 100 sites, service worker fallback,
-  httpOnly `•••`, Redis durability) that SITE-6, SITE-8, SITE-15, SITE-29, SITE-50, SITE-62 and
-  SITE-63 hold.
-- `get_site_data.md`, `list_site_data.md` repeat SITE-47 to SITE-50.
-
-#### Likely bugs (flagged, not specced)
-
-1. A save can drop a newly visited origin's earlier storage. `snapshot.snapshot` builds `origins`
-   from the history at write time, but `kept` holds only origins that were attempted and failed. An
-   origin that entered the history after `Workspaces.visited` was read (a call landing during the
-   save) is neither in `read` nor in `kept`, so its previous storage is lost. The design lists it
-   as "Next". The fix is to keep previous storage for every history origin the save did not
-   attempt.
-2. An `http`/`https` filter in `transfer.capture` (`wanted`) means a history origin with another
-   scheme (for example `file://`, `chrome://`) is never read and never named in `skipped`, so its
-   earlier storage is dropped silently. Low impact; no such origin can be restored either.
-3. `open_browser` deletes the snapshot only when it is `restorable`. A snapshot that holds only
-   `saved_at` (reachable only from a hand-edited record) survives `restore_site_data=false`.
-   Harmless; noted for completeness.
-4. The admin `GET .../site-data` and `GET .../history` return non-httpOnly cookie values and
-   storage values unscrubbed (they go through `guarded`, not the scrub that the agent resources
-   get). Probably intended for an admin; worth Dr K's confirmation against the secrets area.
+wrong is flagged for Dr K. Every area has the same shape, in this order, and leaves out a part
+that is empty: *Design says one thing, code does another*, *Designed, not found*, *In the code
+with no design, or stale in the design*, *Likely bugs, for Dr K*, *Wiki and comments to fix*
+and, where a sibling spec exists, *Differs from mcp-kb*. An italic line under a heading is the
+heading the item was first written under.
 
 ### workspaces-and-sessions.md (D2, WS)
 
@@ -326,7 +274,9 @@ Designs: `plans/2026-10-09-workspaces-rename-design.md`, `2026-10-09-workspaces-
 | WS | Reopen, ruling 21: `Grid.ping` is sent once | `Grid._alive(..., retry=True)` sends it again once when the pooled connection had been dropped by the Grid. Spec: WS-41 | No |
 | WS | Monitor, Next round: `workspace://current`'s `live` asks `Grid.is_alive` | Still so, and `Workspaces.browser` (file listings, paste, hand-back) asks it too. `GET /session/{id}/url` is activity, so a reader polling the status keeps a browser alive past the keep-alive window. Spec: WS-43 | Yes: see Likely bugs, 3 |
 
-#### Likely bugs (not specced as intended behaviour)
+#### Likely bugs, for Dr K
+
+*Likely bugs (not specced as intended behaviour)*
 
 1. **A failed quit leaves the keep-alive pinging an orphan.** `Workspaces.end_browser` detaches the
    record even when `Grid.quit` raises (a Grid error other than 404), and then announces nothing,
@@ -346,7 +296,9 @@ Designs: `plans/2026-10-09-workspaces-rename-design.md`, `2026-10-09-workspaces-
    `window_seen`; the status could answer `live` from the monitor's listing for a watched session,
    as the monitor design's Next round proposed.
 
-#### Wiki notes for D16
+#### Wiki and comments to fix
+
+*Wiki notes for D16*
 
 - `Workspaces.md` repeats the spec: the naming rules and their refusals (WS-1 to WS-4), the
   200/500/404 liveness table (WS-19), the URI refusals paragraph (WS-45) and the "How long things
@@ -359,6 +311,54 @@ Designs: `plans/2026-10-09-workspaces-rename-design.md`, `2026-10-09-workspaces-
   browser's first result says it was replaced and why.
 - `current_workspace.md`, `open_session.md` and `end_browser.md` are generated; nothing to note
   beyond what `Workspaces.md` repeats.
+
+### session-settings.md (D2b, SET)
+
+#### Design says one thing, code does another
+
+1. **Header names.** Capabilities design (rulings 10, 21 table) and touch-ups ruling 4 say
+   `X-Browser`, `X-Version`; code reads `Sf-Browser`, `Sf-Version`, `Sf-Window-Width/Height`,
+   `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` (`workspace/settings.py` `SETTINGS`), and refuses the
+   `X-` names (`workspaces.OLD_HEADERS`). The sf-headers design overtook it. SET-3.
+2. **MCP `browser` is case-sensitive.** `mcp/tools.py` `Browser = Literal[BROWSERS]` with only
+   `_blank_is_unset`; `Firefox` is refused by the schema on MCP, while `normalize_browser` accepts
+   it on HTTP and in headers. Other enum arguments use `_lowered`. Minor inconsistency; SET-5 says
+   the tool takes lowercase.
+3. **`settings` in the open result vs `workspace://current`.** Design says the result's `settings`
+   "gains" version and capabilities and that `workspace://current` shows "what is remembered". Code:
+   the result's `settings` is built in `Actions._set_up` (measured width/height, true flags only);
+   the record stores the resolved cascade (width as asked, `false` flags kept). SET-45, SET-46.
+4. **Headless ruling 8 (window not capped by screen)**: withdrawn in the design, and not in the
+   code or docstring. Not specced. Ruling 9 (error on a display-less node): never measured, no code.
+   Designed, not found.
+5. **Capabilities ruling 12, "wait as long as the Grid does"**: code passes no timeout to
+   `webdriver.Remote` (`Grid.open`) and sets no default socket timeout. Whether Selenium's own
+   `ClientConfig` default is unbounded was not checked (Selenium is not installed here). SET-36
+   says only that the open sets none.
+6. **Touch-ups rulings 7, 8, 9, 10 and the pills of 15** (INSECURE row, CAPTURE `off`, `1400×1000`,
+   per-workspace fold, source pills): UI work in `ui/src`; not read, left to admin-ui.md. The
+   payload fields they need were checked (SET-47).
+7. **Touch-ups ruling 5** puts "whether the Grid listing answered" "at the top level or on each
+   row"; code puts `grid_listed` on each row (`http/admin/workspaces.py`).
+8. **Unbounded values.** Designs never state bounds; code has none for width, height or timeouts
+   (config `SessionSettings` has plain `int | None`). SET-4 records that. A width of 0 is stored but
+   sets nothing (`if width or height`).
+
+#### Likely bugs, for Dr K
+
+2. **Insecure and saved site data (likely bug, for Dr K).** Docstring and touch-ups ruling 6 say "an
+   insecure browser gets no saved site data". Code only skips the restore into an insecure browser
+   (`Actions._set_up`, `INSECURE_SKIP`). Nothing refuses `save_site_data` from one, so a bad-cert
+   sign-in can be saved and restored into the next normal browser. Capabilities ruling 23 gives the
+   reason for the rule as "an insecure Firefox browser still got saved site data". Not specced
+   beyond SET-26's restore.
+
+#### Wiki and comments to fix
+
+10. **Wiki repeats the spec.** `open_session.md` is generated; `notes/open_session.notes.md`
+    repeats the version/capabilities rules, the owned-key list and the 400/503 rule, and names
+    `Sf-Browser` correctly. D16 to trim.
+
 
 ### auth-and-roles.md (D3, AUTH)
 
@@ -396,7 +396,24 @@ Also: the programme's E6 (ownership and per-surface roles), never built, left ou
 - Groundwork "Settings: `oidc.*` section description" for `oidc.audience` and the table of env
   names: the config area's. The spec holds only the cross-field rules.
 
-#### Wiki repeats or contradicts the spec (D16)
+#### Likely bugs, for Dr K
+
+*Likely bugs, flagged for Dr K*
+
+1. Audit and control names collide. `audit.viewer_of` names the token `admin` and an OIDC admin by
+   `preferred_username`. A Keycloak user called `admin` or `open` therefore has the same viewer
+   name as the token holder or as an open server. The live view's control and its audit lines
+   (`live/control.py` `controlling(key, who)`) are keyed by that string, so two different people
+   are one controller and one name in the log. Both hold the admin door, so it is not an escalation,
+   but the audit line cannot tell them apart. Not specced as a rule; AUTH-22 states what the code
+   does.
+2. Low: `http/admin/live.py` `admit`: for an expired bound link the log line names `by` as given.
+   It is safe because only a correct signature yields `expired`, so `by` was minted by this server.
+   Noted because the other branch uses `someone`.
+
+#### Wiki and comments to fix
+
+*Wiki repeats or contradicts the spec (D16)*
 
 - `Administration.md`, The token: "`GET /health` and `GET /openapi.yaml` are always open". The open
   set is larger: `/started`, `/ready`, `/info`, `/openapi.json`, the page, `/live.js`, the `/admin`
@@ -409,7 +426,7 @@ Also: the programme's E6 (ownership and per-surface roles), never built, left ou
 - `Administration.md`, The token: the bare token as the whole header works on `/admin/*` too, not
   only "the HTTP endpoints"; on `/mcp` it is a 401 (AUTH-7).
 
-#### Stale comments for the code round (R3)
+*Stale comments for the code round (R3)*
 
 - `http/auth.py` module docstring: "It used to be answered by two hand-rolled copies...", a
   spec citation and "The split is deliberate".
@@ -418,18 +435,81 @@ Also: the programme's E6 (ownership and per-surface roles), never built, left ou
 - `principal.py` module docstring: "nothing decides anything from it yet (spec 2026-10-04)" is
   out of date; `opener()` cites a ruling.
 
-#### Likely bugs, flagged for Dr K
+### surfaces.md (D4, SURF)
 
-1. Audit and control names collide. `audit.viewer_of` names the token `admin` and an OIDC admin by
-   `preferred_username`. A Keycloak user called `admin` or `open` therefore has the same viewer
-   name as the token holder or as an open server. The live view's control and its audit lines
-   (`live/control.py` `controlling(key, who)`) are keyed by that string, so two different people
-   are one controller and one name in the log. Both hold the admin door, so it is not an escalation,
-   but the audit line cannot tell them apart. Not specced as a rule; AUTH-22 states what the code
-   does.
-2. Low: `http/admin/live.py` `admit`: for an expired bound link the log line names `by` as given.
-   It is safe because only a correct signature yields `expired`, so `by` was minted by this server.
-   Noted because the other branch uses `someone`.
+#### Design says one thing, code does another
+
+*Design vs code*
+
+1. package-restructure: a shared route mounter `http/mount.py`. Not found. `routes.py`,
+   `flows/api.py` and `http/files.py` each mount their own table; `routes.mount` only normalises
+   the prefix.
+2. package-restructure: "one wrapper replaces all four" request wrappers. `http.answer.answer`
+   serves browser, flows, files and site-data, but `GET /secrets` (`secrets.secrets_route`) builds
+   its own response by hand (no body read, no `ADMIN` principal), and the admin door keeps its own
+   `guarded` decorator. Spec says what exists (SURF-37).
+3. package-restructure: `errors.as_response`, `mcp/annotations.py`, `mcp/guidance.py`, `session/`.
+   Code: `http.answer.as_response`, `core/annotations.py`, `core/guidance.py`, `workspace/`.
+4. package-restructure: one shape for guidance (`{"read", "section", "prompt"}`). Not found.
+   `core/guidance.py` shares only the URI builder; a run's `hint` is an object, the status's
+   `guidance` a string (its docstring says so).
+5. package-restructure: guidance at the first `open_session` and in the "no browser yet" refusal.
+   Designed, not found: the refusal (`Workspaces.resolved`) names `open_session` and no skill URI.
+6. package-restructure: "x-mcp extensions rejected". Code publishes `x-mcp-tool` and
+   `x-mcp-resource` on every operation (`spec/builder.py`); sf-headers later lists them as
+   unchanged. Spec follows the code (SURF-36).
+7. package-restructure: "the published spec contains no MCP-only vocabulary". Designed, not found
+   as a test; operation descriptions are the tool descriptions verbatim. (`press_key` names
+   `execute_script`, which is also an HTTP operation.)
+8. package-restructure: `openapi.yaml` "gitignored, untracked". True. The D4 entry lists it as
+   code to read: the file on disk is a stale build (Oct 2): it has `/files/downloads`, lacks
+   `/browser/downloads`, `/files/recordings`, `/browser/await-control`, `/browser/network-body`.
+   Spec links the served document and `tests/golden/openapi.json` instead.
+9. sf-headers ruling 2: "`X-Workspace` refused, no aliases". Overtaken by the alias design;
+   `OLD_HEADERS` holds six names. Ruling 6: gateway stops reading `x-workspace`. The wiki
+   (`Deployment.md` 187-195) says the gateway reads the caller's `X-Workspace`. Outside this repo,
+   not checked.
+10. sf-headers ruling 11: generic old names refused. Code agrees. The design's "today the value is
+    silently read" is history.
+11. show-design: six showable URIs, `session://` names, `session_files` removed. Code: 13
+    components, `workspace://` names. `session_files` is gone. Done, history only.
+12. show-everything: "25 URI forms" and the research counts. Overtaken by capture (console,
+    network, request), `session://downloads` and `workspace://site-data` templates.
+13. show-everything ruling 2 (screenshot from its signed link), 3, 4, 6, 10 to 14, 16 (shell
+    behaviour). Not read in code: they are `ui/` and belong to admin-ui.md.
+14. show-design: `show` "listed only for a client that renders apps, as `session_files` was; elsewhere
+    still answers". Code agrees (`HideMirrors`), and `show.register` returns `{show}` as an
+    app tool whether or not apps are enabled, so with `mcp.apps` off it is hidden from everyone.
+
+#### In the code with no design, or stale in the design
+
+*Code vs code, or surprises*
+
+15. `http.answer.read_body` turns an unparseable JSON body into `{}`. `POST /browser` then opens
+    with defaults and `PUT /flows/{name}` complains about missing steps. Written as is (SURF-35).
+16. MCP logs a failure with status 503 at ERROR with a traceback (`QuietCallerMistakes`: anything
+    not a 4xx), HTTP logs it at WARNING with the message (`as_response`). SURF-24 and SURF-42 say
+    each as it is.
+17. `tests/golden/openapi.json` `servers` carries an in-cluster service hostname
+    (`selenium-flow.flow...svc.cluster.local`). It is in a public repo and in `spec/builder.py`.
+18. `GET /browser` builds its `Caller` as `Caller(name, "request", ...)`, dropping the client and
+    flags: MCP's `workspace://current` reports `named_by` as `header`, `query` or `stdio`, HTTP
+    always `request`. Written as is (SURF-33).
+
+#### Likely bugs, for Dr K
+
+*Likely bug for Dr K*
+
+- Item 15: a malformed JSON body is read as empty rather than refused. For `POST /browser` that
+  silently opens a browser with the defaults.
+
+#### Wiki and comments to fix
+
+*Wiki repeats the spec (for D16)*
+
+- `Installing.md` 21-25: the header and parameter table (SURF-8, SURF-12, SURF-13).
+- `Actions.md` 88 and `Deployment.md` 187-195: naming, alias, gateway (SURF-9).
+- Generated tool pages and README 103: Claude.ai row (SURF-9).
 
 ### live-view-and-control.md (D5, LIVE)
 
@@ -486,22 +566,13 @@ Designs: `plans/2026-10-27-live-view-design.md` (872 lines) and `plans/2026-10-2
   checked here; SKILL.md is PLG's.
 - Control design "Done when" and the live checks on the cluster: not code.
 
-#### Design is stale but still true of the code (kept out of the spec)
+#### In the code with no design, or stale in the design
+
+*Design is stale but still true of the code (kept out of the spec)*
 
 - Live view says the page "learns `grace` from the mint answer" and the heartbeat is "fixed at 10 s".
   True; the spec says it (LIVE-3).
 - Control design says `Notices` "appends a TextContent". It builds a new `ToolResult`. Same effect.
-
-#### Wiki and docs repeat the spec or are stale (for D15/D16, not fixed here)
-
-- `docs/Administration.md` (the list table) calls the pill `live` / `idle`; the live view design renamed
-  it `open` / `idle`. The payload key is still `live`.
-- README.md:407, `docs/Home.md:58`, `docs/Deployment.md:61` and `:85`,
-  `plugin/skills/selenium-flow/references/CONFIGURATION.md:43` say the Grid's noVNC is on
-  `localhost:7900`. `docker-compose.yaml` no longer publishes 7900 and sets `SE_VNC_NO_PASSWORD`, as the
-  live view design (ruling 33) says. Deployment.md:85 still shows a `7900:7900` port in an example.
-- `docs/notes/await_control.notes.md` repeats LIVE-28, LIVE-29 and LIVE-34 (cap, tasks, progress
-  every 15 s, answer meaning). D16 should link instead.
 
 #### Likely bugs, for Dr K
 
@@ -515,116 +586,18 @@ None found that I would call a bug. Two things to look at:
    held (ruling 23 chose this, because the in-flight call was already told control was asked for).
    Worth a second look at the wording only.
 
-### surfaces.md (D4)
+#### Wiki and comments to fix
 
-Form: design says X, code does Y (spec follows the code) or "designed, not found".
+*Wiki and docs repeat the spec or are stale (for D15/D16, not fixed here)*
 
-#### Design vs code
-
-1. package-restructure: a shared route mounter `http/mount.py`. Not found. `routes.py`,
-   `flows/api.py` and `http/files.py` each mount their own table; `routes.mount` only normalises
-   the prefix.
-2. package-restructure: "one wrapper replaces all four" request wrappers. `http.answer.answer`
-   serves browser, flows, files and site-data, but `GET /secrets` (`secrets.secrets_route`) builds
-   its own response by hand (no body read, no `ADMIN` principal), and the admin door keeps its own
-   `guarded` decorator. Spec says what exists (SURF-37).
-3. package-restructure: `errors.as_response`, `mcp/annotations.py`, `mcp/guidance.py`, `session/`.
-   Code: `http.answer.as_response`, `core/annotations.py`, `core/guidance.py`, `workspace/`.
-4. package-restructure: one shape for guidance (`{"read", "section", "prompt"}`). Not found.
-   `core/guidance.py` shares only the URI builder; a run's `hint` is an object, the status's
-   `guidance` a string (its docstring says so).
-5. package-restructure: guidance at the first `open_session` and in the "no browser yet" refusal.
-   Designed, not found: the refusal (`Workspaces.resolved`) names `open_session` and no skill URI.
-6. package-restructure: "x-mcp extensions rejected". Code publishes `x-mcp-tool` and
-   `x-mcp-resource` on every operation (`spec/builder.py`); sf-headers later lists them as
-   unchanged. Spec follows the code (SURF-36).
-7. package-restructure: "the published spec contains no MCP-only vocabulary". Designed, not found
-   as a test; operation descriptions are the tool descriptions verbatim. (`press_key` names
-   `execute_script`, which is also an HTTP operation.)
-8. package-restructure: `openapi.yaml` "gitignored, untracked". True. The D4 entry lists it as
-   code to read: the file on disk is a stale build (Oct 2): it has `/files/downloads`, lacks
-   `/browser/downloads`, `/files/recordings`, `/browser/await-control`, `/browser/network-body`.
-   Spec links the served document and `tests/golden/openapi.json` instead.
-9. sf-headers ruling 2: "`X-Workspace` refused, no aliases". Overtaken by the alias design;
-   `OLD_HEADERS` holds six names. Ruling 6: gateway stops reading `x-workspace`. The wiki
-   (`Deployment.md` 187-195) says the gateway reads the caller's `X-Workspace`. Outside this repo,
-   not checked.
-10. sf-headers ruling 11: generic old names refused. Code agrees. The design's "today the value is
-    silently read" is history.
-11. show-design: six showable URIs, `session://` names, `session_files` removed. Code: 13
-    components, `workspace://` names. `session_files` is gone. Done, history only.
-12. show-everything: "25 URI forms" and the research counts. Overtaken by capture (console,
-    network, request), `session://downloads` and `workspace://site-data` templates.
-13. show-everything ruling 2 (screenshot from its signed link), 3, 4, 6, 10 to 14, 16 (shell
-    behaviour). Not read in code: they are `ui/` and belong to admin-ui.md.
-14. show-design: `show` "listed only for a client that renders apps, as `session_files` was; elsewhere
-    still answers". Code agrees (`HideMirrors`), and `show.register` returns `{show}` as an
-    app tool whether or not apps are enabled, so with `mcp.apps` off it is hidden from everyone.
-
-#### Code vs code, or surprises
-
-15. `http.answer.read_body` turns an unparseable JSON body into `{}`. `POST /browser` then opens
-    with defaults and `PUT /flows/{name}` complains about missing steps. Written as is (SURF-35).
-16. MCP logs a failure with status 503 at ERROR with a traceback (`QuietCallerMistakes`: anything
-    not a 4xx), HTTP logs it at WARNING with the message (`as_response`). SURF-24 and SURF-42 say
-    each as it is.
-17. `tests/golden/openapi.json` `servers` carries an in-cluster service hostname
-    (`selenium-flow.flow...svc.cluster.local`). It is in a public repo and in `spec/builder.py`.
-18. `GET /browser` builds its `Caller` as `Caller(name, "request", ...)`, dropping the client and
-    flags: MCP's `workspace://current` reports `named_by` as `header`, `query` or `stdio`, HTTP
-    always `request`. Written as is (SURF-33).
-
-#### Wiki repeats the spec (for D16)
-
-- `Installing.md` 21-25: the header and parameter table (SURF-8, SURF-12, SURF-13).
-- `Actions.md` 88 and `Deployment.md` 187-195: naming, alias, gateway (SURF-9).
-- Generated tool pages and README 103: Claude.ai row (SURF-9).
-
-#### Likely bug for Dr K
-
-- Item 15: a malformed JSON body is read as empty rather than refused. For `POST /browser` that
-  silently opens a browser with the defaults.
-
-### session-settings.md (SET)
-
-Pairs are design vs code. The spec follows the code.
-
-1. **Header names.** Capabilities design (rulings 10, 21 table) and touch-ups ruling 4 say
-   `X-Browser`, `X-Version`; code reads `Sf-Browser`, `Sf-Version`, `Sf-Window-Width/Height`,
-   `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` (`workspace/settings.py` `SETTINGS`), and refuses the
-   `X-` names (`workspaces.OLD_HEADERS`). The sf-headers design overtook it. SET-3.
-2. **Insecure and saved site data (likely bug, for Dr K).** Docstring and touch-ups ruling 6 say "an
-   insecure browser gets no saved site data". Code only skips the restore into an insecure browser
-   (`Actions._set_up`, `INSECURE_SKIP`). Nothing refuses `save_site_data` from one, so a bad-cert
-   sign-in can be saved and restored into the next normal browser. Capabilities ruling 23 gives the
-   reason for the rule as "an insecure Firefox browser still got saved site data". Not specced
-   beyond SET-26's restore.
-3. **MCP `browser` is case-sensitive.** `mcp/tools.py` `Browser = Literal[BROWSERS]` with only
-   `_blank_is_unset`; `Firefox` is refused by the schema on MCP, while `normalize_browser` accepts
-   it on HTTP and in headers. Other enum arguments use `_lowered`. Minor inconsistency; SET-5 says
-   the tool takes lowercase.
-4. **`settings` in the open result vs `workspace://current`.** Design says the result's `settings`
-   "gains" version and capabilities and that `workspace://current` shows "what is remembered". Code:
-   the result's `settings` is built in `Actions._set_up` (measured width/height, true flags only);
-   the record stores the resolved cascade (width as asked, `false` flags kept). SET-45, SET-46.
-5. **Headless ruling 8 (window not capped by screen)**: withdrawn in the design, and not in the
-   code or docstring. Not specced. Ruling 9 (error on a display-less node): never measured, no code.
-   Designed, not found.
-6. **Capabilities ruling 12, "wait as long as the Grid does"**: code passes no timeout to
-   `webdriver.Remote` (`Grid.open`) and sets no default socket timeout. Whether Selenium's own
-   `ClientConfig` default is unbounded was not checked (Selenium is not installed here). SET-36
-   says only that the open sets none.
-7. **Touch-ups rulings 7, 8, 9, 10 and the pills of 15** (INSECURE row, CAPTURE `off`, `1400×1000`,
-   per-workspace fold, source pills): UI work in `ui/src`; not read, left to admin-ui.md. The
-   payload fields they need were checked (SET-47).
-8. **Touch-ups ruling 5** puts "whether the Grid listing answered" "at the top level or on each
-   row"; code puts `grid_listed` on each row (`http/admin/workspaces.py`).
-9. **Unbounded values.** Designs never state bounds; code has none for width, height or timeouts
-   (config `SessionSettings` has plain `int | None`). SET-4 records that. A width of 0 is stored but
-   sets nothing (`if width or height`).
-10. **Wiki repeats the spec.** `open_session.md` is generated; `notes/open_session.notes.md`
-    repeats the version/capabilities rules, the owned-key list and the 400/503 rule, and names
-    `Sf-Browser` correctly. D16 to trim.
+- `docs/Administration.md` (the list table) calls the pill `live` / `idle`; the live view design renamed
+  it `open` / `idle`. The payload key is still `live`.
+- README.md:407, `docs/Home.md:58`, `docs/Deployment.md:61` and `:85`,
+  `plugin/skills/selenium-flow/references/CONFIGURATION.md:43` say the Grid's noVNC is on
+  `localhost:7900`. `docker-compose.yaml` no longer publishes 7900 and sets `SE_VNC_NO_PASSWORD`, as the
+  live view design (ruling 33) says. Deployment.md:85 still shows a `7900:7900` port in an example.
+- `docs/notes/await_control.notes.md` repeats LIVE-28, LIVE-29 and LIVE-34 (cap, tasks, progress
+  every 15 s, answer meaning). D16 should link instead.
 
 ### browser-actions.md (D6, ACT)
 
@@ -670,7 +643,9 @@ is *Also*: D7 gives it its header; ACT-14, ACT-16 and ACT-15 hold what it says a
   edits (`READING_PAGES.md`, `TROUBLESHOOTING.md`) were not opened. If they restate ACT-9 to ACT-11 they
   are D15's to trim.
 
-#### In the code with no design
+#### In the code with no design, or stale in the design
+
+*In the code with no design*
 
 The following have no design file; the spec follows the code and the commit named.
 
@@ -684,7 +659,9 @@ The following have no design file; the spec follows the code and the commit name
 - `outline`'s naming rule (own text only for non-controls) and chrome-after-content order: `035adc7`
   (#38) and #138. ACT-33, ACT-34.
 
-#### Likely bugs, for Dr K (not specced)
+#### Likely bugs, for Dr K
+
+*Likely bugs, for Dr K (not specced)*
 
 1. `frame(action="switch", index="abc")` or any unreadable `index` switches to frame 0
    (`Actions.frame`: `driver.switch_to.frame(as_int(index, 0))`). `coerce.seconds` refuses for exactly
@@ -702,7 +679,9 @@ The following have no design file; the spec follows the code and the commit name
    (tools.py: "needs text, or a secret"), but the method itself does not. Not reachable from a surface
    as far as read; a flow step was not traced.
 
-#### Wiki, to fix in D16
+#### Wiki and comments to fix
+
+*Wiki, to fix in D16*
 
 - `Actions.md` (generated from the spec): "Every action is an MCP tool and an HTTP endpoint with the
   same parameters... A test fails the build" repeats SURF-39 and SURF-44.
@@ -742,26 +721,6 @@ Code read: all of `flows/` but the files half of `store.py`, `workspace/workspac
 7. Ruling 4 (an agent runs a hinted flow only when it fits the task) is skill text, not server
    behaviour. Left out of the spec; the History header says where it lives.
 
-#### Wiki (note, D16 fixes)
-
-8. `Flows.md` examples write `args: {css: "#email", text: ...}`. Save refuses that: `write has no
-   parameter 'css'; it goes inside selector`. The step needs `selector: {css: ...}`.
-9. `Flows.md` says a secret's step line reads `text=<hidden>`. The line reads
-   `text=[secret:<name>/<key>]` (`redaction.marker`, `report.summarise`).
-10. `Flows.md` table row "unnamed, or named `global`": `global` cannot be named
-    (`valid_workspace_name` refuses it). `stdio` is listed correctly.
-11. `Flows.md` does not mention `sites`, `paths`, `timeout`, `warnings`, `flows_here`, the 120 s
-    default budget or `onError: continue` leaving `status: ok`.
-12. `save_flow.md` says "`workspace` is required in practice"; true, an unnamed caller is refused
-    (FLOW-16).
-
-#### Code comments out of date (not edited here)
-
-13. `flows/document.py` module docstring: "it does not store flows, that is `flows.py`" and "running
-    them, which is E3". The store is `flows/store.py` and the run is `flows/engine.py`. Also cites
-    the saga's section numbers throughout.
-14. `flows/store.py` carries `PENDING_DIR`, a files-half constant.
-
 #### Likely bugs, for Dr K
 
 15. The admin save (`flows.api.save_text`) validates but never refuses an unknown top-level key, and
@@ -776,30 +735,33 @@ Code read: all of `flows/` but the files half of `store.py`, `workspace/workspac
     (`test_the_run_status_and_a_step_status_are_different_questions`). A run where every step failed
     and continued reports `ok`. Spec FLOW-32 states it; say if it should change.
 
-### capture (CAP)
+#### Wiki and comments to fix
 
-Design: plans/2026-10-10-capture-design.md. The spec follows the code in each pair.
+*Wiki (note, D16 fixes)*
 
-1. Section 7 says `network_body` is `GET /browser/network/{id}/body`. The code (`core/capabilities.py`) is `POST /browser/network-body`, tool and route. CAP-67.
-2. Ruling 11 says the body is fetched "through the session's connection" and capped at 100 kB. The code fetches on a private channel (`Channels.open_channel(private=True)`), refuses a text body over 8,000,000 bytes (`BODY_FETCH_LIMIT`), and cuts at 100,000 bytes after the scrub (`cut_body`). The design's own section 7 and final-review notes say the same as the code. CAP-70 to CAP-73.
-3. Section 4 says `Capture.mark(workspace) -> seq` and `caused(workspace, since_seq)`. The code's `mark` returns `Mark(errors_total, failed_total)`, and `caused` subtracts the totals. CAP-54.
-4. Ruling 10 says "at most 32 headers of 4 kB each". The code also caps each side at 16,384 bytes of names and values, and a name at 256 characters (`HEADER_BYTES`, `HEADER_NAME_CAP`). The design's final-review notes agree. CAP-65.
-5. Ruling 13 says `request.cookies[].value` become `•••`. The code keeps no cookie list in a row: BiDi cookies are only learned for masking (`Masker.cookies`), and the `Cookie` header shows `•••`. CAP-59, CAP-61.
-6. Ruling 13 says arguments are masked. The code never keeps console `args` (`merge.console_entry`). CAP-19.
-7. Designed, not found: ruling 17 (the deadline close counts as Grid activity) and ruling 18 (Chrome reports a fetch failure only once its body is read). Both describe the Grid's or the browser's behaviour; nothing in the code asserts them. Not in the spec.
-8. Designed, not found: `references/TROUBLESHOOTING.md` gains "a call failed and the page said why" (section 7). Not checked, and plugin content is `plugin.md`'s.
-9. Section 5 says the open path is awaited for `POST /browser {"capture": true}`. The code has the same path for both surfaces (`Workspaces._opened`); the HTTP body field was not opened in this area.
+8. `Flows.md` examples write `args: {css: "#email", text: ...}`. Save refuses that: `write has no
+   parameter 'css'; it goes inside selector`. The step needs `selector: {css: ...}`.
+9. `Flows.md` says a secret's step line reads `text=<hidden>`. The line reads
+   `text=[secret:<name>/<key>]` (`redaction.marker`, `report.summarise`).
+10. `Flows.md` table row "unnamed, or named `global`": `global` cannot be named
+    (`valid_workspace_name` refuses it). `stdio` is listed correctly.
+11. `Flows.md` does not mention `sites`, `paths`, `timeout`, `warnings`, `flows_here`, the 120 s
+    default budget or `onError: continue` leaving `status: ok`.
+12. `save_flow.md` says "`workspace` is required in practice"; true, an unnamed caller is refused
+    (FLOW-16).
 
-#### Likely bugs, for Dr K
+*Code comments out of date (not edited here)*
 
-- The admin's `POST /admin/workspaces/{key}/network/{id}/body` returns the masked and cut body but skips the workspace scrub (`http/admin/capture.py`, `admin_request_body`), while the `network_body` tool scrubs with every leashed secret (`Workspaces._scrubbed` for `network_body`). A secret in scope on an origin the browser never bound is masked in one and not the other. The route's docstring says "Not scrubbed (ruling 17)", which cites no ruling in the capture design. Written into CAP-78 as it is, and not as a requirement to keep.
-- The first call after `capture.ttl` of quiet has no hint: `Calls._mark` gets None from `Capture.mark` when the buffer expired, so `end` skips the count even though capture is held again for the call (CAP-55).
+13. `flows/document.py` module docstring: "it does not store flows, that is `flows.py`" and "running
+    them, which is E3". The store is `flows/store.py` and the run is `flows/engine.py`. Also cites
+    the saga's section numbers throughout.
+14. `flows/store.py` carries `PENDING_DIR`, a files-half constant.
 
-### secrets-and-scope.md (SEC)
+### secrets-and-scope.md (D8, SEC)
 
-Designed, not found: none. Every design requirement I looked for is in the code.
+#### Design says one thing, code does another
 
-Design and code disagree (the spec follows the code):
+The spec follows the code.
 
 1. Resources: design says binary contents pass and text is scrubbed; code (`mcp/scrubbed.py`) also scrubs
    bytes with a text media type (`.txt`, `.csv`, JSON, XML, YAML, JS, SVG) as UTF-8 and rescans JSON by value. (SEC-57)
@@ -817,35 +779,130 @@ Design and code disagree (the spec follows the code):
 8. Capture holds: code adds `QUEUE_BYTES` and `CONTEXTS` bounds. (SEC-63)
 9. Extract: code also strips password values inside `<template>` content. (SEC-65)
 
-Wiki (D16): `Secrets.md` is stale. It says `.meta.yaml` (code: `_description`, `_allowed_urls`),
-`restricted: false` means usable anywhere (code: refused), and a flow step line reads `text=<hidden>`
-(code: `text=[secret:name/key]`). It lacks the marker, `refused` and the scrub. `docs/saga` was not read.
+
+#### Designed, not found
+
+None. Every design requirement I looked for is in the code.
+
+#### Likely bugs, for Dr K
 
 Possible footgun, not a bug: a leash line with an explicit default port (`https://host:443`) never
 matches a page Chrome reports as `https://host`. (SEC-10)
 
 Likely bug: none found.
 
-### admin-ui (D11)
+#### Wiki and comments to fix
 
-Format: design says / code does / spec follows the code.
+Wiki (D16): `Secrets.md` is stale. It says `.meta.yaml` (code: `_description`, `_allowed_urls`),
+`restricted: false` means usable anywhere (code: refused), and a flow step line reads `text=<hidden>`
+(code: `text=[secret:name/key]`). It lacks the marker, `refused` and the scrub. `docs/saga` was not read.
 
-1. Secrets tab. Design (svelte-admin-ui S1): each card has USED BY rows (flow pill, steps, `session →` link or shared marker, "No flow uses it.") and a "Named by a flow, not defined" section. Code: `SecretCard.svelte` and `SecretsPane.svelte` have neither. Spec: UI-51 lists what the card shows. Designed, not found.
-2. Sessions became workspaces. Design: Files and Flows subtabs under `#/sessions/<k>`, three Files accordions. Code: eight workspace tabs, `#/workspaces/<key>/...`, four Files sections with Clear recordings. Spec: UI-18, UI-28.
-3. Design D3 "End browser asks through native confirm". Code agrees, but the confirm text now says the workspace and context are kept. Spec: UI-27 (no exact text).
-4. Design A4/F9: "UI-2 pure refactor, no new CSP". Code sends `frame-ancestors`, `nosniff`, `Referrer-Policy` on the page. Spec: UI-11.
-5. Design R3 says the console tab is hidden when its URL is the page; code does the same, but both the top Grid console tab and the workspace Console tab use the id `tabConsole`. Spec: silent. Likely bug (duplicate DOM id; only matters for selectors).
-6. Design F8/F9/F3: Clear downloads confirm and the lightbox Keep/Delete wording: code matches; the lightbox itself (`lib/Lightbox.svelte`) was not specced here (FILE area).
-7. Design "UI copy is terse, no helper lines" (house rule, memory): code has helper sentences in Settings ("How this server was started. Read-only.") and Secrets ("What flows can type without anyone seeing it..."). Spec: UI-48 does not claim their absence.
-8. Design 4.1 Admin-OIDC "Penpot Admin UI -> Admin -> login": the Penpot file is not in the repo, so the drawing/code match (UI-62, UI-63) could not be checked. "Code is the truth" (UI-63) is the brief's rule, not a ruling found in a design. Designed, not found.
-9. Design MCP App P1: only `fileSections`. Code: `App.svelte` draws thirteen views by `component` name. Spec: UI-60.
-10. Design: "Cookie/History/Site data row opens first". Code: the first row opens once, then the fold is the reader's (`folds`). Spec: UI-46.
-11. Design: live badge texts "connecting… / live / reconnecting… / polling". Code: live is a dot with no text (`WorkspacesView`). Spec: UI-33.
-12. Design L3: card meta line. Code adds `by <opener>` and capture/rec pills. Spec: UI-25, UI-26.
+### site-data.md (D9, SITE)
 
-### workspace-files (D10b, FILE)
+Design: `plans/2026-09-30-site-data-design.md`. Also read: `plans/2026-11-14-reopen-notice-keep-alive-design.md`
+(its site-data parts only).
 
-Format: design or plan says / code does / spec id / likely bug for Dr K.
+#### Design says one thing, code does another
+
+1. Naming throughout. Design: `SessionRecord`, `session.ttl`, `session://site-data`,
+   `session://current`, `/admin/sessions/{key}/...`, `Grid.bidi`. Code: `Workspace`, `workspace.ttl`,
+   `workspace://site-data`, `workspace://current`, `/admin/workspaces/{key}/...`, the `bidi/`
+   package's `Channel`. The spec follows the code. The design's History header lists it.
+2. History URL below the top entry. Design: origin and path only. Code (`urls.page_of`, used by
+   `Workspace.pruned`): origin, path and a hash route, never the route's query; a route containing
+   `=` is dropped. Spec: SITE-44.
+3. Reopen with nothing saved. Design (and `plans/2026-09-30` line "reopen says nothing unless site
+   data came back"): silent. Code: a reopen always sets `reopened` on the first result (the reopen
+   design overtook it); `site_data` rides beside it only when the restore said something. Spec:
+   SITE-38.
+4. Size cap order. Design: origins visited longest ago go first. Code adds the order after that:
+   the page's localStorage last of the origins, and the page's sessionStorage only when no origin is
+   left. Spec: SITE-8.
+5. Snapshot cookie shape. Design example lacks `value_type`; code stores it (`transfer.capture`)
+   and sends it back to `storage.setCookie`. Spec: SITE-5.
+6. Failed-step history. Design's last "Known" bullet says only steps that moved the page enter the
+   history. Code (`flows/api.run_for`): every step with `ok` and a `url`, so a step that stays on a
+   page still enters, but a failed one never does. Spec: SITE-42 states what the code does.
+7. Design "Behind them" says the history_rev is "every entry's origin and URL, in order". Matches;
+   no drift. Listed because `site_data_rev` and `history_rev` live in `http/admin/workspaces.py`,
+   not `http/admin/site_data.py`.
+
+#### Designed, not found
+
+- The design's skill change (`SITE_DATA.md`: one save covers every site, no arrival hint). Not
+  checked: the plugin's skill belongs to PLG's file.
+- The design's drawing and tab copy ("Nowhere yet.", "Nothing saved - an agent calls
+  `save_site_data` after signing in.", the Forget and Clear confirm text, folding rows, the "saved
+  2m ago" pill). The UI lives in `ui/`, which is UI's file; SITE covers only the routes behind them.
+
+#### In the code with no design, or stale in the design
+
+*Design is stale but still true of the code (kept in spec as a limit)*
+
+- No overall time budget on the spare-tab loops (SITE-27). Each BiDi command waits 5 s
+  (`bidi/connection.REPLY_TIMEOUT`).
+- Every touch rewrites a record that can hold up to 1 MB of site data (not specced).
+- History's secrets are joined per request, so a catalogue change shows on the next fetch, not via
+  `history_rev` (not specced).
+
+#### Likely bugs, for Dr K
+
+*Likely bugs (flagged, not specced)*
+
+1. A save can drop a newly visited origin's earlier storage. `snapshot.snapshot` builds `origins`
+   from the history at write time, but `kept` holds only origins that were attempted and failed. An
+   origin that entered the history after `Workspaces.visited` was read (a call landing during the
+   save) is neither in `read` nor in `kept`, so its previous storage is lost. The design lists it
+   as "Next". The fix is to keep previous storage for every history origin the save did not
+   attempt.
+2. An `http`/`https` filter in `transfer.capture` (`wanted`) means a history origin with another
+   scheme (for example `file://`, `chrome://`) is never read and never named in `skipped`, so its
+   earlier storage is dropped silently. Low impact; no such origin can be restored either.
+3. `open_browser` deletes the snapshot only when it is `restorable`. A snapshot that holds only
+   `saved_at` (reachable only from a hand-edited record) survives `restore_site_data=false`.
+   Harmless; noted for completeness.
+4. The admin `GET .../site-data` and `GET .../history` return non-httpOnly cookie values and
+   storage values unscrubbed (they go through `guarded`, not the scrub that the agent resources
+   get). Probably intended for an admin; worth Dr K's confirmation against the secrets area.
+
+#### Wiki and comments to fix
+
+*Wiki repeats the spec (for D16, not fixed here)*
+
+- `save_site_data.notes.md` (and the generated `save_site_data.md`) state the restore order, the
+  hidden tab, the limits (IndexedDB, one tab's sessionStorage, 100 sites, service worker fallback,
+  httpOnly `•••`, Redis durability) that SITE-6, SITE-8, SITE-15, SITE-29, SITE-50, SITE-62 and
+  SITE-63 hold.
+- `get_site_data.md`, `list_site_data.md` repeat SITE-47 to SITE-50.
+
+### capture.md (D10, CAP)
+
+Design: `plans/2026-10-10-capture-design.md`. The spec follows the code in each pair.
+
+#### Design says one thing, code does another
+
+1. Section 7 says `network_body` is `GET /browser/network/{id}/body`. The code (`core/capabilities.py`) is `POST /browser/network-body`, tool and route. CAP-67.
+2. Ruling 11 says the body is fetched "through the session's connection" and capped at 100 kB. The code fetches on a private channel (`Channels.open_channel(private=True)`), refuses a text body over 8,000,000 bytes (`BODY_FETCH_LIMIT`), and cuts at 100,000 bytes after the scrub (`cut_body`). The design's own section 7 and final-review notes say the same as the code. CAP-70 to CAP-73.
+3. Section 4 says `Capture.mark(workspace) -> seq` and `caused(workspace, since_seq)`. The code's `mark` returns `Mark(errors_total, failed_total)`, and `caused` subtracts the totals. CAP-54.
+4. Ruling 10 says "at most 32 headers of 4 kB each". The code also caps each side at 16,384 bytes of names and values, and a name at 256 characters (`HEADER_BYTES`, `HEADER_NAME_CAP`). The design's final-review notes agree. CAP-65.
+5. Ruling 13 says `request.cookies[].value` become `•••`. The code keeps no cookie list in a row: BiDi cookies are only learned for masking (`Masker.cookies`), and the `Cookie` header shows `•••`. CAP-59, CAP-61.
+6. Ruling 13 says arguments are masked. The code never keeps console `args` (`merge.console_entry`). CAP-19.
+7. Section 5 says the open path is awaited for `POST /browser {"capture": true}`. The code has the same path for both surfaces (`Workspaces._opened`); the HTTP body field was not opened in this area.
+
+
+#### Designed, not found
+
+1. Designed, not found: ruling 17 (the deadline close counts as Grid activity) and ruling 18 (Chrome reports a fetch failure only once its body is read). Both describe the Grid's or the browser's behaviour; nothing in the code asserts them. Not in the spec.
+2. Designed, not found: `references/TROUBLESHOOTING.md` gains "a call failed and the page said why" (section 7). Not checked, and plugin content is `plugin.md`'s.
+
+#### Likely bugs, for Dr K
+
+- The admin's `POST /admin/workspaces/{key}/network/{id}/body` returns the masked and cut body but skips the workspace scrub (`http/admin/capture.py`, `admin_request_body`), while the `network_body` tool scrubs with every leashed secret (`Workspaces._scrubbed` for `network_body`). A secret in scope on an origin the browser never bound is masked in one and not the other. The route's docstring says "Not scrubbed (ruling 17)", which cites no ruling in the capture design. Written into CAP-78 as it is, and not as a requirement to keep.
+- The first call after `capture.ttl` of quiet has no hint: `Calls._mark` gets None from `Capture.mark` when the buffer expired, so `end` skips the count even though capture is held again for the call (CAP-55).
+
+### workspace-files.md (D10b, FILE)
+
+#### Design says one thing, code does another
 
 | Source | Says | Code does | Spec | Bug? |
 |---|---|---|---|---|
@@ -869,7 +926,7 @@ Format: design or plan says / code does / spec id / likely bug for Dr K.
 | recordings design, ruling 5 and 7 | no per-recording delete | none (admin delete is Files only, clear is wholesale) | FILE-43 | No |
 | (designed, not found) | recordings design, section 3: "a startup scan of the inbox" for a restart | no separate scan; the notes are reloaded and the first sweep matches them (`Collector.start`, `sweep`) | none | No |
 
-#### Likely bugs for Dr K
+#### Likely bugs, for Dr K
 
 1. A kept download replaces a same-named file in Files without a word (`FileStore.write_file`), while a
    screenshot, a recording and a print never overwrite (`name (1)`). A person who kept `report.pdf`
@@ -881,6 +938,23 @@ Format: design or plan says / code does / spec id / likely bug for Dr K.
 3. A signed Downloads link carries the Grid session id in its path (`/files/<session_id>/<name>`). Nothing
    else in this area exposes a Grid id, and the recording rules say the id stays on disk. Not a bug for
    downloads, but worth a ruling if the id is meant to stay private.
+
+### admin-ui.md (D11, UI)
+
+#### Design says one thing, code does another
+
+1. Secrets tab. Design (svelte-admin-ui S1): each card has USED BY rows (flow pill, steps, `session →` link or shared marker, "No flow uses it.") and a "Named by a flow, not defined" section. Code: `SecretCard.svelte` and `SecretsPane.svelte` have neither. Spec: UI-51 lists what the card shows. Designed, not found.
+2. Sessions became workspaces. Design: Files and Flows subtabs under `#/sessions/<k>`, three Files accordions. Code: eight workspace tabs, `#/workspaces/<key>/...`, four Files sections with Clear recordings. Spec: UI-18, UI-28.
+3. Design D3 "End browser asks through native confirm". Code agrees, but the confirm text now says the workspace and context are kept. Spec: UI-27 (no exact text).
+4. Design A4/F9: "UI-2 pure refactor, no new CSP". Code sends `frame-ancestors`, `nosniff`, `Referrer-Policy` on the page. Spec: UI-11.
+5. Design R3 says the console tab is hidden when its URL is the page; code does the same, but both the top Grid console tab and the workspace Console tab use the id `tabConsole`. Spec: silent. Likely bug (duplicate DOM id; only matters for selectors).
+6. Design F8/F9/F3: Clear downloads confirm and the lightbox Keep/Delete wording: code matches; the lightbox itself (`lib/Lightbox.svelte`) was not specced here (FILE area).
+7. Design "UI copy is terse, no helper lines" (house rule, memory): code has helper sentences in Settings ("How this server was started. Read-only.") and Secrets ("What flows can type without anyone seeing it..."). Spec: UI-48 does not claim their absence.
+8. Design 4.1 Admin-OIDC "Penpot Admin UI -> Admin -> login": the Penpot file is not in the repo, so the drawing/code match (UI-62, UI-63) could not be checked. "Code is the truth" (UI-63) is the brief's rule, not a ruling found in a design. Designed, not found.
+9. Design MCP App P1: only `fileSections`. Code: `App.svelte` draws thirteen views by `component` name. Spec: UI-60.
+10. Design: "Cookie/History/Site data row opens first". Code: the first row opens once, then the fold is the reader's (`folds`). Spec: UI-46.
+11. Design: live badge texts "connecting… / live / reconnecting… / polling". Code: live is a dot with no text (`WorkspacesView`). Spec: UI-33.
+12. Design L3: card meta line. Code adds `by <opener>` and capture/rec pills. Spec: UI-25, UI-26.
 
 ### config.md (D12, CFG)
 
@@ -925,7 +999,9 @@ Design: `plans/2026-09-26-configuration-design.md`. Plan: `plans/2026-09-26-conf
   admin-ui.md.
 - Design "Penpot": a drawing, not code.
 
-#### Likely bugs or soft spots for Dr K
+#### Likely bugs, for Dr K
+
+*Likely bugs or soft spots for Dr K*
 
 1. Redis unreachable at start ends in a traceback, not `selenium-flow: <reason>`. `StoreUnavailable`
    is a `RuntimeError`, `main` catches only `ConfigError`, and `store.from_settings` documents that
@@ -941,7 +1017,9 @@ Design: `plans/2026-09-26-configuration-design.md`. Plan: `plans/2026-09-26-conf
 4. `--config-file ""` falls through to `CONFIG_FILE`, because a blank flag counts as not set
    (CFG-10). Consistent with the rule; noted because an operator might read it as "no file".
 
-#### Wiki repeats or contradicts the spec (D16)
+#### Wiki and comments to fix
+
+*Wiki repeats or contradicts the spec (D16)*
 
 - `Configuration.md` (generated) intro and `notes/Configuration.notes.md` both state the
   precedence; the notes' "A boolean setting accepts true/false, 1/0, yes/no and on/off" is
@@ -993,9 +1071,11 @@ The two that matter most: 4 (no published schema, so no editor completion or CI 
 file) and 2 (one precedence model against a split by purpose), which decides how a deployment
 composes a file and variables.
 
-#### D13 plugin.md (PLG)
+### plugin.md (D13, PLG)
 
-Design against code (spec follows the code):
+#### Design says one thing, code does another
+
+The spec follows the code.
 
 1. Skills-extension Ruling 1 says "no conditional declaration". The code (and the design's own
    `register` text) declares the extension only when the skill conforms (PLG-18). The ruling means
@@ -1011,9 +1091,11 @@ Design against code (spec follows the code):
 5. Explorer design, test list: it names five tests; `test_explorer.py` has twelve, including the turn
    budget. Not a requirement drift; recorded so the plan is not read as the whole suite.
 
-Designed, not found: none.
+#### Designed, not found
 
-Likely bugs, for Dr K (not specced):
+None.
+
+#### Likely bugs, for Dr K
 
 - `prompts._split` takes `text.startswith("---")` and `partition("\n---")`. A first line of `----` or
   `---x` opens a header, and any later line that merely begins with `---` closes it, including one
@@ -1022,10 +1104,12 @@ Likely bugs, for Dr K (not specced):
 - `test_the_format_matches_the_one_skills_mcp_serves` only checks the shape of the shipped files. It
   does not compare the loader with skills-mcp's, so the "copy must not drift" rule has no test.
 
+#### Wiki and comments to fix
+
 Wiki: `Installing.md` mentions the skill and the mirror tools in prose that repeats PLG-54, PLG-55
 and PLG-58. Not fixed (D16).
 
-### Differs from mcp-kb
+#### Differs from mcp-kb
 
 mcp-kb specs read: skills.md, agents.md, prompts.md (head), scoping-and-instructions.md (INS).
 
