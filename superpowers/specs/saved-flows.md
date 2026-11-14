@@ -115,6 +115,15 @@ with its steps, `workspace` (the library it came from) and `shared`. A name in n
 `no flow called '<name>' in <workspace> or the shared library. flow://flows lists what there is.`, a
 400.
 
+**FLOW-54.** A flow document is parsed with libyaml (`CSafeLoader`) when PyYAML has it, and with the
+pure-Python safe loader otherwise, and the parsed document is cached by its text: one entry per
+distinct text, so a save, a hand edit or a coarse clock cannot serve a stale flow. The cache holds
+4 MiB of YAML plus 1,024 bytes per entry, least recently used out first, and a document larger than
+the whole cache is parsed and not kept. A caller gets a copy of what it reads, so the cache is never
+changed. A save writes the document with the pure-Python emitter (keys in the order given, width 100,
+non-ASCII characters kept), because libyaml's escapes them and a person reads this text in the
+admin editor.
+
 ## Placing a flow
 
 **FLOW-19.** `sites` and `paths` say where a flow applies. They are for finding a flow and never

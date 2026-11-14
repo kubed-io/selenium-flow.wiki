@@ -230,6 +230,13 @@ follows a refused headless flag.
 **SET-35.** A headless flag in `session.capabilities` stops the server at load with the same
 sentence, because a config flag would be a default for `headless`, which has none.
 
+**SET-49.** Both browsers open with their save-password prompt switched off by preferences, because
+the prompt is a browser popup that takes the input focus and keeps it: every later click and
+keystroke goes to the popup and nothing happens, with no error. On Chrome `credentials_enable_service`,
+`profile.password_manager_enabled` and `profile.password_manager_leak_detection` are `false`; on
+Firefox `signon.rememberSignons` is `false`. They are among the prefs of SET-28, so a raw or config
+pref of the same name loses to them and, when its value differs, is listed in `ignored` (SET-33).
+
 ## What the Grid refuses
 
 **SET-36.** The open sets no client timeout of its own, so it waits as long as the Grid's queue
