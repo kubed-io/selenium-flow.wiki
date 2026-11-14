@@ -3,7 +3,7 @@
 A caller names a workspace, and the server hands it the browser that name holds. The workspace
 lasts: a record, a flow library and files, under one name. The session is the live browser open in
 it, at most one, held on the Grid. Its settings are in [session-settings.md](session-settings.md),
-and the other request headers in [surfaces.md](surfaces.md).
+and the headers that carry them in [surfaces.md](surfaces.md).
 
 ## Use cases
 
@@ -16,35 +16,37 @@ and the other request headers in [surfaces.md](surfaces.md).
 ## Naming a workspace
 
 **WS-1.** A request names its workspace with the query parameter `workspace` or the header
-`Sf-Workspace`. `X-Workspace` is read as `Sf-Workspace` only when `Sf-Workspace` gives no name.
-Values are trimmed and blanks dropped. `Caller.from_request` reads the request once, at the edge;
-nothing below it does. Over stdio the name is `stdio`. `Context.session_id` is never a name.
+`Sf-Workspace`. `X-Workspace` is an alias read as `Sf-Workspace` only when `Sf-Workspace` gives no
+non-blank name, so when both are sent `Sf-Workspace` wins, even with a different value. Values are
+trimmed and blanks dropped. `named_by` is `header` for either header. `Caller.from_request` reads
+the request once, at the edge. Over stdio the name is `stdio`. `Context.session_id` is never a name.
 
-**WS-2.** A header and the query parameter together is refused with `BOTH`. One place giving two
-distinct values is refused with "the request names two workspaces: a, b". A refusal is raised when
-the name is first asked for (`Caller.name`, `Caller.library`), so a call that needs no name runs.
+**WS-2.** The alias counts as a header in every other rule. A header and the query parameter
+together are refused with `BOTH`, and one place giving two distinct values is refused with "the
+request names two workspaces: a, b". A refusal is raised when the name is first asked for
+(`Caller.name`, `Caller.library`), so a call that needs no name runs, and listing tools and the
+handshake still answer. A call that may run as a task is refused at submission (WS-5).
 
-**WS-3.** A name matches `names.NAME`: letters, digits, dots, dashes and underscores, starting with
-a letter or digit, 64 characters at most. Case is kept, so `Desk` and `desk` are two workspaces.
-`stdio` and `global` are refused to a caller (`RESERVED_WORKSPACES`). A name is never rewritten.
+**WS-3.** A name matches `names.NAME`: letters, digits, dots, dashes and underscores, starting
+with a letter or digit, 64 characters at most. Case is kept, so `Desk` and `desk` are two
+workspaces. `stdio` and `global` are refused to a caller (`RESERVED_WORKSPACES`). A name is never
+rewritten.
 
-**WS-4.** An unnamed request is refused with `UNNAMED`, a 400, by anything that needs a workspace.
-The flow library is the exception: an unnamed caller reads the shared `global` library, which nobody
-may write (`Caller.library`). `X-Session-Key` and `?session=` name nothing: alone they leave the
-request unnamed, and beside a name they are ignored. An old `X-` setting header refuses the request
-in place of its name ([surfaces.md](surfaces.md)).
+**WS-4.** An unnamed request is refused with `UNNAMED`, a 400, by anything that needs a
+workspace. The flow library is the exception: an unnamed caller reads the shared `global` library,
+which nobody may write (`Caller.library`). `X-Session-Key` and `?session=` name nothing: alone they
+leave the request unnamed, and beside a name they are ignored. A retired `X-` setting header is
+refused in place of the name (SURF-10).
 
-**WS-5.** A background task's worker is named only by what `clients.Carry` wrote into its
-submission's headers (`sf-carried-workspace`), never by a workspace header the snapshot kept.
-`Carry` drops one a client sent, and refuses a tasked call whose request names no usable workspace.
+**WS-5.** A background task's worker is named only by the private header `Carry` wrote at
+submission. See PROT-17 and PROT-18.
 
 **WS-6.** No MCP tool or `/browser` endpoint takes or returns a Grid session id. The open's result
 drops it, with what was sent and what ran (`OPEN_PRIVATE`). The admin API may show it.
 
-**WS-55.** Nothing on the MCP surface lists workspaces. No tool or resource returns more than the
-caller's own, and `workspace://current` is that shape. The admin's view of every workspace is HTTP
-routes and the UI, never a tool or a resource. `tests/test_files_and_admin.py` holds it with
-`test_the_mcp_surface_never_lists_other_workspaces`: there is no `grid://sessions` resource and no
+**WS-55.** Nothing on the MCP surface lists workspaces. No tool or resource returns more than
+the caller's own, and `workspace://current` is that shape. The admin's view of every workspace is
+HTTP routes and the UI, never a tool or a resource: there is no `grid://sessions` resource and no
 `browser_sessions` tool.
 
 **WS-56.** A workspace name is an address, not a credential. A caller holding the token, or a valid
@@ -52,28 +54,31 @@ JWT, who knows a name drives that workspace's browser. Sharing a browser is by n
 
 ## The record and its store
 
-**WS-7.** The store maps a name to one record (`workspace.store.Workspace`), never a browser:
-`session_id` ("" when no session is open), `opened_at`, `settings`, `set_by`, `history`,
-`site_data`, `reopened`, `called_at`, `opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and
-`ended`. Its page, `url`, is the top of `history` ([site-data.md](site-data.md)).
+**WS-7.** The store maps a name to one record (`workspace.store.Workspace`), never a browser.
+A record holds `session_id` ("" when no session is open), `opened_at`, `settings`, `set_by`,
+`history`, `site_data`, `reopened`, `called_at`, `opened_by`, `grid_timeout`, `window_seen`,
+`sent`, `ran` and `ended`. Its page, `url`, is the top of `history` ([site-data.md](site-data.md)).
 
 **WS-8.** The backend is `memory` or `redis` (`workspace.store`). Redis asked for and unreachable,
 or its package missing, stops the boot (`StoreUnavailable`); it never falls back to memory.
 
-**WS-9.** Every write sets the record's expiry to now plus `workspace.ttl` (default 86400 s). A read
-never moves it. Memory treats a lapsed entry as absent and purges lapsed entries whenever
-`records()` runs; Redis expires them with `EX`. Nothing deletes a workspace: it expires, and the
-next call that names it starts a new record.
+**WS-9.** Every write sets the record's expiry to now plus `workspace.ttl` (default 86400 s).
+A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries whenever
+`records()` runs, and Redis expires them with `EX`. Nothing deletes a workspace: it expires, and
+the next call that names it starts a new record.
 
-**WS-10.** Every write is a compare-and-set: `update`, `upsert` and `change` hand `fn` the record as
-it is at write time. Redis retries under `WATCH` up to ten times, then raises `StoreConflict`. Redis
-keys are `redis.prefix` (default `selenium-flow:workspace:`) plus the name. `records()` scans the
-prefix, reads with one `MGET` and skips the pointer namespace (`pointer:`).
+**WS-10.** Every write is a compare-and-set against the record as it is at write time. Redis
+retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key is `redis.prefix`
+(default `selenium-flow:workspace:`) plus the name. `records()` scans the prefix, reads with one
+`MGET` and skips the `pointer:` keys.
 
-**WS-11.** A stored record is read tolerantly (`Workspace.from_json`). Anything but a JSON object is
-a miss. A field of the wrong type reads as empty: `grid_timeout` only as a positive int, `called_at`
-only as a finite non-negative number that is not a bool. A record whose `set_by` does not name a
-known source for exactly its settings' keys keeps no settings and no `session_id`.
+**WS-11.** A stored record is read tolerantly (`Workspace.from_json`):
+
+- anything but a JSON object is a miss;
+- a field of the wrong type reads as empty: `grid_timeout` is read only as a positive int and
+  `called_at` only as a finite non-negative number that is not a bool;
+- a record whose `set_by` does not name a known source for exactly its settings' keys keeps no
+  settings and no `session_id`.
 
 ## Opening a session
 
@@ -81,26 +86,31 @@ known source for exactly its settings' keys keeps no settings and no `session_id
 browser in a workspace with no session open raises `faults.NoSession`, a 400 telling the caller to
 call `open_session`. A detached record reads the same as none.
 
-**WS-13.** An open runs in this order: refused with `faults.Controlled` (409) while a person holds
-the held browser ([live-view-and-control.md](live-view-and-control.md)); settings resolved and
-checked ([session-settings.md](session-settings.md)); an explicit `url` checked by
-`allowed_navigation`; the held browser ended (WS-18); the new one opened at `url`, else at the
-remembered page unless `fresh`; then bound. A rejected argument costs the held browser nothing.
-`restore_site_data=false` erases saved site data in the bind, so a losing open erases nothing.
+**WS-13.** An open runs in this order:
 
-**WS-14.** The bind is one atomic create-or-update (`Workspaces.remember`). A record already naming
-a browser other than the one this open replaced was bound by a concurrent open: that browser is
-kept, this one is quit and announced `ended`, and its caller is answered with the kept one and a
-`note`. A bind writes `session_id`, `opened_at`, `settings`, `set_by`, `grid_timeout`,
+1. It is refused with `faults.Controlled` (409) while a person holds the held browser
+   ([live-view-and-control.md](live-view-and-control.md)).
+2. Settings are resolved and checked ([session-settings.md](session-settings.md)).
+3. An explicit `url` is checked by `allowed_navigation`.
+4. The held browser is ended (WS-18).
+5. The new browser opens at `url`, else at the remembered page unless `fresh`.
+6. The record is bound.
+
+A rejected argument costs the held browser nothing. `restore_site_data=false` erases saved site
+data in the bind, so a losing open erases nothing.
+
+**WS-14.** The bind is one atomic create-or-update (`Workspaces.remember`). A record that already
+names a browser other than the one this open replaced was bound by a concurrent open. That browser
+is kept, this one is quit and announced `ended`, and its caller is answered with the kept one and
+a `note`. A bind writes `session_id`, `opened_at`, `settings`, `set_by`, `grid_timeout`,
 `window_seen`, `sent` and `ran`, clears `ended` and any held notice, and keeps the rest.
 
-**WS-15.** `grid_timeout` is read at every open and reopen by `Grid.session_timeout`: one
-`GET /status`, 5 s, no retry, the node's `sessionTimeout` in whole seconds. A failure is `None`,
+**WS-15.** `grid_timeout`, the node's idle timeout in whole seconds, is read at every open and
+reopen by `Grid.session_timeout` (GRID-12, GRID-14) and stored. A failure reads as `None`, is
 logged at info by type without the id, and never fails the open.
 
-**WS-16.** Once bound, the session is announced `session.opened`. An open without capture discards
-what the workspace captured ([capture.md](capture.md)). The result is `{"workspace": <name>, ...}`
-with the page, `recording`, `capture` and `flows_here`.
+**WS-16.** Once bound, the session is announced `session.opened`. An open without capture
+discards what the workspace captured ([capture.md](capture.md)). The result is in SET-44.
 
 ## Ending a session
 
@@ -109,46 +119,54 @@ with the page, `recording`, `capture` and `flows_here`.
 replacing a browser. It is refused while a person holds the browser, except the admin's End, which
 releases control by ending the session.
 
-**WS-18.** It takes no turn. It sets the browser's ending flag (WS-40), sends `DELETE /session/{id}`
-(a 404 counts as done), and detaches the record only if it still names that browser, writing
-`ended = {"at", "by": "caller" | "admin"}`. It forgets the browser's origin and secret forms. It
-announces `session.ended` with cause `ended` only when the quit was confirmed. With no session open
-it does nothing. A detached record keeps its settings and sources, history, site data,
-`grid_timeout`, `window_seen`, `sent` and `ran`, so the next `open_session()` carries on.
-`end_browser` answers `{"success": true, "workspace": <name>}`. The admin's End answers
+**WS-18.** `Workspaces.end_browser` takes no turn. In order, it:
+
+1. sets the browser's ending flag (WS-40);
+2. sends `DELETE /session/{id}`, a 404 counting as done;
+3. detaches the record only if it still names that browser, writing
+   `ended = {"at", "by": "caller" | "admin"}`;
+4. forgets the browser's origin and secret forms;
+5. announces `session.ended` with cause `ended`, only when the quit was confirmed.
+
+With no session open it does nothing. A detached record keeps its settings and sources, history,
+site data, `grid_timeout`, `window_seen`, `sent` and `ran`, so the next `open_session()` carries
+on. `end_browser` answers `{"success": true, "workspace": <name>}`. The admin's End answers
 `{"success": true, "key", "session_id"}`, with `session_id` null when none was open.
 
 ## Reaps and reopens
 
 **WS-19.** Every agent call resolves its browser through `Workspaces.resolved`: `act` (both
 surfaces), the bound write (`secrets.perform_write`) and a flow run (`flows/api.run_for`). With a
-session attached it asks `Grid.is_alive`. Only `invalid session id` is gone; any other answer, a
-dialog's 500 and an unreachable Grid included, is alive.
+session attached it asks `Grid.is_alive`, which reads any answer but `invalid session id` as alive
+(GRID-10).
 
-**WS-20.** A browser found gone is reopened in the same call (`Workspaces._reopen`): the whole
-stored settings replayed with their sources, `record` dropped when recording is off and `capture`
-when it cannot run, a remembered capability key that has become owned refused, at the remembered
-page, with saved site data restored. The old id is announced `ended` (`lost`), the new one `opened`
-with `reopened` true once bound. `opened_by` is kept, and a recorded reopen notes a new recording.
+**WS-20.** A browser found gone is reopened in the same call:
+
+- the stored settings are replayed with their sources (SET-17, SET-18), and a remembered
+  capability key that has become owned is refused (SET-34);
+- the browser opens at the remembered page, with saved site data restored;
+- the old id is announced `ended` (`lost`) and the new one `opened` with `reopened` true once
+  bound;
+- `opened_by` is kept, and a recorded reopen notes a new recording.
+
 Two calls that find one browser gone leave one new browser, and both drive it (WS-14).
 
-**WS-21.** The cause is judged before the reopen (`Workspaces._cause`). The window is the longer of
-`grid_timeout` (else 300 s) and `session.keep_alive`; the last activity is the later of `called_at`
-and `opened_at`. Idle for the window or longer is `reaped`, sooner is `lost`. The log line names the
-cause; the bus still says `lost`.
+**WS-21.** The cause is judged before the reopen. The window is the longer
+of `grid_timeout` (else 300 s) and `session.keep_alive`. The last activity is the later of
+`called_at` and `opened_at`. Idle for the window or longer is `reaped`, sooner is `lost`. The log
+line names the cause, and the bus still says `lost`.
 
-**WS-22.** Every reopen holds a notice on the record, `reopened = {"browser", "cause", "report"}`,
-whether or not site data came back. `Workspace.notice` reads it only while the record holds that
-browser; one without a valid cause reads as `reaped`. The first successful result from that browser
-carries `"reopened": {"cause", "message"}`, `message` being the fixed sentence
+**WS-22.** Every reopen holds a notice on the record, `reopened = {"browser", "cause",
+"report"}`, whether or not site data came back. `Workspace.notice` reads it only while the record
+holds that browser, and one without a valid cause reads as `reaped`. The first successful result
+from that browser carries `"reopened": {"cause", "message"}`, `message` being the fixed sentence
 `faults.REOPENED[cause]`, with `site_data` beside it when a report came back. The notice is then
 cleared.
 
 **WS-23.** A call that fails after a reopen carries the notice on its error, once, as
 `faults.reopen_note`: the same sentence, then "Saved site data was put back for N site(s)." when N
-is not zero. `faults.message` says the error's line, the reopen note, then the page note
-([capture.md](capture.md)), and no other note. A result that fails after its touch puts the notice
-back, and its error carries it. `Workspaces.failed` never raises.
+is not zero. The order of notes on an error is ERR-16. A result that fails after its touch puts
+the notice back, and its error carries it. `Workspaces.failed` never raises.
 
 **WS-24.** A paste and a flow run's flush before a save step leave the notice held; a run says it on
 its own result or error. `await_control`'s hand-back carries `reopened`. `open_session` never
@@ -166,7 +184,8 @@ height in the settings as the caller's, so a reopen replays them (`Workspaces.re
 ## The session monitor and its bus
 
 **WS-26.** One `monitor.Monitor` and one `monitor.LocalBus` live in the process. The bus carries
-three kinds (`monitor.events.EVENTS`), and every field is a `str`, `int`, `float`, `bool` or `None`:
+three kinds (`monitor.events.EVENTS`), and every field is a `str`, `int`, `float`, `bool` or
+`None`:
 
 | Kind | Fields |
 |---|---|
@@ -182,13 +201,13 @@ published at most once per `session_id`, remembered for the last 4,096 ids.
 the workspace kept. `call.finished` is published once per call by `Calls.end`, `outcome` being `ok`,
 `4xx` or `5xx` by the error's status. Nothing subscribes to it.
 
-**WS-29.** Publishing never blocks. From a worker thread an event is handed to the loop; on the loop
-the handler runs after `publish` returns; before `start` it is delivered inline; after `stop` it is
-dropped. Each subscriber has a queue of 1,000, and an event that does not fit is dropped, counted
-and logged once a streak. A handler that raises is logged by type once a streak, and the others
-still hear. `subscribe` refuses an unknown kind. `session.ended` is heard by the recordings
-collector, the live view's tunnels, the secret scrub (`Workspaces.browser_ended`) and the admin
-page; `session.opened` by the admin page.
+**WS-29.** Publishing never blocks. From a worker thread an event is handed to the loop. On the
+loop the handler runs after `publish` returns. Before `start` an event is delivered inline, and
+after `stop` it is dropped. Each subscriber has a queue of 1,000, and an event that does not fit
+is dropped, counted and logged once a streak. A handler that raises is logged by type once a
+streak, and the others still hear. `subscribe` refuses an unknown kind. `session.ended` is heard
+by the recordings collector, the live view's tunnels, the secret scrub (`Workspaces.browser_ended`)
+and the admin page. `session.opened` is heard by the admin page.
 
 **WS-30.** A session is watched while something is owed on it: `recording`, `capture`, `control` or
 `keepalive`. A watch for an id already ended is ignored. A watch owing nothing is dropped and its
@@ -196,15 +215,18 @@ connection closed. `Workspaces` without a monitor announces nothing, and a monit
 fails a call (`calls.told`).
 
 **WS-31.** The monitor's task runs only while a watch exists. Each look takes one `GET /status`
-(`Grid.listing`) in a worker thread, shared by every watch, and refreshes each listed watch's
-timeout. The next look is 30 s later, or sooner for the nearest connection deadline, hold retry or
-ping due, and at once on a touch or a dropped connection.
+(`Grid.listing`, GRID-12) in a worker thread, shared by every watch, and refreshes each listed
+watch's timeout. The next look is 30 s later, sooner for the nearest connection deadline, hold
+retry or ping due, and at once on a touch or a dropped connection.
 
-**WS-32.** A watched session is `gone` when two listings in a row that each show a node, both taken
-after the watch began, do not list it, or one after its connection dropped. A failed listing says
-nothing. A listing with no nodes says nothing until such listings have run unbroken for the watch's
-timeout (else 300 s) plus a tick, from the later of the run's first listing and the watch's start;
-then each is a miss.
+**WS-32.** A watched session is `gone` when either of these holds:
+
+- two listings in a row, both taken after the watch began, each show a node and do not list it;
+- one such listing, taken after its connection dropped.
+
+A failed listing says nothing. A listing with no nodes says nothing until such listings have run
+unbroken for the watch's timeout (else 300 s) plus a tick, counted from the later of the run's
+first listing and the watch's start. After that each is a miss.
 
 **WS-33.** A connection is held only for a reason that names BiDi events (`capture`, `control`), and
 closed at the watch's deadline, its last touch plus its timeout, unless a call is in flight.
@@ -227,17 +249,17 @@ by default, 0 to 3600, 0 for off ([config.md](config.md)). It is never an open's
 restart is kept from its next call. `keepalive` has no events, collector or sink and never holds a
 connection; the monitor refuses to be built with any of them for it.
 
-**WS-37.** A kept session is pinged with `Grid.ping`, `GET /session/{id}/url` with a 5 s timeout,
-once `max(touched, pinged) + ping_interval(timeout)` has passed. For a node timeout `t` the interval
-is `max(60, min(0.8 t, t - 60))`, and 240 s when the node did not say. No ping is sent past the
-window (`now - touched >= keep_alive`), while a call on the session is in flight, or after a ping
-found it gone. Pings run one at a time, inside a look.
+**WS-37.** A kept session is pinged with `Grid.ping` (GRID-11) once
+`max(touched, pinged) + ping_interval(timeout)` has passed. For a node timeout `t` the interval is
+`max(60, min(0.8 t, t - 60))`, and 240 s when the node did not say. No ping is sent past the window
+(`now - touched >= keep_alive`), while a call on the session is in flight, or after a ping found it
+gone. Pings run one at a time, inside a look.
 
 **WS-38.** A ping is not a touch: it moves neither the window nor a connection's deadline. A ping
-answering gone stops that watch's pings and nothing else; only the listing announces `gone`. A ping
-that fails is logged by type and tried at the next interval. The watch outlives the window: it sends
-nothing and goes on listing until the Grid lists the session gone or it ends. A touch after the
-window starts the pings again. A person in the live view touches the session
+answering gone stops that watch's pings and nothing else, and only the listing announces `gone`. A
+ping that fails is logged by type and tried at the next interval. The watch outlives the window: it
+sends nothing and goes on listing until the Grid lists the session gone or it ends. A touch after
+the window starts the pings again. A person in the live view touches the session
 ([live-view-and-control.md](live-view-and-control.md)).
 
 **WS-57.** The server runs no cleanup loop. The Grid expires an idle browser once the keep-alive
@@ -248,12 +270,12 @@ poll while a request waits.
 
 ## One call at a time
 
-**WS-39.** A call that drives a browser holds that browser's turn (`locks.driving`, keyed by Grid
-id) from before `Calls.begin` to after its result is scrubbed, and a second call on it waits, with
-no timeout of its own. The holders are `act`, the bound write, each flow step, a paste and
-`await_control`'s read; `Recipe.run` takes the turn again in the same thread. The turn is reentrant
-and fair (each wait takes a ticket), lives only while held, waited for or under a flow run, and is
-process-local.
+**WS-39.** A call that drives a browser holds that browser's turn (`locks.driving`, keyed by
+Grid id) from before `Calls.begin` to after its result is scrubbed, and a second call on it waits,
+with no timeout of its own. The holders are `act`, the bound write, each flow step, a paste and
+`await_control`'s read. `Recipe.run` takes the turn again in the same thread. The turn is
+reentrant and fair (each wait takes a ticket), lives only while held, waited for or under a flow
+run, and is process-local.
 
 **WS-40.** `open_session`, `end_browser` and reads of the record take no turn. `end_browser` sets
 the hold's ending flag: a running `assert` raises `cancel.Ended` at its next poll, a driver failure
@@ -268,26 +290,26 @@ limit is not raised.
 
 ## The Grid client
 
-**WS-41.** `core.browser.Grid` keeps one pool of 40 connections, holding no cookies, for the Grid's
-HTTP endpoints, and one WebDriver connection shared by every reattached driver. A request that died
-on a connection the Grid had dropped is sent once more on a fresh one; any other failure raises. A
-request waits 30 s unless it names a shorter timeout.
+**WS-41.** `core.browser.Grid` is the Grid client. Its pools, retry and timeouts are GRID-4,
+GRID-6 and GRID-14.
 
-**WS-42.** `Grid.quit` is `DELETE /session/{id}`, a 404 being success. `Grid.listing` is one
-`GET /status`, sending no session command: the number of nodes, and each running session's id mapped
-to its node's timeout in seconds or `None`. `Grid.bidi_url` and `Grid.vnc_url` are derived from
-`grid.url`, never from the session's capabilities.
+**WS-42.** `Grid.quit` is `DELETE /session/{id}`, a 404 being success. `Grid.listing` is GRID-12.
+`Grid.bidi_url` and `Grid.vnc_url` are derived from `grid.url`, never from the session's
+capabilities (GRID-5).
 
 ## `workspace://current`
 
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
-`browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`, `grid_timeout`,
-`version`, `store` and `settings`, and `flows_here`, `captured`, `site_data` and `guidance` when
-they apply. A workspace with no record answers `live` false and empty values. It is scrubbed as a
-resource is ([secrets-and-scope.md](secrets-and-scope.md)). Reading it never opens a browser. `live`
-asks `Grid.is_alive` when a session is attached. While live, `in_frame` and `window` are read from
-the browser; a failure there leaves `in_frame` null and `window` as stored. `grid_timeout`,
-`version` and `window` outlive the session.
+`browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
+`grid_timeout`, `version`, `store` and `settings`, and `flows_here`, `captured`, `site_data` and
+`guidance` when they apply. A workspace with no record answers `live` false and empty values.
+
+- It is scrubbed as a resource is ([secrets-and-scope.md](secrets-and-scope.md)).
+- Reading it never opens a browser.
+- `live` asks `Grid.is_alive` when a session is attached.
+- While live, `in_frame` and `window` are read from the browser. A failure there leaves `in_frame`
+  null and `window` as stored.
+- `grid_timeout`, `version` and `window` outlive the session.
 
 ## The two schemes
 
@@ -312,12 +334,13 @@ followed by `/` or `?`, answers:
 
 ## Retired names
 
-**WS-46.** `SESSION_STORE` or `SESSION_TTL` set non-blank in the environment stops the boot, naming
-`WORKSPACE_STORE` and `WORKSPACE_TTL`. `session.store` or `session.ttl` in the config file stops it
-with `config.RETIRED_SESSION_KEYS`. Before anything reads the data directory, `DATA_DIR/sessions/`
-is renamed to `DATA_DIR/workspaces/` when only the first exists. Both present, or a rename that
-fails, stops the boot. A `sessions` folder in the flat layout (flows, files or screenshots directly
-in it) is a workspace and is left alone.
+**WS-46.** The old session names are refused at boot. `SESSION_STORE` or `SESSION_TTL` set
+non-blank in the environment stops it, naming `WORKSPACE_STORE` and `WORKSPACE_TTL`, and
+`session.store` or `session.ttl` in the config file stops it with `config.RETIRED_SESSION_KEYS`.
+Before anything reads the data directory, `DATA_DIR/sessions/` is renamed to
+`DATA_DIR/workspaces/` when only the first exists. Both present, or a rename that fails, stops the
+boot. A `sessions` folder in the flat layout (flows, files or screenshots directly in it) is a
+workspace and is left alone.
 
 ## Proposed: several sessions in a workspace
 
@@ -325,8 +348,9 @@ Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
 **WS-47.** *(proposed)* A workspace holds several sessions at once, and an agent that joins a
-workspace gets its own session. What a workspace is, how it is named (WS-1 to WS-4) and the `global` library do not
-change. Replaces, when built, the glossary's "at most one at a time" and the intro's "at most one".
+workspace gets its own session. What a workspace is, how it is named (WS-1 to WS-4) and the
+`global` library do not change. Replaces, when built, the glossary's "at most one at a time" and
+the intro's "at most one".
 
 **WS-48.** *(proposed)* A session has a name, given when it starts. `open_session` answers with it.
 
@@ -338,18 +362,20 @@ a generated name, such as `swift-otter`.
 
 - pinned from outside: a header or a query parameter on the connection names the session, and no
   call on that connection reaches another session;
-- loose: with nothing pinned, the caller names the session on the call, as the `session` argument.
+- loose: with nothing pinned, the caller names the session on the call, as the `session`
+  argument.
 
 A pinned name wins over the argument, and the argument over the default (WS-49). Which header and
 parameter, and what a call whose argument differs from the pinned name is told, are open. If the
 parameter is `?session=`, this replaces WS-4's "`X-Session-Key` and `?session=` name nothing" for
 `?session=`.
 
-**WS-51.** *(proposed)* A session is a lane of windows in the workspace's one Grid browser. It starts
-as one window, and windows and popups its pages open join it. A window holds tabs. Sessions share
-that browser, and each has its own cookies and storage (WS-52). A session gets a Grid browser of its own only
-as an escalation. Opening a session while another is open adds a lane and ends nothing, which
-replaces, when built, WS-13's step that ends the held browser when the open is for a new session.
+**WS-51.** *(proposed)* A session is a lane of windows in the workspace's one Grid browser. It
+starts as one window, and windows and popups its pages open join it. A window holds tabs. Sessions
+share that browser, and each has its own cookies and storage (WS-52). A session gets a Grid browser
+of its own only as an escalation. Opening a session while another is open adds a lane and ends
+nothing, which replaces, when built, WS-13's step that ends the held browser when the open is for a
+new session.
 
 **WS-52.** *(proposed)* Each session has its own BiDi user context, so its cookies and storage are
 its own and it signs in on its own. One session can sign out, or sign in as another user, while

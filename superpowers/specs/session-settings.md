@@ -52,22 +52,20 @@ The argument is a tool argument on `/mcp` and a body field of `POST /browser`. T
 the environment spellings `SESSION_BROWSER`, `SESSION_VERSION` and so on.
 
 **SET-3.** A header wins over the query parameter of the same setting. A blank or unusable header
-falls through to the parameter. A repeated header or parameter counts as its last value. A header
-or parameter outside the table is not a setting. The old `X-Browser`, `X-Version`, `X-Window-Width`,
-`X-Window-Height`, `X-Page-Load-Timeout` and `X-Script-Timeout` names are refused, not ignored, when
-the call asks for its workspace (`Caller.name`): the refusal reads
-`` `X-Browser` is now `Sf-Browser`: rename the header ``, one clause per old header sent.
+falls through to the parameter, and a repeated header or parameter counts as its last value. A
+header or parameter outside the table is not a setting. The retired `X-` names are refused
+(SURF-10).
 
 **SET-4.** No bound is checked on `width`, `height` or either timeout, by the server or by the
 config. A value the browser or the Grid cannot honour fails the open, which quits the browser it
 made.
 
-**SET-5.** `browser` is the only setting whose bad value is refused everywhere it is explicit. An
-explicit `browser` that is not `chrome` or `firefox` (any casing, surrounding space dropped) is a
-`ValueError`, a 400 reading `unknown browser 'x'; known browsers: chrome, firefox`. A bad
-`session.browser` stops the server at load. A bad client default (a header or parameter) is ignored
-with a warning, so a typo in a connection config does not stop a browser opening. The MCP tool's
-schema takes only the lowercase names, and a blank `browser` there means unset.
+**SET-5.** `browser` is the only setting whose bad value is refused everywhere it is explicit.
+An explicit `browser` that is not `chrome` or `firefox` (any casing, surrounding space dropped) is
+a `ValueError`, a 400 reading `unknown browser 'x'; known browsers: chrome, firefox`. A bad
+`session.browser` stops the server at load. A bad client default (a header or parameter) is
+ignored with a warning, so a typo in a connection config does not stop a browser opening. The MCP
+tool's schema takes only the lowercase names, and a blank `browser` there means unset.
 
 **SET-6.** A client default or explicit value that cannot be read as the setting's type (a
 non-numeric width, say) is dropped with a warning and the setting reads as unset. An unset window or
@@ -75,11 +73,16 @@ timeout leaves the browser's own default; selenium-flow invents no number for it
 
 ## Where a value comes from
 
-**SET-7.** A setting's value is the first of these that names it, highest first: the call's own
-argument, what this workspace's caller passed to an earlier open, the client's default (header or
-parameter), the operator's config. `resolve` and `sourced` in `workspace/settings.py` walk the
-layers; each setting's winning layer is its source, `config`, `client` or `caller`. The call's
-argument and the workspace's memory are both `caller`.
+**SET-7.** A setting's value is the first of these that names it, highest first:
+
+1. the call's own argument;
+2. what this workspace's caller passed to an earlier open;
+3. the client's default (header or parameter);
+4. the operator's config.
+
+`workspace/settings.py` walks the layers, and each setting's winning layer is its source:
+`config`, `client` or `caller`. The call's argument and the workspace's memory are both
+`caller`.
 
 **SET-8.** A workspace keeps only what a caller passed. The config and the client's defaults are
 read afresh at every explicit `open_session`, so a changed `session.*` value or a dropped header
@@ -127,11 +130,15 @@ config afresh. A browser never changes shape mid-task.
 **SET-18.** The reopen drops `record` when recording is switched off on the server and `capture`
 when capture is, and replays them otherwise.
 
-**SET-19.** The record also keeps, for the Session tab: `sent`, the capabilities that browser's open
-sent with their sources (SET-31); `ran`, the version, node name and live-view flag the Grid
-reported (`browserVersion`, `se:containerName`, `se:vncEnabled`; each null when absent); and
-`ended`, how the last browser ended. A new browser clears `ended`. Ending a browser keeps `sent`,
-`ran`, the settings and their sources.
+**SET-19.** The record also keeps, for the Session tab:
+
+- `sent`, the capabilities that browser's open sent with their sources (SET-31);
+- `ran`, the version, node name and live-view flag the Grid reported (`browserVersion`,
+  `se:containerName`, `se:vncEnabled`; each null when absent);
+- `ended`, how the last browser ended.
+
+A new browser clears `ended`. Ending a browser keeps `sent`, `ran`, the settings and their
+sources.
 
 **SET-20.** A stored record whose `set_by` is missing, malformed or does not name exactly the keys
 of its settings reads with no settings and no browser. Its history, site data, `sent` and `ran`
@@ -230,12 +237,13 @@ follows a refused headless flag.
 **SET-35.** A headless flag in `session.capabilities` stops the server at load with the same
 sentence, because a config flag would be a default for `headless`, which has none.
 
-**SET-49.** Both browsers open with their save-password prompt switched off by preferences, because
-the prompt is a browser popup that takes the input focus and keeps it: every later click and
-keystroke goes to the popup and nothing happens, with no error. On Chrome `credentials_enable_service`,
-`profile.password_manager_enabled` and `profile.password_manager_leak_detection` are `false`; on
-Firefox `signon.rememberSignons` is `false`. They are among the prefs of SET-28, so a raw or config
-pref of the same name loses to them and, when its value differs, is listed in `ignored` (SET-33).
+**SET-49.** Both browsers open with their save-password prompt switched off by preferences. The
+prompt is a browser popup that takes the input focus and keeps it, so every later click and
+keystroke goes to the popup and nothing happens, with no error. On Chrome
+`credentials_enable_service`, `profile.password_manager_enabled` and
+`profile.password_manager_leak_detection` are `false`. On Firefox `signon.rememberSignons` is
+`false`. They are among the prefs of SET-28, so a raw or config pref of the same name loses to
+them and, when its value differs, is listed in `ignored` (SET-33).
 
 ## What the Grid refuses
 
@@ -266,14 +274,11 @@ says where the version came from: `from this call's version=`, `from Sf-Version 
 caller. `latest` sends no version, so it is never blamed.
 
 **SET-41.** A page whose certificate the browser does not trust, on the first page of an open or
-on `navigate`, is a 400 reading `the site's certificate is not trusted: for a site with a
-self-signed certificate, open_session(insecure=true); an insecure browser gets no saved site data`.
-It never carries the browser's own text, which quotes the URL.
+on `navigate`, is `Untrusted`, a 400 (ERR-17). The message never carries the browser's own text,
+which quotes the URL.
 
 **SET-42.** A script run by `execute_script`, or an assertion script, that outlives the session's
-script timeout is a 400 reading `the script ran past this session's script timeout of <n>s: make it
-shorter, or raise it with open_session(script_timeout=<seconds>)`, on both browsers. `of <n>s` is
-left out when the timeout cannot be read.
+script timeout is `ScriptTimedOut`, a 400, on both browsers (ERR-17).
 
 **SET-43.** A browser an open made is never left behind: anything that fails after the Grid
 created it (a hook, the window, the first page) quits it, and the failure is what propagates.
@@ -289,9 +294,9 @@ null), `url`, `title`, `width`, `height` (measured on the new browser), `recordi
 true, `version` as asked (`latest` included) and `capabilities` when not empty. The Grid's session
 id and `sent` and `ran` are never in a caller's result.
 
-**SET-46.** `workspace://current` (and `GET /browser`) shows the record's `settings` as stored,
-which keeps a flag passed `false` and the window as asked, and `version` as it ran beside `browser`.
-It shows no sources.
+**SET-46.** `workspace://current` (WS-43) shows the record's `settings` as stored, which keeps a
+flag passed `false` and the window as asked, and `version` as it ran beside `browser`. It shows no
+sources.
 
 **SET-47.** The admin's workspace row carries `insecure`, `headless`, `set_by` (the source of each
 setting), `asked_version`, `sent`, `ran`, `ended` and `grid_listed`. `grid_listed` is false when the

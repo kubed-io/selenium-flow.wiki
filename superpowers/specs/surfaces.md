@@ -50,10 +50,7 @@ method first when the workspace has no session: `network_body` uses it, so a bod
 the browser is a 404, not a "no session" 400.
 
 **SURF-7.** Every tool carries a title and the four hints, built by `core.annotations.hints` or
-`reads`. `destructive_hint` is true for `open_session`, `end_browser`, `interact`, `drag`,
-`press_key`, `execute_script`, `assert`, `dialog`, `keep_file`, `run_flow` and `delete_flow`.
-`read_only_hint` is true for `extract`, `outline`, `network_body`, `await_control`, `show`,
-`list_resources` and `read_resource`. `open_world_hint` is false only for `list_resources`.
+`reads`. Which tool carries which is PROT-23 to PROT-26.
 
 ## Headers and parameters
 
@@ -72,26 +69,22 @@ the browser is a 404, not a "no session" 400.
 A header name is matched in any case, a query name exactly. `Caller.from_request` reads them once
 at the edge.
 
-**SURF-9.** `X-Workspace` is read as `Sf-Workspace` only when `Sf-Workspace` gives no non-blank
-name. When both are sent `Sf-Workspace` wins, even with a different value, and the pair is not
-`BOTH`. The alias is a header in every other rule: with `?workspace=` it is `BOTH`, and repeated
-with two values it is two names. `named_by` is `header` for either. A blank value is absent.
+**SURF-9.** `X-Workspace` is an alias of `Sf-Workspace`, kept because some clients cannot send
+the `Sf-` name. WS-1 and WS-2 say how it is read.
 
-**SURF-10.** No other `X-` name is an alias: one exists only where a supported client cannot send
-the `Sf-` name. Six `X-` names were ours: `X-Browser`, `X-Version`, `X-Window-Width`,
-`X-Window-Height`, `X-Page-Load-Timeout` and `X-Script-Timeout`. A request carrying one with a
-non-blank value is refused, even beside the new name, and the refusal replaces the workspace name.
-It reads "`X-Browser` is now `Sf-Browser`: rename the header", one per header, joined with "; ".
+**SURF-10.** No other `X-` name is an alias. Six `X-` names are retired: `X-Browser`,
+`X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout` and `X-Script-Timeout`. A
+request carrying one with a non-blank value is refused, even beside the new name, and the refusal
+replaces the workspace name. It reads "`X-Browser` is now `Sf-Browser`: rename the header", one
+clause per header, joined with "; ".
 
-**SURF-11.** That refusal, `BOTH`, an unnamed request and a malformed name are raised when
-something asks for the name (`Caller.name`, `Caller.library`), so listing tools and the handshake
-still answer; a call that may run as a task is refused at submission (`clients.Carry`).
-`X-Session-Key` and `?session=` are read nowhere.
+**SURF-11.** The refusals of naming (SURF-10, `BOTH`, an unnamed request, a malformed name) are
+raised when something asks for the name, as WS-2 says. `X-Session-Key` and `?session=` are read
+nowhere (WS-4).
 
-**SURF-12.** For each of the six defaults the header wins over its query parameter, a repeated name
-gives its last value, and a blank is unset. A value that cannot be used (a non-integer, an unknown
-browser) is ignored with a log warning, never refused. What a default does at an open is in
-[session-settings.md](session-settings.md).
+**SURF-12.** The six defaults follow SET-3 to SET-6: the header wins over its query parameter,
+and a value that cannot be used is ignored with a log warning, never refused. What a default does
+at an open is in [session-settings.md](session-settings.md).
 
 **SURF-13.** The header `X-MCP-Resources` (or `?resources=` when the header is absent or empty)
 says whether the caller reads resources: off for a value (trimmed, any case) of `off`, `false`,
@@ -132,12 +125,8 @@ as it does to a client's own reads.
 other binary is described as `{uri, mime_type, bytes, binary: true, read}`, where `read` points at
 the folder listing that holds the file's link.
 
-**SURF-19.** The handshake's instructions are chosen per handshake, for `initialize` and
-`server/discover`, from the client the message names; the server object starts with the text for a
-client it cannot tell. They cover naming the workspace, the lifecycle of a browser, selectors, the
-optional `url` and preferring `extract`. A paragraph on `read_resource` is added for a client that
-does not read resources, and a pointer to `skill://selenium-flow/SKILL.md` only when the skill is
-served.
+**SURF-19.** The handshake's instructions are fitted to the client and described in PROT-28 to
+PROT-31.
 
 **SURF-20.** A closed set in a tool's schema (mouse, dialog and frame actions, print format,
 browser) is an enum accepted in any case, and a blank browser means unset. A call refused for its
@@ -145,12 +134,9 @@ arguments is answered `<tool> refused its arguments: <problem>`, with a bullet p
 there are several. The problems come from `flows.document.argument_problems`, so a flow step and a
 call are refused in the same words.
 
-**SURF-21.** A failed call is answered `Error calling tool '<name>': <message>`, and a failed read
-`Error reading resource '<uri>': <message>`, each with the message of SURF-40. A read whose cause
-is a 404 (SURF-41) is the MCP error "resource not found" (-32002), any other 4xx is "invalid
-params" (-32602), and the rest is a resource error. Credentials in a URI are removed from the
-answer and the log. FastMCP's own log line is one WARNING with the message for a 4xx cause, and
-otherwise carries a traceback that has passed through `faults.formatted`.
+**SURF-21.** A failed call is answered `Error calling tool '<name>': <message>`, and a failed
+read `Error reading resource '<uri>': <message>`. How the message is made, the MCP error codes of
+a read and what is logged are ERR-13, ERR-14 and ERR-31.
 
 **SURF-22.** A screenshot over MCP is an image block with a structured part holding what the
 screenshot's response declares beside the capture (`file`, `file_error`, `site_data`, `reopened`,
@@ -230,26 +216,27 @@ row marks `library_arg` among them (only a flow run sets that one). `secret` is 
 alone, through `secrets.perform_write`; `read_back` never. `GET /browser` answers the data of
 `workspace://current` with `named_by` `request`, and `principal` `admin` when a token is set.
 
-**SURF-34.** `/health` answers `{"status": "ok"}` and never asks the Grid. `/started` answers
-`{"status": "started"}`. `/ready` asks the Grid off the event loop and remembers the answer for 2
-seconds: 200 with `grid_ready`, `browsers` and `workspaces` when it is ready, otherwise 503
-`degraded`, with the Grid's address and error stripped of credentials. `/info` answers `name`,
-`version`, `mount`, `mcp`, `grid` (without credentials) and `workspaces`.
+**SURF-34.** The four probes, `/health`, `/started`, `/ready` and `/info`, are RUN-7.
 
 **SURF-35.** A body is JSON or `multipart/form-data`. A JSON body over 1 MiB, or an upload over 64
 MiB, is a 413 naming the cap, counted as it arrives. A file part becomes `content` and `filename`,
 and an explicit `filename` field wins. An absent or unparseable JSON body reads as `{}`. A body
 that is not an object is a 400, "body must be a JSON object".
 
-**SURF-36.** `/openapi.yaml` and `/openapi.json` are OpenAPI 3.1, need no token, and are built once
-on first request by `spec.build_spec`. The committed snapshot is `tests/golden/openapi.json`;
-`scripts/generate_openapi.py` writes the untracked `openapi.yaml` in the repository root. It is
-built from `get_tool`, not a listing, so it describes the surface and not one client's view. An
-operation's summary and description are its tool's description, its
-request schema is the tool's input schema with nested models hoisted into components, and its
-response is the row's. Each carries `x-mcp-tool` or `x-mcp-resource` naming its MCP counterpart,
-and error responses by what the caller should do (SURF-41). With a token every operation but the
-probes declares `bearerAuth`. Tags are `browser`, `flows`, `files`, `secrets` and `ops`.
+**SURF-36.** `/openapi.yaml` and `/openapi.json` are OpenAPI 3.1, need no token, and are built
+once on first request by `spec.build_spec`. The committed snapshot is `tests/golden/openapi.json`,
+and `scripts/generate_openapi.py` writes the untracked `openapi.yaml` in the repository root.
+
+- The document is built from `get_tool`, not a listing, so it describes the surface and not one
+  client's view.
+- Its `servers` are `/`, the server the document was fetched from, then `http://localhost:8000`.
+  Every path carries the mount prefix.
+- An operation's summary and description are its tool's description, its request schema is the
+  tool's input schema with nested models hoisted into components, and its response is the row's.
+- Each operation carries `x-mcp-tool` or `x-mcp-resource` naming its MCP counterpart, and error
+  responses by what the caller should do (ERR-2).
+- With a token every operation but the probes declares `bearerAuth`.
+- Tags are `browser`, `flows`, `files`, `secrets` and `ops`.
 
 **SURF-37.** `http.answer.answer` answers the browser, flows, files and site-data trees. In order it
 checks the token (401 `{"error": "unauthorized"}`), reads the body, reads the caller (the admin
@@ -259,8 +246,7 @@ synchronous one in a worker thread so a long wait stalls nothing else, a corouti
 
 **SURF-38.** Starlette's trailing-slash redirect is made relative, so a path behind an ingress that
 strips a prefix still resolves; only a 307 to the same path with one slash added or removed is
-rewritten. The access log names each request by its route template, so a workspace name and a
-signature stay out of it; a path no route serves keeps its first segment.
+rewritten. The access log is ERR-29.
 
 ## One answer on every surface
 
@@ -269,25 +255,14 @@ signature stay out of it; a path no route serves keeps its first segment.
 a reaped one, the turn, the scrub and the record update are one code path
 ([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-19).
 
-**SURF-40.** A failure's text is `faults.message`: the cause's first line without Selenium's
-`Message:` prefix or stack, a Grid refusal as its status and reason without the URL, never empty
-(the class name at worst). Only the reopen note and the page note follow it
-([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-23).
+**SURF-40.** A failure's text is made by `faults.message` (ERR-14). Only the reopen note and the
+page note follow it (ERR-16).
 
-**SURF-41.** `errors.status_for` is the one decision of what a failure means:
+**SURF-41.** `errors.status_for` is the one decision of what a failure means, for every surface.
+The statuses, the causes and the order are ERR-2, ERR-3, ERR-5 and ERR-7.
 
-| Status | Cause |
-|---|---|
-| 409 | `Controlled`: a person holds the browser |
-| 404 | The browser is gone (`InvalidSessionId`, `NoSuchDriver`, `Ended`, `NodeLost`), `NotFound`, a Grid 404 |
-| 413 | `TooLarge` |
-| 503 | The Grid is unreachable or has no slot, a socket to it closed, a Grid 5xx, a node's own refusal |
-| 400 | A caller's mistake: a failed assertion, a timeout, a bad selector, a script error, an unresolved host, an untrusted certificate, any `ValueError` or `TypeError`, a refusal the caller caused, any other Grid 4xx |
-| 500 | Anything else, including a failed scrub |
-
-**SURF-42.** Over HTTP a failure is `{"error": <text>}` with that status. A 4xx logs at INFO, a 5xx
-other than 500 at WARNING with the message, and a 500 at ERROR with a traceback that has passed
-through `faults.formatted`, because its frames quote the Grid URL.
+**SURF-42.** Over HTTP a failure is `{"error": <text>}` with its status (ERR-11). What is logged
+at which status is ERR-31.
 
 **SURF-43.** The surfaces differ in these ways only: the screenshot's result (SURF-22); an HTTP
 body drops unknown fields where a tool refuses them (SURF-33); `show`, the mirror tools, the

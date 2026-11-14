@@ -28,13 +28,20 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 logging, builds the server, logs one `config=` line and its warnings (CFG-35, CFG-36), and serves.
 Logging is configured after a good load and before the build, so a build failure is logged.
 
-**RUN-3.** The build runs in this order, each part existing for the ones after it: the Grid client
-(no request is sent); the workspace store (Redis is pinged here); the pointer store, on the same
-backend; the optional skill; the flow and file store over `data.dir`; the event bus; capture; the
-live view's page follower; the session monitor; control and the tunnels; the BiDi channels; the
-recording collector; the secrets catalogue; the workspaces object; the auth doors; the MCP app
-with its lifespan and the Tasks extension; the tools, resources, prompts, mirror tools, `show`, the
-files tools, flow tools and secret routes; the middleware; the HTTP routes and the admin routes.
+**RUN-3.** The build runs in this order, each part existing for the ones after it:
+
+1. the Grid client (no request is sent);
+2. the workspace store (Redis is pinged here), then the pointer store on the same backend;
+3. the optional skill;
+4. the flow and file store over `data.dir`;
+5. the event bus, capture, the live view's page follower and the session monitor;
+6. control and the tunnels, the BiDi channels and the recording collector;
+7. the secrets catalogue and the workspaces object;
+8. the auth doors;
+9. the MCP app with its lifespan and the Tasks extension;
+10. the tools, resources, prompts, mirror tools, `show`, files tools, flow tools and secret routes;
+11. the middleware;
+12. the HTTP routes and the admin routes.
 
 **RUN-4.** The lifespan starts, in order, control, the bus, the monitor and the collector. Nothing
 is listening for a call before it has run.
@@ -68,18 +75,27 @@ SURF-34). What each tracks:
 runs the lifespan's exit after open connections have had a short grace (2 s in FastMCP's
 configuration). The admin event stream and the capture tail end themselves within 1 s of it.
 
-**RUN-9.** The exit runs in this order. First, before Docket's worker stops, control releases every
-pending grant and every `await_control` waiter returns (the Tasks extension runs it; the lifespan
-runs it again and finds nothing). Then the collector stops, the tunnels close with `1001 the server
-is stopping`, the monitor closes every BiDi connection cleanly, the bus delivers what it queued
-and stops, and the secret scrubber stops its threads. Docket's own stop and why it follows
-control's are in [protocol.md](protocol.md).
+**RUN-9.** The exit runs in this order:
 
-**RUN-10.** What is waited for: a recording being filed (a move in progress finishes and marks its
-note), note writes in flight, the closing handshake of each BiDi connection, and what the bus had
-queued. What is not: a call running on a worker thread beyond uvicorn's grace, a Grid command in
-flight, and the live viewers. No browser is quit: every browser stays on the Grid until its caller, the admin or the
-Grid's reaper ends it. Nothing is flushed to the store, because every write is already durable.
+1. Before Docket's worker stops, control releases every pending grant and every `await_control`
+   waiter returns (PROT-20).
+2. The collector stops.
+3. The tunnels close with `1001 the server is stopping`.
+4. The monitor closes every BiDi connection cleanly.
+5. The bus delivers what it queued and stops.
+6. The secret scrubber stops its threads.
+
+**RUN-10.** The exit waits for:
+
+- a recording being filed: a move in progress finishes and marks its note;
+- note writes in flight;
+- the closing handshake of each BiDi connection;
+- what the bus had queued.
+
+It does not wait for a call running on a worker thread beyond uvicorn's grace, a Grid command in
+flight, or the live viewers. No browser is quit: every browser stays on the Grid until its caller,
+the admin or the Grid's reaper ends it. Nothing is flushed to the store, because every write is
+already durable.
 
 ## What survives a restart
 
@@ -118,9 +134,9 @@ runs:
 | Secret catalogue reads for the scrub | the `secret-scope` pool: 4 threads |
 
 **RUN-13.** FastMCP's sync tools and Starlette's routes share anyio's default limiter: 40 worker
-threads, not raised (WS-58). A call waiting for its turn (WS-39) holds one. The Grid's pools are
-sized to it (GRID-6). The scrubber's pool is the only private pool. A private event loop thread is
-started for a BiDi channel only when no loop is running at all (a test or a script).
+threads, not raised (WS-58). The Grid's pools are sized to it (GRID-6). The scrubber's pool is the
+only private pool. A private event loop thread is started for a BiDi channel only when no loop is
+running at all (a test or a script).
 
 **RUN-14.** The locks, and what each guards:
 
@@ -179,11 +195,10 @@ and anything that is not a regular file (FILE-11).
 
 Listing the records skips the `pointer:` names (WS-10). The database is `redis.db`, default 0.
 
-**RUN-19.** Everything else is process memory and is gone at a restart: the transport sessions,
-Docket's tasks, capture buffers and held connections (CAP-32), the monitor's watches and the bus,
-turns, tunnels and control episodes (LIVE-14), the secret scrub's origins and forms, the secrets
-catalogue's 30 s listing cache (SEC-8), the parsed flow cache (FLOW-54) and the memory store when it
-is the store.
+**RUN-19.** What is neither on disk nor in Redis is process memory, gone at a restart, and
+listed in the last row of RUN-11. The owners: capture buffers and held connections (CAP-32), control
+episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed flow cache
+(FLOW-54).
 
 ## Packaging
 
@@ -205,14 +220,18 @@ by name; `plugin/` in the checkout, installed whole, `.claude-plugin/plugin.json
 UI is built from `ui/` by `npm run build`, which writes to that folder (gitignored). A wheel built
 without it installs and runs, and the UI's URL answers a placeholder.
 
-**RUN-23.** The image has three stages. A Node stage builds the UI once on the build host. A Python
-3.14 stage installs the runtime dependencies and the `redis` extra into a virtualenv at `/opt/venv`,
-installs the project, copies the UI into the package and removes `pip`. The runtime stage is Python
-3.14 slim, copies `/opt/venv` to the same path, checks at build that the server imports, and sets:
-`EXPOSE 8000`, `USER 65534` (numeric, so a kubelet can verify non-root) and
-`ENTRYPOINT ["selenium-flow"]`, with no `CMD`. No transport, host or port is baked into the
-environment, so a config file's value is not shadowed by an env var. The image holds no browser and
-is built for `linux/amd64` and `linux/arm64`.
+**RUN-23.** The image has three stages:
+
+1. A Node stage builds the UI once on the build host.
+2. A Python 3.14 stage installs the runtime dependencies and the `redis` extra into a virtualenv
+   at `/opt/venv`, installs the project, copies the UI into the package and removes `pip`.
+3. The runtime stage is Python 3.14 slim. It copies `/opt/venv` to the same path, checks at build
+   that the server imports, and sets `EXPOSE 8000`, `USER 65534` (numeric, so a kubelet can verify
+   non-root) and `ENTRYPOINT ["selenium-flow"]`, with no `CMD`.
+
+No transport, host or port is baked into the environment, so a config file's value is not
+shadowed by an env var. The image holds no browser and is built for `linux/amd64` and
+`linux/arm64`.
 
 **RUN-24.** The image runs unprivileged and may run with a read-only root, so `/tmp` must be
 writable for uploads, and `data.dir` and `recording.dir` must be writable by uid 65534 when set.
@@ -247,7 +266,7 @@ owner.
 | Request headers kept | 32, 16,384 bytes; names 256, values 4096 | none | CAP-65 |
 | Network body: refused unasked; cut to | 8,000,000 bytes; 100,000 bytes | none | CAP-70; CAP-73 |
 | Console text cut to | 4096 characters | none | CAP-19 |
-| HTTP body: JSON; multipart upload (SURF-35 owns it, FILE-22 repeats it) | 1 MiB; 64 MiB | none | SURF-35 |
+| HTTP body: JSON; multipart upload | 1 MiB; 64 MiB | none | SURF-35 |
 | `show` result | 100,000 characters | none | SURF-30 |
 | Wait for an element; for a dialog | 30 s; 10 s | the `wait_timeout` argument | ACT-8 |
 | Wait for a keystroke's navigation; for a title | 2 s; 1 s | none | ACT-13; ACT-14 |
@@ -278,9 +297,8 @@ that runs the cases on both.
 |---|---|---|---|
 | Headless flag | `--headless=new` in `goog:chromeOptions.args` | `-headless` in `moz:firefoxOptions.args` | SET-25 |
 | Vendor block the server always sends | args `--no-sandbox`, `--disable-dev-shm-usage`; four prefs | five prefs: the download folder (two), no ask for download types, PDF viewer off, no password manager | SET-28, SET-49 |
-| Certificates | `acceptInsecureCerts` sent explicitly | same, because Selenium's Firefox default accepts all | SET-26 |
+| Certificates | `acceptInsecureCerts` sent explicitly | the same, because Selenium's Firefox default accepts all | SET-26 |
 | Options class of an open | Chrome's | Firefox's, so Selenium picks its connection | GRID-7 |
-| A bound driver | inert options, never sent | same | GRID-8 |
 | Download scratch names | `.crdownload`, a hidden `.com.google.Chrome.*` | `.part` | FILE-7 |
 | Unresolved host | `net::ERR_NAME_NOT_RESOLVED` | the `dnsNotFound` error page, whose text quotes the URL | ACT-18 |
 | Script timeout | the text `script timeout` | `Timed out after N ms`; the server keys on the command, not the text | SET-42 |
@@ -293,8 +311,6 @@ that runs the cases on both.
 | `SameSite=None` without `Secure` | refused by the browser, so restored as `lax` | the same conversion is applied | SITE-30 |
 | HTML5 drag and drop | completed by the drag | not completed | none: the `drag` tool description only |
 | MHTML print | exists, never offered | none | FILE-18 |
-| A reopen | replays the stored browser, and a version belongs to its browser | same | SET-17, SET-12 |
-| The admin's browser mark | glyph | glyph | UI-25 |
 
 ## Behind a gateway
 

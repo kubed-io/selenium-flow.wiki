@@ -21,8 +21,8 @@ workspace's side of the same facts (the record, the reopen, the keep-alive's rul
 ## Neighbours
 
 **GRID-1.** The record, `grid_timeout`, the reopen after a reap and its causes are in
-[workspaces-and-sessions.md](workspaces-and-sessions.md) (WS-15, WS-19 to WS-24, WS-41, WS-42). The
-keep-alive's window, interval and rules are WS-35 to WS-38. The capabilities an open sends, and
+[workspaces-and-sessions.md](workspaces-and-sessions.md) (WS-15, WS-19 to WS-24), and so are the
+keep-alive's window, interval and rules (WS-35 to WS-38). The capabilities an open sends, and
 what a refused open says, are in [session-settings.md](session-settings.md) (SET-27 to SET-43).
 Downloads, the recording inbox and the collector are in [workspace-files.md](workspace-files.md).
 What the sockets carry is in [capture.md](capture.md) and
@@ -51,10 +51,10 @@ Grid's session id.
 Every WebDriver command of an action goes to the Grid through Selenium's remote driver under
 `/session/{id}/...`, and is not listed here.
 
-**GRID-3.** `grid.url` is trimmed of trailing slashes and may carry a path prefix and userinfo.
-Every endpoint above is that URL followed by its path, so a prefix is kept and the userinfo is sent
-as the URL has it. No message, log line or page shows it: the address is shown without userinfo
-(CFG-51) and a failure's text is stripped of it.
+**GRID-3.** `grid.url` defaults to `http://localhost:4444`. It is trimmed of trailing slashes and
+may carry a path prefix and userinfo. Every endpoint above is that URL followed by its path, so a
+prefix is kept and the userinfo is sent as the URL has it. No message, log line or page shows the
+userinfo: the address is shown without it (CFG-51) and a failure's text is stripped of it.
 
 **GRID-4.** A request that dies because the pool's connection had already been closed by the Grid
 (a reset instead of a response) is sent again once, on a fresh connection. A refused, unresolvable
@@ -62,7 +62,7 @@ or timed-out Grid is not sent again. A response with an error status is an answe
 send, and is never sent again.
 
 **GRID-5.** The socket addresses are derived from `grid.url` and a session id, never read from the
-session's `webSocketUrl` or `se:vnc` capabilities, which carry the Grid's own in-cluster name.
+session's `webSocketUrl` or `se:vnc` capabilities, which carry the Grid's own internal name.
 `http` becomes `ws` and `https` becomes `wss`; the host, port, userinfo and path prefix are kept.
 The BiDi address is `<root>/session/{id}/se/bidi` and the VNC address is
 `<root>/session/{id}/se/vnc`, where `<root>` is the derived root without a trailing slash. The BiDi
@@ -71,12 +71,15 @@ a display.
 
 **GRID-6.** The server holds two connection pools to the Grid, each of 40 connections: one for the
 plain endpoints above, which keeps no cookies, and one for the WebDriver commands, shared by every
-bound driver (GRID-8). Both set TCP keep-alive on their sockets (first probe after 30 s idle,
-every 10 s, three missed, and unacknowledged data abandoned after 60 s, where the platform has each option), so a
-connection to a hub that died with its node is noticed instead of retransmitted for minutes. A long
-command is not cut short, because a live hub answers the probes while the browser works. The
-sockets to the BiDi and VNC addresses are not pooled: each is opened for its purpose, pinged every
-20 s, and takes frames up to 16 MiB.
+bound driver (GRID-8).
+
+Both set TCP keep-alive on their sockets, where the platform has each option: first probe after
+30 s idle, then every 10 s, three missed, and unacknowledged data abandoned after 60 s. A
+connection to a hub that died with its node is then noticed instead of retransmitted for minutes.
+A long command is not cut short, because a live hub answers the probes while the browser works.
+
+The sockets to the BiDi and VNC addresses are not pooled. Each is opened for its purpose, pinged
+every 20 s, and takes frames up to 16 MiB.
 
 ## Creating a session and binding to one
 
@@ -100,9 +103,9 @@ records, shows every running session the Grid reports, including ones this serve
 
 **GRID-10.** `Grid.is_alive` is `GET /session/{id}/url` with a 30 s timeout. A 200 is alive. Any
 other answer is alive unless its JSON body has `value.error` equal to `invalid session id`: an open
-dialog answers 500 `unexpected alert open`, and that browser is alive. A request that fails to send
-or times out reads as alive. The rule is in WS-19; the reason is that a wrong alive costs the next
-call a real error, and a wrong gone abandons a browser and its slot.
+dialog answers 500 `unexpected alert open`, and that browser is alive. A request that fails to
+send or times out reads as alive, because a wrong alive costs the next call a real error and a
+wrong gone abandons a browser and its slot. WS-19 uses it.
 
 **GRID-11.** `Grid.ping` is the same request with a 5 s timeout, and it raises a failure to send
 instead of reading it as alive, so the keep-alive can log it (WS-38). It is a WebDriver command, so
@@ -171,18 +174,16 @@ browser or the file is gone (FILE-38).
 
 ## The idle reaper
 
-**GRID-19.** The Grid ends a browser that has received no command for its node's `sessionTimeout`.
-The server assumes that a WebDriver command (the keep-alive's ping included) and a BiDi frame are
-activity, which is why a held BiDi connection is closed at its deadline (WS-33), and that
-`GET /status` and a WebSocket ping answered by the hub are not. The
-server reads the timeout at each open and reopen (WS-15) and never sets it. A reaped browser's id
-stops appearing in the listing, which announces `session.ended` with cause `gone` (WS-27, WS-32),
-and the next call that names its workspace reopens one (WS-20).
+**GRID-19.** The Grid ends a browser that has received no command for its node's
+`sessionTimeout`. The server assumes that a WebDriver command (the keep-alive's ping included) and
+a BiDi frame are activity, which is why a held BiDi connection is closed at its deadline (WS-33),
+and that `GET /status` and a WebSocket ping answered by the hub are not. The server reads the
+timeout at each open and reopen (WS-15) and never sets it. A reaped browser's id stops appearing
+in the listing, which announces `session.ended` with cause `gone` (WS-27, WS-32), and the next call
+that names its workspace reopens one (WS-20).
 
-**GRID-20.** The keep-alive (WS-35 to WS-38) is the only defence against the reaper: a `GET
-/session/{id}/url` every `max(60, min(0.8 t, t - 60))` seconds for a node timeout `t`, 240 s when
-the node does not say, until `session.keep_alive` seconds after the last call. The window is
-capped at 3600 s. The server runs no other cleanup (WS-57).
+**GRID-20.** The keep-alive (WS-35 to WS-38) is the only defence against the reaper. It pings
+with `Grid.ping` (GRID-11), and the server runs no other cleanup (WS-57).
 
 ## What the server assumes about the Grid
 

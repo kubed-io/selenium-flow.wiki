@@ -27,7 +27,7 @@ the rules between the `auth` and `oidc` settings.
 
 **AUTH-2.** A request presents a credential in the `Authorization` header. A value of
 `Bearer <credential>` (the scheme in any case) presents `<credential>`. Any other value presents
-itself whole, so a bare token works wherever a door reads the header with `presented`. `/mcp` is
+itself whole, so a bare token works wherever a door reads the header. `/mcp` is
 the exception (AUTH-7). A missing header presents the empty string.
 
 **AUTH-3.** With no `auth.token` (blank counts as unset) the server is open: `/mcp` has no auth
@@ -90,8 +90,7 @@ to 4 pass. A token that never expires is never accepted.
 **AUTH-13.** The roles a token holds are the list at `oidc.roles_claim` (`roles` by default). A dot
 in the claim walks into nested objects (`realm_access.roles`). A missing claim, a value that is
 not a list, or a walk through something that is not an object holds no roles. Non-string entries
-in the list are dropped. `roles_in` is the one reading, used by both the role check and the
-principal.
+in the list are dropped. The role check and the principal read roles the same way.
 
 **AUTH-14.** The verifier fetches `oidc.jwks_uri` when a token needs a key it has not cached. At
 most one fetch starts in 60 seconds:
@@ -101,9 +100,7 @@ most one fetch starts in 60 seconds:
   succeeded, with no request, and is refused when it failed.
 - A caller's cancellation does not cancel the fetch.
 
-FastMCP's own `jwks_refresh_interval` floor is passed as 0, so this is the only floor. FastMCP's
-fetches under a lock, unshielded: a first caller cancelled mid-fetch would take the fetch with it and
-refuse every waiter for the interval.
+FastMCP's own `jwks_refresh_interval` floor is passed as 0, so this is the only floor.
 
 An unreachable issuer refuses the token and the server keeps running. A key published after a
 fetch is unknown for up to 60 seconds.
@@ -150,7 +147,7 @@ username). It is shown and never consulted.
 principal, any admitted caller may use every tool and name any workspace, and a workspace has no
 owner.
 
-**AUTH-22.** A person watching the live view is named (`viewer_of`) `open` with no principal,
+**AUTH-22.** A person watching the live view is named `open` with no principal,
 `admin` for the token, else by username, else subject, else `oidc`, with control characters
 replaced by `?` and cut to 64 characters.
 
@@ -180,10 +177,14 @@ stopped working. The page is sent with `Cache-Control: no-store`, `nosniff` and 
 **AUTH-27.** A link grants one path: a download's link does not open a kept file of the same
 name, and an unbound link's signature does not verify as a bound one.
 
-**AUTH-28.** A signed route's failure after the signature passes carries no exception text. A
-missing file, or a name the store would never write, is 404 `{"error": "not found"}`. Another 4xx
-is `{"error": "this link cannot be served"}`, and a 5xx is
-`{"error": "the file could not be read right now"}`. The detail goes to the log at INFO.
+**AUTH-28.** A signed route's failure after the signature passes carries no exception text, so
+that a shareable link leaks nothing. The detail goes to the log at INFO.
+
+| Cause | Answer |
+|---|---|
+| A missing file, or a name the store would never write | 404 `{"error": "not found"}` |
+| Another 4xx | that status, `{"error": "this link cannot be served"}` |
+| A 5xx | that status, `{"error": "the file could not be read right now"}` |
 
 **AUTH-29.** The event stream and the capture tail open on a link signed over their own path, which
 the admin API hands only to a request its door admitted (`events_url` in `GET /admin/workspaces`,
@@ -277,10 +278,10 @@ Nothing is written to `localStorage`.
 
 ## The settings rules
 
-**AUTH-45.** `oidc.issuer`, `oidc.audience` and `oidc.jwks_uri`
-(the triple) turn OIDC on and are set together or not at all, else `ConfigError`
-`oidc.issuer, oidc.audience and oidc.jwks_uri are set together or not at all`. `oidc.issuer` and
-`oidc.jwks_uri` must start with `https://` or `http://`.
+**AUTH-45.** `oidc.issuer`, `oidc.audience` and `oidc.jwks_uri` (the triple) turn OIDC on and are
+set together or not at all, else `ConfigError` `oidc.issuer, oidc.audience and oidc.jwks_uri are set
+together or not at all`. `oidc.issuer` and `oidc.jwks_uri` must start with `https://` or
+`http://`.
 
 **AUTH-46.** OIDC needs the token: with the triple set and no token, `ConfigError`
 `oidc needs auth.token: the token stays the admin login`. The rule runs after the file, the

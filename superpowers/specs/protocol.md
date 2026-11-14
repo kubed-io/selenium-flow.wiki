@@ -26,7 +26,7 @@ parameters that name a workspace or switch resources off, and the `show` result 
 extensions are in [plugin.md](plugin.md). The wait itself, `await_control`, is in
 [live-view-and-control.md](live-view-and-control.md) (LIVE-28 to LIVE-34). Failures and their
 wording are in [errors-and-logging.md](errors-and-logging.md). Startup, shutdown and the
-concurrency map are in `runtime.md`, and the Grid contract is in `grid.md`.
+concurrency map are in [runtime.md](runtime.md), and the Grid contract is in [grid.md](grid.md).
 
 ## Two generations of the protocol
 
@@ -92,7 +92,7 @@ function is refused.
 single call and reports progress while it runs (SURF-24).
 
 **PROT-12.** The tool's task mode is `optional` with a poll interval of one second, which a client
-that submits a task is told in the task's creation result. FastMCP's own default is five seconds.
+that submits a task is told in the task's creation result.
 
 **PROT-13.** A call runs as a task only when the client asks for one. A client of the older
 generation never does, and a client of the newer generation that does not ask gets the same
@@ -197,19 +197,18 @@ an extension, and they name the workspace header only as `Sf-Workspace` (SURF-14
 
 ## The MCP App
 
-**PROT-32.** `show(uri)` draws one resource inside a client that can show UI. The tool returns
-structured content `{component, uri, data}` and one line for the model (SURF-28). The client draws
-it from the shell resource `ui://selenium-flow/component`, a single HTML page built from `ui/` that
-every view shares. The server sets no media type on that resource, because FastMCP stamps `ui://`
-resources `text/html;profile=mcp-app` and a plain `text/html` is ignored by the host.
+**PROT-32.** `show(uri)` draws one resource inside a client that can show UI (SURF-26 to
+SURF-30). The client draws it from the shell resource `ui://selenium-flow/component`, a single HTML
+page built from `ui/` that every view shares. The server sets no media type on that resource,
+because FastMCP stamps `ui://` resources `text/html;profile=mcp-app` and a plain `text/html` is
+ignored by the host.
 
-**PROT-33.** `show` is listed to a caller only when `mcp.apps` is on (the default), the app shell is
-built, and the client declares `io.modelcontextprotocol/ui`. Otherwise it is not listed and a call
-still answers with the same data. The `ui://` resource is registered only when `mcp.apps` is on and
-the shell is built.
+**PROT-33.** `show` is listed only to a client that declares `io.modelcontextprotocol/ui`, as
+SURF-15 says. The `ui://` resource is registered only when `mcp.apps` is on and the shell is
+built.
 
-**PROT-34.** `show` is not `read_resource`. The model reads a resource to think, and an app on that
-tool would draw a UI on every read. `show` draws one when the model means a person to see it.
+**PROT-34.** The model reads a resource with `read_resource` to think. `show` is for when it
+means a person to see the resource, so only `show` carries the app declaration.
 
 **PROT-35.** An app's links are absolute and signed, because the host draws it on a sandbox origin
 that is not this server. `public_base_url` makes them resolvable, and its origin is the one the
@@ -220,15 +219,15 @@ shell's policy allows for resources, connections and frames (SURF-26).
 **PROT-36.** The server changes its answer for a client in four ways, and in each an unknown client
 gets the assumption in the last column:
 
-| It asks | The answer decides | When it cannot tell |
+| It asks | The answer decides | Assumed when it cannot tell |
 |---|---|---|
-| Whether the model reads resources: `?resources=` or `X-MCP-Resources`, then the client name against a short list (`Visual Studio Code`) | The mirror tools in the listing and the instructions' paragraph | Yes |
+| Whether the model reads resources (SURF-13) | The mirror tools in the listing and the instructions' paragraph | Yes |
 | Whether the client declares `io.modelcontextprotocol/ui` | `show` in the listing | No |
 | Whether the call asked to be a task | A task or the blocking call | The blocking call |
 | Whether the call carries a `progressToken` | Progress notifications | None sent |
 
-**PROT-37.** A name goes on the short list only after that client was watched failing to reach a
-resource. A client is assumed to be complete, and one that is not says so.
+**PROT-37.** The short list names only clients known not to reach a resource. Every other client
+is assumed complete, and one that is not says so.
 
 **PROT-38.** None of these checks fails a call. A check that cannot run leaves the client with the
 data and costs it at most a plainer rendering.
@@ -239,6 +238,5 @@ is right for every client at once. A tool left out of a listing stays callable.
 ## Failures at the protocol
 
 **PROT-40.** A failed `tools/call` is a tool error result carrying one sentence, and a failed
-`resources/read` is the MCP error `-32002` for a thing that is not there, `-32602` for a request the
-caller got wrong and an internal error otherwise (ERR-13). `skills/get` answers `-32602` for a URI it
-does not serve (PLG-21), and `agents/get` for an unknown agent (plugin.md).
+`resources/read` is the MCP error of ERR-13. `skills/get` answers `-32602` for a URI it does not
+serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).

@@ -14,15 +14,15 @@ the loggers held at a level on purpose, and the one list of what is never logged
 
 ## Neighbours
 
-**ERR-1.** SURF-40 to SURF-42 in [surfaces.md](surfaces.md) state the status of each cause. This area
-states the causes, the wording and the log. Elsewhere: the reopen note in
-[workspaces-and-sessions.md](workspaces-and-sessions.md) (WS-23), the page note in
+**ERR-1.** This area owns the causes, their statuses, the wording and the log. Elsewhere: the reopen
+note in [workspaces-and-sessions.md](workspaces-and-sessions.md) (WS-23), the page note in
 [capture.md](capture.md), the scrub in [secrets-and-scope.md](secrets-and-scope.md), the log lines
 for a refused credential in [auth-and-roles.md](auth-and-roles.md) (AUTH-49) and for the live view
 in [live-view-and-control.md](live-view-and-control.md) (LIVE-39, LIVE-40), the settings in
-[config.md](config.md) and the MCP errors in [protocol.md](protocol.md). The exact shapes are in
-[tests/golden/errors.json](https://github.com/kubed-io/selenium-flow/blob/main/tests/golden/errors.json): one entry per cause, with its
-status and body.
+[config.md](config.md), the MCP errors in [protocol.md](protocol.md) and the surfaces'
+statuses in [surfaces.md](surfaces.md) (SURF-40 to SURF-42). The exact shapes are in
+[tests/golden/errors.json](https://github.com/kubed-io/selenium-flow/blob/main/tests/golden/errors.json):
+one entry per cause, with its status and body.
 
 ## What a failure means
 
@@ -42,8 +42,8 @@ unavailable causes (503), the caller's causes (400), any `ValueError` or `TypeEr
 anything else 500. `TooLarge` is a `ValueError` and is tested before that catch-all, so it is a 413
 and not a 400. `NoSession` is a `ValueError` and is a 400.
 
-**ERR-4.** The default is 500. For a failure the server does not recognise, saying it is the
-caller's would stop a client from retrying something that may be the server's.
+**ERR-4.** The default is 500. Calling a failure the server does not recognise the caller's would
+stop a client from retrying something that may be the server's.
 
 **ERR-5.** The package's own failures, in `faults.py` unless a column says otherwise:
 
@@ -99,9 +99,8 @@ that kept losing to other writers) have no mapping in `status_for` and would ans
 answers the same way and logs every status at INFO. A filesystem error there answers its `strerror`
 and type, never the path.
 
-**ERR-12.** The three signed-link file routes answer with no exception text at all, because a link
-is shareable: a 404 says `not found`, any other 4xx `this link cannot be served`, and a 5xx `the
-file could not be read right now`. The detail goes to the log.
+**ERR-12.** The three signed-link file routes answer with no exception text, because a link is
+shareable. See AUTH-28.
 
 **ERR-13.** Over MCP a failed tool call is a tool error whose text is `Error calling tool '<name>':
 <message>`, and a failed resource read `Error reading resource '<uri>': <message>`. A read that
@@ -116,17 +115,15 @@ cause's first line, drops Selenium's `Message:` prefix, its `Stacktrace:` and a 
 `(Session info: ...)` line, and never returns an empty string: with no text it returns the class
 name. The documentation pointer Selenium appends on the same line stays.
 
-**ERR-15.** A refusal for a person holding the browser reads `<who> has control of this browser
-since <hh:mm> UTC. Call await_control (POST /browser/await-control), which returns when they hand
-back.` When control is only requested it reads `<who> asked for control of this browser at <hh:mm>
-UTC. Call await_control (POST /browser/await-control), which returns when they hand back.`
+**ERR-15.** A refusal for a person holding the browser names who and since when, and says to call
+`await_control` (LIVE-24 has the two sentences, for held and for requested).
 
 **ERR-16.** Two notes may follow the sentence after a space, in this order: the reopen note (`The
 browser was replaced before this call: ...`, WS-23) and the page note (`This call caused <n> page
 error(s) and <m> failed request(s): read <resource>.`). No other note on an exception is ever said,
 because the others belong to a library.
 
-**ERR-17.** A failure that can be fixed by the caller names the fix. The sentences the server fixes:
+**ERR-17.** The sentences the server fixes, one per cause. ERR-18 is the rule they follow:
 
 | Failure | Sentence |
 |---|---|
@@ -138,6 +135,8 @@ because the others belong to a library.
 | `Ended` | `the browser was ended while this call was waiting` |
 | `ScrubFailed` | `this call's result could not be checked for secrets, so it is not returned. The action itself may have run: read the page before you repeat it.` |
 | `BidiUnavailable` | `the browser's BiDi channel did not answer: retry, and if it persists the Grid's /se/bidi route is down`, or the open's and the save's variants of it |
+
+The `ScriptTimedOut` sentence leaves out `of <n>s` when the timeout cannot be read.
 
 **ERR-18.** A failure the caller can fix names the fix: a tool to call, an option to pass, an
 input to check, or a retry. `Unresolved` names the host and allows that a redirect target failed,
@@ -177,8 +176,8 @@ Where a result can carry both, the part that worked is returned and the part tha
 **ERR-22.** A failed `print` is the exception to ERR-21: when the file cannot be kept the call fails
 with `the print could not be kept (<type>)`, a 500, and the detail goes to the log.
 
-**ERR-23.** A call that fails after it reopened a browser carries the reopen note (WS-23), and one
-that fails with capture on carries the page note, so the caller learns what the failure left behind.
+**ERR-23.** A call that fails after a reopen, or with capture on, says what the failure left
+behind in the notes of ERR-16.
 
 ## Logging
 
