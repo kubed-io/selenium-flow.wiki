@@ -794,3 +794,34 @@ Design: plans/2026-10-10-capture-design.md. The spec follows the code in each pa
 
 - The admin's `POST /admin/workspaces/{key}/network/{id}/body` returns the masked and cut body but skips the workspace scrub (`http/admin/capture.py`, `admin_request_body`), while the `network_body` tool scrubs with every leashed secret (`Workspaces._scrubbed` for `network_body`). A secret in scope on an origin the browser never bound is masked in one and not the other. The route's docstring says "Not scrubbed (ruling 17)", which cites no ruling in the capture design. Written into CAP-78 as it is, and not as a requirement to keep.
 - The first call after `capture.ttl` of quiet has no hint: `Calls._mark` gets None from `Capture.mark` when the buffer expired, so `end` skips the count even though capture is held again for the call (CAP-55).
+
+### secrets-and-scope.md (SEC)
+
+Designed, not found: none. Every design requirement I looked for is in the code.
+
+Design and code disagree (the spec follows the code):
+
+1. Resources: design says binary contents pass and text is scrubbed; code (`mcp/scrubbed.py`) also scrubs
+   bytes with a text media type (`.txt`, `.csv`, JSON, XML, YAML, JS, SVG) as UTF-8 and rescans JSON by value. (SEC-57)
+2. Applied set: design says the sets of the origins before and after, plus kept; code
+   (`Scrubber._forms`, `_Entry.held`) applies every set built for the browser plus kept. (SEC-37)
+3. Scrubber state: design says an entry for another browser is replaced; code has a slot per workspace
+   (`opened`, `carry`, `ended`, retired, parked, stale browsers scrubbed with everything held plus every
+   leashed secret). `Origins` has the same slot rules and an unknown-frame default. (SEC-35, SEC-36, SEC-39)
+4. Revision: design hashes key-file stamps; code also hashes each usable secret's leash. (SEC-33)
+5. `scrub_error`: code adds a final `str()` check raising `Unscrubbed`, not in the design. (SEC-43)
+6. Forms: design lists "today's 13", CR/LF-stripped, repr, hex, reversed, base64; code also adds
+   LF-normalised, whitespace-collapsed, whole `upper()`, and the whole padded base64. (SEC-48)
+7. Short forms: design says values under 4 characters stand alone; code tests each form's width, so a
+   short value's hex or base64 forms are not held to it. (SEC-50)
+8. Capture holds: code adds `QUEUE_BYTES` and `CONTEXTS` bounds. (SEC-63)
+9. Extract: code also strips password values inside `<template>` content. (SEC-65)
+
+Wiki (D16): `Secrets.md` is stale. It says `.meta.yaml` (code: `_description`, `_allowed_urls`),
+`restricted: false` means usable anywhere (code: refused), and a flow step line reads `text=<hidden>`
+(code: `text=[secret:name/key]`). It lacks the marker, `refused` and the scrub. `docs/saga` was not read.
+
+Possible footgun, not a bug: a leash line with an explicit default port (`https://host:443`) never
+matches a page Chrome reports as `https://host`. (SEC-10)
+
+Likely bug: none found.

@@ -1,5 +1,29 @@
 # Secrets in scope: every result is checked for the secrets its site may hold
 
+> **History.** Built by [the plan](2026-11-14-secret-scope.md). What it asked for now lives in the
+> living spec: [secrets-and-scope](../specs/secrets-and-scope.md) (SEC-1 to SEC-73). The rulings
+> hold as follows: armed by scope, not by use (1) in SEC-26 and SEC-37; one failing-closed choke
+> point (2) in SEC-41, SEC-43 and SEC-55; the marker (3) in SEC-51; the forms (4) in SEC-48 to
+> SEC-50; a required leash (5) in SEC-9 and SEC-12; origin changes and their two sources (6 to 8) in
+> SEC-27 and SEC-28; capture's guard (9, 22, 26) in SEC-60 to SEC-63; rotation (10) in SEC-33 and
+> SEC-34; before and after sets and unknown origins (11, 13 to 15) in SEC-37 to SEC-39 and SEC-30;
+> the read paths (12) in SEC-31 and SEC-32; resources (16) in SEC-55 to SEC-58; the admin not scrubbed
+> (17) in SEC-59; ASCII folding (18) in SEC-49; learned credentials (19) in SEC-64; marker shelter
+> (20) in SEC-52; the record (21) in SEC-44; error type kept (23) in SEC-23 and SEC-43; password
+> inputs (24) in SEC-22 and SEC-65; signed links (25) in SEC-68; scrub, then cut (27) in SEC-53.
+> **Overtaken:**
+> - The scrubber's state is not one entry replaced per browser: a slot is held by one browser,
+>   others are stale, an ended browser's forms are parked and a reopen carries them (SEC-35, SEC-36).
+> - The scrub applies every set built for the browser, not only the sets of the origins before and
+>   after (SEC-37).
+> - The revision also hashes each leash, so a leash edit is a rotation (SEC-33).
+> - Byte contents of a text media type are scrubbed as UTF-8, and JSON text value by value
+>   (SEC-57).
+> - `scrub_error` ends with a check of each `str()` that raises `Unscrubbed` (SEC-43).
+> - More forms than the design lists: whitespace-collapsed, LF-normalised and whole upper case
+>   (SEC-48).
+> - Capture's holds are also bounded by `QUEUE_BYTES` and `CONTEXTS` (SEC-63).
+
 **Status: SETTLED 2026-11-14, issue #143, pull request #144. Rulings 1-12 are
 Dr K's, from #143 (11-13 22:09 to 11-14 00:49). Dr K approved the spec on
 11-14 (`spec approved`). Rulings 13-24 are the agent's, written on #144
