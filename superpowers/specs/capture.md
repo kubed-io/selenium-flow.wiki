@@ -31,9 +31,9 @@ Recordings and files are in [workspace-files.md](workspace-files.md).
 **CAP-2.** `open_session(capture=true)` turns capture on for the browser it opens. The flag is
 off unless a call passes it: no config key, header or default sets it.
 
-**CAP-3.** The workspace stores the flag with its other settings, and a silent reopen after a reap
-replays it. An explicit `open_session` that does not pass `capture=true` does not inherit it, and
-discards the workspace's captured rows (`Workspaces._open_browser` through `Capture.discard`).
+**CAP-3.** The workspace stores the flag with its other settings, and a silent reopen after a reap replays
+it. An explicit `open_session` that does not pass `capture=true` does not inherit it, and discards
+the workspace's captured rows.
 
 **CAP-4.** A server whose monitor or capture store was not built refuses `capture=true` with a 400,
 `Capture is not set up on this server.` A reopen on such a server replays the settings without
@@ -42,9 +42,9 @@ discards the workspace's captured rows (`Workspaces._open_browser` through `Capt
 **CAP-5.** Capture needs the browser's BiDi channel through the Grid's `/se/bidi` route. Every
 browser opens with `webSocketUrl` set so that the channel exists. Chrome and Firefox both capture.
 
-**CAP-6.** `Workspaces._opened` attaches capture after the browser exists and before its first
-page: it calls `Monitor.attach` and waits at most 15 seconds (`ATTACH_TIMEOUT`). The connection is
-open, subscribed and collecting by then, so the first page's events are heard.
+**CAP-6.** Capture attaches after the browser exists and before its first page, and the open waits at most
+15 seconds for it. The connection is open, subscribed and collecting by then, so the first page's
+events are heard.
 
 **CAP-7.** When the attach fails or times out, the open fails with a 503 saying the Grid's BiDi
 route did not answer, the browser is quit, and the capture hold is released. No browser is left
@@ -52,14 +52,13 @@ running that the caller was not handed.
 
 ## What is heard
 
-**CAP-9.** Capture subscribes to ten BiDi events (`capture.EVENTS`) on the session's one connection:
-`log.entryAdded`; `network.beforeRequestSent`, `network.responseCompleted` and
-`network.fetchError`; and `browsingContext.contextCreated`, `contextDestroyed`,
-`navigationStarted`, `navigationCommitted`, `historyUpdated` and `fragmentNavigated`.
+**CAP-9.** Capture subscribes to ten BiDi events on the session's one connection: `log.entryAdded`;
+`network.beforeRequestSent`, `network.responseCompleted` and `network.fetchError`; and
+`browsingContext.contextCreated`, `contextDestroyed`, `navigationStarted`, `navigationCommitted`,
+`historyUpdated` and `fragmentNavigated`.
 
-**CAP-10.** The connection also adds a BiDi data collector (`capture.COLLECTOR`) for response
-bodies, with `maxEncodedDataSize` 10,000,000 and `collectorType` `blob`. The browser, not this
-server, keeps each body.
+**CAP-10.** The connection also adds a BiDi data collector for response bodies, with `maxEncodedDataSize`
+10,000,000 and `collectorType` `blob`. The browser, not this server, keeps each body.
 
 **CAP-11.** The monitor holds the connection while capture is owed and the watch's deadline has not
 passed. The deadline is the last activity plus the node's session timeout (300 seconds when the
@@ -68,16 +67,14 @@ node did not say). A call in flight keeps the connection past it.
 **CAP-12.** At the deadline the monitor closes the connection clean, unsubscribing and removing the
 collector first. Capture is then paused, and `capturing` reads false.
 
-**CAP-13.** The next call on the session holds the connection again before it runs
-(`Calls._resume`), so the call that comes back from a pause is captured. A hold that fails backs off
-1, 2, 4 and up to 30 seconds, and a call in the back-off does not try. It costs that call its
-capture and never fails it.
+**CAP-13.** The next call on the session holds the connection again before it runs, so the call that
+comes back from a pause is captured. A hold that fails backs off 1, 2, 4 and up to 30 seconds, and
+a call in the back-off does not try. It costs that call its capture and never fails it.
 
-**CAP-14.** What the browser does while capture is paused is not heard. After a hold again on
-Chrome, the replay of the last 100 console entries per browsing context is aligned with what was
-kept: only the entries past the overlap are added (`align.overlap`). Identical entries are real
-entries, so alignment compares the sequence, never a set. Firefox's late subscribers get no
-replay, and nothing is aligned.
+**CAP-14.** What the browser does while capture is paused is not heard. After a hold again on Chrome, the
+replay of the last 100 console entries per browsing context is aligned with what was kept: only
+the entries past the overlap are added. Identical entries are real entries, so alignment compares
+the sequence, never a set. Firefox's late subscribers get no replay, and nothing is aligned.
 
 **CAP-17.** Nothing runs on the connection's read loop. Each subscriber has its own queue, at most
 1000 events and 32 MiB of frames. An event that finds the queue full is dropped and counted in
@@ -101,9 +98,9 @@ cut to 4096 characters. The entry's arguments are not kept.
 from 1. The id is this server's. A side index maps it to the browser's own request id and keeps the
 browser's session id, MIME type and size.
 
-**CAP-22.** A request's `type` is `document` for a navigation, else from the fetch destination
-(`document`, `stylesheet`, `image`, `font`, `script`, `media`), else from the initiator (`fetch`,
-`xhr`), else from the MIME type, else `other` (`merge.resource_type`).
+**CAP-22.** A request's `type` is `document` for a navigation, else from the fetch destination (`document`,
+`stylesheet`, `image`, `font`, `script`, `media`), else from the initiator (`fetch`, `xhr`), else
+from the MIME type, else `other`.
 
 **CAP-23.** `size` is `bodySize`, else `bytesReceived`, else null. It is never `content.size`.
 
@@ -125,12 +122,12 @@ kept under the current page.
 `fragmentNavigated` of the top context update the current mark's URL and start no page. Rows before
 the first navigation belong to page 0.
 
-**CAP-30.** The buffer marks the last 5 pages (`NAVIGATIONS`). A reader asks for the last `pages`
-of them, 1 to 5, default 1.
+**CAP-30.** The buffer marks the last 5 pages. A reader asks for the last `pages` of them, 1 to 5, default
+1.
 
-**CAP-31.** A URL keeps its query string and fragment only while its page is the newest. When the
-next page starts, the earlier page's rows, console sources, mark and the headers `referer`,
-`location` and `content-location` lose them (`strip_query`).
+**CAP-31.** A URL keeps its query string and fragment only while its page is the newest. When the next page
+starts, the earlier page's rows, console sources, mark and the headers `referer`, `location` and
+`content-location` lose them.
 
 ## Where it is kept
 
@@ -155,11 +152,11 @@ goes.
 admin's End or a reap, `workspace://console` and `workspace://network` still answer until
 `capture.ttl` passes with nothing new, or until an explicit `open_session` without `capture=true`.
 
-**CAP-39.** Capture keeps per browser a record of its own (`Held`): its Grid id, its top context,
-its masker and what Chrome's replay is aligned against. It outlives an expired buffer, so a page that
-logs after hours of quiet is captured again with its secrets still masked. At most 256 are
-remembered, and one whose connection is held is never evicted. An evicted idle one is parked, and a
-hold again takes it back whole.
+**CAP-39.** Capture keeps a record of its own per browser: its Grid id, its top context, its masker and what
+Chrome's replay is aligned against. It outlives an expired buffer, so a page that logs after hours
+of quiet is captured again with its secrets still masked. At most 256 are remembered, and one whose
+connection is held is never evicted. An evicted idle one is parked, and a hold again takes it back
+whole.
 
 ## Reading
 
@@ -167,18 +164,24 @@ hold again takes it back whole.
 `workspace://network/{id}`. The first two take a query: `?level=` and `?pages=` for the console,
 `?filter=` and `?pages=` for the network. Reading never opens a browser.
 
-**CAP-42.** `level` is `all`, `error` or `warn`. `error` selects entries of level `error` and
-uncaught exceptions (type `javascript`), and `warn` selects level `warn`. `filter` is `all`,
-`failed` or `xhr`. `failed` selects a failed request or a status of 400 or more, and `xhr` selects
-type `xhr` or `fetch`. Both names are read case-insensitively and trimmed, and omitted is `all`.
-`pages` accepts `"3"` as 3, omitted is 1, and a boolean or a number outside 1 to 5 is refused with a
-400. An unknown `level` or `filter` is a 400.
+**CAP-42.** The query values read like this:
+
+- `level` is `all`, `error` or `warn`. `error` selects entries of level `error` and uncaught
+  exceptions (type `javascript`), and `warn` selects level `warn`.
+- `filter` is `all`, `failed` or `xhr`. `failed` selects a failed request or a status of 400 or
+  more, and `xhr` selects type `xhr` or `fetch`.
+- Both names are trimmed and read without case, and omitted is `all`. An unknown `level` or
+  `filter` is a 400.
+- `pages` accepts `"3"` as 3, and omitted is 1. A boolean or a number outside 1 to 5 is a 400.
 
 **CAP-43.** A console or network view is `{"capture": true, "pages", "count", "total", "tally",
-"not_kept", ...}` plus `entries` or `requests`, newest first. `pages` is the marks in view, newest
-first. `count` is the rows shown and `total` the rows of the pages in view before the level or
-filter. `tally` counts `errors` and `warnings` in a console view, and `failed` and `xhr` in a
-network one. `not_kept` has `debug` or `static`.
+"not_kept", ...}` plus `entries` or `requests`, newest first.
+
+- `pages` is the marks in view, newest first.
+- `count` is the rows shown, and `total` the rows of the pages in view before the level or filter.
+- `tally` counts `errors` and `warnings` in a console view, and `failed` and `xhr` in a network
+  one.
+- `not_kept` has `debug` or `static`.
 
 **CAP-44.** A request's own view is the row with `request_headers`, `response_headers`,
 `headers_dropped` and its `uri`, `workspace://network/{id}`. An id that is not in the buffer is a
@@ -194,8 +197,7 @@ error. A workspace that captures and has heard nothing answers an empty view. Ev
 `capturing`, true while the connection is held right now and false while it is paused or being held
 again, so a quiet buffer is not mistaken for a quiet page.
 
-**CAP-47.** A resource's view passes the workspace scrub like any other resource
-([secrets-and-scope.md](secrets-and-scope.md)).
+**CAP-47.** See SEC-58: a resource's view passes the workspace scrub like any other resource.
 
 **CAP-48.** `workspace://current` carries `capture`, `capturing` and, with capture on, `captured`:
 what was kept since the last navigation (`console`, `network`, `errors`, `failed_requests`), and
@@ -225,60 +227,67 @@ during the call. `failed_requests` counts documents, fetches and XHRs that faile
 **CAP-53.** `see` is `workspace://console?level=error` when `errors` is non-zero, else
 `workspace://network?filter=failed`.
 
-**CAP-54.** The call's window is its turn on the session's lock, from `Calls.begin` to `Calls.end`,
-so another call's events do not land in it. `begin` reads the buffer's running totals (`Capture.mark`)
-and `end` subtracts them (`Capture.caused`). Before the count, `end` does one `session.status`
-round trip on the held connection, and the events the browser sent before it land first (`Calls._flush`).
+**CAP-54.** The call's window is its turn on the session's lock, so another call's events do not land in
+it. The call reads the buffer's running totals when it begins and subtracts them when it ends.
+Before the count, it does one `session.status` round trip on the held connection, so the events
+the browser sent before it land first.
 
 **CAP-55.** A call that has no buffer at its start, because none was created or it expired, has no
 hint.
 
-**CAP-56.** A flow run's report carries the sum of its steps' hints (`calls.total`). A call that
-raised carries the hint as one note on its error: `This call caused N page error(s) and M failed
-request(s): read <see>.`
+**CAP-56.** A flow run's report carries the sum of its steps' hints. A call that raised carries the hint as
+one note on its error: `This call caused N page error(s) and M failed request(s): read <see>.`
 
 ## Masking
 
-**CAP-58.** Masking happens once, at capture, so the buffer and the tail hold the same masked
-rows. One masker per browser (`masking.Masker`) masks every text a page or a server chose: method,
-URL, console text, source URL, status text, MIME type, error text, header names and values.
+**CAP-58.** Masking happens once, at capture, so the buffer and the tail hold the same masked rows. One
+masker per browser masks every text a page or a server chose: method, URL, console text, source
+URL, status text, MIME type, error text, header names and values.
 
 **CAP-59.** The masker knows three kinds of value:
 
 - the forms of the secrets bound in this workspace, which `write(secret=...)` hands to capture
-  before the first keystroke (`Calls.bound`);
+  before the first keystroke;
 - the forms of the secrets in scope on the origins the browser reaches (CAP-60);
 - the credentials requests carry, learned as they pass: an `Authorization` or
   `Proxy-Authorization` token (after its scheme) and the values of cookies from the BiDi `cookies`,
   `Cookie` and `Set-Cookie`.
 
 Each is masked wherever it appears, in every spelling an echo gives it. A catalogued secret shows
-its marker `[secret:<name>/<key>]`, and anything else shows `•••`.
+its marker `[secret:<name>/<key>]` (SEC-51), and anything else shows `•••` (SEC-64).
 
-**CAP-60.** With secrets configured, a context's events wait, raw and unbuilt, while the secrets in
-scope on its new origin are read, then replay masked through the same handlers. At most 200 events
-wait per context and about 32 MiB per browser, oldest first out, and an event older than 10 seconds
-is dropped when the next arrives. A failed read drops what waited. Each drop is counted in
-`dropped`, and none is kept raw.
+**CAP-60.** With secrets configured, a context's events wait, raw and unbuilt, while the secrets in scope on
+its new origin are read, then replay masked through the same handlers.
+
+- At most 200 events wait per context and about 32 MiB per browser, oldest first out.
+- An event older than 10 seconds is dropped when the next arrives, since nothing runs a timer.
+- A read that fails is retried once as every usable secret (SEC-38), and the events land masked
+  with it. When that fails too, what waited is dropped.
+
+Each drop is counted in `dropped`, and none is kept raw.
 
 **CAP-61.** The headers `authorization`, `proxy-authorization`, `cookie` and `set-cookie` (any case)
 show `•••` whatever their value. A password in a URL's userinfo shows `•••`, in the URL and in a
 `referer`, `location` or `content-location` value.
 
-**CAP-62.** A value is learned as a credential only when it can be a secret: a token of 8 or more
-characters, a cookie of 16 or more, neither only letters nor only digits, none holding a NUL, and none
-over 4096 characters. A token spelt as RFC 6750's b64token may run to 16,384. A value too long is not
-learned and is counted once in `unmasked`.
+**CAP-62.** A value is learned as a credential only when it can be a secret:
+
+- a token of 8 or more characters, or a cookie of 16 or more;
+- not only letters and not only digits, with no NUL;
+- at most 4096 characters, or 16,384 for a token spelt as RFC 6750's b64token.
+
+A value too long is not learned and is counted once in `unmasked`.
 
 **CAP-63.** Learned values are bounded per browser in two tiers of 32,768 characters of forms each.
-Tokens have 16 forms, and the least recently seen goes first. Cookies have 48, and a full tier holds
-the highest ranked (`masking._Ranked`): a session-like name over any other, a tracker's under all,
-then by distinct characters, length and value. A cookie not sent for 64 events ranks below every
-one that was, each cookie domain is sure of half the tier, and one event learns at most 8 new
-cookies.
 
-**CAP-65.** A request's headers on each side keep at most 32 headers while their names and values
-fit 16,384 bytes. Names are cut to 256 characters and values to 4096. The rest are counted in
+- Tokens have 16 forms, and the least recently seen goes first.
+- Cookies have 48, and a full tier holds the highest ranked. A session-like name ranks over any
+  other and a tracker's under all, then by distinct characters, length and value.
+- A cookie not sent for 64 events ranks below every one that was, each cookie domain is sure of
+  half the tier, and one event learns at most 8 new cookies.
+
+**CAP-65.** A request's headers on each side keep at most 32 headers while their names and values fit
+16,384 bytes. Names are cut to 256 characters and values to 4096. The rest are counted in
 `headers_dropped`. Every header is read for credentials before any is shown, kept or not.
 
 **CAP-66.** The `goog:postData` field and a request's body are never read, so they reach no row.
@@ -289,16 +298,14 @@ fit 16,384 bytes. Names are cut to 256 characters and values to 4096. The rest a
 It is a tool and `POST /browser/network-body`, takes `id` (1 to 64 characters) and works while a
 person holds the browser.
 
-**CAP-68.** The call is refused with a 400 for an id that names no request in the workspace's
-buffer. With no session open, a request the buffer knows is a 404 saying the body went with the
-browser, and any other id is the usual 400. A request made by an earlier browser is a 404 naming
-that.
+**CAP-68.** The call is a 400 for an id that names no request in the workspace's buffer. With no session
+open, a request the buffer knows is a 404 saying the body went with the browser, and any other id
+is the usual 400. A request made by an earlier browser is a 404 naming that.
 
-**CAP-69.** A body whose row's MIME type is not text is not fetched. The answer is `binary: true`,
-`text: null`, and the row's `mime` and `size`. Text is `text/*`, or a subtype `json`, `xml`, `javascript`,
+**CAP-69.** A body whose row's MIME type is not text is not fetched. The answer is `binary: true`, `text:
+null`, and the row's `mime` and `size`. Text is `text/*`, or a subtype `json`, `xml`, `javascript`,
 `ecmascript` (also their `x-` forms) or `x-www-form-urlencoded`, with a `+json` or `+xml` suffix
-allowed (`actions._is_text`). An empty
-MIME type is asked for.
+allowed. An empty MIME type is asked for.
 
 **CAP-70.** A text body whose row says it is over 8,000,000 bytes is refused with a 400 before
 anything is asked, naming `workspace://network/{id}`.
@@ -311,25 +318,24 @@ gone, is a 404 in this server's words. Any other error is a fixed 500.
 **CAP-72.** A body that the browser returns as base64 is binary, with its decoded size. Otherwise
 the answer is `{"id", "uri", "mime", "size", "binary": false, "text", "truncated"}`.
 
-**CAP-73.** The text is masked whole with the browser's masker, then, through the tool, scrubbed
-with every leashed secret ([secrets-and-scope.md](secrets-and-scope.md)), then cut to 100,000 bytes
-(`cut_body`) with `truncated` saying whether it was. The cut comes last so no value is cut in half.
-`size` is the byte length the browser sent, before the cut.
+**CAP-73.** The text is masked whole with the browser's masker, then, through the tool, scrubbed with every
+leashed secret (SEC-67), then cut to 100,000 bytes with `truncated` saying whether it was. The cut
+comes last so no value is cut in half. `size` is the byte length the browser sent, before the
+cut.
 
 ## The admin routes
 
 **CAP-75.** The admin door guards these routes under `/admin/workspaces/{key}`:
 
 - `GET /console?level=&pages=`, `GET /network?filter=&pages=` and `GET /network/{id}` answer the
-  same views as the resources, through `Workspaces.captured`, so the tab and the model cannot
+  same views as the resources, through the code the resources use, so the tab and the model cannot
   disagree;
 - `POST /network/{id}/body` answers the body of CAP-67;
 - `GET /tail?kind=console|network` streams the live tail.
 
-**CAP-76.** The console and network views carry `tail_url`, a signed link to the tail minted only
-for a caller the admin door admitted (when capture is on). The tail is opened with that link
-([auth-and-roles.md](auth-and-roles.md)), since an `EventSource` cannot send a header. A `kind` that
-is not `console` or `network` is a 400.
+**CAP-76.** The console and network views carry `tail_url`, a signed link to the tail minted only for a
+caller the admin door admitted, when capture is on. The tail opens on that link (AUTH-29), since an
+`EventSource` cannot send a header. A `kind` that is not `console` or `network` is a 400.
 
 **CAP-78.** The admin's body route reads the body of the workspace's live browser and never reopens
 one: with none alive it is a 404 saying the body went with the browser. Its text is masked by the

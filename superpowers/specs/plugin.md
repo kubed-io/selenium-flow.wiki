@@ -44,10 +44,10 @@ A test holds that every file under `plugin/` is matched.
 **PLG-5.** The Dockerfile copies the repo and installs the project, so the folder is in the image.
 The image workflow's path filter lists `plugin/**`, so a change under it rebuilds the image.
 
-**PLG-6.** `skill.py`, `prompts.py` and `agents.py` each find their folder the same way: beside the
-module (`mcp/plugin/`) when that directory exists, else `plugin/` at the repo root of a checkout.
-`agents_path` tests for `plugin/`, not `agents/`, so a wheel with `plugin/` and no `agents/` has no
-agents and never falls back to a `plugin/agents` elsewhere.
+**PLG-6.** `skill.py`, `prompts.py` and `agents.py` each find their folder the same way: beside the module
+(`mcp/plugin/`) when that directory exists, else `plugin/` at the repo root of a checkout. The test
+is for `plugin/` and not `agents/`, so a wheel with `plugin/` and no `agents/` has no agents and
+never falls back to a `plugin/agents` elsewhere.
 
 **PLG-7.** A missing folder is not an error: no skill, no prompts or no agents is a valid state and
 the server starts. The folders are read once, when the server is built, so a file changed on disk is
@@ -58,9 +58,10 @@ served as it was until the process restarts.
 **PLG-8.** The skill is `plugin/skills/selenium-flow/`. Its name is its folder's name, because
 `SkillProvider` takes the name from the folder. The frontmatter `name` equals it, and a test holds this.
 
-**PLG-9.** The skill ships in the wheel, so it describes the version of the server that serves it. It teaches what the tool list does not: when to extract and when to screenshot, how
-to name a workspace, what a timeout on a good selector means, how to write a flow. `SKILL.md` holds
-the rules and an index; one reference page per topic holds the rest.
+**PLG-9.** The skill ships in the wheel, so it describes the version of the server that serves it. It
+teaches what the tool list does not: when to extract and when to screenshot, how to name a
+workspace, what a timeout on a good selector means, how to write a flow. `SKILL.md` holds the rules
+and an index; one reference page per topic holds the rest.
 
 **PLG-10.** `SKILL.md` has a `name` of 1 to 64 lowercase letters, digits and hyphens, a `description`
 of 1 to 1024 characters that says when to use the skill, and a body under 500 lines. Every
@@ -89,16 +90,15 @@ as FastMCP builds it. `resources/list` shows each file. FastMCP's client helpers
 **PLG-15.** A `.md` file is served as `text/markdown` text with its frontmatter kept. It is read as
 text, so a `\r\n` file is served with `\n`.
 
-**PLG-16.** `mcp.skill` off, or a skill that did not load, leaves the server with no skill resources,
-no Skills extension and no agents (PLG-30). `self.skill` is `None` then, and every later check of
-"is the skill served" reads it.
+**PLG-16.** `mcp.skill` off, or a skill that did not load, leaves the server with no skill resources, no
+Skills extension and no agents (PLG-30). Every later check of "is the skill served" reads that.
 
 ## The Skills extension
 
-**PLG-17.** The server declares `io.modelcontextprotocol/skills` with the value `{}` and binds
-`skills/list` and `skills/get`. They are JSON-RPC methods beside `resources/list`, not tools.
-FastMCP declares the extension on `server/discover`; the `AdvertiseSkills` middleware adds it to
-`initialize`, which FastMCP leaves without it. The methods answer any caller.
+**PLG-17.** The server declares `io.modelcontextprotocol/skills` with the value `{}` and binds `skills/list`
+and `skills/get`. They are JSON-RPC methods beside `resources/list`, not tools. FastMCP declares
+the extension on `server/discover`; a middleware adds it to `initialize`, which FastMCP leaves
+without it. The methods answer any caller.
 
 **PLG-18.** The extension is offered only when the skill conforms: `SKILL.md` has a frontmatter that
 is a mapping and survives a trip through JSON, a `name` equal to the folder name, and a
@@ -123,9 +123,8 @@ fails with `-32602` and `Skill not found`.
 **PLG-22.** `skills/list` has one page. Any `cursor` fails with `-32602` and `Invalid skills cursor`.
 Each result is a deep copy of the entry, so one caller's edit changes nothing for the next.
 
-**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`.
-FastMCP has no support for the Skills extension of its own (FastMCP #5016), so the file can be
-deleted once it has.
+**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`, because
+FastMCP has no support for the Skills extension of its own. The file can be deleted once it has.
 
 ## The prompts
 
@@ -141,11 +140,16 @@ collapsed; none when empty) and `arguments`, a list of mappings with a `name` an
 letters, digits or `_`. Single braces are text, so a flow's `${param}` and a JSON example render as
 written.
 
-**PLG-26.** A prompt file is refused when it has no frontmatter block or an unterminated one; its
-frontmatter is not a mapping or its YAML does not parse; `arguments` is not a list, or an item is not
-a mapping with a name; an argument is both `required` and has a `default`; or its body has a
-placeholder no argument declares. `load_prompts` logs a refused or unreadable file and skips it, and
-the other prompts and the server are unaffected. A test loads every shipped prompt strictly.
+**PLG-26.** A prompt file is refused when:
+
+- it has no frontmatter block or an unterminated one;
+- its frontmatter is not a mapping or its YAML does not parse;
+- `arguments` is not a list, or an item is not a mapping with a name;
+- an argument is both `required` and has a `default`;
+- its body has a placeholder no argument declares.
+
+`load_prompts` logs a refused or unreadable file and skips it, and the other prompts and the server
+are unaffected. A test loads every shipped prompt strictly.
 
 **PLG-27.** A prompt renders as one user text. A value of `None` or `""` counts as not given. A
 placeholder renders as the given value, else the argument's default, else the empty string. A required
@@ -154,10 +158,9 @@ argument not given fails with `Missing required arguments: <names>`.
 **PLG-28.** `repair_flow`'s `flow` argument completes from the flow names the caller can read, from
 `flow://flows`.
 
-**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`, because an agent
-cannot invoke a prompt but can tell a person which to pick. With the skill served the hint also carries
-a `read` URI of a reference page and a `section` beside it. The prompt file format is the one
-`skills-mcp` serves; the loader is a copy of that server's, not an import.
+**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`, because an agent cannot
+invoke a prompt but can tell a person which to pick. With the skill served the hint also carries a
+`read` URI of a reference page and a `section` beside it.
 
 ## The agents extension
 
@@ -167,19 +170,23 @@ that did not load, nothing is declared and `agents/list` answers `Method not fou
 served, the extension is declared whatever the folder holds, and whether or not the skill conforms
 to the Skills extension. An empty folder gives an empty `agents/list`.
 
-**PLG-31.** The server declares `io.modelcontextprotocol/agents` with the value `{"listChanged":
-false}` and binds `agents/list` and `agents/get`. FastMCP declares it on `server/discover`;
-`AdvertiseAgents` adds it to `initialize` and keeps any extension already there. The methods answer
-any caller. The server sends no `notifications/agents/list_changed`.
+**PLG-31.** The server declares `io.modelcontextprotocol/agents` with the value `{"listChanged": false}`
+and binds `agents/list` and `agents/get`. FastMCP declares it on `server/discover`; a middleware
+adds it to `initialize` and keeps any extension already there. The methods answer any caller. The
+server sends no `notifications/agents/list_changed`.
 
 **PLG-32.** The server serves definitions and the host runs them. An agent is never a resource, a
 prompt or a tool.
 
-**PLG-33.** `agents.load` reads the `*.md` files directly in `plugin/agents/`, in file-name order,
-not those in subfolders. A file is skipped, with a warning naming it and the reason, when it cannot be
-read as UTF-8; has no YAML frontmatter, or one that is not a non-empty mapping; has a frontmatter that
-does not survive JSON; has a `name` that is not a non-empty string or that holds whitespace, a control
-or invisible character, `/` or `@`; or has no non-empty string `description`.
+**PLG-33.** `agents.load` reads the `*.md` files directly in `plugin/agents/`, in file-name order, not those
+in subfolders. A file is skipped, with a warning naming it and the reason, when:
+
+- it cannot be read as UTF-8;
+- it has no YAML frontmatter, or one that is not a non-empty mapping, or one that does not survive
+  JSON;
+- its `name` is not a non-empty string, or holds whitespace, a control or invisible character, `/`
+  or `@`;
+- it has no non-empty string `description`.
 
 **PLG-34.** Two files with one `name`: the first by file name is served, and the second is skipped
 with a warning naming the file that holds the name.
@@ -281,8 +288,8 @@ resource or template. A test holds both.
 **PLG-54.** Every client reads the skill as resources: `resources/list`, `resources/read` and
 `skill://selenium-flow/_manifest`, with no extension in play (PLG-14).
 
-**PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`,
-which list and read the same `skill://` URIs ([surfaces.md](surfaces.md), SURF-16).
+**PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`, which
+list and read the same `skill://` URIs (SURF-15).
 
 **PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`.
 
@@ -291,15 +298,12 @@ not call them never sees an agent.
 
 ## What the instructions say
 
-**PLG-58.** The server's instructions name the skill and nothing else in this area. With the skill
-served, they end with a pointer to `skill://selenium-flow/SKILL.md`, asking the client to read it
-before its first call. With the skill off or not loaded they carry no pointer, so no URI that cannot be
-read is named. They do not mention the prompts, the agents or either extension.
+**PLG-58.** See PROT-28 and PROT-31: with the skill served, the server's instructions end with a pointer to
+`skill://selenium-flow/SKILL.md`, and with it off or not loaded they carry none. They mention
+nothing else from this area.
 
-**PLG-59.** For a client that cannot read resources, the pointer reads "with `read_resource`" and a
-second paragraph says that everything the server has to read is a URI, and how to read one. The text is
-chosen on each handshake, `initialize` and `server/discover` alike. The server object starts with the
-text for an unknown client.
+**PLG-59.** See PROT-29 and PROT-30: the pointer's wording depends on whether the client can read
+resources, and the text is chosen on each handshake.
 
 **PLG-60.** With the skill served, `workspace://current` carries a `guidance` URI for the
 `WORKSPACES.md` reference page. With the skill off it carries none.

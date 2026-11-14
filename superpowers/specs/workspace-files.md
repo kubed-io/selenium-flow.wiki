@@ -35,8 +35,8 @@ A file's address names its section, so a name only has to be unique inside its s
 | Recordings | the workspace | `<data>/workspaces/<name>/recordings/` | yes |
 | Files | the workspace | `<data>/workspaces/<name>/files/` | yes |
 
-**FILE-3.** `<data>` is `data.dir`. When `data.dir` is unset, Screenshots, Recordings and Files are
-off, and listing, reading and keeping them is refused with `keeping files is not enabled on this server: it
+**FILE-3.** `<data>` is `data.dir`. When `data.dir` is unset, Screenshots, Recordings and Files are off, and
+listing, reading and keeping them is refused with `keeping files is not enabled on this server: it
 was started with no DATA_DIR, so there is nowhere to keep them`. Downloads still work.
 
 **FILE-4.** Files holds what a caller put there on purpose: a print, a kept screenshot, a kept
@@ -51,37 +51,39 @@ record expires after `workspace.ttl`; its folders do not.
 server offers those and no per-file delete. A download lives until the browser ends, the Grid reaps
 it, or Downloads is cleared.
 
-**FILE-7.** A Grid scratch entry is never listed or served as a download: a name ending
-`.crdownload` or `.part`, or starting with a dot (`core.browser.is_partial`).
+**FILE-7.** A Grid scratch entry is never listed or served as a download: a name ending `.crdownload` or
+`.part`, or starting with a dot.
 
 ## Names
 
 **FILE-8.** The reserved names inside Files are `screenshots`, `recordings` and `downloads`. A file
 arriving in Files under one lands as `screenshots (1)`, `recordings (1)` or `downloads (1)`.
 
-**FILE-9.** A file the server makes, and a kept screenshot or recording, never overwrite a name. The next free name is `name (1).ext`, then
-`name (2).ext`, and so on (`names.candidates`). A name with no extension becomes `name (1)`.
+**FILE-9.** A file the server makes, and a kept screenshot or recording, never overwrite a name. The next
+free name is `name (1).ext`, then `name (2).ext`, and so on. A name with no extension becomes
+`name (1)`.
 
 **FILE-10.** A file name in a folder (`names.valid_file_name`) is 1 to 255 characters, holds no `/`,
 no `\`, and no control character (`\x00` to `\x1f`), does not start with a dot, and is not blank.
 It is not trimmed: `" a.pdf "` and `a.pdf` are two files. A name that fails is a 400 naming the rule.
 
-**FILE-11.** A listing skips a file whose name starts with a dot (a staged copy, the notes folder),
-a name that fails FILE-10 (logged), a link, and anything that is not a regular file. A path is refused when it does not resolve to itself under the data directory, so a link left at
-`<workspace>/files` is never followed (`WorkspaceLayout._resolved`).
+**FILE-11.** A listing skips a file whose name starts with a dot (a staged copy, the notes folder), a name
+that fails FILE-10 (logged), a link, and anything that is not a regular file. A path is refused
+when it does not resolve to itself under the data directory, so a link left at
+`<workspace>/files` is never followed.
 
-**FILE-12.** A name that comes from a caller for a file the server writes is narrowed by
-`naming.safe_name`. It folds `\` to `/`, keeps the last segment, strips surrounding whitespace and
-leading dots, and becomes `upload` when nothing is left. A name with no extension gets one.
+**FILE-12.** A name that comes from a caller for a file the server writes is narrowed by `safe_name`. It
+folds `\` to `/`, keeps the last segment, strips surrounding whitespace and leading dots, and
+becomes `upload` when nothing is left. A name with no extension gets one.
 
-**FILE-13.** For bytes the server made, `naming._generated_name` also forces the extension: it
-keeps the narrowed name and appends `.png`, `.pdf` or `.html` when the name's suffix is not that
-type, case-insensitively. `chart.pdf` for a screenshot is `chart.pdf.png`, because the served type
-comes from the name (FILE-27).
+**FILE-13.** For bytes the server made, the extension is forced too: the narrowed name keeps its text and
+gets `.png`, `.pdf` or `.html` appended when its suffix is not that type, case-insensitively.
+`chart.pdf` for a screenshot is `chart.pdf.png`, because the served type comes from the name
+(FILE-27).
 
-**FILE-14.** `safe_name` takes its extension, when the name has none, from `mime_type`. The table
-`naming.EXTENSIONS` wins (JSON, XML, YAML, NDJSON, Markdown, CSV, TSV, plain text and HTML);
-otherwise the standard library's guess. A text upload with neither gets `.txt`.
+**FILE-14.** `safe_name` takes its extension, when the name has none, from `mime_type`. The server's own table
+wins (JSON, XML, YAML, NDJSON, Markdown, CSV, TSV, plain text and HTML); otherwise the standard
+library's guess. A text upload with neither gets `.txt`.
 
 ## Getting a file in
 
@@ -92,10 +94,9 @@ copies it until `keep_file` does.
 `screenshot.png` or `filename`, narrowed by FILE-13. A clash lands as `screenshot (1).png`. The
 result's `file` is the entry (FILE-24) and the name used is `file.name`.
 
-**FILE-17.** `screenshot(save=false)` stores nothing. When saving fails, the image still comes back
-and the result carries `file_error` in place of `file`. `file_error` is the refusal's own text for
-a `ValueError`, and otherwise `the capture could not be kept (<ExceptionType>)`, never a path
-(`naming._why_unsaved`).
+**FILE-17.** `screenshot(save=false)` stores nothing. When saving fails, the image still comes back and the
+result carries `file_error` in place of `file`. `file_error` is the refusal's own text for a
+`ValueError`, and otherwise `the capture could not be kept (<ExceptionType>)`, never a path.
 
 **FILE-18.** `print(format="pdf"|"html")` writes straight to Files, under `page.pdf` or `page.html`
 or `filename`, narrowed by FILE-13. A PDF is the browser's W3C print, with `landscape` and
@@ -105,29 +106,30 @@ or `filename`, narrowed by FILE-13. A PDF is the browser's W3C print, with `land
 **FILE-19.** A print that cannot be kept fails the call with `the print could not be kept
 (<ExceptionType>)`, not a path. With no `DATA_DIR` it fails with the FILE-3 message.
 
-**FILE-20.** `upload_file` takes exactly one of `text`, `content` (base64) or `file` (a file's
-address, FILE-25). Zero or more than one is a 400. A `content` that is not base64 is a 400 that
-points at the multipart form of the HTTP route. The page sees the name from `safe_name(filename
-or the file's own name, mime_type)`, and the page reads its type from the extension.
+**FILE-20.** `upload_file` takes exactly one of `text`, `content` (base64) or `file` (a file's address,
+FILE-25). An empty string counts as not given, and zero or more than one is a 400. A `content` that
+is not base64 is a 400 that points at the multipart form of the HTTP route. The page sees the name
+from `safe_name(filename or the file's own name, mime_type)`, and reads its type from the
+extension.
 
-**FILE-21.** `upload_file` writes the bytes to a temporary directory made with `mkdtemp`, hands the
-path to the file input, and removes the directory afterwards. A directory that cannot be made is a
-server error naming `/tmp` and `TMPDIR`. A path on this server is never accepted.
+**FILE-21.** `upload_file` writes the bytes to a temporary directory, hands the path to the file input, and
+removes the directory afterwards. Selenium ships the file to the Grid node, whose browser cannot
+see this filesystem. A directory that cannot be made is a server error naming `/tmp` and `TMPDIR`.
+A path on this server is never accepted.
 
-**FILE-22.** The only size caps are on an HTTP request body: a JSON body is at most 1 MiB and a
-multipart upload at most 64 MiB, each refused with a 413 saying `limited to N MiB`
-(`http/answer.read_body`). A multipart file part arrives as `content` with its `filename`. An MCP
-call has no cap of its own.
+**FILE-22.** See SURF-35 for the caps on an HTTP request body. An MCP call has no cap of its own.
 
-**FILE-23.** `upload_file(file=...)` reads from the workspace that owns the call. Inside a flow run
-it reads from the workspace running the flow, which a flow in the shared library relies on. An address outside Downloads is refused with the FILE-3 message when `data.dir` is unset.
+**FILE-23.** `upload_file(file=...)` reads from the workspace that owns the call. Inside a flow run it reads
+from the workspace running the flow, which a flow in the shared library relies on, and only a flow
+run can name another library for `file`, through the capability row's `library_arg`. An address
+outside Downloads is refused with the FILE-3 message when `data.dir` is unset.
 
 ## Describing a file
 
-**FILE-24.** Every surface describes a file the same way (`files.describe`): `name`, `uri`, `size`
-in bytes, `created` in epoch milliseconds, `content_type`, `image`, `url`, and for a screenshot, a
-recording or a download, `keep_with` (the exact `keep_file("<uri>")` call, the uri JSON-quoted).
-`image` is true for PNG, JPEG, GIF, WebP, AVIF and SVG.
+**FILE-24.** Every surface describes a file the same way: `name`, `uri`, `size` in bytes, `created` in epoch
+milliseconds, `content_type`, `image`, `url`, and for a screenshot, a recording or a download,
+`keep_with` (the exact `keep_file("<uri>")` call, the uri JSON-quoted). `image` is true for PNG,
+JPEG, GIF, WebP, AVIF and SVG.
 
 **FILE-25.** An address is one of:
 
@@ -139,7 +141,7 @@ recording or a download, `keep_with` (the exact `keep_file("<uri>")` call, the u
 | Downloads | `session://downloads/<name>` |
 
 A name is percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
-are refused with a message naming the new spelling (`names.retired_uri`).
+are refused with a message naming the current spelling.
 
 **FILE-26.** `url` is signed (FILE-36) and absolute when `public_base_url` is set, otherwise
 relative to the mount. With auth off it is the plain path.
@@ -161,16 +163,15 @@ cannot watch a video, and a resource would carry it as base64. The `url` in the 
 
 **FILE-30.** The same operations are HTTP routes on the caller's workspace (named by header or
 `?workspace=`): `GET /files`, `GET /files/screenshots`, `GET /files/recordings`,
-`GET /browser/downloads` and `PUT /files/{folder}/{name}/kept`. The route table is
-`files.FILE_ROUTES`.
+`GET /browser/downloads` and `PUT /files/{folder}/{name}/kept`.
 
-**FILE-31.** A listing or a read never opens a browser. Downloads read the workspace's record
-(`Workspaces.browser`) and, with no session open, are refused with `no session is open in this
-workspace; a download lives only as long as the browser that took it`, without asking the Grid. A
-Grid failure on a browser the record says is live is raised, not shown as an empty list.
+**FILE-31.** A listing or a read never opens a browser. Downloads read the workspace's record and, with no
+session open, are refused with `no session is open in this workspace; a download lives only as long
+as the browser that took it`, without asking the Grid. A Grid failure on a browser the record says
+is live is raised, not shown as an empty list.
 
-**FILE-32.** A listing and a read of a download are scrubbed for the secrets in scope on the
-origins the call touched, because the site names a download.
+**FILE-32.** A listing and a read of a download are scrubbed for the secrets in scope on the origins the
+call touched, because the site names a download (SEC-58).
 
 ## Keeping
 
@@ -208,20 +209,17 @@ and to the admin (FILE-42).
 | `/screenshots/{workspace}/{name}` | Screenshots | the workspace name |
 | `/recordings/{workspace}/{name}` | Recordings | the workspace name |
 
-Each carries `exp` and `sig` as AUTH-23 describes. The signature covers that route's exact path, so
-a link to one section opens nothing in another, even for a file of the same name. The routes
-check the signature first, then say a file is not there.
+Each carries `exp` and `sig` as AUTH-23 describes, and grants that route's path alone (AUTH-27). The
+routes check the signature first, then say a file is not there.
 
-**FILE-37.** A person opens a link in a browser tab, pastes it in a chat transcript, or uses it as
-an `<img>` source. It works for `link_ttl` seconds (AUTH-24) and is the only credential the
-request needs. An expired or invalid link is a 403 page for a request that accepts HTML (AUTH-26).
-A person asks for a fresh link by reading the listing again.
+**FILE-37.** A link works for `link_ttl` seconds (AUTH-24) and is the only credential the request needs, so
+a person can open it in a tab, paste it in a transcript or use it as an `<img>` source. A refused
+link is AUTH-26's 403. Reading the listing again gives a fresh link.
 
-**FILE-38.** A Files, Screenshots or Recordings route answers 404 `not found` when the store is
-off, the name fails FILE-10, the file is absent or is not a regular file. A Downloads route
-answers 404 for a Grid scratch name (FILE-7) and when the Grid says the browser or the file is gone. Any other
-failure answers with its status and a fixed sentence, `this link cannot be served` for a 4xx and
-`the file could not be read right now` for a 5xx, never exception text or a path.
+**FILE-38.** A Files, Screenshots or Recordings route answers 404 when the store is off, the name fails
+FILE-10, or the file is absent or not a regular file. A Downloads route answers 404 for a Grid
+scratch name (FILE-7) and when the Grid says the browser or the file is gone. Every other failure,
+and the wording of each answer, is AUTH-28's.
 
 **FILE-39.** Files on disk are streamed from the descriptor that was checked, so a file replaced
 after the check is not served with the old size. They answer `Range`, so a player can seek. A
@@ -235,7 +233,7 @@ download is read whole from the Grid and served as bytes.
 - `X-Content-Type-Options: nosniff`;
 - a `Content-Security-Policy` by type.
 
-**FILE-41.** The policy by type (`admin/signed.headers_for`):
+**FILE-41.** The policy by type:
 
 - PNG, JPEG, GIF, WebP and AVIF: `default-src 'none'; style-src 'unsafe-inline'`, not sandboxed;
 - `video/*` and `audio/*`: `default-src 'none'; media-src 'self'; style-src 'unsafe-inline'`;
@@ -245,10 +243,11 @@ download is read whole from the Grid and served as bytes.
 
 ## Admin routes
 
-**FILE-42.** `GET /admin/workspaces/{key}/files` returns the four sections for a workspace key, with
-the workspace's header. Downloads are listed only when the record's browser is alive on the Grid
-(`Grid.is_alive`); otherwise Downloads is empty. With no store and no live browser every section is
-empty rather than an error. A key that cannot be a directory name has no files.
+**FILE-42.** `GET /admin/workspaces/{key}/files` returns the four sections for a workspace key, with the
+workspace's header. Downloads are listed only when the record's browser is alive on the Grid;
+otherwise Downloads is empty. With no store and no live browser every section is empty rather than
+an error, and a key that cannot be a directory name has no files.
+
 `POST /admin/workspaces/{key}/files/{folder}/{name}/keep` keeps a screenshot, a recording or a
 download as FILE-33, and refuses another folder.
 
@@ -269,10 +268,10 @@ reading the inbox; nothing matches on it). The Grid's recorder, in the node imag
 fragmented MP4 of the node's display and ends it when the Grid session ends. One Grid session is
 one recording: a reopen after a reap is a new file.
 
-**FILE-46.** `record` is explicit: its setting has no config, header or query source (`workspace/settings.py`). A bare
-`open_session()` after `end_browser` does not inherit it, unlike every other remembered setting. A
-silent reopen after a reap replays it, unless recording has since been turned off. A raw
-`se:recordVideo` or `se:videoName` capability is refused in favour of `record`.
+**FILE-46.** `record` is explicit: its setting has no config, header or query source. A bare `open_session()`
+after `end_browser` does not inherit it, unlike every other remembered setting. A silent reopen
+after a reap replays it, unless recording has since been turned off. A raw `se:recordVideo` or
+`se:videoName` capability is refused in favour of `record`.
 
 **FILE-47.** `record=true` is a 400 when `recording.enabled` is off (`Recording is not set up on
 this server (recording.enabled is off). See the README's Recording section.`), and when the browser
@@ -299,20 +298,23 @@ mounts the Grid. The inbox is the operator's: the server files from it and never
 | `recording.settle` | `10`, at least 0 | Seconds a finished file sits unchanged before it is filed |
 
 **FILE-51.** The server does not boot, naming the reason, when `recording.enabled` is set and:
-`data.dir` is unset; the inbox does not exist or is not readable, writable and searchable by the
-process; or the inbox is, holds or lies in `<data>/workspaces`. It also does not boot with the
-old `FLOW_DATA_DIR`, or when a workspace folder is still at the top of `data.dir` instead of under
-`workspaces/`, and it renames an old `sessions/` folder to `workspaces/` once (a flat workspace
-named `sessions` stays).
+
+- `data.dir` is unset;
+- the inbox does not exist or is not readable, writable and searchable by the process;
+- the inbox is, holds or lies in `<data>/workspaces`.
+
+It also does not boot with the old `FLOW_DATA_DIR`, or when a workspace folder is still at the top
+of `data.dir` instead of under `workspaces/`. It renames an old `sessions/` folder to `workspaces/`
+once; a flat workspace named `sessions` stays.
 
 **FILE-52.** `watch=auto` polls when the inbox's mount is `nfs`, `nfs4`, `cifs`, `smb3`, `smbfs`,
 `9p`, `ceph`, `glusterfs` or a `fuse*` type (read from `/proc/self/mountinfo`), and uses events
 otherwise, including where there is no `/proc`. Events do not see a file a network peer writes.
 
-**FILE-53.** One `Collector` per process (`recordings/collector.py`) files recordings. It runs only
-while a recording is owed: its task starts with the first expectation and ends when none is owed.
-It wakes on an inbox change and on a timer of 30 seconds, or `recording.settle` when that is
-shorter. It owns no browser and takes no session lock.
+**FILE-53.** One collector per process (`recordings/collector.py`) files recordings. It runs only while a
+recording is owed: its task starts with the first expectation and ends when none is owed. It wakes
+on an inbox change and on a timer of 30 seconds, or `recording.settle` when that is shorter. It
+owns no browser and takes no session lock.
 
 **FILE-54.** The browser opening writes a note the moment the Grid makes it, marked `discard`; the
 note is written again without the mark once the workspace holds the browser. A discard note's
@@ -325,26 +327,25 @@ cause, a reap included).
 queue, so a restart rebuilds it. A note that is not JSON or names no valid Grid id is skipped with a
 warning. A Grid id is 8 to 64 letters, digits and `-`, starting with a letter or digit.
 
-**FILE-62.** A storage error reading a workspace's notes is a fault of that workspace, not a broken
-note. `notes(on_error=)` reads every other workspace on, and only an unreadable data directory
-raises. It walks the root with `lstat`, not `workspaces()`. The collector owes what it read, logs
-the rest once per streak and reads again each tick. Only bad JSON, a bad id or a non-file is
-skipped.
+**FILE-62.** A storage error reading a workspace's notes is a fault of that workspace, not a broken note.
+Every other workspace is read on, and only an unreadable data directory raises. The collector owes
+what it read, logs the rest once per streak and reads again each tick. Only bad JSON, a bad id or a
+non-file is skipped.
 
 **FILE-56.** A sweep matches an `.mp4` in the inbox whose path below it (folders and name) holds
 an owed Grid id, however deep. A name ending `.partial`, `.part` or `.tmp` is skipped. A path
 that holds more than one owed id matches none.
 
-**FILE-57.** A recording is complete when its last 16 bytes are an `mfro` box whose size names an
-`mfra` box inside the file (`recordings/mp4.is_complete`). A complete file is filed once its size
-and modification time have held for `recording.settle` seconds.
+**FILE-57.** A recording is complete when its last 16 bytes are an `mfro` box whose size names an `mfra` box
+inside the file. A complete file is filed once its size and modification time have held for
+`recording.settle` seconds.
 
 **FILE-58.** A file with no complete ending is filed as it is when its size and time have held for
 60 seconds and its browser has ended. A live recording is never idle that long.
 
-**FILE-59.** Filing moves the file into `workspaces/<name>/recordings/` as `rec-YYYYMMDD-HHMM.mp4`
-(UTC, from the note's `opened`), under the first free name (FILE-9), in a worker thread. The note is
-marked, then deleted; a note whose deletion fails is retried alone and never filed twice. Across
+**FILE-59.** Filing moves the file into `workspaces/<name>/recordings/` as `rec-YYYYMMDD-HHMM.mp4` (UTC, from
+the note's `opened`), under the first free name (FILE-9), in a worker thread. The note is marked,
+then deleted; a note whose deletion fails is retried alone and never filed twice. Across
 filesystems the move is a copy and an unlink. Filing nudges the admin broadcast.
 
 **FILE-60.** A recording whose file has not arrived `recording.wait` seconds after its browser ended

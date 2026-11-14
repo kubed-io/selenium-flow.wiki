@@ -21,19 +21,22 @@ kept free of the values of the secrets allowed on the site it came from, typed o
 
 ## Neighbours
 
-**SEC-1.** Who may call is in [auth-and-roles.md](auth-and-roles.md). The workspace, its record and
-the reopen are in [workspaces-and-sessions.md](workspaces-and-sessions.md). The setting names and
-the Settings tab are in config. Capture's buffers, caps and views are in capture; this file holds
-what capture masks and when. A flow step's `args.secret` is saved and run as
-[saved-flows.md](saved-flows.md) says. Site data is in [site-data.md](site-data.md).
+**SEC-1.** Who may call is in [auth-and-roles.md](auth-and-roles.md). The workspace, its record and the
+reopen are in [workspaces-and-sessions.md](workspaces-and-sessions.md). The setting names and the
+Settings tab are in [config.md](config.md). Capture's buffers, caps and views are in
+[capture.md](capture.md); this file holds what capture masks and when. A flow step's `args.secret`
+is saved and run as [saved-flows.md](saved-flows.md) says. Site data is in
+[site-data.md](site-data.md).
 
 ## Where secrets come from
 
-**SEC-2.** A directory source is one directory per secret and one file per key. The directory's
-name is the secret's name and follows `names.valid_name`. A file's name is the key, its content is
-the value, read as UTF-8 and stripped of surrounding whitespace. A file that cannot be read has no
-value, and the failure is logged by exception type, never its text. A hidden entry and a plain file
-are skipped, and so is an entry whose name is not valid or that resolves outside its directory.
+**SEC-2.** A directory source is one directory per secret and one file per key. The directory's name is the
+secret's name and follows `names.valid_name`. A file's name is the key, and its content, read as
+UTF-8 and stripped of surrounding whitespace, is the value.
+
+A hidden entry and a plain file are skipped, and so is an entry whose name is not valid or that
+resolves outside its directory. A file that cannot be read has no value, and the failure is logged
+by exception type, never its text.
 
 **SEC-3.** `secrets.dirs` lists the directories as `PATH` does. A name in more than one comes from
 the first directory only, and the others add nothing to that secret. A directory that cannot be
@@ -56,10 +59,10 @@ and anything else stops the boot. A key name cannot be empty or start with `_`. 
 key is read at the moment it is used. A `value` key is held as a secret string and is never logged,
 listed or shown in the Settings tab.
 
-**SEC-8.** Secrets are on when `secrets.dirs` or `secrets.entries` is not empty. With neither
-set there is no catalogue: the listing and a bind are refused with a sentence saying so, and every
-result and resource is returned as the same object, unscanned. The listing is cached for 30 seconds
-and holds no value. Filesystem secrets are visible to every workspace.
+**SEC-8.** Secrets are on when `secrets.dirs` or `secrets.entries` is not empty. With neither set there is
+no catalogue: the listing and a bind are refused with a sentence saying so, and every result and
+resource is returned as the same object, unscanned. The listing is cached for 30 seconds and holds
+no value. Filesystem secrets are visible to every workspace.
 
 ## Where a secret may be used
 
@@ -96,9 +99,9 @@ WARNING, naming it and the reason.
 is unset, and `inline_keys` when a key is a `value`. A bind of an unresolved key is refused with the
 reason.
 
-**SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted
-by name. The route is behind the server token when one is set. No surface returns a value, and no tool lets a
-caller create, change or delete a secret or offers a get-one, create, update or delete.
+**SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted by name.
+The route is behind the server token when one is set. No surface returns a value, and no tool
+creates, changes, deletes or gets a single secret.
 
 ## Typing a secret
 
@@ -114,20 +117,21 @@ own call.
 unknown, the key is not in the entry, or the entry is refused. Each refusal is a `ValueError` and
 so a 400. The refusal of a refused entry is also logged at WARNING with the secret's name and key.
 
-**SEC-20.** The leash is checked against the page the browser is on at the moment of the write,
-read inside the browser's turn. It checks the top page's URL and the origin of the selected
-frame's document, and both must be allowed. The refusal names the first that is not, and the
-origins the secret allows. A bound write also refuses an element that can host another document
-(`iframe`, `frame`, `object`, `embed`, `fencedframe`, `portal`), whose keys reach a document the
-leash did not read.
+**SEC-20.** The leash is checked against the page the browser is on at the moment of the write, read inside
+the browser's turn.
 
-**SEC-21.** The value is read from the catalogue when it is typed and is not cached, so a rotated
-credential is the one typed. `secrets.bind` is the one function that returns a value, and it
-returns it to the caller about to type it. It logs each use at INFO as the name, key, origin and
-tool.
+- It checks the top page's URL and the origin of the selected frame's document, and both must be
+  allowed. The refusal names the first that is not, and the origins the secret allows.
+- A bound write into an element that can host another document (`iframe`, `frame`, `object`,
+  `embed`, `fencedframe`, `portal`) is refused, since its keys reach a document the leash did not
+  read.
 
-**SEC-22.** A bound write does not read the field back, so `value` is null and `text_from` says
-`secret`. A write into an input of `type=password` is never read back, bound or not.
+**SEC-21.** The value is read from the catalogue when it is typed and is not cached, so a rotated credential
+is the one typed. `secrets.bind` is the one function that returns a value, and it returns it to the
+caller about to type it. It logs each use at INFO as the name, key, origin and tool.
+
+**SEC-22.** A bound write does not read the field back, so `value` is null and `text_from` says `secret`. A
+write into an `input` of `type=password` is never read back, bound or not (ACT-26).
 
 **SEC-23.** A bound write is a call like any other. It takes the browser's turn, so no call moves
 the page between the check and the typing, and it is refused while a person holds the browser.
@@ -137,10 +141,10 @@ that echoes it is masked from its first event. If capture cannot take them, the 
 failed write keeps its exception's type and status, scrubbed in place, so a dead browser is still a
 404.
 
-**SEC-25.** A flow step binds a secret with `args.secret` under the same pair rules, worded for
-saving and for running. Saving refuses a secret named by a parameter, so the name and key are
-written literally. At run time the leash is checked against the page the step read first. A step's
-line shows `text=[secret:name/key]`.
+**SEC-25.** A flow step binds a secret with `args.secret` under the same pair rules, worded for saving and
+for running. A step that has one gives no `text` or `url` and does not name the secret with a
+parameter: saving refuses that, so the name and key are written literally. At run time the leash is
+checked against the page the step read first. A step's line shows `text=[secret:name/key]`.
 
 ## The secrets in scope
 
@@ -166,8 +170,8 @@ One read serves every caller that needs the same origin.
 URL with no host. It is known and has no secret in scope, and nothing is read for it.
 `chrome-error://chromewebdata/` has an origin of its own and finds nothing allowed there.
 
-**SEC-31.** Forms are held in process memory for that workspace's browser. They are never written,
-logged, put in a record or returned. Only a `Forms` leaves the catalogue, never a bare value.
+**SEC-31.** Forms are held in process memory for that workspace's browser. They are never written, logged,
+put in a record or returned. Only forms leave the catalogue, never a bare value.
 
 **SEC-32.** The catalogue reads values on three paths besides a bind: a browser arriving on an
 origin (`forms_for`), a rotation rebuilding the current origin, and an unknown origin (`leashed`,
@@ -220,10 +224,10 @@ nothing, so neither the failure nor its chain reaches the caller, and the failur
 **SEC-42.** A scrub of a result goes into every string at any depth, in lists, tuples and sets,
 and into dictionary keys below the top level. A top-level key is a field this code names.
 
-**SEC-43.** A scrub of an error is in place and keeps its type. It covers `args`, every string or
-list of strings among its attributes, its notes, and its `__cause__` and `__context__`. It then
-checks each exception's `str()`, and one that still carries a value raises `Unscrubbed`, which
-becomes `ScrubFailed`.
+**SEC-43.** A scrub of an error is in place and keeps its type. It covers `args`, every string or list of
+strings among its attributes, its notes, and its `__cause__` and `__context__`. It then checks
+each exception's `str()`, and one that still carries a value fails the scrub, which becomes
+`ScrubFailed` (SEC-41).
 
 **SEC-44.** A URL that carries a value is withheld from the record, as a bound write's URL is. It
 is asked of the raw URL and not by comparison with its scrubbed form. History and a reopen never
@@ -274,11 +278,11 @@ by header or cookie name.
 among the ids being applied, so a value equal to its own key name is not scrubbed twice. A marker
 with ids not being applied shelters nothing.
 
-**SEC-53.** A text is scrubbed whole and then cut, and nothing is matched by prefix, because
-masking the start of a value at the end of a text would answer a guess one character at a time. A
-cut never splits a character, and one that would land inside a marker lands before it.
-`network_body` is cut at 100 000 bytes and sets `truncated`. An `outline` name is cut to 80
-characters and ends in `…`. A trailing `…` a caller wrote is only text.
+**SEC-53.** A text is scrubbed whole and then cut, and nothing is matched by prefix, because masking the
+start of a value at the end of a text would answer a guess one character at a time. A cut never
+splits a character, and one that would land inside a marker lands before it. The cuts are
+`network_body`'s (CAP-73) and an `outline` name's, which ends in `…` (ACT-34); a trailing `…` a
+caller wrote is only text.
 
 **SEC-54.** For a bound write, the result's `text` and `value` fields are null where present. Every
 other string in the result is swept of the forms, whatever field it is in.
@@ -297,39 +301,36 @@ with the fixed sentence, and a refused read has its error scrubbed in place and 
 again when a value changed. A byte content whose media type is JSON, XML, YAML, JavaScript, SVG or
 any `text/*` is scrubbed as UTF-8, with bytes that are not UTF-8 carried through. Other bytes pass.
 
-**SEC-58.** The REST trees for flows and files pass their answers through `Workspaces.scrubbed`,
-and so do `delete_flow` and `keep_file`. Words a page or a person chose are scrubbed as a resource
-is where a call's answer carries them: a site-data save's report, a live-control summary's visited
-pages, and the saved flows hinted on a page. `workspace://current` and the console and network
-views are scrubbed inside `Workspaces.describe` and `Workspaces.captured`, so their routes are
-covered too. A value in a file's name is masked in its listing, signed link included.
+**SEC-58.** The REST trees for flows and files scrub their answers as a resource is, and so do `delete_flow`
+and `keep_file`. A value in a file's name is masked in its listing, signed link
+included.
+
+Words a page or a person chose are scrubbed like a resource wherever a call's answer carries them:
+a site-data save's report, a live-control summary's visited pages and the saved flows hinted on a
+page. `workspace://current` and the console and network views are scrubbed where they are built, so
+their routes are covered too.
 
 **SEC-59.** The admin API and the admin UI are not scrubbed. They are the operator's view across
-workspaces. The Captured tab's console, network and request views share an agent's read path and
-show markers.
+workspaces. The Console and Network tabs share an agent's read path and show markers.
 
 ## Capture
 
-**SEC-60.** Capture is wired to the origin source only while secrets are configured. It masks each
-captured row once, at capture, with the marker, so a row that is tailed or kept is the same masked
-row. For each context it holds a navigation's events raw until the forms for the new origin are in
-its masker, and builds, masks, stores and tails nothing from a held event.
+**SEC-60.** Capture is wired to the origin source only while secrets are configured. It masks each captured
+row once, at capture, with the marker, so a row that is tailed or kept is the same masked row. How
+a context's events wait for the forms of its new origin is CAP-60.
 
-**SEC-61.** A context that nothing navigated is `""` after a first attach, and every usable secret
+**SEC-61.** A context that nothing navigated waits on `""` after a first attach, and on every usable secret
 after a hold again or a lost event, since a navigation may have gone unheard.
 
 **SEC-62.** A top-level `""` is known-empty. A child context whose origin is `""`, such as
 `about:blank` or `srcdoc`, inherits what its parent or its opener waits on. One with neither waits
 for every usable secret.
 
-**SEC-63.** A read that fails is retried as the every-usable-secret read, and the held events land
-masked with it. When a context holds more than 200 events, or a session's held events pass the
-queue's byte cap, the oldest are dropped. An event older than 10 seconds is dropped when the next
-arrives, since nothing runs a timer. Each is counted in `dropped` and none is kept raw.
+**SEC-63.** See CAP-60 for what a wait drops, and when.
 
-**SEC-64.** Capture also learns the cookies and authorization tokens that pass, and masks them with
-`•••`. It uses the spellings `redact.hidden_forms` makes, the raw value and its escapes, and not
-the hex, reversed or base64 forms that a catalogued secret gets.
+**SEC-64.** The cookies and authorization tokens capture learns as they pass (CAP-59) are masked with
+`•••`, in the spellings `redact.hidden_forms` makes: the raw value and its escapes, and not the hex,
+reversed or base64 forms a catalogued secret gets.
 
 ## What each action does with a secret in scope
 
@@ -342,9 +343,8 @@ input's value as its name. Neither depends on the catalogue or the site.
 result. `screenshot` returns pixels, and a result's `image` is set aside from the scrub and put
 back. The tool's description says a field that is not a password field shows its value.
 
-**SEC-67.** The console and network views read from capture are scrubbed in `Workspaces.captured`
-with every usable secret and what the workspace holds. `network_body` masks the body whole in
-capture, scrubs it again, then cuts it.
+**SEC-67.** The console and network views read from capture are scrubbed where they are built with
+every usable secret and what the workspace holds. `network_body` is scrubbed as CAP-73 says.
 
 ## Not scrubbed, and the limits that stand
 

@@ -11,34 +11,32 @@ the browser and agent calls that would change it are refused), `await_control` a
   reads what they did.
 - An admin asks for control while an agent's call runs. The call finishes, then control is theirs.
 
-**LIVE-1.** The admin sign-in, roles and signed links are in [auth-and-roles.md](auth-and-roles.md).
-The monitor, the session lock and `end_browser` are in
+**LIVE-1.** The admin sign-in, roles and signed links are in [auth-and-roles.md](auth-and-roles.md). The
+monitor, the session lock and `end_browser` are in
 [workspaces-and-sessions.md](workspaces-and-sessions.md). The capability table, surfaces and error
 shape are in [surfaces.md](surfaces.md). How the Live tab draws is in [admin-ui.md](admin-ui.md).
-The `live` settings are in [config.md](config.md).
+The spellings and precedence of the `live` settings are in [config.md](config.md).
 
 ## The link and the socket
 
-**LIVE-2.** `GET /admin/workspaces/{key}/live`, behind the admin door, answers 404 with the first
-failing reason, in this order: `the live view is switched off` (`live.enabled` is false), `this
-workspace has no browser open`, `this browser is headless: it has no live view`, `this browser has
-no live view` (the Grid reported no VNC, `ran.live_view`). `GET /admin/workspaces` and its stream
-carry `live_enabled` beside `workspaces`.
+**LIVE-2.** `GET /admin/workspaces/{key}/live`, behind the admin door, answers 404 with the first failing
+reason, in this order: `the live view is switched off` (`live.enabled` is false), `this workspace
+has no browser open`, `this browser is headless: it has no live view`, `this browser has no live
+view` (the Grid reported no VNC). `GET /admin/workspaces` and its stream carry `live_enabled`
+beside `workspaces`.
 
-**LIVE-3.** Otherwise the mint answers `{"url", "heartbeat", "grace"}`: the socket's URL, the
-presence interval (10 seconds) and `live.grace`. With a server token the URL carries `exp`, `sig`
-and `by`; the signature binds the socket's path (the key quoted into it), the expiry and the viewer
-the door admitted, so a link opens one workspace's socket for one viewer. It expires exactly 60
-seconds after the mint, without other links' rounding, and is checked only at connect, so an open
-view is not cut off. With no token the URL is the bare path and the viewer is `open`.
+**LIVE-3.** Otherwise the mint answers `{"url", "heartbeat", "grace"}`: the socket's URL, the presence
+interval (10 seconds) and `live.grace`. With a server token the URL is a signed link for this one
+socket and viewer, and it expires exactly 60 seconds after the mint (AUTH-31). It is checked only
+at connect, so an open view is not cut off. With no token the URL is the bare path and the viewer
+is `open`.
 
-**LIVE-4.** The socket, `/admin/workspaces/{key}/live/socket`, is a WebSocket route mounted beside
-the custom HTTP routes. It admits a link whose `exp`, `sig` and `by` verify, the viewer being `by`,
-else whoever passes the admin door by header, the viewer being that principal; with no token it
-admits anyone as `open`. It accepts the upgrade first and refuses by close code, because a browser
-sees a refused upgrade only as 1006. A request admitted by neither closes `4401 unauthorized`, or
-`4401` with `this live view link has expired: open the tab again`. A workspace that has lost its
-live view since the mint closes `4004` with LIVE-2's reason.
+**LIVE-4.** The socket, `/admin/workspaces/{key}/live/socket`, is a WebSocket route mounted beside the custom
+HTTP routes. It admits a link whose `exp`, `sig` and `by` verify, the viewer being `by`, else
+whoever passes the admin door by header, the viewer being that principal; with no token it admits
+anyone as `open`. It accepts the upgrade first and refuses by close code, because a browser sees a
+refused upgrade only as 1006. A request admitted by neither closes `4401` with the reason AUTH-32
+gives. A workspace that has lost its live view since the mint closes `4004` with LIVE-2's reason.
 
 **LIVE-5.** After admitting, the socket reads the record and the password file once, registers a
 tunnel under the browser's Grid id before it dials (so a browser that ends during the handshake
@@ -100,20 +98,31 @@ LIVE-17 says. `{"type":"mode","mode":"watch"}` gives control up or withdraws the
 
 ## Presence and teardown
 
-**LIVE-12.** The page sends presence every 10 seconds while its tab is visible; a hidden tab goes
-quiet. Each tunnel has one timer of `live.grace` seconds, started on accept and reset by a presence
-frame and by every input message forwarded in Control; a tunnel whose timer runs out ends. At most
-once per heartbeat interval, presence or input touches the browser in the monitor, so capture's
-deadline does not close while a viewer keeps it alive. There is no cap on how long a visible tab
-keeps the view or on viewers per browser.
+**LIVE-12.** The page sends presence every 10 seconds while its tab is visible; a hidden tab goes quiet.
 
-**LIVE-13.** A tunnel ends one way, the first recorded; both sockets close and the reason is cut to
-123 bytes. Code and reason: 4000 `nobody was watching` (the grace ran out); 4001 `the browser ended`
-(`session.ended`, or the Grid stops listing it); 4002 `the Grid closed the live view` (the hub
-closed or could not be dialled); 4003 what the node or viewer did (a handshake or the password
-failed); 4004 LIVE-2's reason and 4401 `unauthorized` or the expired-link sentence (refused at
-connect); 4005, 4006 and 4007 (LIVE-10, LIVE-11); 1011 `the live view failed`; 1001 `the server is
-stopping`; 1000 `the viewer closed`.
+- Each tunnel has one timer of `live.grace` seconds, started on accept and reset by a presence
+  frame and by every input message forwarded in Control. A tunnel whose timer runs out ends.
+- At most once per heartbeat interval, presence or input touches the browser in the monitor, so
+  capture's deadline does not close while a viewer keeps it alive.
+- There is no cap on how long a visible tab keeps the view or on viewers per browser.
+
+**LIVE-13.** A tunnel ends one way, the first recorded; both sockets close and the reason is cut to 123
+bytes.
+
+| Code | Reason | Cause |
+|---|---|---|
+| 4000 | `nobody was watching` | the grace ran out |
+| 4001 | `the browser ended` | `session.ended`, or the Grid stops listing it |
+| 4002 | `the Grid closed the live view` | the hub closed or could not be dialled |
+| 4003 | what the node or viewer did | a handshake or the password failed |
+| 4004 | LIVE-2's reason | refused at connect |
+| 4401 | `unauthorized`, or the expired-link sentence | refused at connect |
+| 4005 | `unknown VNC message` | LIVE-10 |
+| 4006 | `bad control message` | LIVE-11 |
+| 4007 | `VNC message too large` | LIVE-10 |
+| 1011 | `the live view failed` | |
+| 1001 | `the server is stopping` | |
+| 1000 | `the viewer closed` | |
 
 **LIVE-14.** A viewer close of 1012 (uvicorn stopping) reads as the server stopping, any other as
 the viewer leaving. When the viewer left or the hub closed, the Grid is asked once, within 3
@@ -140,14 +149,16 @@ it is held, else `requested`. An ask on a browser other than the episode's relea
 as ended and opens a new one. The gate shuts at the ask. From then until the release the workspace
 is controlled for LIVE-21. A call that took its turn before the ask is not interrupted.
 
-**LIVE-18.** Control is granted when the calls that queued on the browser's lock before the ask have
-had their turn, and the pages the person reaches are followed. The server marks the lock's queue at
-the ask and polls the mark every 0.1 second from the event loop, so no thread waits and no call ever
-waits on the mark. Following holds the monitor's `control` reason for up to 15 seconds; a failure
-still grants, and the hand-back says the pages could not be followed. The grant tells every
-requesting tunnel `{"type":"mode","mode":"control"}` and opens its gate. Control is never refused to
-a viewer, and nothing revokes it. A request is delayed until those two hold, or withdrawn by the
-viewer going back to Watch. The grant does not stop the running call.
+**LIVE-18.** Control is granted when the calls that queued on the browser's lock before the ask have had their
+turn, and the pages the person reaches are followed. The server marks the lock's queue at the ask
+and polls the mark every 0.1 second from the event loop, so no thread waits and no call ever waits
+on the mark.
+
+Following holds the monitor's `control` reason for up to 15 seconds. A failure still grants, and
+the hand-back says the pages could not be followed. The grant tells every requesting tunnel
+`{"type":"mode","mode":"control"}` and opens its gate, and does not stop the running call. Control
+is never refused to a viewer and nothing revokes it: a request is only delayed until the two
+conditions hold, or withdrawn by the viewer going back to Watch.
 
 **LIVE-19.** Control is held while any tunnel of the episode is requesting or holding. It releases
 when the last leaves: by switching to Watch, by its tunnel ending for any cause in LIVE-13 (the
@@ -166,12 +177,15 @@ or published. A refused call leaves no in-flight count and no `call.finished`. A
 bound `write` and each browser-driving step of a flow all check.
 
 **LIVE-22.** A call is refused with `faults.Controlled` unless its capability answers under control.
-`extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` answer. Every other
-call that reaches the browser is refused, `execute_script`, `assert`, `save_site_data`, `write`,
-`frame`, `resize` and `dialog` included. Calls that never touch the browser (the flow library,
-`keep_file`) and resource reads are not checked. An answering call whose `url` names a page other
-than the browser's is refused as a navigation, and a `screenshot` with `width`, `height` or
-`full_page` as a resize. A `url` the browser is already on is not a navigation.
+
+- `extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` answer.
+- Every other call that reaches the browser is refused, `execute_script`, `assert`,
+  `save_site_data`, `write`, `frame`, `resize` and `dialog` included.
+- Calls that never touch the browser (the flow library, `keep_file`) and resource reads are not
+  checked.
+- An answering call whose `url` names a page other than the browser's is refused as a navigation,
+  and a `screenshot` with `width`, `height` or `full_page` as a resize. A `url` the browser is
+  already on is not a navigation.
 
 **LIVE-23.** `open_session` and `end_browser` take no turn, so they are checked directly, and only
 when a browser is open. The admin's End is exempt: ending the session releases control. The person's
@@ -243,19 +257,21 @@ out and gives `page_error` in a failed call's words; the hand-back is still said
 stops releases every waiter, which reads nothing and answers `handed_back` false, `control` null or
 `{"who","since"}`, and `the server is stopping: call await_control again once it is back.`
 
-**LIVE-34.** Over MCP the tool supports background tasks (`optional`, polled each second, Docket in
-memory). A client on the older protocol gets the blocking call, which reports progress at once and
-every 15 seconds as `waiting for <who> to hand back control`. Cancelling a wait changes nothing for
-the person. A task's worker has no request, so the caller's workspace reaches it in a private header
-set at submission.
+**LIVE-34.** Over MCP the tool supports background tasks (`optional`, polled each second, Docket in memory).
+A client on the older protocol gets the blocking call, which reports progress at once and every 15
+seconds as `waiting for <who> to hand back control` (PROT-15). Cancelling a wait changes nothing
+for the person. A task's worker learns the caller's workspace as PROT-17 says.
 
-**LIVE-35.** While control is held, the monitor's `control` reason subscribes
-`browsingContext.load`, `historyUpdated` and `contextCreated` on the browser's connection, and lets
-them go with the control. Control never counts as capture: a workspace owing only control has no
-capture buffer and `capturing` stays false. A page is a `load` (after redirects) or `historyUpdated`
-in a top-level context: the one the hold learned, or one created with no parent. A frame's load, a
-tab open before the hold, a URL with no origin and the same URL twice in a context are not pages. A
-title is one `document.title` evaluation within the BiDi reply timeout, left out on failure.
+**LIVE-35.** While control is held, the monitor's `control` reason subscribes `browsingContext.load`,
+`historyUpdated` and `contextCreated` on the browser's connection, and lets them go with the
+control. Control never counts as capture: a workspace owing only control has no capture buffer and
+`capturing` stays false.
+
+- A page is a `load` (after redirects) or `historyUpdated` in a top-level context: the one the hold
+  learned, or one created with no parent.
+- A frame's load, a tab open before the hold, a URL with no origin and the same URL twice in a
+  context are not pages.
+- A title is one `document.title` evaluation within the BiDi reply timeout, left out on failure.
 
 ## Paste
 
@@ -281,18 +297,23 @@ with its own status.
 
 ## The audit line
 
-**LIVE-39.** The `kubed.selenium_flow.live` logger writes one INFO line per event, `live: ` then the
-viewer, the workspace and the session by its start time (`session started 2026-10-27T14:02:11Z`, or
-`an unknown session`): opened (`drk opened the live view of w1 (…) in watch`), control asked for, a
-mode now in force (`drk switched to control in w1 (…)`), a paste (`drk pasted 42 characters into w1
-(…)`) and left (`drk left the live view of w1 (…) after 12m04s in watch: nobody was watching`).
+**LIVE-39.** The `kubed.selenium_flow.live` logger writes one INFO line per event, `live: ` then the viewer,
+the workspace and the session by its start time (`session started 2026-10-27T14:02:11Z`, or `an
+unknown session`):
 
-**LIVE-40.** A refused connect is a WARNING `live: refused <who or someone> the live view of w1:
-<reason>`, written in place of `left` by a tunnel that ends before both handshakes finish. An
-unreadable password file and an unexpected failure (by its type) warn too. The viewer is `admin` for
-an admin credential, else the principal's username, subject or `oidc`, or `open` with no token;
-control characters become `?`, cut to 64 characters. No line holds a frame, a keystroke, pasted
-text, the password, the link's query, a page's URL or title, or a Grid id.
+- opened: `alex opened the live view of w1 (…) in watch`;
+- control asked for;
+- a mode now in force: `alex switched to control in w1 (…)`;
+- a paste: `alex pasted 42 characters into w1 (…)`;
+- left: `alex left the live view of w1 (…) after 12m04s in watch: nobody was watching`.
+
+**LIVE-40.** A refused connect is a WARNING `live: refused <who or someone> the live view of w1: <reason>`
+(AUTH-32), written in place of `left` by a tunnel that ends before both handshakes finish. An
+unreadable password file and an unexpected failure (by its type) warn too.
+
+The viewer is `admin` for an admin credential, else the principal's username, subject or `oidc`, or
+`open` with no token; control characters become `?`, cut to 64 characters. No line holds a frame, a
+keystroke, pasted text, the password, the link's query, a page's URL or title, or a Grid id.
 
 ## Settings
 

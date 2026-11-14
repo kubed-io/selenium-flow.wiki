@@ -28,8 +28,7 @@ and the resources and routes that serve them.
 ## The document
 
 **FLOW-2.** A flow document is a YAML mapping with the keys `name`, `description`, `sites`, `paths`,
-`parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the other six
-through `DOCUMENT_KEYS`, in that order.
+`parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the other six.
 
 **FLOW-3.** `description` is a string. `sites` and `paths` are lists of strings, each a place
 (FLOW-19 to FLOW-24). `parameters` is a JSON Schema object whose `properties` are the parameters and
@@ -73,10 +72,8 @@ written into the text. `$${` is a literal `${`. Substitution is one pass, so a s
 never scanned again. At run time a reference to a name the run was not given stays as written, which
 keeps a JavaScript template literal in a `script` argument intact.
 
-**FLOW-10.** A secret is not a parameter. `write` takes `secret` as an argument, an object with
-exactly `name` and `key` (both non-empty strings), instead of `text`, and no other tool has one. A
-step with a secret may not also give `text` or a `url`, and may not name its secret with a
-parameter (binding is in [secrets-and-scope.md](secrets-and-scope.md)).
+**FLOW-10.** A secret is not a parameter. A step types one with `write`'s `secret` argument, and no other
+tool takes one. SEC-17, SEC-18 and SEC-25 give the rules, which saving and running enforce.
 
 **FLOW-11.** A parameter's `default` is used when a run omits it, and does not satisfy `required`. A
 run that omits a required name, or passes one the flow does not declare, is refused before step one
@@ -115,22 +112,19 @@ with its steps, `workspace` (the library it came from) and `shared`. A name in n
 `no flow called '<name>' in <workspace> or the shared library. flow://flows lists what there is.`, a
 400.
 
-**FLOW-54.** A flow document is parsed with libyaml (`CSafeLoader`) when PyYAML has it, and with the
-pure-Python safe loader otherwise, and the parsed document is cached by its text: one entry per
-distinct text, so a save, a hand edit or a coarse clock cannot serve a stale flow. The cache holds
-4 MiB of YAML plus 1,024 bytes per entry, least recently used out first, and a document larger than
-the whole cache is parsed and not kept. A caller gets a copy of what it reads, so the cache is never
-changed. A save writes the document with the pure-Python emitter (keys in the order given, width 100,
-non-ASCII characters kept), because libyaml's escapes them and a person reads this text in the
-admin editor.
+**FLOW-54.** A flow document is parsed with the safe YAML loader, libyaml when PyYAML has it. The parsed
+document is cached by its text, one entry per distinct text, so a save, a hand edit or a coarse
+clock cannot serve a stale flow. The cache holds 4 MiB of YAML plus 1,024 bytes per entry, least
+recently used out first, and a document larger than the whole cache is parsed and not kept. A
+caller gets a copy of what it reads. A save writes keys in the order given, width 100, with
+non-ASCII characters kept, because a person reads this text in the admin editor.
 
 ## Placing a flow
 
-**FLOW-19.** `sites` and `paths` say where a flow applies. They are for finding a flow and never
-restrict a run: a flow is listed and runnable wherever the browser is. They share no code with a
-secret's leash (`flows/places.py` is its own matcher). A flow with neither is never named in
-`flows_here`, and `save_flow`'s description says so; with only `paths` it applies on every site,
-and with only `sites` on every path of those sites.
+**FLOW-19.** `sites` and `paths` say where a flow applies. They are for finding a flow and never restrict a
+run: a flow is listed and runnable wherever the browser is. They are unrelated to a secret's leash
+(SEC-9). A flow with neither is never named in `flows_here`, and `save_flow`'s description says so;
+with only `paths` it applies on every site, and with only `sites` on every path of those sites.
 
 **FLOW-20.** A site is a host with an optional port. A site with a port matches only that port; one
 without matches any. The scheme is ignored. A URL's port is its explicit port or its scheme's
@@ -146,38 +140,40 @@ matches `/docs` and `/docs/a/b`. The query is ignored.
 the same `*` and `**`: `/#/auth/*` or `/app/#/settings/**`. An entry without `#` matches any route,
 so `/` covers every screen of a hash-routed app.
 
-**FLOW-23.** A route is a fragment that starts with `/` or `!/`; `urls.route_of` drops the `!`, the
-route's own query and a trailing `/`, so `#!/a` and `#/a` are one route. `#/` is the root route,
-which differs from no route. Any other fragment (`#top`, `#access_token=...`) is ignored. An entry
-with `#` never matches a URL with no route, and `/#/` matches the root route only. A URL that is not
-http or https, or has no host, matches nothing, so a cleared page (`about:blank`) names no flow.
+**FLOW-23.** A route is a fragment that starts with `/` or `!/`. Its `!`, its own query and a trailing `/` are
+dropped, so `#!/a` and `#/a` are one route. `#/` is the root route, which differs from no route.
+Any other fragment (`#top`, `#access_token=...`) is ignored. An entry with `#` never matches a URL
+with no route, and `/#/` matches the root route only. A URL that is not http or https, or has no
+host, matches nothing, so a cleared page (`about:blank`) names no flow.
 
 **FLOW-24.** Saving refuses a bad place and names what to write. `sites` and `paths`, when given, are
-non-empty lists of strings (`sites is empty: leave it out to match any site`). A site is refused for a
-scheme, a user name, a path, `?` or `#`, a bare `*`, a `*` other than the leading `*.`, a non-host,
-and a port outside 1 to 65535. A path is refused when it does not start with `/` (a lone `#route` is
-told to write `/#route`), has two `#`, a fragment that is not a route, a query, `**` inside a
-segment, or `//`. A duplicate entry is kept. A stored flow whose places cannot be read is listed
-without them, never named in `flows_here`, and still runs; the log names it, never a value.
+non-empty lists of strings (`sites is empty: leave it out to match any site`).
+
+- A site is refused for a scheme, a user name, a path, `?` or `#`, a bare `*`, a `*` other than
+  the leading `*.`, a non-host, and a port outside 1 to 65535.
+- A path is refused when it does not start with `/` (a lone `#route` is told to write
+  `/#route`), has two `#`, a fragment that is not a route, a query, `**` inside a segment, or `//`.
+- A duplicate entry is kept.
+
+A stored flow whose places cannot be read is listed without them, never named in `flows_here`, and
+still runs; the log names it, never a value.
 
 ## Which flows a page names
 
-**FLOW-25.** `FlowStore.flows_here(workspace, url)` returns the flows that apply to `url`: the
-workspace's own first, then `global`'s, each in name order, at most 10. A `global` flow is left out
-when the workspace has a flow of that name at all, placed or not, because a run by that name runs
-the workspace's. The answer is cached per library under its `revision` (names, inodes, sizes and
-modification times), so a warm call stats the directory and reads no flow. The cache has no time
-limit.
+**FLOW-25.** `flows_here(workspace, url)` returns the flows that apply to `url`: the workspace's own first,
+then `global`'s, each in name order, at most 10. A `global` flow is left out when the workspace has
+a flow of that name at all, placed or not, because a run by that name runs the workspace's. The
+answer is cached per library under its revision (names, inodes, sizes and modification times), so
+a warm call stats the directory and reads no flow. The cache has no time limit.
 
 **FLOW-26.** An entry is `{name, uri, description, parameters, required}` and, for a `global` flow,
 `shared: true`. `uri` is `flow://flows/{name}`. `parameters` and `required` are lists of names, not
 schemas. A caller gets a copy, and a hint put on a result has its description scrubbed for secrets
 as a resource read is.
 
-**FLOW-27.** A call's result carries `flows_here` only when it left the browser on a different page
-from the record's, meaning a different host, port, path or route (`Workspaces._touch`), and only
-when some flow applies. A change of query, scheme or non-route fragment is not a different page. The
-field is absent, never empty.
+**FLOW-27.** A call's result carries `flows_here` only when it left the browser on a different page from the
+record's, meaning a different host, port, path or route, and only when some flow applies. A change
+of query, scheme or non-route fragment is not a different page. The field is absent, never empty.
 
 **FLOW-28.** `open_session` carries `flows_here` for the page it opened on every time, as does an
 open that lost a race and returned the other's browser. `workspace://current` carries it for the
@@ -204,13 +200,17 @@ run goes on and the step's line is `ok: false`; `status` stays `ok` when no othe
 run. `onError: continue` is not honoured for an `assert`, for a step refused because a person holds
 the browser, or for a cancelled run.
 
-**FLOW-33.** A run stops before a step when the budget has passed (`the run passed its <n>s budget
-before this step`), the run was cancelled (`the run was cancelled before this step`: the caller's
-call was cancelled or the browser ended), the step's secret was refused, or a step's result could not
-be checked for secrets (the error is the fixed sentence `this call's result could not be checked for
-secrets, so it is not returned`, and the run stops whatever `onError` says). A step that has started
-is never interrupted: its own `wait_timeout` bounds it. The budget is the document's `timeout`, else
-120, checked before each step.
+**FLOW-33.** A run stops before a step when:
+
+- the budget has passed (`the run passed its <n>s budget before this step`);
+- the run was cancelled (`the run was cancelled before this step`), because the caller's call was
+  cancelled or the browser ended;
+- the step's secret was refused;
+- a step's result could not be checked for secrets (the error is the fixed sentence `this call's
+  result could not be checked for secrets, so it is not returned`), whatever `onError` says.
+
+A step that has started is never interrupted: its own `wait_timeout` bounds it. The budget is the
+document's `timeout`, else 120, checked before each step.
 
 **FLOW-34.** The report is `{flow, workspace, status, steps_run, steps_total, steps}` with `status`
 `ok` or `failed`, plus `url` and `title` of the last page a step reported, `page` when capture is
@@ -223,8 +223,8 @@ address to go back to.
 step kept one) and `result` (only when the step says `return: true` or the run is `verbose`).
 Silence is information: a step with no `url` did not move the page.
 
-**FLOW-36.** A `result` loses `image` and every guarded value, and a step's `error` is one line
-scrubbed of every value the run typed and every secret in scope where it ran. A summary is built from
+**FLOW-36.** A `result` loses `image` and every guarded value, and a step's `error` is one line scrubbed of
+every value the run typed and every secret in scope where it ran (SEC-46). A summary is built from
 `url`, `selector`, `to`, `action`, `key`, `filename` and `index` only, and says `text=<n> chars` for
 typed text. A value typed from a secret shows as `[secret:<name>/<key>]`.
 
@@ -254,15 +254,21 @@ call stops the run at its next step.
 before anything is written, and one that fails is refused with every reason at once: `this flow
 cannot be saved:` and one `- ` line per problem, a 400.
 
-**FLOW-42.** Saving checks each step against its tool's live schema, with the position in the
-message (`step 3 (login)`). It refuses an unknown tool (listing the available ones), an unknown
-argument (listing the tool's), a wrong JSON type, a value outside a closed set (compared without
-case), a missing required argument, an argument that belongs inside `selector` (`it goes inside
-selector`), a selector without exactly one of `xpath` and `css`, an `assert` with `onError:
-continue` (a run that goes on after a false assertion reports success it did not earn), a `write`
-with neither `text` nor a secret, an action that needs an element and names none, and a `drag`
-without exactly one destination (`to`, or `by_x` and `by_y` not both zero). An argument that is
-exactly one reference is not type-checked, since the run supplies its value.
+**FLOW-42.** Saving checks each step against its tool's live schema, with the position in the message (`step
+3 (login)`). It refuses:
+
+- an unknown tool (listing the available ones) and an unknown argument (listing the tool's);
+- a wrong JSON type, and a value outside a closed set (compared without case);
+- a missing required argument, and an argument that belongs inside `selector` (`it goes inside
+  selector`);
+- a selector without exactly one of `xpath` and `css`;
+- an `assert` with `onError: continue`, since a run that goes on after a false assertion reports
+  success it did not earn;
+- a `write` with neither `text` nor a secret;
+- an action that needs an element and names none;
+- a `drag` without exactly one destination (`to`, or `by_x` and `by_y` not both zero).
+
+An argument that is exactly one reference is not type-checked, since the run supplies its value.
 
 **FLOW-43.** A `${name}` that is not declared is refused with the declared names listed and the
 `$${` escape named. `parameters` written as a map of names (`{email: string}`, or with no
@@ -270,12 +276,13 @@ exactly one reference is not type-checked, since the run supplies its value.
 `properties` object. A `parameters` that is not an object, `properties` that is not an object and
 `required` that is not a list of names are refused.
 
-**FLOW-44.** `null` for `timeout`, `sites` or `paths` means unset, `workspace` and `shared` in the
-document are dropped and a `timeout` given as digits is stored as an integer. The file is written
-whole by renaming a temporary file over it, so a reader sees the old document or the new one. A save
-returns `{saved: true, workspace, name, ...the stored document}`, checked for secrets as a resource
-is, with `warnings` when the first step acts on whatever page the browser is on (its tool is not
-`navigate` or `assert` and it has no `url`). The flow is kept either way.
+**FLOW-44.** `null` for `timeout`, `sites` or `paths` means unset, `workspace` and `shared` in the document are
+dropped and a `timeout` given as digits is stored as an integer. The file is written whole by
+renaming a temporary file over it, so a reader sees the old document or the new one.
+
+A save returns `{saved: true, workspace, name, ...the stored document}`, checked for secrets as a
+resource is, with `warnings` when the first step acts on whatever page the browser is on (its tool
+is not `navigate` or `assert` and it has no `url`). The flow is kept either way.
 
 ## Editing, moving and deleting
 

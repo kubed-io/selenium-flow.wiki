@@ -18,20 +18,27 @@ tab's routes do is in the area files named below.
 
 ## Neighbours
 
-**UI-1.** The sign-in checks and the admin door are in [auth-and-roles.md](auth-and-roles.md). The routes behind each tab are in:
-[workspaces-and-sessions.md](workspaces-and-sessions.md) (End, the record),
-[workspace-files.md](workspace-files.md) (Files), [saved-flows.md](saved-flows.md) (Flows, FLOW-45
-to FLOW-47), [site-data.md](site-data.md) (Site data and History), [capture.md](capture.md)
-(Console and Network), [live-view-and-control.md](live-view-and-control.md) (Live),
-[secrets-and-scope.md](secrets-and-scope.md) (Secrets) and [config.md](config.md) (Settings). The
-tool that draws a resource in the MCP App is in [surfaces.md](surfaces.md). This file does not
+**UI-1.** The sign-in checks and the admin door are in [auth-and-roles.md](auth-and-roles.md). The routes
+behind each tab are in:
+
+- [workspaces-and-sessions.md](workspaces-and-sessions.md): End and the record;
+- [workspace-files.md](workspace-files.md): Files;
+- [saved-flows.md](saved-flows.md): Flows (FLOW-45 to FLOW-47);
+- [site-data.md](site-data.md): Site data and History;
+- [capture.md](capture.md): Console and Network;
+- [live-view-and-control.md](live-view-and-control.md): Live;
+- [secrets-and-scope.md](secrets-and-scope.md): Secrets;
+- [config.md](config.md): Settings.
+
+The tool that draws a resource in the MCP App is in [surfaces.md](surfaces.md). This file does not
 restate them.
 
 ## How it is built
 
 **UI-2.** The source is `ui/`: Svelte 5, TypeScript, Vite. Its runtime dependencies are `marked` (the app's
-document view), noVNC (the live view) and `@modelcontextprotocol/ext-apps` (the MCP App). It holds no router or state library: routing is
-`admin/router.svelte.ts` and shared state is classes using Svelte runes.
+document view), noVNC (the live view) and `@modelcontextprotocol/ext-apps` (the MCP App). It holds
+no router or state library: routing is a small module of its own and shared state is classes using
+Svelte runes.
 
 **UI-3.** `npm --prefix ui run build` makes three bundles into `kubed/selenium_flow/http/static/`,
 which is gitignored and never committed. The files have fixed names:
@@ -47,8 +54,8 @@ chunk, because the server inlines them. `live.js` is separate so the page loads 
 admin build alone copies the two shells from `ui/public/`. `npm run build` empties the output
 folder first.
 
-**UI-6.** A surface is built when all three of `<name>.html`, `.css` and `.js` exist
-(`ui_built`). The server logs one INFO line at start when the admin surface is not built.
+**UI-6.** A surface is built when all three of `<name>.html`, `.css` and `.js` exist. The server logs one
+INFO line at start when the admin surface is not built.
 
 ## How it is served
 
@@ -56,19 +63,23 @@ folder first.
 every datum it shows is fetched with a credential afterwards. `GET <mount>/admin` answers a 301 to
 `./`, so the page has one address.
 
-**UI-8.** The server builds the page from `admin.html` once per set of substitutions and per
-version of the three files (their mtime and size). It removes the shell's own HTML comments,
-inlines the stylesheet and script, and fills three placeholders, which land as `data-mount`, `data-console` and `data-oidc` on the root element and are read once at boot: `__MOUNT__` (the mount prefix),
-`__CONSOLE__` (`grid.console_url`, default `/`) and `__OIDC__` (AUTH-33). Substitutions are HTML
-escaped, nothing inside the bundle is substituted, and a literal `</script` in the script is
-escaped.
+**UI-8.** The server builds the page from `admin.html` once per set of substitutions and per version of
+the three files (their mtime and size). It removes the shell's own HTML comments, inlines the
+stylesheet and script, and fills three placeholders, which land as `data-mount`, `data-console` and
+`data-oidc` on the root element and are read once at boot:
+
+- `__MOUNT__`, the mount prefix;
+- `__CONSOLE__`, `grid.console_url` (default `/`);
+- `__OIDC__` (AUTH-33).
+
+Substitutions are HTML escaped, nothing inside the bundle is substituted, and a literal `</script`
+in the script is escaped.
 
 **UI-10.** The page is sent with `Cache-Control: no-cache` and a strong `ETag` of the built HTML. A
 request whose `If-None-Match` names it gets a 304. A rebuilt UI is served on the next load.
 
-**UI-11.** The page is sent with `Content-Security-Policy: frame-ancestors` (`'none'` unless
-`security.frame_ancestors` lists origins), `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: same-origin`. The placeholder carries the same headers.
+**UI-11.** The page is sent with the headers AUTH-33 lists: `Content-Security-Policy: frame-ancestors`,
+`X-Content-Type-Options` and `Referrer-Policy`. The placeholder page of UI-13 carries the same.
 
 **UI-12.** `GET <mount>/live.js` serves the live bundle with no credential, `no-cache`, an `ETag`
 and `text/javascript`, and a 304 on a matching `If-None-Match`. Without a build it is a 404 with
@@ -80,15 +91,14 @@ and only heading are `Selenium Flow`. The rest of the server is unaffected.
 **UI-14.** When the app surface is not built, the MCP App is not registered and the file tools and
 `show` behave as with `mcp.apps` off: they return their data.
 
-**UI-15.** The page works at a root mount and behind an ingress that strips a prefix. Its base is
-its own path with trailing slashes removed. Server-issued URLs already carry the mount, so the app
-resolves them against that path with the mount taken off (`ROOT` in `Admin.svelte`).
+**UI-15.** The page works at a root mount and behind an ingress that strips a prefix. Its base is its own
+path with trailing slashes removed. Server-issued URLs already carry the mount, so the app
+resolves them against that path with the mount taken off.
 
 ## The page
 
-**UI-16.** The page is one header (the name `selenium-flow` and, once signed in, Sign out) over
-one of two things: the sign-in card or the signed-in page (`Admin.svelte`). Its phases are
-`probing`, `login` and `in`.
+**UI-16.** The page is one header (the name `selenium-flow` and, once signed in, Sign out) over one of two
+things: the sign-in card or the signed-in page.
 
 **UI-17.** The signed-in page has four top tabs: Workspaces, Secrets, Settings and Grid console. The
 Grid console tab is hidden when `grid.console_url` resolves to the page itself, and then no frame is
@@ -110,23 +120,21 @@ and on every `hashchange`:
 
 An unknown tab reads as Session. A key or segment that does not decode reads as the list.
 
-**UI-19.** Opening a workspace builds its detail view afresh and destroys the previous one,
-with its loads, lightbox and modal (`{#key route.key}` in `Admin.svelte`). Nothing started for one
-workspace can land on another's screen.
+**UI-19.** Opening a workspace builds its detail view afresh and destroys the previous one, with its loads,
+lightbox and modal. Nothing started for one workspace can land on another's screen.
 
 ## Signing in
 
-**UI-20.** The card shows a password field `MCP token`, an Enter button, and, when `data-oidc` is
-set, a Sign in with OIDC button below. A refused token shows `That token was refused.`; any
-other message the app has to say shows in the same place.
+**UI-20.** The card shows a password field `MCP token`, an Enter button, and, when `data-oidc` is set, a
+Sign in with OIDC button below. A refused token shows `That token was refused.`; any other message
+the app has to say shows in the same place.
 
-**UI-21.** A token is probed with `GET /admin/workspaces` before the page shows. A kept token
-(`sessionStorage['sf-token']`) is probed at load, and a failure shows the card. The token is
-never written to `localStorage`.
+**UI-21.** The token's life on the page, its probe and `sessionStorage['sf-token']` are AUTH-34. The token
+is never written to `localStorage`.
 
-**UI-22.** Every call sends the credential as a bearer. A 401 on a token sign-in signs out. Sign out is AUTH-44. The
-OIDC steps (PKCE, the reply checks, renewal, the messages) are AUTH-35 to AUTH-43; the page runs
-them in `oidc.ts` and `Admin.svelte` (`finishOidc`, `renew`, `ready`, `unauthorized`).
+**UI-22.** Every call sends the credential as a bearer. A 401 on a token sign-in signs out (AUTH-34), and
+Sign out is AUTH-44. The OIDC steps (PKCE, the reply checks, renewal, the messages) are AUTH-35 to
+AUTH-43.
 
 ## The workspace list
 
@@ -152,11 +160,11 @@ the name, the state pill, a `● REC` pill while a recording runs, the capture p
 as a link only when it starts `http://` or `https://` (else as text, or `nowhere yet`). It is blank
 until the workspace's row arrives.
 
-**UI-27.** The detail view has a Back button to the list and an End browser button. End browser is
-disabled unless a browser is attached. It asks through the browser's `confirm`, then sends
-`DELETE /admin/workspaces/{key}/session`. The workspace and its context stay. A failure alerts
-`Could not end the browser: <error>`. A success closes the overlays about the browser's downloads
-and reloads Files and Flows.
+**UI-27.** The detail view has a Back button to the list and an End browser button, disabled unless a
+browser is attached. It asks through the browser's `confirm`, then sends
+`DELETE /admin/workspaces/{key}/session` (WS-17). The workspace and its context stay. A failure
+alerts `Could not end the browser: <error>`. A success closes the overlays about the browser's
+downloads and reloads Files and Flows.
 
 ## A workspace's tabs
 
@@ -164,7 +172,7 @@ and reloads Files and Flows.
 
 | Tab | What it is for | Count | Routes and rules |
 |---|---|---|---|
-| Session | What the workspace asks for, what the Grid gave, and every capability the last open sent | none | `SessionPane` reads the pushed row |
+| Session | What the workspace asks for, what the Grid gave, and every capability the last open sent | none | the pushed row |
 | Files | Downloads, Screenshots, Recordings and Files | files in the row | [workspace-files.md](workspace-files.md) |
 | Flows | The saved flows and the open one | flows, or `off` | [saved-flows.md](saved-flows.md) |
 | Site data | What is saved per host | hosts | [site-data.md](site-data.md) |
@@ -200,11 +208,11 @@ mounted only while shown, so leaving the tab closes a live socket or stream.
 
 ## How the page stays current
 
-**UI-33.** The workspace list is pushed. `GET /admin/workspaces` answers the rows, `live_enabled`
-and `events_url`, a signed path for the stream because `EventSource` cannot send a header (see
-AUTH-33 for the door). The page opens `events_url` once, resolved against `ROOT`, and applies every
-message as the new list (`Live` in `live.svelte.ts`). The indicator is a dot while the stream is
-live, `connecting…` before it opens and `reconnecting…` after an error.
+**UI-33.** The workspace list is pushed. `GET /admin/workspaces` answers the rows, `live_enabled` and
+`events_url`, a signed path for the stream because `EventSource` cannot send a header (AUTH-29).
+The page opens `events_url` once, resolved against the page's base, and applies every message as
+the new list. The indicator is a dot while the stream is live, `connecting…` before it opens and
+`reconnecting…` after an error.
 
 **UI-34.** One server task computes the list every 2 seconds for all connected pages, and only
 while a page is connected. A page receives a message when the payload differs from its last. A
@@ -216,9 +224,9 @@ the next one is fresh.
 reads `polling`, the page refetches `GET /admin/workspaces`, applies it, and reopens the stream on
 the freshly signed `events_url`, because the signed URL expires.
 
-**UI-37.** A pushed row carries revisions: `files_rev`, `flows_rev`, `site_data_rev` and
-`history_rev`. An open workspace reloads a tab's data only when that tab's revision moved, so a push
-that changed nothing for the tab costs nothing (`WorkspaceModel.onPushed`):
+**UI-37.** A pushed row carries revisions: `files_rev`, `flows_rev`, `site_data_rev` and `history_rev`. An
+open workspace reloads a tab's data only when that tab's revision moved, so a push that changed
+nothing for the tab costs nothing:
 
 - Files reloads when `files_rev`, which also holds the browser id, changes.
 - Flows reloads when `flows_rev` changes, which covers the workspace's flows and the shared ones.
@@ -228,9 +236,9 @@ that changed nothing for the tab costs nothing (`WorkspaceModel.onPushed`):
 lightbox and any confirm that acts on the browser's downloads, blanks the Downloads grid, and forces
 a reload of Files. A different browser is a different download store.
 
-**UI-40.** Loads for one panel overlap safely. Each new load aborts the one before it, only the
-newest paints, and an awaiting caller can wait until the newest has settled (`Latest`). A load
-tied to a workspace is aborted when its view is destroyed.
+**UI-40.** Loads for one panel overlap safely. Each new load aborts the one before it, only the newest
+paints, and an awaiting caller can wait until the newest has settled. A load tied to a workspace is
+aborted when its view is destroyed.
 
 ## Conventions every tab follows
 
@@ -274,10 +282,10 @@ Clear downloads unless the browser is running, this workspace's files have loade
 flight; Clear screenshots and Clear recordings when there are none or a load is in flight; Paste
 unless Control is held.
 
-**UI-46.** A section is an accordion: a button with `aria-expanded` and `aria-controls`, a caret, a
-count pill and its actions. All start open except Capabilities and every Site data and History row
-past the first. A fold is remembered by id for the life of the page, so a section that remounts
-keeps its state (`folds`).
+**UI-46.** A section is an accordion: a button with `aria-expanded` and `aria-controls`, a caret, a count
+pill and its actions. All start open except Capabilities and every Site data and History row past
+the first. A fold is remembered by id for the life of the page, so a section that remounts keeps
+its state.
 
 **UI-47.** The page writes data as text. It renders no HTML from data: `{@html}` is forbidden by
 lint, and captured console text, requests, cookies and flow arguments are shown as text nodes. A URL
@@ -325,9 +333,10 @@ description, default and the steps that read it, each a link to the step.
 comments and not the copy on screen. A failed read alerts `Could not read that flow: <error>`. Save
 sends the text as `PUT {yaml}`, and the box stays open with an alert on error.
 
-**UI-57.** Move sends `POST …/move {to}` and delete sends `DELETE`. Afterwards the flow closes, the
-hash returns to `…/flows` and the list reloads. A listing that does not hold the open flow closes
-it and resets the hash. Otherwise the listing reload also reloads the open flow. A deep link to a flow opens it only once the listing says it exists.
+**UI-57.** Move sends `POST …/move {to}` and delete sends `DELETE`. Afterwards the flow closes, the hash
+returns to `…/flows` and the list reloads. A listing that does not hold the open flow closes it and
+resets the hash; otherwise the listing reload also reloads the open flow. A deep link to a flow
+opens it only once the listing says it exists.
 
 **UI-58.** A flow file's shape is never trusted. A `steps` that is not a list, a `parameters` that is
 not a mapping, a null step or a key such as `constructor` does not break the panel; the editor is the
@@ -335,18 +344,17 @@ way to fix it.
 
 ## The MCP App shell
 
-**UI-60.** The MCP App is the `app` surface. `App.svelte` draws one view by the `component` name in
-a `show` result (`context`, `console`, `network`, `request`, `file`, `files`, `folder`, `flows`,
-`flow`, `sites`, `site`, `secrets`, `document`), from the data the result carries. The views are
-read-only: no clear, keep or delete. The table from URI to component is `mcp/show.py`
-([surfaces.md](surfaces.md)).
+**UI-60.** The MCP App is the `app` surface. It draws one view by the `component` name in a `show` result
+(`context`, `console`, `network`, `request`, `file`, `files`, `folder`, `flows`, `flow`, `sites`,
+`site`, `secrets`, `document`), from the data the result carries. The views are read-only: no
+clear, keep or delete. The table from URI to component is in `mcp/show.py` ([surfaces.md](surfaces.md)).
 
 **UI-66.** The shell drills down by calling `show` through `callServerTool`, never `sendMessage`.
 
 **UI-67.** The shell shares the shown URI with `updateModelContext`, best effort. Nothing depends on
 it.
 
-**UI-68.** claude.ai ignores `size-changed` and reads the document's height. `App.svelte` sets
+**UI-68.** claude.ai ignores `size-changed` and reads the document's height, so the app sets
 `documentElement.style.height` as well as letting `autoResize` report it.
 
 **UI-69.** `read_resource` carries no app. It is the model's reading tool, and an app on it would be
@@ -354,8 +362,7 @@ drawn on every read.
 
 ## The design source
 
-**UI-62.** The design is a Penpot file named *Admin UI*, whose `Admin` page holds the top-level
-views, with notes in `design/session.md` and `design/README.md` in the project docs.
+**UI-62.** The design is a Penpot file named *Admin UI*, whose `Admin` page holds the top-level views.
 
 **UI-63.** *(proposed)* Where the drawing and the code differ, the code is the truth, and the drawing is
 redrawn in the round that notices. A change to a view edits the drawing, and a change to behaviour

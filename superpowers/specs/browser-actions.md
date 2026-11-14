@@ -40,9 +40,9 @@ no page load:
 **ACT-4.** The result is the body's fields, then `matched` and `index` (ACT-11), then the page state
 (ACT-12), later keys replacing earlier. The page is read once.
 
-**ACT-5.** An element that goes stale between the wait and the act makes the wait and the body run
-once more, only once, for `interact`, `write` and `press_key` with a selector. A cancelled call, or
-one whose browser is ended, stops at its next poll and answers as ended (`core.cancel`, WS-40).
+**ACT-5.** An element that goes stale between the wait and the act makes the wait and the body run once
+more, only once, for `interact`, `write` and `press_key` with a selector. A cancelled call, or one
+whose browser is ended, stops at its next poll and answers as ended (WS-40).
 
 ## Selectors
 
@@ -72,11 +72,10 @@ Which actions take one:
 | Shown | The first displayed match, else the first | hover, scroll_to (a clickable wait would refuse the off-screen element it is for); `drag`'s `to` |
 | Presence | The first match, displayed or not | `upload_file`, `extract`, `frame`, `outline`, `screenshot` of an element |
 
-**ACT-8.** `wait_timeout` is seconds, 30 by default (10 for `dialog`); a value that is not a whole
-number is the default. A clickable or shown wait asks about the first 50 matches per poll
-(`probe.CANDIDATES`), since each `is_displayed` is a round trip inside the turn, and skips a match
-that goes stale. When none is usable a clickable wait keeps waiting and a shown wait settles on the
-first match.
+**ACT-8.** `wait_timeout` is seconds, 30 by default (10 for `dialog`); a value that is not a whole number is
+the default. A clickable or shown wait asks about the first 50 matches per poll, since each
+`is_displayed` is a round trip inside the turn, and skips a match that goes stale. When none is
+usable a clickable wait keeps waiting and a shown wait settles on the first match.
 
 **ACT-9.** A timeout reads `no clickable element matched '<value>' within <n>s` (`no element
 matched` for the other waits), then `The browser is at '<url>'; if that is not the page you
@@ -92,30 +91,9 @@ Then, for a clickable wait only, what the page says:
 
 The page's answer never replaces the timeout.
 
-**ACT-10.** The reasons an element cannot be used, tried in this order, from `reasonFor` in
-`js/helpers.js`, shared by the timeout, a click's intercept and `outline`. What is on top is read from
-the whole stack at the click point (`elementsFromPoint`):
-
-- `disabled`: `aria-disabled="true"`, or `:disabled`, a disabled fieldset included.
-- `hidden`: it or an ancestor is `display:none`, `visibility:hidden`, opacity 0 or `hidden`.
-- `zero_size`: shown, with a zero width or height. `offscreen`: wholly outside the viewport.
-- `unpainted`: nothing of the target's subtree is in the stack, so a click goes through to what is
-  behind it.
-- `invisible_cover`: the target is under something that paints nothing, which takes the click.
-- `covered`: the target is under something painted, an overlay when that or an ancestor not
-  containing the target is fixed, sticky or has `z-index` above 0.
-
-Only an overlay is said to be "like a cookie banner or an overlay".
-
-A hidden element's move is stated or admitted to be a guess:
-
-- A control the page says opens it is offered with `click` when it carries `aria-expanded` and
-  `hover` otherwise. That control is an `aria-controls` naming the element, or the nearest ancestor
-  carrying `aria-expanded` or holding a control that does.
-- Failing that, a shown ancestor is offered with `hover`, when a `:hover` rule in a readable
-  stylesheet reveals the node through it.
-- With neither, and a stylesheet that could not be read, the sentence says so and names no trigger.
-- With every sheet read and neither, it names what hides the element and stops.
+**ACT-10.** The reasons an element cannot be used, tried in this order. One page script gives them to the
+timeout, a click's intercept and `outline`. What is on top is read from the whole stack at the
+click point (`elementsFromPoint`):
 
 **ACT-11.** When more than one element matched, `interact`, `drag`, `write` and `press_key` return
 `matched` (how many) and `index` (which, from 0), and never when one matched. A selector matching
@@ -141,8 +119,8 @@ search box mirroring into `?q=` stays fast.
 
 ## The optional `url`
 
-**ACT-15.** `interact`, `drag`, `write`, `press_key`, `extract`, `execute_script`, `assert`,
-`outline`, `screenshot`, `print` and `save_site_data` take an optional `url`, which is not an
+**ACT-15.** `interact`, `drag`, `write`, `press_key`, `extract`, `execute_script`, `assert`, `outline`,
+`screenshot`, `print`, `upload_file` and `save_site_data` take an optional `url`, which is not an
 assertion: when the browser is elsewhere it navigates there first, and on that page it does nothing.
 `navigate`'s `url` is required and always loads. `frame`, `resize` and `dialog` take none.
 
@@ -158,10 +136,9 @@ fragment or trailing slash.
 `javascript:`, `view-source:`) is refused naming the scheme and never the URL, which may carry
 credentials.
 
-**ACT-18.** Every page a caller names loads through `browser.go`. A host that does not resolve is a
-400 naming the host and allowing that a redirect target is the one that failed, in place of the
-browser's own text, which quotes the URL. A certificate the browser does not trust is a 400 saying to
-open the session with `insecure=true`.
+**ACT-18.** Every page a caller names loads through `browser.go`. A host that does not resolve and a
+certificate the browser does not trust are 400s worded as ERR-17 says, in place of the browser's
+own text, which quotes the URL.
 
 ## Clicks, the pointer and what received them
 
@@ -175,10 +152,12 @@ gesture. The point is the in-view centre of the target's first client rect, whic
 WebDriver clicks.
 
 When the topmost element there is the target or inside it, the result has `received_by`
-`{element, depth, painted}`, `depth` 0 being the target. It also has a `warning` when the receiver:
+`{element, depth, painted}`, `depth` 0 being the target. It also has a `warning` when all of these
+hold:
 
-- is at depth 1 or more, is unpainted or is deeper than 2; and
-- neither it, the target nor anything between is a control (matches `probe.INTERACTIVE`).
+- the receiver is at depth 1 or more;
+- it is unpainted or deeper than 2;
+- neither it, the target nor anything between is a control.
 
 A selected link or button never warns.
 
@@ -211,11 +190,14 @@ the pointer is already inside first steps out to a point near it, so `mouseover`
 false for `interact` and true for `drag`: a straight eased path of 6 to 40 steps before WebDriver's
 own element move, a jump when the start is not known.
 
-**ACT-24.** The pointer's position is kept per Grid session id, in memory or in Redis to match the
-workspace store, and is forgotten when a browser opens, when `end_browser` runs and when a move
-failed part way; a store that fails means an unknown position and fails nothing. A move WebDriver
-will not make (an element taller than the viewport) costs only the position, and the gesture runs as
-WebDriver does it. A gone browser or an unreachable Grid still fails the call.
+**ACT-24.** The pointer's position is kept per Grid session id, in memory or in Redis to match the workspace
+store.
+
+- It is forgotten when a browser opens, when `end_browser` runs and when a move failed part way.
+- A store that fails means an unknown position and fails nothing.
+- A move WebDriver will not make (an element taller than the viewport) costs only the position,
+  and the gesture runs as WebDriver does it.
+- A gone browser or an unreachable Grid still fails the call.
 
 **ACT-25.** `drag` presses at the source's centre, holds 120 ms, travels, holds again and releases;
 the approach is a jump. The destination is the first displayed match of `to`, or the landing point
@@ -224,13 +206,12 @@ the window is clamped to its edge and `clamped` says where. The result has `from
 
 ## Typing and keys
 
-**ACT-26.** `write` waits for a clickable element, clears it unless `clear` is false, types `text`
-and returns `value`, the field's value read back.
+**ACT-26.** `write` waits for a clickable element, clears it unless `clear` is false, types `text` and
+returns `value`, the field's value read back.
 
-- A password field is never read back, nor is a bound secret's field: with the read turned off it is
-  not made.
-- A bound write into an element that hosts another document (`iframe`, `frame`, `object`, `embed`,
-  `fencedframe`, `portal`) is refused, since the keys would reach a document the leash never read.
+- A password field is never read back, nor is a bound secret's field: with the read turned off it
+  is not made (SEC-22).
+- A bound write into an element that hosts another document is refused (SEC-20).
 - `submit=true` reads the value first, because submitting makes the element stale, then sends Enter
   and settles (ACT-13).
 
@@ -263,8 +244,8 @@ that changes what the workspace stores, so a reopened browser has that size.
 
 ## Reading the page
 
-**ACT-31.** `extract` waits for presence and returns `text`, what a person sees, and `html`, the
-element's `innerHTML` with no password input's `value` attribute in it, in a `<template>` too.
+**ACT-31.** `extract` waits for presence and returns `text`, what a person sees, and `html`, the element's
+`innerHTML`. No password input's `value` attribute is in `html`, in a `<template>` too (SEC-65).
 
 **ACT-32.** `outline` returns `elements`, `count` and `total`.
 
@@ -294,18 +275,22 @@ option and the like), its text. Anything else is named only from text it owns, w
 child at each level carries any, so siblings are never run together. A name is cut to 80 characters
 ending in `…`, after the scrub.
 
-**ACT-35.** `screenshot` returns `image` (base64 PNG), `width`, `height` and `bytes`. `width` and
-`height` resize the window first and leave it so; `full_page` resizes to the document and restores.
-An element is found after the window is sized. Unless `save` is false the PNG is kept in the
-workspace as `file`, and a failed save says why in `file_error` and never costs the image. `print`
-makes a PDF (with `landscape` and `background`, off by default) or an HTML file (the document as it
-stands), keeps it in the workspace's Files and returns `file`, `format` and `bytes`.
+**ACT-35.** `screenshot` returns `image` (base64 PNG), `width`, `height` and `bytes`.
+
+- `width` and `height` resize the window first and leave it so; `full_page` resizes to the
+  document and restores. An element is found after the window is sized.
+- Unless `save` is false the PNG is kept in the workspace as `file`, and a failed save says why in
+  `file_error` and never costs the image (FILE-16, FILE-17).
+
+`print` makes a PDF (with `landscape` and `background`, off by default) or an HTML file (the
+document as it stands), keeps it in the workspace's Files and returns `file`, `format` and `bytes`
+(FILE-18).
 
 ## Scripts and assertions
 
-**ACT-36.** `execute_script` runs the script with no arguments and returns `result`. One that runs
-past the session's script timeout is a 400 naming the timeout and `open_session(script_timeout=)`,
-since Selenium's bare timeout reads as a failed element wait.
+**ACT-36.** `execute_script` runs the script with no arguments and returns `result`. One that runs past the
+session's script timeout is a 400 worded as ERR-17 says, since Selenium's bare timeout reads as a
+failed element wait.
 
 **ACT-37.** `assert` runs a script that must return a boolean; any other value is refused naming its
 shape (`null`, `a string of 3 characters`) and never its content. It asks again every 0.2 s until
@@ -322,29 +307,18 @@ was when the answer held, and `stable_for` when one was asked.
 did not hold for <n>s` when it had been true. The script is never echoed, since it can carry a
 literal.
 
-**ACT-40.** `upload_file` takes exactly one source:
-
-- `text`, written as UTF-8;
-- `content`, base64;
-- `file`, a `workspace://files` or `session://downloads` URI of the workspace.
-
-None or several is refused, an empty string counts as not given, and no source is a path on the
-server. Only a flow run can name another library for `file`, through the row's `library_arg`.
-
-The page sees `filename` reduced to its basename with leading dots removed (`upload` when nothing is
-left), with an extension added when there is none, from `mime_type` else `.txt` for text. The
-extension decides the type the page reports. The bytes are written to a temporary directory, removed
-afterwards, and Selenium ships them to the Grid node, whose browser cannot see this filesystem.
+**ACT-40.** `upload_file` takes exactly one source: `text`, `content` (base64) or `file`, a
+`workspace://files` or `session://downloads` address. FILE-20 and FILE-21 say how the source is
+checked and how the bytes reach the browser, and FILE-12 to FILE-14 how the name the page sees is
+made.
 
 ## Failures
 
-**ACT-41.** A failure is one line a model can act on: no `Message:` prefix, stack or session info,
-and no credential, Grid address or Grid session id (`faults.message`, SURF-40). It names the fix when
-there is one: the selector shape, the key names, `dialog` for an open dialog, `insecure=true` for an
-untrusted certificate. A Grid node that stops answering mid-call is `NodeLost`, a fixed sentence
-telling the caller to call `open_session`, since the hub's own text quotes the node. A selector that
-never matched, an intercepted click, a refused argument, a failed assertion, a script timeout, an
-unresolved host and an untrusted certificate are the caller's, a 400 (SURF-41).
+**ACT-41.** A failure is one line a model can act on (ERR-14). It names the fix when there is one: the
+selector shape, the key names, `dialog` for an open dialog, `insecure=true` for an untrusted
+certificate. A selector that never matched, an intercepted click, a refused argument, a failed
+assertion, a script timeout, an unresolved host and an untrusted certificate are the caller's, a
+400 (SURF-41). A Grid node that stops answering mid-call is `NodeLost` (ERR-17).
 
 ## One table
 
@@ -352,8 +326,8 @@ unresolved host and an untrusted certificate are the caller's, a 400 (SURF-41).
 `core.actions.Actions`, named alike except `assert` (`assert_`) and `print` (`print_`). A tool, a
 route and a flow step end in that method through `Workspaces.act`, so all three get the same answer.
 The page scripts are files in `js/`, concatenated into one string because `execute_script` has no
-module loader, and `reasonFor`, a click's receiver and `outline` share `helpers.js`, so the error and
-the map cannot disagree about one element.
+module loader. A click's receiver, a timeout's reason and `outline` share one helper file, so the
+error and the map cannot disagree about one element.
 
 ## Proposed: several sessions in a workspace
 

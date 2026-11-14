@@ -38,10 +38,10 @@ is generated into the wiki's [Configuration](../../Configuration.md) page from t
 **CFG-2.** A setting is a field of a section model in `config.py`. Its path is its name:
 `redis.host` for a field of the `redis` section, `port` for a field with no section.
 
-**CFG-3.** The other two spellings are derived from the path by `Leaf`. The environment name is
-the path with `.` turned into `_`, in capitals (`REDIS_HOST`). The flag is `--` and the path with
-`.` and `_` turned into `-` (`--redis-host`). No spelling is declared by hand, and environment
-names match case-insensitively.
+**CFG-3.** The other two spellings are derived from the path. The environment name is the path with `.`
+turned into `_`, in capitals (`REDIS_HOST`). The flag is `--` and the path with `.` and `_` turned
+into `-` (`--redis-host`). No spelling is declared by hand, and environment names match
+case-insensitively.
 
 **CFG-4.** A section name has no underscore, because the first `_` of an environment name splits
 the section from the key. A section is never named `browser` or `selenium`: `BROWSER` is the
@@ -71,8 +71,8 @@ so a `redis.host` in the file survives a `redis.db` in the environment.
 a compose file sends for an unset variable, is the default, and so is `--auth-token ""` and a
 quoted blank in the file. A blank `AUTH_TOKEN` means no auth, never an empty credential.
 
-**CFG-11.** Each setting records the layer it came from: `default`, `config`, `env` or `args`.
-`Loaded.sources` holds them, keyed by path, and the server keeps them for the Settings tab.
+**CFG-11.** Each setting records the layer it came from: `default`, `config`, `env` or `args`. The server
+keeps them, keyed by path, for the Settings tab.
 
 **CFG-12.** `workspace.store` is derived when no layer sets it. It is `redis` when `redis.url` or
 `redis.host` was set by any layer above the default, and `memory` otherwise. Its recorded source
@@ -87,9 +87,8 @@ argparse's own message and code 2.
 `secrets.py` when a secret key names an environment variable. Everything else receives a
 `Settings`.
 
-**CFG-15.** `Settings()` reads nothing and is every default, whatever the environment holds. A
-`Settings` built in code reports each value that differs from its default as coming from `args`
-(`sources_for`).
+**CFG-15.** `Settings()` reads nothing and is every default, whatever the environment holds. A `Settings`
+built in code reports each value that differs from its default as coming from `args`.
 
 ## Finding the file
 
@@ -123,12 +122,15 @@ not refused. A bare section name (`REDIS`, `SESSION`) is dropped too.
 **CFG-23.** An environment variable that is a setting is used as that setting. A Service named
 `redis` injects `REDIS_PORT=tcp://...`, a real setting with a bad value, and stops the start.
 
-**CFG-24.** A retired name is refused, never dropped, where dropping would start
-a server quietly missing a feature. `FLOW_DATA_DIR` and a `flow` section in the file are refused
-as `FLOW_DATA_DIR is now DATA_DIR, ...`. `SESSION_STORE` and `SESSION_TTL` are refused naming
-`WORKSPACE_STORE` and `WORKSPACE_TTL`, and so are `session.store` and `session.ttl` in the file.
-A blank variable, and a name that only starts with `SESSION_` (`SESSION_PORT`), are not retired
-names.
+**CFG-24.** A retired name is refused, never dropped, where dropping would start a server quietly missing a
+feature.
+
+- `FLOW_DATA_DIR` and a `flow` section in the file are refused as `FLOW_DATA_DIR is now DATA_DIR,
+  ...`.
+- `SESSION_STORE` and `SESSION_TTL` are refused naming `WORKSPACE_STORE` and `WORKSPACE_TTL`, and so
+  are `session.store` and `session.ttl` in the file.
+- A blank variable, and a name that only starts with `SESSION_` (`SESSION_PORT`), are not retired
+  names.
 
 ## Validation and what a failure says
 
@@ -155,15 +157,15 @@ a non-number, a field with `ge` or `le` refuses a value outside it, and a `Liter
 a value outside its list. `log_level` is case-folded first, and `session.browser` is normalised
 (`Firefox` is `firefox`) and refused when unknown.
 
-**CFG-29.** Two rules read more than one setting, so they run on the merged result and not in a
-field: `oidc_problem` (AUTH-45 to AUTH-47) and `recording_problem` (`recording.enabled` needs
-`data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`). `oidc_problem` is not
-a model validator because the file is validated alone (CFG-25) and a deployment may set `oidc` in
-the file and the token in the environment. The retired names (CFG-24) are checked earlier, on the
-raw environment and the raw file.
+**CFG-29.** Two rules read more than one setting, so they run on the merged result and not in a field:
+OIDC's (AUTH-45 to AUTH-47) and recording's (`recording.enabled` needs `data.dir`, and
+`recording.dir` must not overlap `<data.dir>/workspaces`). OIDC's is not a model validator because
+the file is validated alone (CFG-25) and a deployment may set `oidc` in the file and the token in
+the environment. The retired names (CFG-24) are checked earlier, on the raw environment and the raw
+file.
 
-**CFG-30.** A `Settings` built in code skips `load`, so the server repeats `recording_problem`
-and the auth doors repeat `oidc_problem`, both as the same `ConfigError`.
+**CFG-30.** A `Settings` built in code skips `load`, so the server repeats the recording rule and the auth
+doors repeat the OIDC rule, both as the same `ConfigError`.
 
 **CFG-31.** `session.capabilities` is checked at load for keys the server owns, and a key it owns
 is refused naming `session.capabilities`. The keys are in [session-settings.md](session-settings.md).
@@ -207,24 +209,20 @@ value.
 **CFG-40.** `auth.token`, `redis.url` and `redis.password` are the sensitive settings. Each is
 held as a secret string, so none appears in a `repr` or a JSON dump of the settings.
 
-**CFG-41.** A secret's key in `secrets.entries` is exactly one of `{file: <path>}`,
-`{env: <NAME>}` and `{value: <text>}`. A reference with two, with none, or with another key is
-refused. The meaning of each is in [secrets-and-scope.md](secrets-and-scope.md) (SEC-7).
+**CFG-41.** See SEC-7: a secret's key in `secrets.entries` is exactly one of `{file: <path>}`,
+`{env: <NAME>}` and `{value: <text>}`, and a reference with two, with none, or with another key is
+refused.
 
 **CFG-42.** A `file` or `env` reference is resolved when a value is bound, never when the file is
 loaded. Loading checks the shape alone. A `value` is held as a secret string from the moment it
 is parsed.
 
-**CFG-43.** An entry's name follows `valid_name` and a key name is not empty and does not start
-with `_`. An entry's `allowed_urls` lines must each be a bare origin, and the loaded form is the
-rebuilt origin: `https://Example.com/` is read as `https://example.com`. A line with a path,
-query, fragment or credentials stops the start, and the message shows the rebuilt origin and
-none of the credentials (SEC-11).
+**CFG-43.** An entry's names and `allowed_urls` follow SEC-2, SEC-7 and SEC-11, and a line with a path,
+query, fragment or credentials stops the start. The message shows the rebuilt origin and none of
+the credentials (CFG-27).
 
-**CFG-44.** The file declares a secret's name, its description, its allowed sites and where each
-key's value lives. It does not hold a value except through `value`. A secret declared in the file
-overlays one of the same name read from a directory (SEC-6), and a secret declared only in the
-file has no directory.
+**CFG-44.** The file declares a secret's name, its description, its allowed sites and where each key's
+value lives (SEC-5, SEC-6). It holds no value except through `value`.
 
 ## Schema and the wiki
 
@@ -253,9 +251,9 @@ section), `description`, `value` and `source`.
 **CFG-50.** A sensitive setting has `value: null`, `sensitive: true` and `set`, true only when it
 holds a non-empty value. No other fact about it is published.
 
-**CFG-51.** `grid.url`, `grid.console_url`, `public_base_url`, `oidc.issuer` and `oidc.jwks_uri`
-are shown with any userinfo removed. Their path is kept: the default `grid.console_url` of `/`
-is shown as `/`.
+**CFG-51.** `grid.url`, `grid.console_url`, `public_base_url`, `oidc.issuer` and `oidc.jwks_uri` are shown
+with any userinfo removed. Their path is kept: the default `grid.console_url` of `/` is shown as
+`/`, and `grid.url` defaults to `http://localhost:4444` (GRID-3).
 
 **CFG-52.** The payload has no `secrets.entries` and no env name, flag or default. The `config`
 source carries no path; the path is the value of the `config_file` row.
@@ -281,8 +279,8 @@ row need nothing more.
 validator, or pydantic-settings reads a list from the environment as JSON and `SECRETS_DIRS=/a:/b`
 fails.
 
-**CFG-57.** A credential is declared as `SecretStr`. The sensitive set is then four settings, and
-`tests/test_config_schema.py` names the three that exist today, so the test changes with it.
+**CFG-57.** A credential is declared as `SecretStr`. `tests/test_config_schema.py` names the sensitive set,
+which is the three of CFG-40 today, so the test changes with it.
 
 **CFG-58.** A new section is a `Section` subclass and a field on `Settings` with a description and
 `default_factory`. Its name has no underscore and does not collide (CFG-4).
@@ -297,4 +295,4 @@ from `server.py` and never reads the environment (CFG-14).
 **CFG-61.** The wiki page is regenerated with `python scripts/generate_wiki.py`, and the new
 key's meaning goes into its own area file in this directory. A key that replaces another is
 renamed outright, with no alias; where dropping the old name would hide a misconfiguration, the
-old name is added to `_retired` (CFG-24).
+old name is added to the retired names (CFG-24).
