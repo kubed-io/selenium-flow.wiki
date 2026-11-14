@@ -21,7 +21,7 @@ states the causes, the wording and the log. Elsewhere: the reopen note in
 for a refused credential in [auth-and-roles.md](auth-and-roles.md) (AUTH-49) and for the live view
 in [live-view-and-control.md](live-view-and-control.md) (LIVE-39, LIVE-40), the settings in
 [config.md](config.md) and the MCP errors in [protocol.md](protocol.md). The exact shapes are in
-[tests/golden/errors.json](../../../tests/golden/errors.json): one entry per cause, with its
+[tests/golden/errors.json](https://github.com/kubed-io/selenium-flow/blob/main/tests/golden/errors.json): one entry per cause, with its
 status and body.
 
 ## What a failure means

@@ -161,7 +161,7 @@ tools above, and no other.
 `list_resources`, which answers from the server's own registry.
 
 **PROT-27.** The exact hints of every tool are in
-[tests/golden/tools-on.json](../../../tests/golden/tools-on.json) and `tools-off.json`. A capability
+[tests/golden/tools-on.json](https://github.com/kubed-io/selenium-flow/blob/main/tests/golden/tools-on.json) and `tools-off.json`. A capability
 row may also declare a visibility: `network_body` is visible to the model and to an app, so an MCP
 App can call it.
 
