@@ -546,7 +546,24 @@ async def test_a_call_on_an_unwatched_session_starts_its_keep_alive():  # Review
     monitor = Monitor(LocalBus(), listing=Listing({GID: 300}), ping=Pings(), keep_alive=900)
     Calls(monitor=monitor).begin("bot", GID, browser="chrome", tool="extract")
     assert monitor.watching(GID) == {KEEPALIVE}
+
+
+async def test_the_keep_alive_alone_holds_no_connection():  # Dr K, plan review (11-14)
+    FakeConnection.reset()
+    clock, pings = Clock(), Pings()
+    monitor = Monitor(
+        LocalBus(), listing=Listing({GID: 300}), ping=pings, keep_alive=900,
+        socket_url=lambda gid: f"ws://grid/session/{gid}/se/bidi",
+        events_for={"capture": ("log.entryAdded",)}, connect=FakeConnection,
+        sinks={"capture": FakeSink()}, clock=clock, tick=LISTING_TICK,
+    )
+    monitor.opened("bot", GID, "chrome", 300)
+    await at(monitor, clock, 240)
+    assert pings.sent == [GID]
+    assert FakeConnection.made == [] and monitor.watches[GID].connection is None
 ```
+
+Dr K approved ruling 18 on one condition: **the keep-alive reason has no sink and never opens a connection.** A browser that is only kept alive is listed and pinged, never attached. The test above holds it for a monitor that does have a sink for another reason. Task 6 adds the other half, on the server as built.
 
 In `tests/test_capture_hint.py`, the fake monitor (46) gains `def keep(self, *a, **k): pass` beside `calling`, so `told` logs no warning.
 
@@ -611,6 +628,7 @@ def test_keep_alive_is_fifteen_minutes_capped_at_an_hour_and_zero_is_off():  # r
 - Add `session={"browser": "firefox", "keep_alive": 600}` to `test_a_server_built_from_settings_uses_them`.
 - Assert `server.monitor.keep_alive == 600`, `server.workspaces.keep_alive == 600` and `server.monitor.ping == server.grid.ping`.
 - The existing `server.workspaces.defaults == {"browser": "firefox"}` stays: the keep-alive is never an open's default.
+- Assert `KEEPALIVE not in server.monitor.sinks` and that no reason the server gives events for is `KEEPALIVE`: the other half of Dr K's condition (Task 5), on the server as built.
 
 `tests/test_workspaces.py`:
 - Parametrise `test_only_an_invalid_session_id_counts_as_gone` over `method` in `("is_alive", "ping")`, calling `getattr(grid, method)("abc")`.
