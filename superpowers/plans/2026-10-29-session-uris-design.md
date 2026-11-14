@@ -1,5 +1,12 @@
 # Resource URIs: `session://` for what dies with the browser
 
+> **History.** Shipped, and held by [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md):
+> the two schemes and the no-session answer (rulings 1 to 3, 5 to 8; WS-44) and the moved URIs
+> (rulings 4 and 11, WS-45). Rulings 9, 10 and 13 (the HTTP listing, Files without downloads, the
+> app's chip) are in [workspace-files.md](../specs/workspace-files.md),
+> [surfaces.md](../specs/surfaces.md) and [admin-ui.md](../specs/admin-ui.md). Ruling 12, the
+> resource prefix for a merged gateway, was never built.
+
 **Status: SETTLED 2026-10-29, issue #99, pull request #100.
 Rulings 1-5 and 12 are Dr K's, from the issue thread of 10-29. Rulings 6-11
 and 13 are the agent's calls, confirmed by Dr K when he approved the plan on

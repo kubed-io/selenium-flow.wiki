@@ -1,5 +1,12 @@
 # A replaced browser says so, and a browser in use is kept alive
 
+> **History.** Shipped, and held by [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md):
+> the notice (rulings 1, 2, 10, 14 to 17, 23, 24; WS-21 to WS-25) and the keep-alive (rulings 3 to
+> 6, 11, 18 to 22, 25, 26; WS-35 to WS-38), with capture's deadline unchanged (ruling 9, WS-33).
+> The setting (rulings 12, 13) is also in [config.md](../specs/config.md). One difference:
+> `Grid.ping` sends again once on a pooled connection the Grid had dropped, where ruling 21 said
+> once (WS-41).
+
 **Status: SETTLED 2026-11-14, issue #133.
 Rulings 1–11 are Dr K's, from the issue thread of 11-14; he approved the spec
 with them. Rulings 12–27 are the agent's, written when the design was checked

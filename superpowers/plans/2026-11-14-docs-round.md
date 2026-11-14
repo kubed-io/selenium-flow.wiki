@@ -306,3 +306,56 @@ Design: `plans/2026-09-30-site-data-design.md`. Also read: `plans/2026-11-14-reo
 4. The admin `GET .../site-data` and `GET .../history` return non-httpOnly cookie values and
    storage values unscrubbed (they go through `guarded`, not the scrub that the agent resources
    get). Probably intended for an admin; worth Dr K's confirmation against the secrets area.
+
+### workspaces-and-sessions.md (D2, WS)
+
+Designs: `plans/2026-10-09-workspaces-rename-design.md`, `2026-10-09-workspaces-and-observability-design.md`
+(R1 to R7, E1, E2), `2026-10-09-session-monitor-design.md`, `2026-10-29-session-uris-design.md`,
+`2026-11-14-reopen-notice-keep-alive-design.md`. The multiplayer design was not read (D14).
+
+#### Design says one thing, code does another
+
+| Area | Design and ruling | The code | Flag for Dr K |
+|---|---|---|---|
+| WS | Rename, ruling 1: `X-Session-Key` and `?session=` are refused with a 400 naming the new spelling | Both are ignored: alone the request is unnamed, beside a name they drop out (`test_a_session_name_is_no_name`, sf-headers ruling 10). Spec: WS-4 | No |
+| WS | Rename, ruling 3: `DATA_DIR/sessions/` moves to `workspaces/` once | Also leaves a flat-layout `sessions` folder (flows, files or screenshots directly in it) alone, as a workspace (`flows/store._move_old_folder`). Spec: WS-46 | No |
+| WS | Monitor, rulings 1 and 2, §1 and §4: `monitor/bidi.py` holds a `BidiSocket`; `Watch.socket`; `socket_held` | The connection is `bidi.Connection` in its own package; `Watch.connection`; `Monitor.capturing` asks whether capture is among the reasons heard. Spec: WS-33, the rest in capture.md | No |
+| WS | Monitor, ruling 8: `call.finished` is declared, not emitted; `Monitor.touch` at each host | `Calls.end` publishes it once per call at every host, and `Calls.begin`/`end` touch through `calling`/`called`. Nothing subscribes to it. Spec: WS-28, WS-33 | Yes, mildly: an event published to nobody until E4 exists |
+| WS | Monitor, ruling 11: the record keeps nothing about what ended a session | `Workspace.ended = {"at", "by": "caller" \| "admin"}`, written by `end_browser`, cleared by the next bind; a reap writes nothing. Spec: WS-18 | No |
+| WS | Monitor, ruling 15 and §7: only owed sessions are watched, so a server with nothing owed asks the Grid nothing; consumers are the collector and the admin page | With `session.keep_alive` on (the default, 900) every open session owes `keepalive`, so the listing runs while any session is open. `session.ended` is also heard by the live tunnels and the secret scrub. Spec: WS-29, WS-36 | No (the reopen design ruled it) |
+| WS | Reopen, ruling 21: `Grid.ping` is sent once | `Grid._alive(..., retry=True)` sends it again once when the pooled connection had been dropped by the Grid. Spec: WS-41 | No |
+| WS | Monitor, Next round: `workspace://current`'s `live` asks `Grid.is_alive` | Still so, and `Workspaces.browser` (file listings, paste, hand-back) asks it too. `GET /session/{id}/url` is activity, so a reader polling the status keeps a browser alive past the keep-alive window. Spec: WS-43 | Yes: see Likely bugs, 3 |
+
+#### Likely bugs (not specced as intended behaviour)
+
+1. **A failed quit leaves the keep-alive pinging an orphan.** `Workspaces.end_browser` detaches the
+   record even when `Grid.quit` raises (a Grid error other than 404), and then announces nothing,
+   so the session's watch stays. With the keep-alive on, the monitor goes on pinging that browser
+   for the rest of its window (up to `session.keep_alive`, 15 minutes by default), holding a Grid
+   slot for a browser no record names; a capture connection to it stays too. The racing loser that
+   `Workspaces.remember` fails to quit is in the same state. A fix: `Monitor.release(id,
+   "keepalive")` (or every reason) after a failed quit.
+2. **A reap can be called `lost`.** `Workspaces._cause` judges against `max(grid_timeout,
+   keep_alive)` whether or not the keep-alive actually ran. When the watch was lost in a restart and
+   no call came since, or every ping failed, the Grid reaps at its own timeout (300 s), and a call
+   between 300 s and 900 s later is told the browser "ended while this workspace was in use". The
+   design's Out of scope accepts the unkept session; the wording it then gets is the issue.
+3. **Reading the status is activity.** `workspace://current` (and `GET /browser`) sends
+   `GET /session/{id}/url` whenever a session is attached. The MCP App's context view, or an agent
+   that polls the status, keeps the browser alive indefinitely. The admin list avoids this with
+   `window_seen`; the status could answer `live` from the monitor's listing for a watched session,
+   as the monitor design's Next round proposed.
+
+#### Wiki notes for D16
+
+- `Workspaces.md` repeats the spec: the naming rules and their refusals (WS-1 to WS-4), the
+  200/500/404 liveness table (WS-19), the URI refusals paragraph (WS-45) and the "How long things
+  last" table (WS-9, WS-35).
+- `Workspaces.md`: "Nothing runs a cleanup loop, and nothing should" is out of date: the monitor's
+  task pings kept browsers.
+- `Workspaces.md`: the heading "A workspace is not a browser" is the writing skill's own example
+  of a heading to rewrite ("Workspaces outlive browsers").
+- `Workspaces.md`: "you are never told 'your browser was taken'" reads against WS-22: a reopened
+  browser's first result says it was replaced and why.
+- `current_workspace.md`, `open_session.md` and `end_browser.md` are generated; nothing to note
+  beyond what `Workspaces.md` repeats.

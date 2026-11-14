@@ -1,5 +1,15 @@
 # The session monitor: which sessions are open, ended and owed
 
+> **History.** Shipped, and held by [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md):
+> the events and bus (rulings 12, 14, 16; WS-26 to WS-29), the causes (ruling 3, WS-27), gone
+> (ruling 4, WS-32), the watch and its connection (rulings 6, 7, 13; WS-30, WS-31, WS-33), the
+> timeout (rulings 10 and 17, WS-15, WS-18, WS-43) and the admin's End (ruling 19, WS-17). Ruling 5
+> is in [workspace-files.md](../specs/workspace-files.md), ruling 11's card in
+> [admin-ui.md](../specs/admin-ui.md). Overtaken: the socket holder moved to `bidi/` (rulings 1 and
+> 2, [capture.md](../specs/capture.md)); `call.finished` is emitted by `Calls.end`, which also
+> touches (ruling 8, WS-28, WS-33); the record keeps who ended a session (ruling 11, WS-18); and with
+> the keep-alive on every session is watched (ruling 15, WS-36).
+
 **Status: DESIGNED 2026-10-09, branch `issue-61-monitor` (#61), for Dr K's
 review. Plan: `docs/superpowers/plans/2026-10-09-session-monitor.md`.** Epic E2
 of the programme `2026-10-09-workspaces-and-observability-design.md`, cited

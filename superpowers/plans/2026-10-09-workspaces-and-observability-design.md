@@ -1,5 +1,13 @@
 # Workspaces and observability: the programme
 
+> **History.** The programme. E1 and E2 shipped, through their own designs, and are held by
+> [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md): R1 (WS-1 to WS-6 and the
+> glossary), R2 and R3 (WS-30, WS-33; R3's "the Grid reaps" is overtaken by the keep-alive, WS-35 to
+> WS-38), R4 (WS-15, WS-43), R5 and R6 (WS-26, WS-29) and R7 (WS-28). E3 with R8 to R11 and R16 is
+> in [capture.md](../specs/capture.md), E5 with R13 in [auth-and-roles.md](../specs/auth-and-roles.md),
+> and E7 with R17 in [surfaces.md](../specs/surfaces.md). E4 (R12, telemetry) and E6 (R14,
+> ownership and roles) were never built. R15 is how the epics used Penpot.
+
 **Status: DESIGNED 2026-10-09, programme level.** This spec holds what every
 epic below shares — the research, the rulings, the boundaries between them —
 so that each epic's own spec, written on its GitHub issue by an agent that can
