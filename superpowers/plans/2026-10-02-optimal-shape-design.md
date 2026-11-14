@@ -1,5 +1,21 @@
 # The optimal shape: a refactor and optimisation round
 
+> **History.** Shipped in #52. What it asked for now lives in the living spec, in the area its rule
+> belongs to. In [browser-actions](../specs/browser-actions.md): one recipe under every action,
+> checking before the browser is touched (ACT-2, ACT-3, ACT-5), the capability table (ACT-42), the
+> web-schemes-only rule (ACT-17), no `path` upload source (ACT-40), no secret typed into an element
+> that hosts a frame (ACT-26), `page_state` read through WebDriver (ACT-12) and the 0.2 s poll
+> (ACT-7). The per-session lock and the caller and settle stages are in
+> [workspaces-and-sessions](../specs/workspaces-and-sessions.md); the table's routes and the
+> OpenAPI document in [surfaces](../specs/surfaces.md).
+> **Overtaken:**
+> - The status line: the round is built and merged.
+> - The count of fourteen actions, and every file and line reference: `core/actions.py` now has
+>   sixteen page actions, and `Settle` is `Workspaces.settle`.
+> - The questions and the plan of record (A to H) are done; the performance numbers belong to the
+>   bench, not to the spec.
+> - *Known, for the next round*: `core/recipe.py` still imports `workspace.locks`.
+
 **Status: BUILT on branch `optimal-shape` (PR #52), 2026-10-03; Tasks 1–25 done and reviewed, Task 26 (the PR loop and the live test) in progress. Plan: `docs/superpowers/plans/2026-10-02-optimal-shape.md`.** Dr K reads this
 as it grows and drops rulings in chat; every ruling is recorded under *Rulings*.
 

@@ -625,3 +625,88 @@ Pairs are design vs code. The spec follows the code.
 10. **Wiki repeats the spec.** `open_session.md` is generated; `notes/open_session.notes.md`
     repeats the version/capabilities rules, the owned-key list and the 400/503 rule, and names
     `Sf-Browser` correctly. D16 to trim.
+
+### browser-actions.md (D6, ACT)
+
+Spec: `docs/superpowers/specs/browser-actions.md`, 42 requirements, 299 lines. Every requirement was
+checked against the function named in its sentence. Designs consumed (History headers added):
+`2026-11-13-click-matches-design.md`, `2026-10-02-optimal-shape-design.md`. `2026-11-13-hash-routes-design.md`
+is *Also*: D7 gives it its header; ACT-14, ACT-16 and ACT-15 hold what it says about `url=`.
+
+#### Design says one thing, code does another
+
+1. optimal-shape, *The core abstraction*: "Recipe is the one place a per-session lock, a per-call
+   deadline, or the spare-tab time budget can attach." The lock is there (`locks.driving`). No per-call
+   deadline exists: `Recipe.run` only takes `wait_timeout` per element wait. The `core/recipe.py`
+   module docstring repeats the claim ("a deadline per call"). Spec: nothing about a deadline.
+2. optimal-shape, *Known, for the next round*: "`core/recipe.py` imports `session.locks` (pass the
+   lock in)." Still so, as `workspace.locks`; `Recipe.run` takes the turn itself. Spec: ACT-2 names
+   the turn and points at WS-39.
+3. optimal-shape, *Pure modules*: "`core`... with fastmcp, starlette and selenium blocked". `core/`
+   imports selenium by design, and `core/actions.py` imports `bidi`, `capture`, `site_data`,
+   `faults`, `names`, `redaction`. Only the framework half of the claim holds.
+4. optimal-shape status line ("Task 26 in progress") and counts ("fourteen browser actions") are
+   stale: `Actions` has sixteen page actions run through the recipe plus `open_session`, `end_browser`,
+   `network_body`.
+5. click-matches *Research* and *Design* cite `core/browser.py:595-604`, `core/actions.py:614-646`,
+   `js/helpers.js:158-213` and similar. None of those lines still hold; the wait is
+   `browser._FirstUsable`. History header says so.
+6. click-matches, *Design*, `_FirstUsable` step 2: "Shown mode, one match: Found(it, 0, 1) at once."
+   Code: same, but only `if not clickable and len(found) == 1`; a clickable wait with one match asks
+   `is_displayed` and `is_enabled` as ruling 5 says. No disagreement, noted because the sentence reads
+   as if it applied to both.
+7. click-matches *Out of scope*: "`execute_script(url=...)` not navigating on a hash-only change... File
+   it separately if it is real." Code: an anchor (non-route fragment) is not part of a page
+   (`urls.same_page`), so no navigation is correct; a route change does navigate. Not a bug.
+
+#### Designed, not found
+
+- optimal-shape Q2: "`end_browser` raising the existing cancel so a 900 s `assert` ends". Found, in
+  `workspace.locks`/`core.cancel` (`Ended`); it is WS-40's. Listed here because ACT-5 states the
+  effect.
+- optimal-shape ruling 4: "a later round may let `navigate` show a kept file". Not built; not in the
+  spec.
+- click-matches *Where it lands*: the AGENTS.md section "A selector may match several" and the skill
+  edits (`READING_PAGES.md`, `TROUBLESHOOTING.md`) were not opened. If they restate ACT-9 to ACT-11 they
+  are D15's to trim.
+
+#### In the code with no design
+
+The following have no design file; the spec follows the code and the commit named.
+
+- Title wait after a same-document route change (`browser.landed`, `screen`, `TITLE_SETTLE`): commit
+  `1bd10c5` (#139, #145). ACT-14.
+- `press_key` with no selector presses at the active element: `c6c8833` (#136). ACT-27.
+- Script timeout worded as the caller's: `4d8b9d7` (#125). ACT-36.
+- A host that does not resolve (`Unresolved`) and an untrusted certificate (`Untrusted`): `e5607da`
+  (#75). ACT-18.
+- `settled` after Enter: no design; measured in its docstring. ACT-13.
+- `outline`'s naming rule (own text only for non-controls) and chrome-after-content order: `035adc7`
+  (#38) and #138. ACT-33, ACT-34.
+
+#### Likely bugs, for Dr K (not specced)
+
+1. `frame(action="switch", index="abc")` or any unreadable `index` switches to frame 0
+   (`Actions.frame`: `driver.switch_to.frame(as_int(index, 0))`). `coerce.seconds` refuses for exactly
+   this reason (a fallback that changes what the call does); `index` should be refused.
+2. `screenshot(width=..., height=...)` resizes the window and leaves it, but `reshapes` is true for
+   `resize` only, so the record never learns the size: a reopened browser goes back to the old size,
+   while `full_page` restores its own. Either restore after the shot or make it `reshape`. ACT-35 says
+   "leave it so", which is what the code does.
+3. `upload_file(text="")` is refused as "the file is required": the source test is `if v`, so an empty
+   file cannot be uploaded from `text`.
+4. A negative `wait_timeout` is clamped to 0 for `assert` (`coerce`/`assertion.window`) but passed
+   as it is to the element waits (`Recipe.run`: `as_int`), where Selenium's `WebDriverWait` takes it
+   as an immediate timeout. Two behaviours for one argument.
+5. `Actions.write` types the string `None` if called with `text=None`; both surfaces guard it before
+   (tools.py: "needs text, or a secret"), but the method itself does not. Not reachable from a surface
+   as far as read; a flow step was not traced.
+
+#### Wiki, to fix in D16
+
+- `Actions.md` (generated from the spec): "Every action is an MCP tool and an HTTP endpoint with the
+  same parameters... A test fails the build" repeats SURF-39 and SURF-44.
+- `notes/extract.notes.md`: says `html` is `innerHTML` and says nothing of the password `value`
+  stripping (ACT-31); its "nothing from hidden elements" is `element.text` (true).
+- The generated `docs/<tool>.md` pages carry the argument and result descriptions the spec links to;
+  not compared line by line.

@@ -1,5 +1,18 @@
 # Clicks: which match, what received it, and what is really in the way
 
+> **History.** Shipped in #124 and amended in #140 (the `invisible_cover` wording). What it asked
+> for now lives in the living spec: [browser-actions](../specs/browser-actions.md). The rulings
+> hold as follows: the first usable match, and `matched` and `index` (rulings 1, 2, 3, 4, 7) in
+> ACT-7 and ACT-11; the 50-match bound (5, 6) in ACT-8 and ACT-9; what a timeout says (8) in ACT-9;
+> the probe and its sentences (9, 10, 11, 12) in ACT-10 and ACT-22; what a click reports (13, 14) in
+> ACT-20 and ACT-21.
+> **Overtaken:**
+> - Every file and line reference in *Research*: the wait is now `browser._FirstUsable`, and the
+>   page's half is `js/helpers.js` with `receiver.js`, `usable.js` and `usables.js`.
+> - Rulings 12 and 14 are the versions Dr K replaced; the text above already holds them.
+> - *Out of scope*: `execute_script(url=...)` on a hash-only change is not a defect: an anchor is
+>   not part of a page (ACT-16).
+
 **Status: SETTLED 2026-11-13, issue #116, pull request #124.
 Rulings 1-3 are Dr K's, from the issue thread of 11-12 (23:47 and 23:56). He
 approved the fix with a plan stage first, because it changes every selector
