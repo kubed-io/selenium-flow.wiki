@@ -1,9 +1,22 @@
 # Recordings: a video of a browser's whole life
 
-**Status: BUILT on branch recordings (PR to follow); Task 9 — Dr K's live check — pending. Plan:
-`docs/superpowers/plans/2026-10-08-recordings.md`. Penpot: *Admin UI* → page
-*Session · Files*, flow Recordings (boards `recordings-*`,
-`lightbox-recording-*`, `overlay-clear-recordings`).
+> **History.** Shipped, with a live check by Dr K still pending when this was written. What it asked
+> for now lives in the living spec: [workspace-files](../specs/workspace-files.md) (FILE-45 to
+> FILE-61 for recording, FILE-2 and FILE-5 for the layout). The rulings hold as follows: 1 (the
+> operator delivers) in FILE-49; 2 and 3 (explicit `record`, not inherited, replayed by a reap) in
+> FILE-45 and FILE-46; 4 (`recording.enabled` gates it) in FILE-47; 5 (only filed recordings are
+> shown) in FILE-61; 6 (the data root, the boot refusals) in FILE-2, FILE-50 and FILE-51; 7 (the
+> screenshot lifecycle) in FILE-33, FILE-43 and FILE-44; 8 (the collector) in FILE-53 to FILE-60;
+> 9 (events or polling) in FILE-52. The Recordings row, lightbox and REC pill are the admin UI's.
+> **Overtaken:**
+> - Everywhere: the session became the workspace. `sessions/` is `workspaces/`, `session://files/
+>   recordings` is `workspace://files/recordings`, and the retired-name message says
+>   `workspace folders live under DATA_DIR/workspaces/`.
+> - *The collector*: a name ending `.tmp` is skipped as well as `.partial` and `.part` (FILE-56).
+> - *Polling*: `smbfs` is a network filesystem too (FILE-52).
+> - *Reading*: a kept video in Files answers its entry as JSON, like a recording (FILE-29).
+> - *Serving*: a link to a video is sent with a media-only policy, not the raster-image one
+>   (FILE-41).
 
 ## Brief
 

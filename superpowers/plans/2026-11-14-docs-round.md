@@ -842,3 +842,42 @@ Format: design says / code does / spec follows the code.
 10. Design: "Cookie/History/Site data row opens first". Code: the first row opens once, then the fold is the reader's (`folds`). Spec: UI-46.
 11. Design: live badge texts "connecting… / live / reconnecting… / polling". Code: live is a dot with no text (`WorkspacesView`). Spec: UI-33.
 12. Design L3: card meta line. Code adds `by <opener>` and capture/rec pills. Spec: UI-25, UI-26.
+
+### workspace-files (D10b, FILE)
+
+Format: design or plan says / code does / spec id / likely bug for Dr K.
+
+| Source | Says | Code does | Spec | Bug? |
+|---|---|---|---|---|
+| recordings design, ruling 6 and section 1 | `data.dir/sessions/<name>/...` | `data.dir/workspaces/<name>/...`; an old `sessions/` is renamed once at boot (`flows/store._move_old_folder`) | FILE-2, FILE-51 | No |
+| recordings design, section 4 | `session://files/recordings[/{name}]` | `workspace://files/recordings[/{name}]`; `session://files/...` is refused with the new spelling (`names.MOVED`) | FILE-25, FILE-28 | No |
+| recordings design, section 1 | retired-name message says `session folders live under DATA_DIR/sessions/` | `workspace folders live under DATA_DIR/workspaces/` (`config.RETIRED_FLOW`) | FILE-51 | No |
+| recordings design, section 3 | skips names ending `.partial` or `.part` | also skips `.tmp` and any name starting with a dot (`collector.PARTIAL_SUFFIXES`, `_inbox_files`) | FILE-56 | No |
+| recordings design, section 1 | network filesystems `nfs, nfs4, cifs, smb3, 9p, ceph, glusterfs, fuse.*` | also `smbfs`, and any type starting `fuse` (`recordings/mounts.py`) | FILE-52 | No |
+| recordings design, section 3 | the collector reads the Grid's `/status` once per tick to learn a browser is gone | the monitor says so (`session.ended` on the bus, `Collector.ended`); the collector reads no Grid listing | FILE-54, FILE-58 | No |
+| recordings design, section 3 | "missing" warning reads `recording for session S (opened 14:03) never reached RECORDING_DIR` | `recording for workspace %s (opened %s UTC) never reached ...` | FILE-60 | No |
+| recordings design, section 3 | filing moves the file then deletes the note | the note is marked `filed` or `dropped` first, then deleted; a failed delete is retried alone and never refiles | FILE-59 | No |
+| recordings design, section 2 | `se:videoName` is the session name | it is the workspace name (`Workspaces._recorded`) | FILE-45 | No |
+| recordings design, section 4 | reading a recording answers its entry; nothing about Files | a Files entry whose type starts `video/` answers its entry as JSON too (`files._item_resource`) | FILE-29 | No |
+| recordings design, section 4 | a video link gets "the image treatment: no sandbox, nosniff, a no-script CSP that still lets the media document load" | `video/*` and `audio/*` get `default-src 'none'; media-src 'self'; style-src 'unsafe-inline'`, not the raster policy (`signed.MEDIA_ONLY`) | FILE-41 | No |
+| recordings design, section 4 | admin keep and REST keep for a recording are a plain move | a strict move: if the source cannot be removed the Files copy is removed and the call fails; a source swapped for another file is left alone (`FileStore.move_in`, `_release`) | FILE-33 | No |
+| recordings design, section 6 | a failed note write leaves the result with `recording: true` and `recording_error` | same (`Workspaces.open`) | FILE-48 | No |
+| `http/files.py` docstring, `files.sections` and `admin_files` docstrings | "three sections" | four sections are returned, Recordings included | FILE-2 | Stale comment |
+| `http/files.py` `keep_route` docstring | keeps "a screenshot or a download" | also a recording | FILE-33 | Stale comment |
+| `http/files.py` module docstring | "Screenshots and Files belong to the workspace"; Recordings not named in the ownership paragraph | Recordings are the workspace's, like Screenshots | FILE-2 | Stale comment |
+| the Hangar plan and saga chapter 4 | not read, as briefed | n/a | n/a | n/a |
+| recordings design, ruling 5 and 7 | no per-recording delete | none (admin delete is Files only, clear is wholesale) | FILE-43 | No |
+| (designed, not found) | recordings design, section 3: "a startup scan of the inbox" for a restart | no separate scan; the notes are reloaded and the first sweep matches them (`Collector.start`, `sweep`) | none | No |
+
+#### Likely bugs for Dr K
+
+1. A kept download replaces a same-named file in Files without a word (`FileStore.write_file`), while a
+   screenshot, a recording and a print never overwrite (`name (1)`). A person who kept `report.pdf`
+   from a print loses it when a later download is named `report.pdf` and kept. The `keep_file` docstring
+   says so, so it is specified (FILE-33), but the two rules differ for the same destination.
+2. The admin's keep route passes the record's browser id without asking the Grid whether it is alive
+   (`http/admin/files.py` `admin_keep_file`), unlike the listing, which asks `is_alive`. Keeping a download
+   of a reaped browser returns the Grid's error, where the tool says `no session is open ...`. Minor.
+3. A signed Downloads link carries the Grid session id in its path (`/files/<session_id>/<name>`). Nothing
+   else in this area exposes a Grid id, and the recording rules say the id stays on disk. Not a bug for
+   downloads, but worth a ruling if the id is meant to stay private.
