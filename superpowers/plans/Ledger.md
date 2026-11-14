@@ -7,7 +7,8 @@ the two leave out: the order of events, the pull requests, the decisions taken w
 which round overtook which.
 
 The implementation plans (the step-by-step task lists written before each build) and the four saga
-chapters in `docs/saga/` are not kept. Both are in git history. To read one, check out the docs
+chapters in `docs/saga/` are not kept, except the docs round's and the refactor round's plans, which
+carry a History header. The rest are in git history. To read one, check out the docs
 repository at commit `2ae3705` or earlier, for example
 `git -C docs show 2ae3705:saga/Chapter_1_The_Flight_Plan.md`. A plan has the same name as its
 design without `-design`.
@@ -38,12 +39,12 @@ talk to the Grid, so batching saves no network (§F1.1).
 
 Decided and still standing:
 
-- A flow is a document of steps. Each step is `{tool, params}`, a discriminated union derived from
-  the tool schemas, nested so that `id`, `onError` and `timeout` cannot collide with a tool's own
-  arguments (§F1.6). Held by [saved-flows](../specs/saved-flows.md).
-- Parameters are a JSON Schema object and every reference is structural (`valueFrom` with `param`,
-  `secret` or `config`). There is no templating. Dr K withdrew the `{{name}}` form on 2026-09-11
-  (§F1.7). A parameter is text and a secret is structural, two mechanisms (§F1.38, 2026-09-12).
+- A flow is a document of steps. Each step names its tool and nests the tool's arguments, a
+  discriminated union derived from the tool schemas, so a step's own keys cannot collide with a
+  tool's arguments (§F1.6). Held by [saved-flows](../specs/saved-flows.md).
+- Parameters are a JSON Schema object (§F1.7). Dr K withdrew the `{{name}}` form on 2026-09-11.
+  On 2026-09-12 a parameter became text, written `${name}` into any argument, and a secret stayed
+  structural: two mechanisms where there had been one (§F1.38).
 - Flows are stored per name as `<flow>.yaml`, served as JSON and edited as YAML (§F1.14). Names are
   validated and never sanitised: a bad name is a 400 (§F1.4, FLOW-13 onward).
 - An unnamed caller gets a reserved library called `global`, and a named caller sees its own
@@ -53,8 +54,6 @@ Decided and still standing:
   (§F1.5).
 - `open_session` and `end_browser` are not steps, so one flow runs unedited on Chrome and Firefox
   (§F1.9).
-- One file list with a `kept` flag, and `keep_file` flips it (§F1.10). The `kept` flag is gone; see
-  the Hangar entry.
 - The codebase sees one directory, and the installer decides what is behind it (§F1.12). That is
   `data.dir` in [config](../specs/config.md).
 - A flow declares where it applies, and the page the browser is on decides what is shown (§F1.33
@@ -67,7 +66,7 @@ Decided and still standing:
 - Findings by flying it against the live Grid, not by tests: the password offer, a screenshot that
   did not report its file name, an admin panel that did not repaint its flows, and a file count that
   disagreed with the grid (§F1.39).
-- The image build took 9.5 minutes and took 2. The runner installed dependencies twice, and
+- The image build went from 9.5 minutes to 2. The runner installed dependencies twice, and
   `cache-to: type=gha` had never worked because buildx runs from a shell step that gets no
   `ACTIONS_RUNTIME_TOKEN` (§F1.41, #22).
 - `ROUTE_PREFIX` became the mount point of the whole server and `/browser` stopped moving (§F1.11,
@@ -78,7 +77,10 @@ Built differently from the plan: E5 was planned to keep `/health` and `/openapi.
 ended with the probes in both places and the schema under the mount. The chapter closed with E5
 outstanding on purpose, because the version is the seam and the rollout is not.
 
-Overtaken: the `urls` field of §F1.33 became `sites` and `paths`; sessions became workspaces and the
+Overtaken: a step's arguments are `args` (§F1.6 named them `params`), and a step has no `timeout`,
+which is the flow's; the structural `valueFrom` reference of §F1.7 gave way to `${name}` (§F1.38);
+one file list with a `kept` flag that `keep_file` flipped (§F1.10) became the Hangar's sections;
+the `urls` field of §F1.33 became `sites` and `paths`; sessions became workspaces and the
 `X-Session-Key` header became `Sf-Workspace`; the `flow://here` resource and `GET /flows?url=` were
 never built.
 
@@ -107,25 +109,26 @@ Decided and still standing:
   fields, because Kubernetes key names contain dots (§F1.26).
 - The surfaces are one resource, one mirror tool and `GET /secrets` (§F1.31). The use of a secret
   is audited and the value is not (§F1.30).
-- Labels scope a Kubernetes secret to a session; filesystem secrets are global (§F1.22).
 
 Built differently: `write` first returned what it typed and that leak was closed before the
 binding landed (§F1.25, #13).
 
 Overtaken: the 2026-11-14 secret scope round made allowed URLs a required leash and scrubbed values
-from every result. See that entry.
+from every result; see that entry. The mirror tool is the generic `read_resource` (chapter 3).
+
+Not built: Kubernetes secrets scoped to a session by label (§F1.22), which needed the Kubernetes
+source of the previous entry. Filesystem secrets are global.
 
 ## 2026-09-12 Saga, chapter 1: the admin UI, kept files and the wiki
 
-Pull requests #16 (kept files), #18 (the page the Penpot file designed), #19 (the wiki), #21 and #22
-(flows go live, a flow shows what it takes).
+Pull requests #16 (kept files), #18 (the admin page, built from its Penpot design), #19 (the wiki),
+#21 and #22 (flows go live, a flow shows what it takes).
 
 Decided and still standing:
 
 - Kept files outlive the browser that made them (E4, #16). A file is kept by name with `keep_file`.
 - The admin UI was designed in Penpot on 2026-09-11 and redrawn on 2026-09-12 (§F1.36, §F1.40).
-  The rule from that day: the design follows the app, except where Dr K deliberately decides
-  otherwise. The flows panel is three columns, and status is not an action.
+  The rule from that day: the design follows the app, except where Dr K decides otherwise. The flows panel is three columns, and status is not an action.
 - Rationale moves to the design record and `AGENTS.md` keeps rules (§F1.15), and the skill gets
   `references/FLOWS.md` (§F1.16).
 
@@ -162,14 +165,15 @@ Overtaken: session names became workspace names (2026-10-09). `X-Session-Key` an
 now ignored (2026-10-29). The two-header 400 of §F2.13 went with them.
 
 Not built: a flow used as a contract in `FLOWS.md`, a kept file exercised from the admin UI, and a
-`drag` flown against a sortable list on a real site. The admin UI's carried items (E17) were carried forward.
+`drag` flown against a sortable list on a real site. The admin UI's items (E17) moved to a later
+round.
 
 ## 2026-09-16 The package refit
 
 Design: [package restructure](2026-09-16-package-restructure-design.md). Pull request #36, merged
 2026-09-16.
 
-- Shipped: 29 flat modules became rooms (`core/`, `session/`, `flows/`, `http/`, `mcp/`, `spec/`)
+- Shipped: 29 flat modules became packages (`core/`, `session/`, `flows/`, `http/`, `mcp/`, `spec/`)
   with the app on top, four request wrappers became one `http.answer`, and the 1,443-line
   `openapi.py` became schema data and a builder. The regenerated OpenAPI document was byte-identical
   to the one `main` produced.
@@ -321,7 +325,7 @@ Design: [OIDC groundwork](2026-10-04-oidc-groundwork-design.md). Pull request #5
 - Shipped: `/mcp` accepts a JWT from an OIDC issuer beside the server token and verifies signature,
   `iss`, `aud`, `exp` and role. The cluster's selenium-flow sits behind agentgateway.
 - Built: the plan left a principal that decides nothing yet, as a carrier for the next round. Dr K's
-  rule that round: the cluster repository gets no git from this work.
+  rule that round: the cluster repository gets no commits from this work.
 - Overtaken: the admin UI, the admin API and the live list admit an admin-UI JWT (2026-10-09). The
   verifier also refuses a token with no numeric `exp`. Ownership and per-tool roles are still
   unbuilt (2026-11-14 ownership design).
@@ -462,16 +466,16 @@ holds up"), #75 (2026-10-12, a URL whose host does not resolve is a 400 naming t
 
 ## 2026-10-22 The flows panel at the picked row
 
-Plan: [flows panel](Ledger.md). Issue #80, pull request #81, merged
-2026-10-24. This plan is its own spec: there was no design draft on the branch.
+Issue #80, pull request #81, merged 2026-10-24. The plan was its own spec, with no design draft on
+the branch, and is not kept.
 
 - Shipped: on the Flows tab the panel opens level with the picked row, and a link to a flow scrolls
   to it once. Every workspace file read returns its real media type.
 - Built: the layout is pure CSS. `.flowlist` is `display: contents` and the panel spans from the
   picked row to a final `1fr` track, because a spanning item gives its extra size only to flexible
   tracks. A click never scrolls and a listing refresh never scrolls.
-- This plan is not kept. The behaviour is the Flows tab in [admin-ui](../specs/admin-ui.md), and the
-  media type rule is in [workspace-files](../specs/workspace-files.md).
+- Held by: the Flows tab in [admin-ui](../specs/admin-ui.md), and the media type rule in
+  [workspace-files](../specs/workspace-files.md).
 
 ## 2026-10-26 Session capabilities
 
@@ -660,8 +664,8 @@ pull request #146, merged 2026-11-14.
   silently. The keep-alive: the monitor's loop sends one `GET /session/{id}/url`
   (`Grid.ping`) per tick, so an idle gap of five minutes no longer loses the browser. The window is
   `session.keep_alive`, 900 seconds by default and 3,600 at most, with 0 off.
-- Built: `Grid.ping` sends again once when a pooled connection was dropped by the Grid, where the
-  ruling said once (WS-41). The AGENTS.md recordings rule became: liveness is read off the listing,
+- Built: `Grid.ping` retries once when the Grid has dropped a pooled connection, where ruling 21
+  said to send once (WS-41). The AGENTS.md recordings rule became: liveness is read off the listing,
   and the keep-alive is the only session command.
 - Overtaken: the "Grid reaps" claim of the session monitor round.
 - Held by: [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-21 to WS-25,
@@ -675,9 +679,9 @@ Design: [secret scope](2026-11-14-secret-scope-design.md). Pull request #144, me
   the site it came from, typed or not; each comes back as `[secret:name/key]`. Every secret declares
   where it may be used. The scrubber is armed by scope, not by use, and runs at one fail-closed
   choke point.
-- Built differently from the design: the scrub applies every
-  set built for the browser, forms are parked and carried by a reopen, and a leash edit is a rotation
-  (SEC-33 to SEC-37, SEC-48, SEC-57, SEC-63).
+- Built differently from the design: the scrub applies every set built for the browser, forms are
+  parked and carried by a reopen, and a leash edit is a rotation (SEC-33 to SEC-37, SEC-48, SEC-57,
+  SEC-63).
 - Held by: [secrets-and-scope](../specs/secrets-and-scope.md) (SEC-1 to SEC-73).
 
 ## 2026-11-14 Workspace ownership
@@ -704,13 +708,44 @@ Plan: [docs round](2026-11-14-docs-round.md). Pull request #163, merged 2026-11-
 
 ## 2026-11-14 The refactor round
 
-Plan: [refactor round](2026-11-14-refactor-round.md), which carries a History header and stays. Issue #147 with sub-issues #148 to #159. Not
-started.
+Plan: [refactor round](2026-11-14-refactor-round.md), which carries a History header and stays.
+Issue #147 with sub-issues #148 to #159. Not started.
 
 - Planned: less code and fewer comments with every feature as it was. The baseline at `4603a3a` is
   23,934 code lines, 3,594 comment lines and 6,299 docstring lines in `kubed/selenium_flow` and
   `scripts`, with 4,579 unit tests and 97% coverage. R1 stabilises the suite, R2 to R9 take one
   package each, R10 and R11 take the tests, R12 compares with mcp-kb. A behaviour change is a stop.
+
+## 2026-11-14 Flow tags and a config for each workspace
+
+Designs: [flow tags](2026-11-14-flow-tags-design.md), issue #160, and
+[workspace config](2026-11-14-workspace-config-design.md), issue #161. Neither is built.
+
+- Dr K named both on 11-14 while the docs round ran. A flow carries tags and the admin UI filters by
+  them. A workspace can have a config file in its folder that the admin UI edits live, which makes
+  the workspace kept, and is the home for its roles.
+- Held by, as proposed: [saved flows](../specs/saved-flows.md) (FLOW-52, FLOW-53),
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-61 to WS-63) and
+  [the admin UI](../specs/admin-ui.md) (UI-70, UI-71).
+
+## 2026-11-14 The docs round, second pass
+
+Pull request #164, merged 2026-11-14. Record: [the docs round](2026-11-14-docs-round.md).
+
+- Shipped: four spec areas an audit found missing ([protocol](../specs/protocol.md),
+  [errors and logging](../specs/errors-and-logging.md), [grid](../specs/grid.md),
+  [runtime](../specs/runtime.md)); this ledger, in place of 33 implementation plans and the four
+  saga chapters; the plugin's skill checked against the code.
+
+## 2026-11-14 The docs round, the audit
+
+- Shipped: the spec read as one document for the first time. About 70 rules stated in two areas
+  became one statement and a pointer, and ten disagreements between areas were settled against
+  the code. The plugin's skill, references and prompts lost about a third of their tokens. The
+  README, CONTRIBUTING, AGENTS.md and the hand-written wiki pages were edited for flow.
+- Changed in the code: `grid.url` defaults to `http://localhost:4444`, and the OpenAPI document's
+  first server is `/`. Both were one cluster's in-cluster addresses. The example viewer in tests
+  and docs is `alex`.
 
 ## Saga section numbers still cited in code
 

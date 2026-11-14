@@ -167,7 +167,7 @@ Who may frame the admin page.
 workspace:
   ttl: 86400
 redis:
-  host: redis.data
+  host: redis.example.com
   db: 2
 ```
 
@@ -179,33 +179,40 @@ selenium-flow --log-level DEBUG
 
 The Settings tab of the admin UI shows every value and where it came from.
 
-## Worth setting
+## Bound the page load
 
-`session.page_load_timeout`: with no bound, one hung page holds a Grid slot
-until the Grid reaps it.
+Set `session.page_load_timeout`: with no bound, one hung page holds a Grid slot until the Grid reaps
+it.
 
 ## Keeping a browser alive
 
-`session.keep_alive` keeps a workspace's browser alive for that many seconds after its last call, so an agent that pauses for a few minutes in another tool comes back to the same page, not a new browser. Past it the Grid's own idle timeout (`SE_NODE_SESSION_TIMEOUT`) runs, so a browser can last up to the window plus that timeout after its last call.
+`session.keep_alive` keeps a workspace's browser alive for that many seconds after its last call, so
+an agent that pauses for a few minutes in another tool comes back to the same page. Past it the
+Grid's own idle timeout (`SE_NODE_SESSION_TIMEOUT`) runs, so a browser can last up to the window plus
+that timeout after its last call.
 
-Each browser kept alive holds one Grid slot. Where nodes run one session each and autoscale, that is one node pod, so a long window can leave others waiting for a browser. `0` turns it off.
+Each browser kept alive holds one Grid slot. Where nodes run one session each and autoscale, that is
+one node pod, so a long window can leave others waiting for a browser. `0` turns it off.
 
-Capture does not follow it: a browser opened with `capture=true` stops capturing after the Grid's timeout without a call, and the next call picks capture up again. A person watching in the live view keeps a browser alive anyway, through the Grid. A node timeout of 60 seconds or less cannot be held reliably: the keep-alive pings at most once a minute.
+Capture does not follow it: a browser opened with `capture=true` stops capturing after the Grid's
+timeout without a call, and the next call picks capture up again. A person watching in the live view
+keeps a browser alive anyway, through the Grid. A node timeout of 60 seconds or less cannot be held
+reliably, because the keep-alive pings at most once a minute.
 
 ## The environment is lenient, the file is not
 
-An environment variable the server does not know is ignored: Kubernetes
-injects `<SERVICE>_PORT` variables into every pod. A key the file does not
-know stops the boot, because it is a typo.
+An environment variable the server does not know is ignored, because Kubernetes injects
+`<SERVICE>_PORT` variables into every pod. A key the file does not know stops the boot, because it is
+a typo.
 
-The exception: a Kubernetes Service literally named `redis` injects
-`REDIS_PORT=tcp://…`, which *is* a known leaf and stops the boot on a value
-that was never meant as one. Hence `enableServiceLinks: false` on the pod.
+The exception: a Kubernetes Service named `redis` injects `REDIS_PORT=tcp://…`, which is a known
+setting and stops the boot on a value that was never meant as one. Set `enableServiceLinks: false`
+on the pod.
 
 ## Lists and booleans in env and flags
 
-`secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean
-setting accepts `true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
+`secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean setting accepts
+`true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
 
 ## Secrets
 
@@ -213,5 +220,5 @@ The file's `secrets.entries` section defines secrets. See [Secrets](Secrets).
 
 ## OIDC needs the token
 
-`oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on
-dots: `realm_access.roles` reads `{"realm_access": {"roles": [...]}}`.
+`oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on dots:
+`realm_access.roles` reads `{"realm_access": {"roles": [...]}}`.

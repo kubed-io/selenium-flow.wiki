@@ -1,8 +1,8 @@
 # Secrets
 
 A secret is a named set of keys, such as `nextcloud` with `username` and `password`, that an operator
-put on the server. A caller can use one and can never see one. No tool, resource or report returns a
-value.
+put on the server. A caller can type one and can never see one: no tool, resource or report returns
+a value.
 
 A password an agent holds is in its transcript, its tool call and whatever its host logs. A password
 it only names is in none of them. The exact rules are in the
@@ -29,13 +29,13 @@ The file name is the key and the file's contents are the value. `_description` d
 https://nextcloud.example.com
 ```
 
-**A secret with no `_allowed_urls` is refused**: it cannot be bound, and the catalogue says what to
-fix. There is no wildcard. With no `SECRETS_DIRS` and no `secrets.entries` in the config file, the
-feature is off, and `secret://secrets` says so rather than returning an empty list.
+A secret with no `_allowed_urls` is refused: it cannot be bound, and the listing says what to fix.
+There is no wildcard. With no `SECRETS_DIRS` and no `secrets.entries` in the config file, the
+feature is off, and `secret://secrets` says so instead of returning an empty list.
 
 ## What a caller sees
 
-`secret://secrets` returns names, keys and sites, never values.
+[`secret://secrets`](list_secrets) returns names, keys and sites, never values.
 
 | Field | Means |
 |---|---|
@@ -45,22 +45,22 @@ feature is off, and `secret://secrets` says so rather than returning an empty li
 
 ## Binding one
 
-Give [`write`](write) a `secret` instead of `text`:
+Give [`write`](write) a `secret` in place of `text`:
 
 ```
 write(selector={"css": "#password"}, secret={"name": "nextcloud", "key": "password"})
 ```
 
 The result carries `"text_from": "secret"` and no value. The same argument goes in a flow step's
-`args`; see [Flows](Flows). In every report and error the server replaces the typed value with
-`[secret:nextcloud/password]`.
+`args`; see [Flows](Flows). If the value shows up later in a result, an error or a resource, it comes
+back as `[secret:nextcloud/password]`.
 
-- Only `write` takes a secret. No other action has a `secret` argument.
-- A secret is never part of a string. A flow parameter is written `${name}` into any argument; a
-  secret is not, so no flow can send one somewhere by writing it into a URL or a script.
-- Give `secret` or `text`, never both, and navigate first in its own step. The site check reads the
-  page the browser is on at the moment of typing, so a `write` that also navigated would be checked
-  against the page it was leaving.
+- Only `write` takes a secret.
+- A secret is never part of a string. A flow parameter can be written into any argument as
+  `${name}`; a secret cannot, so no flow can send one into a URL or a script.
+- A `write` with a `secret` takes neither `text` nor `url`, so navigate in a call of its own first.
+  The site check reads the page the browser is on when it types, and a `write` that navigated would
+  be checked against the page it was leaving.
 
 A secret is typed only when the browser is on one of its `allowed_urls`, compared as an exact origin:
 scheme, host and port. `https://nextcloud.example.com.evil.test` is not a match, and neither is plain
@@ -85,16 +85,16 @@ keys:
   username: {value: demo}
 ```
 
-A `file` or `env` key is read at the moment it is bound, never cached. Prefer those: `value` writes
-the secret into the config file itself. See [Configuration](Configuration) for the file.
+A `file` or `env` key is read when it is bound and never cached. Prefer those: `value` writes the
+secret into the config file itself. [Configuration](Configuration) has the file's other keys.
 
 The Secrets tab in the admin UI flags a secret that cannot be used yet (`unusable until fixed`), a key
 whose file or variable is missing (`key unresolved`), and an `inline value`.
 
 ## A parameter or a secret?
 
-A parameter is for what varies between runs; a secret is for what must not be seen. An email address
-is a parameter. Its password is a secret.
+A parameter is for what varies between runs, and a secret for what must not be seen. An email
+address is a parameter. Its password is a secret.
 
 ---
 

@@ -66,21 +66,19 @@ curl -X POST $SELENIUM_FLOW/browser/save-site-data \
 
 ## When to save
 
-Save once a sign-in is confirmed, not before: check the page shows you are in,
-then call `save_site_data`. One save keeps every cookie, the localStorage of
-each site a call has ended on — read in a hidden tab that never loads the site —
-and the sessionStorage of the page it is on. Each save replaces the last, so a
-save after signing out saves you signed out.
+Save once a sign-in is confirmed: check the page shows you are in, then call `save_site_data`. One
+save keeps every cookie, the localStorage of each site a call has ended on (read in a hidden tab
+that never loads the site), and the sessionStorage of the page it is on. Each save replaces the
+last, so a save after signing out saves you signed out.
 
 ## What restore does
 
-Every browser opened in the workspace has it all back before `open_session`
-returns, including the one that replaces a reaped browser: cookies first, then
-each site's storage, then the page's sessionStorage, then the first page.
-`open_session` names the sites in `site_data`; after a reopen, the first result
-carries that report once, beside `reopened`. `open_session(restore_site_data=false)`
-opens with nothing and deletes what was saved, which is how you start as a new
-user; where the workspace has been is kept.
+Every browser opened in the workspace has it all back before `open_session` returns, including the
+one that replaces a reaped browser: cookies first, then each site's storage, then the page's
+sessionStorage, then the first page. `open_session` names the sites in `site_data`; after a reopen,
+the first result carries that report once, beside `reopened`.
+`open_session(restore_site_data=false)` opens with nothing and deletes what was saved, which is how
+you start as a new user; where the workspace has been is kept.
 
 ## Limits
 

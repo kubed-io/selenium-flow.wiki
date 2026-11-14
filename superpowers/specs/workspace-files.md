@@ -194,7 +194,7 @@ call touched, because the site names a download (SEC-58).
 cleared, and naming the folder's address.
 
 **FILE-35.** Keeping is one-way for an agent. There is no tool to delete or clear a file. Deleting
-and clearing are operator actions (FILE-42 to FILE-44). The same Keep is offered over HTTP as
+and clearing are admin actions (FILE-42 to FILE-44). The same Keep is offered over HTTP as
 `PUT /files/{folder}/{name}/kept` with `folder` one of `screenshots`, `recordings` or `downloads`,
 and to the admin (FILE-42).
 

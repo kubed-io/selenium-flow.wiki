@@ -1,15 +1,12 @@
 # Flows
 
 A flow is a list of tool calls saved under a name. `run_flow` replays the whole list on the server,
-in order, in the browser you already have.
+in order, in the browser you already have. A twelve-step form becomes one call, and each run replays
+a sequence somebody already got right instead of working out the selectors again.
 
-The saving is decisions, not bandwidth. A twelve-step form becomes one call, and it replays a
-sequence somebody already got right instead of re-deriving the selectors every time.
-
-Flows are off unless the server has somewhere to put them. Set `DATA_DIR`; a workspace's flows live in
-`DATA_DIR/workspaces/<name>/flows`. See [Deployment](Deployment). The rules for documents, runs and
-places are in the
-[flows spec](https://github.com/kubed-io/selenium-flow/wiki/saved-flows).
+Flows need somewhere to live: set `DATA_DIR`, and a workspace's flows are kept in
+`DATA_DIR/workspaces/<name>/flows`. Without it they are off. The rules for documents, runs and
+places are in the [flows spec](https://github.com/kubed-io/selenium-flow/wiki/saved-flows).
 
 ## A step is a tool call
 
@@ -35,8 +32,8 @@ steps:
   return: true
 ```
 
-`args` is exactly the arguments you would pass that tool directly, so a selector goes inside
-`selector`, as it does in a direct call. A step may also carry:
+`args` holds the arguments you would pass that tool in a direct call, a `selector` included. A step
+may also carry:
 
 | Key | Does |
 |---|---|
@@ -46,12 +43,12 @@ steps:
 | `return` | include this step's full result in the report |
 
 A flow runs in the browser the caller already holds, so `open_session` and `end_browser` are not
-steps. Neither are `await_control`, `outline` or `network_body`: a person cannot be waited for inside
-a run, and the last two are for working a flow out.
+steps. Neither are `await_control`, `outline` or `network_body`: a run cannot wait for a person, and
+the last two are for working a flow out.
 
 [`flow://schema`](flow_schema) lists every tool that may be a step and what each takes.
-[`save_flow`](save_flow) validates against the same schemas and reports every problem at once, so a
-broken flow is refused when you save it rather than halfway through a form.
+[`save_flow`](save_flow) checks a flow against the same schemas and reports every problem at once, so
+a broken flow is refused when you save it, before it can fail halfway through a form.
 
 ## Parameters: what varies between runs
 
@@ -76,16 +73,16 @@ steps:
 
 Then `run_flow(name="sign-up", params={"site": "https://demo.example.com", "email": "a@example.com"})`.
 
-A parameter is text, and `${name}` may sit anywhere in any argument of any step, in the middle of a
-longer string included. A value you supply is never re-scanned, and `$${` writes a literal `${`. A
-name you did not declare is refused when the flow is saved, not at step nine with a form half filled.
+A parameter is text, and `${name}` may sit anywhere in any argument of any step, mid-string
+included. A value you supply is never scanned again, and `$${` writes a literal `${`. Saving
+refuses a name you did not declare, so the mistake shows before step nine with a form half filled.
 
-A parameter is never secret. Everything you pass may appear in the report, where a step's summary
-shows a parameter's length, as `text=18 chars`. For a password, use a secret.
+A parameter is never secret: what you pass may appear in the report, where a step's summary shows
+its length, as `text=18 chars`. For a password, use a secret.
 
-## Typing a secret you are never shown
+## Typing a secret
 
-`write` takes a `secret` argument instead of `text`, and the server reads the value and types it:
+`write` takes a `secret` in place of `text`, in a step as in a direct call:
 
 ```yaml
 - tool: write
@@ -96,22 +93,36 @@ shows a parameter's length, as `text=18 chars`. For a password, use a secret.
       key: password
 ```
 
-The value never passes through the caller, and the step's line in the report reads
-`text=[secret:nextcloud/password]`. Only `write` takes a secret, and a secret's name may not come from
-a parameter: choosing which credential gets typed is not a decision a caller's parameters may make.
-See [Secrets](Secrets).
+The step's line in the report reads `text=[secret:nextcloud/password]`. A secret's name may not come
+from a parameter, so whoever runs a flow cannot choose which credential it types.
+[Secrets](Secrets#binding-one) has the rest.
+
+## Where a flow applies
+
+Give a flow `sites` and `paths`, and a result that leaves the browser on a matching page names it in
+`flows_here`, so an agent finds the flow for the page it is on:
+
+```yaml
+sites: [demo.example.com]
+paths: [/join, /account/**]
+```
+
+A site is a host with an optional port, and `*.example.com` matches any subdomain. A path is exact,
+`*` matches within one segment and `**` across segments, and a path with `#` names a hash route
+(`/#/settings/**`). Leave one out to match any. A flow with neither is never hinted. Places only
+help a caller find a flow: a flow runs wherever the browser is.
 
 ## Whose flows you see
 
 | You are | You save into | You can run |
 |---|---|---|
-| **named** (`?workspace=` or `Sf-Workspace`) | your own library | yours, plus the shared library |
-| **stdio** | its own library | its own, plus the shared library |
-| **unnamed** | nowhere: you cannot save | the shared library |
+| named (`?workspace=` or `Sf-Workspace`) | your own library | yours, plus the shared library |
+| stdio | its own library | its own, plus the shared library |
+| unnamed | nowhere: you cannot save | the shared library |
 
-The shared library is called `global`, and you cannot name a workspace that. Every workspace lists
+The shared library is called `global`, and no workspace may take that name. Every workspace lists
 and runs what is in it and none can change it, because a flow rewritten or deleted mid-run would
-change under another caller. Only an operator moves a flow into `global`, from the admin UI. Name
+change under another caller. Only the admin moves a flow into `global`, from the admin UI. Name
 your workspace before you save anything: without a name `save_flow` refuses and says so.
 
 Where a name exists in both, yours wins, and [`flow://flows`](list_flows) marks each entry
@@ -119,16 +130,16 @@ Where a name exists in both, yours wins, and [`flow://flows`](list_flows) marks 
 
 ## Running one
 
-Open a browser first: a flow never opens one. To run the same flow on Firefox,
+Open a browser first: a flow never opens one. To run the same flow on Firefox, call
 `open_session(browser="firefox")` and run it again unchanged.
 
 The report has one line per step and where the browser ended up. A run stops at the first failing
 step unless that step says `onError: continue`, and says which step stopped it, the error and the
 page it was on. Check that page with [`extract`](extract) before deciding the selector is wrong.
 
-A run answers with the steps that said they were the answer. Mark each one `return: true`; nothing
-else in the report carries a result, so a flow whose point is its closing `extract` needs the flag
-there. To read every step of a flow you cannot edit, pass `verbose`.
+A run's answer is the result of each step marked `return: true`. Nothing else in the report carries
+a result, so a flow whose point is its closing `extract` needs the flag there. To see every step's
+full result, pass `verbose`.
 
 `url_redacted: true` means the page the run ended on carried a guarded value, so the URL shown is
 scrubbed and is not a real address. Do not navigate back to it.
