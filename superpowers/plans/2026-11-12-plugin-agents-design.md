@@ -18,7 +18,7 @@ finished by the pull request's agent after checking it against the code. The
 *Rulings* are Dr K's. Anything marked *(call)* is an agent's: the spec agent's
 calls were accepted in Rulings 6 and 8, and the ones this round added are listed
 under *Checked against the code*. The plan is
-[`plans/2026-11-12-plugin-agents.md`](../plans/2026-11-12-plugin-agents.md).
+[`plans/2026-11-12-plugin-agents.md`](Ledger.md).
 
 ## Brief
 

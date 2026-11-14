@@ -1,6 +1,6 @@
 # Secrets in scope: every result is checked for the secrets its site may hold
 
-> **History.** Built by [the plan](2026-11-14-secret-scope.md). What it asked for now lives in the
+> **History.** Built by [the plan](Ledger.md). What it asked for now lives in the
 > living spec: [secrets-and-scope](../specs/secrets-and-scope.md) (SEC-1 to SEC-73). The rulings
 > hold as follows: armed by scope, not by use (1) in SEC-26 and SEC-37; one failing-closed choke
 > point (2) in SEC-41, SEC-43 and SEC-55; the marker (3) in SEC-51; the forms (4) in SEC-48 to

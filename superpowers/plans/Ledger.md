@@ -462,7 +462,7 @@ holds up"), #75 (2026-10-12, a URL whose host does not resolve is a 400 naming t
 
 ## 2026-10-22 The flows panel at the picked row
 
-Plan: [flows panel](2026-10-22-flows-panel-at-picked-row.md). Issue #80, pull request #81, merged
+Plan: [flows panel](Ledger.md). Issue #80, pull request #81, merged
 2026-10-24. This plan is its own spec: there was no design draft on the branch.
 
 - Shipped: on the Flows tab the panel opens level with the picked row, and a link to a flow scrolls
