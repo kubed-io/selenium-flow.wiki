@@ -825,3 +825,20 @@ Possible footgun, not a bug: a leash line with an explicit default port (`https:
 matches a page Chrome reports as `https://host`. (SEC-10)
 
 Likely bug: none found.
+
+### admin-ui (D11)
+
+Format: design says / code does / spec follows the code.
+
+1. Secrets tab. Design (svelte-admin-ui S1): each card has USED BY rows (flow pill, steps, `session →` link or shared marker, "No flow uses it.") and a "Named by a flow, not defined" section. Code: `SecretCard.svelte` and `SecretsPane.svelte` have neither. Spec: UI-51 lists what the card shows. Designed, not found.
+2. Sessions became workspaces. Design: Files and Flows subtabs under `#/sessions/<k>`, three Files accordions. Code: eight workspace tabs, `#/workspaces/<key>/...`, four Files sections with Clear recordings. Spec: UI-18, UI-28.
+3. Design D3 "End browser asks through native confirm". Code agrees, but the confirm text now says the workspace and context are kept. Spec: UI-27 (no exact text).
+4. Design A4/F9: "UI-2 pure refactor, no new CSP". Code sends `frame-ancestors`, `nosniff`, `Referrer-Policy` on the page. Spec: UI-11.
+5. Design R3 says the console tab is hidden when its URL is the page; code does the same, but both the top Grid console tab and the workspace Console tab use the id `tabConsole`. Spec: silent. Likely bug (duplicate DOM id; only matters for selectors).
+6. Design F8/F9/F3: Clear downloads confirm and the lightbox Keep/Delete wording: code matches; the lightbox itself (`lib/Lightbox.svelte`) was not specced here (FILE area).
+7. Design "UI copy is terse, no helper lines" (house rule, memory): code has helper sentences in Settings ("How this server was started. Read-only.") and Secrets ("What flows can type without anyone seeing it..."). Spec: UI-48 does not claim their absence.
+8. Design 4.1 Admin-OIDC "Penpot Admin UI -> Admin -> login": the Penpot file is not in the repo, so the drawing/code match (UI-62, UI-63) could not be checked. "Code is the truth" (UI-63) is the brief's rule, not a ruling found in a design. Designed, not found.
+9. Design MCP App P1: only `fileSections`. Code: `App.svelte` draws thirteen views by `component` name. Spec: UI-60.
+10. Design: "Cookie/History/Site data row opens first". Code: the first row opens once, then the fold is the reader's (`folds`). Spec: UI-46.
+11. Design: live badge texts "connecting… / live / reconnecting… / polling". Code: live is a dot with no text (`WorkspacesView`). Spec: UI-33.
+12. Design L3: card meta line. Code adds `by <opener>` and capture/rec pills. Spec: UI-25, UI-26.

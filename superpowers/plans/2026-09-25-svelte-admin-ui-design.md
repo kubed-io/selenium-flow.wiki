@@ -1,5 +1,23 @@
 # The admin UI on Svelte: same page, real components
 
+> **History.** Shipped as the Svelte 5 app under `ui/`. What it asked for now lives in the living
+> spec: [admin-ui](../specs/admin-ui.md). The rulings hold as follows: Svelte 5 and a separate npm
+> build whose output is never committed in UI-2 to UI-4; the UI being optional, with a placeholder
+> page and no MCP App when unbuilt, in UI-6, UI-13 and UI-14; the page served inlined from one
+> script and one stylesheet in UI-8 and UI-10; sections, confirms and escaping by default in
+> UI-43, UI-46 and UI-47; the race guards as structure in UI-19 and UI-40; motion limits in UI-49.
+> **Overtaken:**
+> - Everywhere: sessions became workspaces. The list, the detail view and the routes are
+>   `#/workspaces/<key>`, and the sub-tabs are Session, Files, Flows, Site data, History, Console,
+>   Network and Live, with a Settings top tab (UI-17, UI-18, UI-28).
+> - *Non-goals*: the page is no longer a pure refactor. Recordings, capture, the live view and the
+>   admin sign-in were added, and the list is pushed from a shared server task (UI-34).
+> - *Layout*: `SessionsView`, `SessionDetail` and `FlowPanel` are `WorkspacesView`,
+>   `WorkspaceDetail` and `FlowsPane`; `live.js` is a third bundle (UI-3).
+> - *Inventory*: the Files tab has four sections, not three, and Clear recordings exists (UI-44,
+>   UI-45). The Secrets tab has no *USED BY* rows and no *Named by a flow* section.
+> - *Out of scope*: the page now sends a `frame-ancestors` header (UI-11).
+
 Design record for the Svelte overhaul, Chapter 4 Part IV. Written 2026-09-25,
 before any code moved. Rulings: §F4.14 (Svelte 5), §F4.15 (a separate npm build,
 output never committed), §F4.16 (a pure refactor), §F4.17 (the UI is optional).
