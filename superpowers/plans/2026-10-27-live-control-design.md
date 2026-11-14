@@ -443,13 +443,13 @@ else.
   ```json
   {"handed_back": true,
    "ended": false,
-   "control": {"who": ["kelly"], "since": "…Z", "until": "…Z", "held_for": 312},
+   "control": {"who": ["alex"], "since": "…Z", "until": "…Z", "held_for": 312},
    "page": {"url": "…", "title": "…"},
    "visited": [{"url": "https://idp.example/login", "title": "Sign in"},
                {"url": "https://app.example/home?tab=2", "title": "Home"}],
    "dropped": 0,
    "outline": {"count": 0, "total": 0, "elements": []},
-   "message": "kelly handed back at 15:17 UTC after 5m12s; …"}
+   "message": "alex handed back at 15:17 UTC after 5m12s; …"}
   ```
 
   - A browser that ended says so, with `ended: true` and no page or outline.

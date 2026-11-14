@@ -76,7 +76,7 @@ MCP Inspector *Partial*; **Claude (web), Claude Desktop and VS Code Copilot have
 entry**.
 
 **The gateway blocks it.** Probed 2026-10-05 against mcp-kb with a real Keycloak
-token: through `https://mcp.kellyferrone.com/kb/mcp` the declaration arrives in
+token: through `https://mcp.example.com/kb/mcp` the declaration arrives in
 `initialize`, but `skills/list` fails with HTTP 500, `unsupported method:
 skills/list` (agentgateway's `InvalidMethod`). Directly in-cluster mcp-kb answers
 it. agentgateway 1.6.0 is the latest release; upstream issue

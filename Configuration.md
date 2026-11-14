@@ -51,7 +51,7 @@ The Selenium Grid it drives.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `grid.url` | `GRID_URL` | `--grid-url` | `http://selenium-grid-selenium-hub.flow.svc.cluster.local:4444` | The Selenium Grid hub. |
+| `grid.url` | `GRID_URL` | `--grid-url` | `http://localhost:4444` | The Selenium Grid hub. |
 | `grid.console_url` | `GRID_CONSOLE_URL` | `--grid-console-url` | `/` | Where the Grid console tab is framed from. |
 
 ## workspace
