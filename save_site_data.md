@@ -87,18 +87,13 @@ user; where the workspace has been is kept.
 
 ## Limits
 
-IndexedDB is not saved, and sessionStorage only for the page saved on. Only the
-sites in the workspace's history are read: a site passed through inside one call is
-not, and one last visited over a day ago, or beyond the newest 100, loses its
-saved storage at the next save while its cookies stay. A site whose service
-worker answers the hidden tab is not read there: it keeps its last saved
-storage, and a save made while on it reads it directly. An httpOnly cookie
-cannot be set from a script, so it is restored through the browser's own channel
-and shown as `•••` on every surface. Saved data lives with the workspace's record
-and expires with it: never on this server's disk, and with the Redis store as
-durable as Redis. A site that stores what you typed — a token typed through a
-secret and kept in localStorage — makes it readable in site data; httpOnly
-cookies stay masked.
+IndexedDB is not saved, and sessionStorage only for the page saved on. Only sites in the workspace's
+history are read, and a site whose service worker answers the hidden tab keeps its last saved storage
+unless you save while on it. An httpOnly cookie is restored through the browser's own channel and
+shown as `•••` on every surface. Saved data lives with the workspace's record and expires with it. A
+site that stores what you typed, such as a token typed through a secret and kept in localStorage,
+makes it readable in site data. The full list is in the
+[site data spec](https://github.com/kubed-io/selenium-flow/wiki/site-data).
 
 ---
 

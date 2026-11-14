@@ -78,18 +78,11 @@ same way until they hand back. Reads of the page as it is still answer.
 
 ## Tasks, or a blocking call with a cap
 
-Over MCP the tool supports background tasks (`optional`, polled every second).
-A client that negotiates them gets a task, which waits as long as the person
-takes; `tasks/cancel` stops the wait and changes nothing for the person.
-
-A client that does not gets a blocking call. It sends a progress notification
-every 15 seconds, and at `live.await_cap` (default 90 seconds, no lower than
-30) answers normally — not as an error — with `handed_back: false` and
-`still in <who>'s control; call again.` Call it again until it hands back. The
-cap sits under Claude Code's two-minute move of a slow call to the background.
-
-`POST /browser/await-control` is a long poll with the same cap and the same
-answer.
+A client that negotiates MCP background tasks gets a task that waits as long as the person takes. One
+that does not gets a blocking call that answers normally at `live.await_cap` (90 seconds by default)
+with `handed_back: false`; call it again until it hands back. `POST /browser/await-control` is a long
+poll with the same cap. The rules are LIVE-28 to LIVE-34 in the
+[live view spec](https://github.com/kubed-io/selenium-flow/wiki/live-view-and-control).
 
 ## Through agentgateway
 

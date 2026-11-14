@@ -1,30 +1,27 @@
 # Administration
 
-The token, the admin UI, and the files a workspace keeps.
+The token, the admin UI, and sharing a file. The rules behind them are in the
+[auth](https://github.com/kubed-io/selenium-flow/wiki/auth-and-roles) and
+[admin UI](https://github.com/kubed-io/selenium-flow/wiki/admin-ui) specs.
 
 ## The token
 
-Setting `AUTH_TOKEN` turns on authentication for both surfaces at once.
-Leave it unset and the server is open — correct for `docker compose up`, and the
-reason a real deployment always sets one.
+Setting `AUTH_TOKEN` turns on authentication for every surface at once. Leave it unset and the server
+is open: right for `docker compose up`, and the reason a real deployment always sets one.
 
-It is not only a credential. The same value is the **signing key** for file
-links and the event stream, so rotating it revokes every link already handed
-out. That is deliberate: it means there is one secret to manage rather than
-three, and one action that invalidates everything.
+The same value signs file links and the event stream, so rotating it revokes every link already
+handed out. There is one secret to manage and one action that invalidates everything.
 
 ### Making one
 
-Any long random string works. What matters is that it survives being pasted
-into a client config, so keep it alphanumeric:
+Any long random string works. Keep it alphanumeric so it survives being pasted into a client config:
 
 ```bash
 openssl rand -hex 32
 ```
 
-In Kubernetes, don't. Let External Secrets generate it so no value is ever
-authored, committed, or staged in a vault — see [Deployment](Deployment). To
-read the current value:
+In Kubernetes, let External Secrets generate it so no value is ever authored, committed or staged in
+a vault; see [Deployment](Deployment). To read the current value:
 
 ```bash
 kubectl get secret selenium-flow-auth -n flow \
@@ -37,199 +34,89 @@ kubectl get secret selenium-flow-auth -n flow \
 Authorization: Bearer <token>
 ```
 
-Both surfaces accept that. The HTTP endpoints additionally accept the bare token
-as the whole header value, for clients that cannot express a scheme.
+The HTTP routes, `/admin/*` included, also accept the bare token as the whole header value. `/mcp`
+needs `Bearer`.
 
-`GET /health` and `GET /openapi.yaml` are always open. A kubelet has no token,
-and a contract you must authenticate to read is needlessly awkward.
+`/health`, `/started`, `/ready`, `/info`, `/openapi.yaml`, `/openapi.json`, the admin page and its
+`/live.js` need no token, so a kubelet or a client can read them before signing in. Every other route
+is behind a token, a signature or a sign-in.
 
 ### Rotating it
 
 1. Replace the secret. In Kubernetes, delete it and let the generator remake it:
    `kubectl delete secret selenium-flow-auth -n flow`
-2. `kubectl rollout restart deploy/selenium-flow -n flow` — `envFrom` does not
-   reload, so the pod keeps the old value until it restarts.
-3. Update every client. Anything holding the old token now gets a 401, and every
-   signed file link stops working.
+2. `kubectl rollout restart deploy/selenium-flow -n flow`. `envFrom` does not reload, so the pod keeps
+   the old value until it restarts.
+3. Update every client. Anything holding the old token now gets a 401, and every signed file link
+   stops working.
 
 ---
 
 ## The admin UI
 
-`GET /` — **Workspaces**, with each one's Files, Flows, History and Site data;
-**Secrets** and **Settings**, read-only; and the Grid's own console, framed
-alongside the others.
+`GET /` is the admin page. Its tabs are **Workspaces**, **Secrets** and **Settings** (both
+read-only), and the Grid's own console framed beside them. It is a view for an operator, not for an
+agent: an MCP client can only reach its own workspace, and nothing over MCP lists the others.
 
-There are no accounts. The sign-in box asks for the server's token, because
-anyone holding it can already drive every browser through the API; a second
-identity system would only be one more thing to get wrong. It is kept in
-`sessionStorage`, so it does not outlive the tab you typed it into.
+The sign-in box asks for the server's token, which already lets its holder drive every browser
+through the API. When `oidc.client_id` is set it also offers **Sign in with OIDC** for a person with
+an admin role (`oidc.admin_roles`). The token stays in `sessionStorage`, so it does not outlive the
+tab.
 
-With `oidc.client_id` set, the card also offers **Sign in with OIDC**: the page
-signs in with the issuer itself and keeps the tokens in memory, so a reload
-signs in again, silently while the issuer's session lasts. It needs an admin
-role (`oidc.admin_roles`). Inside a frame the button opens the UI in a new tab.
+### The workspace list
 
-### What the list tells you
+The list shows workspaces, not Grid sessions. The Grid also runs browsers that something else
+started, and listing those would present somebody else's work as ours. A row shows the workspace's
+name (*stdio* for a stdio server's one client), the browser it runs, and a state:
 
-These are **workspaces**, not Grid sessions. The Grid is the superset — it
-runs browsers put there by anything at all — and those are deliberately not
-listed: showing them would present somebody else's work as though it were ours.
-The Grid console tab is there if you want to see the Grid itself.
-
-A workspace is a caller and its context. It may or may not have a session — a
-live browser — open right now:
-
-| Row shows | Means |
+| State | Means |
 |---|---|
-| a **name** | keyed with `?workspace=<name>` or `Sf-Workspace` |
-| *stdio* | the one client of a stdio server, which names nothing |
-| **live** | a session is open: a browser is attached and the Grid still has it |
-| **idle** | no session open — reaped, or ended here |
+| **open** | a browser is attached and the Grid still has it |
+| **idle** | no browser: it was reaped or ended, and the workspace kept its settings and last page |
 
-An **idle** workspace is not broken. It kept the browser it was using and the page
-it was on, so its caller's next `open_session` picks all of that back up.
+An idle workspace is not broken. Its caller's next `open_session` picks up where it left off.
+Workspaces expire on `WORKSPACE_TTL`, a day by default, slid forward on every use, and there is no
+delete button. The list updates itself.
 
-Workspaces expire on `WORKSPACE_TTL`, slid forward on every use — a day by default.
-One in daily use never goes; one abandoned yesterday is already gone. There is
-no delete button on purpose.
+Click into a workspace for its tabs: Session, Files, Flows, Site data, History, Console, Network and
+Live. Live shows the browser's screen and lets you take it over; see
+[`await_control`](await_control) for the agent's side.
 
-Each row is also marked with the browser it is running — 🟢 Chrome, 🦊 Firefox —
-read from the capabilities the Grid reports, so it is the browser actually
-running rather than the one that was asked for.
+### Ending a browser by hand
 
-The list **pushes its own updates** over Server-Sent Events, so there is no
-refresh button. One poll loop on the server feeds every open page, rather than
-each tab polling on its own.
+**End browser**, in a workspace's toolbar, quits the browser and gives its Grid slot back at once.
+The workspace stays and goes *idle*. You rarely need it: an abandoned browser is reaped after
+`session.keep_alive` (15 minutes) and then `SE_NODE_SESSION_TIMEOUT` (300 s) of idleness. The button
+is for not waiting while a slot sits held, since the Grid runs only a handful of browsers.
 
-### Ending a session by hand
+### Files and Flows
 
-Click into a workspace and its toolbar carries **End browser**. It ends the
-session: quits the browser and gives its Grid slot back immediately, and is
-unavailable when the workspace is already idle. Clearing files is a separate action, one button per
-section inside the Files tab below — see [Files and Flows](#files-and-flows).
+A workspace opens on its **Files** tab, with **Flows** beside it. Both have links you can send
+someone, such as `#/workspaces/<key>/flows`. Files has four rows, Downloads, Screenshots, Recordings
+and Files, each cleared the way that fits what it holds; [Files](Files) explains the four. Each tile
+has a keep button: on a download it copies the file into Files, on a screenshot or recording it moves
+it. Clicking a thumbnail opens a lightbox with Prev and Next and the arrow keys.
 
-The list rows carry no buttons on purpose: an action inside a card sits next to
-the status pill and makes that pill look clickable too.
+Downloads need `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node. Screenshots, Recordings and
+Files need `DATA_DIR`. See [Deployment](Deployment).
 
-**It does not delete the workspace.** The record stays, with its browser choice
-and last page, and the row goes *idle*. That is the difference that makes this
-safe to click: the caller loses the browser's live state — a login, a
-half-filled form — but not its place, and its next `open_session` carries on.
+### Secrets
 
-You do not have to click it at all. An abandoned browser expires on its own: the
-Grid reaps it once `session.keep_alive` (15 minutes) has passed since its last call and then `SE_NODE_SESSION_TIMEOUT` (300 s) idle, and
-where the browser nodes autoscale, the node then scales back to zero. The button
-is for not waiting out those minutes while a slot sits held — the Grid runs a
-handful of browsers in total, so a stale one is capacity somebody else needs.
-
-### The MCP surface has none of this
-
-An MCP client gets `open_session` and `end_browser`, and can only ever touch
-its own workspace. Nothing there lists workspaces, because a listing would hand
-any client the names of everybody else's — and a name is the address of a
-browser it could then drive with the same token. This page describes the
-*admin* surface: HTTP and UI, gated on the server token, or an admin-UI sign-in.
-
-### Endpoints behind it
-
-| Route | Auth | Returns |
-|---|---|---|
-| `GET /` | none — it is the sign-in form | the page (`/admin` redirects here) |
-| `GET /admin/workspaces` | bearer | the list, plus a signed `events_url` |
-| `GET /admin/events` | signature | the list again, whenever it changes |
-| `DELETE /admin/workspaces/{key}/session` | bearer | ends its session (the browser); the workspace is kept |
-| `GET /admin/workspaces/{key}/files` | bearer | the sections at once: Downloads, Screenshots, Recordings, Files |
-| `POST /admin/workspaces/{key}/files/{screenshots\|recordings\|downloads}/{name}/keep` | bearer | moves or copies one into Files |
-| `DELETE /admin/workspaces/{key}/files/downloads` | bearer | clears Downloads — the Grid's whole store |
-| `DELETE /admin/workspaces/{key}/files/screenshots` | bearer | clears Screenshots (`recordings` likewise) |
-| `DELETE /admin/workspaces/{key}/files/{name}` | bearer | deletes one file from Files |
-| `GET /admin/secrets` | bearer | the secrets catalogue |
-| `GET /files/{session_id}/{name}` | signature | one download, keyed by the browser's own id |
-| `GET /screenshots/{workspace}/{name}` | signature | one screenshot, keyed by the workspace name |
-| `GET /kept/{workspace}/{name}` | signature | one file in Files, keyed by the workspace name |
-
-`DELETE .../files/{name}` is the one route two things happen behind: `name`
-being the literal `downloads` or `screenshots` clears that whole section,
-anything else deletes that one file from Files — because those two words are
-themselves reserved names Files can never hold, the same rule
-[`keep_file`](keep_file) follows (§F4.6).
+The Secrets tab shows each secret's keys and the sites it may be used on, and never a value, because
+the server has none to send. See [Secrets](Secrets).
 
 ---
 
-## Files and Flows
+## Sharing a file
 
-Opening a workspace shows its **Files** tab by default, with **Flows** beside
-it — the hash records which one, `#/workspaces/<key>` and
-`#/workspaces/<key>/flows`, so either is a link you can send someone.
-
-Files is four rows, in a fixed order, each cleared the way that fits what it
-holds — see [Files](Files) for the full shape of the four:
-
-- **Downloads** — whatever the *site* served. **Clear downloads** deletes the
-  Grid's whole store for this browser, and is disabled unless the browser is
-  **live**: an idle workspace has nothing left on the Grid to clear.
-  Every tile also carries a keep button, visible on hover, that **copies** it
-  into Files — the original stays on the Grid.
-- **Screenshots** — every [`screenshot`](screenshot), newest first. **Clear
-  screenshots** deletes all of them in one step; anything already kept is in
-  Files and is untouched. Its tiles carry the same keep button, and here it
-  **moves** the file into Files instead.
-- **Recordings** — the video of each browser opened with `record=true`, filed
-  shortly after it ends. **Clear recordings** and the keep button work as they
-  do for Screenshots; a tile opens the video in the lightbox, and a browser
-  being recorded carries a REC mark in the list.
-- **Files** — prints, and anything kept from the three rows above. No clear
-  button: everything here was put there on purpose, so there is only a
-  per-file delete, on each tile.
-
-This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node for
-Downloads, and `DATA_DIR` for Screenshots, Recordings and Files — see
-[Deployment](Deployment).
-
-### The lightbox
-
-Clicking a tile's thumbnail opens a lightbox over that row's own grid rather
-than a merge of all three, with **‹ Prev** and **Next ›**, the same through the
-◀ / ▶ arrow keys, disabled at either end, and Esc to close. Keep, inside the
-lightbox, moves straight on to the next screenshot rather than closing —
-useful for working through a whole batch without reopening it each time.
-
-### Sharing one
-
-A file is often wanted somewhere that cannot present a token: an `<img>` tag, a
-markdown image in a chat transcript, a link to a colleague. Browsers do not
-attach an `Authorization` header to an image request, so those URLs are
-authorised by signature instead, one route per section — see the endpoint
-table above:
+A file is often wanted where no token can go: an `<img>` tag, a markdown image in a chat, a link for a
+colleague. Those URLs are authorised by signature:
 
 ```
 /kept/{workspace}/{name}?exp=1788931047&sig=f2235d5d072cea12…
 ```
 
-The signature covers **that exact path and that expiry**, so a link grants one
-file for a while rather than access to the API, and a recipient cannot extend
-their own link by editing the query. `workspace://files` and the admin UI both hand
-these out already signed; nothing needs to construct one.
-
-Three ways this is normally used:
-
-- an agent that cannot display an image returns the link, and a chat that
-  renders markdown shows the picture
-- the admin UI uses them as `<img src>` for thumbnails, and opens images and
-  PDFs in the lightbox rather than a new tab
-- you paste one to somebody who has no token at all
-
-Rotating `AUTH_TOKEN` invalidates all of them at once.
-
-### Later
-
-Screenshots, Recordings and Files live under `DATA_DIR/workspaces/<name>/` until
-kept, cleared or deleted by an operator. A WebDAV backend behind the same interface is the intended answer
-for somewhere else to keep them, and is not built yet.
-
-## Secrets
-
-The **Secrets** tab (`#/secrets`) is read-only: a card per secret with its
-keys and where it may be used — an allow-list of sites, or "any site" — and
-**never a value**, because the server has none to send.
+The signature covers that exact path and expiry, so a link grants one file for a while and not the
+API, and a recipient cannot extend it by editing the query. `workspace://files` and the admin UI hand
+these out already signed. Rotating `AUTH_TOKEN` invalidates all of them. The spec's
+[files area](https://github.com/kubed-io/selenium-flow/wiki/workspace-files) lists the routes.

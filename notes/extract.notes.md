@@ -12,7 +12,8 @@ reading a page and reading a site.
 
 **`html` and `text` differ in ways that matter.** `text` is what a person sees:
 collapsed whitespace, nothing from hidden elements. `html` is `innerHTML`, so it
-keeps markup, attributes and content that is present but invisible. When a value
+keeps markup, attributes and content that is present but invisible, except the `value` of a password
+input. When a value
 lives in an attribute rather than in the text, neither helps — use
 [`execute_script`](execute_script) and return it directly.
 

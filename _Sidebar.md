@@ -7,6 +7,7 @@
 - [Configuration](Configuration)
 - [Workspaces](Workspaces)
 - [Administration](Administration)
+- [The spec](https://github.com/kubed-io/selenium-flow/wiki/README)
 
 **Guides**
 - [Flows](Flows)

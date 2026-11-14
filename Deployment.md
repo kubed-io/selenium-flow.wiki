@@ -57,8 +57,8 @@ are prefixed `selenium-flow:workspace:` unless `REDIS_PREFIX` says otherwise.
 standalone Grid, with auth off:
 
 - server on `localhost:8000`
-- admin UI on `localhost:8000`
-- the Grid's noVNC view on `localhost:7900`, where you can watch it work
+- admin UI on `localhost:8000`, where a workspace's Live tab shows the browser
+- the Grid on `localhost:4444`
 
 For your own compose file, the published image is
 [`kubed/selenium-flow`](https://hub.docker.com/r/kubed/selenium-flow):
@@ -81,8 +81,7 @@ services:
     shm_size: 2gb
     environment:
       SE_NODE_ENABLE_MANAGED_DOWNLOADS: "true"
-    ports:
-      - "7900:7900"
+      SE_VNC_NO_PASSWORD: "true"
 ```
 
 `SE_NODE_ENABLE_MANAGED_DOWNLOADS` is not optional if you want what a site
@@ -166,7 +165,7 @@ console's live browser view needs no cross-origin exception. Longest path wins i
 Traefik, so `/flow` is matched before the Grid's catch-all, and `StripPrefix`
 passes a path that does not carry the prefix through untouched.
 
-There are now two ways to do this, and the second is the tidier one:
+There are two ways to do this, and the second is the tidier one:
 
 - **Strip at the ingress**, as above. The server runs at the root, knows nothing
   about being mounted, and `PUBLIC_BASE_URL` has to be told where it really
@@ -181,18 +180,14 @@ the root as well as under the prefix, so a probe never depends on that choice.
 
 ### Behind agentgateway
 
-An agentgateway in front of `/mcp` can register this server two ways. Set
-`mcp.provider` on neither: for Keycloak it makes the gateway rewrite the issuer,
-and RFC 9207 clients then reject it (agentgateway#3668).
-Behind agentgateway, the gateway sets `Sf-Workspace`, from `?workspace=`, the
-caller's `Sf-Workspace`, its `X-Workspace` or the token's user, and drops the
-query string. A caller's other old `X-` headers cross and are refused. A
-Claude.ai connector may send `X-Workspace` as a static request header; a
-connector's header is the same for every member of the organisation, so they
-all share one workspace and one browser. Without one, it reaches this server
-through the `-pub` gateway route, which names the workspace from `?workspace=`,
-or from the signed-in user when the URL names none, and sends it as
-`Sf-Workspace`.
+An agentgateway in front of `/mcp` can register this server two ways. Set `mcp.provider` on neither:
+for Keycloak it makes the gateway rewrite the issuer, and RFC 9207 clients then reject it
+(agentgateway#3668).
+
+The gateway names the workspace for a caller and sends it as `Sf-Workspace`. A Claude.ai connector
+sends one static header for the whole organisation, so without a name in the URL every member shares
+one browser. The rules are SURF-9 and SURF-10 in the
+[surfaces spec](https://github.com/kubed-io/selenium-flow/wiki/surfaces).
 
 **The gateway holds the token.** It validates the caller's Keycloak JWT and
 sends the server's own token to the backend as `Authorization: Bearer <value>`.
@@ -233,9 +228,10 @@ the client id: the admin door would then accept an ID token.
 The REST routes and signed links stay token-only; the gateway routes `/mcp`
 alone.
 
-### A session's lifetime is the Grid's job, after the keep-alive
+### A session's lifetime
 
-Nothing here runs a cleanup loop, and nothing should. This server keeps a browser alive for `session.keep_alive` (900 s) after its workspace's last call, with one cheap WebDriver command every few minutes; past that the Grid's timer runs. The Grid expires idle
-browsers on `SE_NODE_SESSION_TIMEOUT` and the workspace store expires its own
-keys on `WORKSPACE_TTL`. If the Grid reaped a browser this server remembered, the next call notices
-and reopens it at the page it was last on, with the same settings, and says so.
+The server never reaps a browser. It keeps a browser alive for `session.keep_alive` (900 s)
+after its workspace's last call, with one cheap WebDriver command every few minutes. Past that the
+Grid expires idle browsers on `SE_NODE_SESSION_TIMEOUT`, and the workspace store expires its own keys
+on `WORKSPACE_TTL`. If the Grid reaped a browser the server remembered, the next call reopens one at
+the page it was last on, with the same settings, and says so.
