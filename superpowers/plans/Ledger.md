@@ -709,7 +709,7 @@ Plan: [docs round](2026-11-14-docs-round.md). Pull request #163, merged 2026-11-
 ## 2026-11-14 The refactor round
 
 Plan: [refactor round](2026-11-14-refactor-round.md), which carries a History header and stays.
-Issue #147 with sub-issues #148 to #159. Built on 2026-11-17; the next entry says what it did.
+Issue #147 with sub-issues #148 to #159. Built on 2026-11-17; see the 2026-11-17 entry.
 
 - Planned: less code and fewer comments with every feature as it was. The baseline at `4603a3a` is
   23,934 code lines, 3,594 comment lines and 6,299 docstring lines in `kubed/selenium_flow` and
@@ -755,13 +755,13 @@ tests for the bugs it found are on #162.
 - Shipped: nine packages (R1 to R9) on one integration branch, `refactor-round`, and one pull
   request in place of twelve. No feature changed: the OpenAPI document and `tests/golden/` are as
   they were, and the unit suite ends at 4,588 passed, 20 skipped and 22 strict xfails.
-- Built: R1 steadied the suite (the flaky tests it found fixed at their cause, five
-  `FURB`/`PERF` hits fixed). R2 to R9 cut comments and docstrings to what the code cannot say, then folded repeated
-  shapes, one abstraction per commit. Over the eight code scopes, code went from about 23,900 to
-  23,500 lines and comment plus docstring lines from about 9,800 to 7,000. The `mcp/` package gained
-  `instructions.py` and `extensions.py`; `agents.py` and `config.py` took mcp-kb's names. A reviewer's
-  list of small comment fixes, and the saga citations left in code under `kubed/` and `scripts/`,
-  went in with this entry.
+- Built: R1 steadied the suite (the flaky tests it found fixed at their cause, five `FURB`/`PERF`
+  hits fixed). R2 to R9 cut comments and docstrings to what the code cannot say, then folded
+  repeated shapes, one abstraction per commit. Over the eight code scopes, code went from about
+  23,900 to 23,500 lines and comment plus docstring lines from about 9,800 to 7,000. The `mcp/`
+  package gained `instructions.py` and `extensions.py`; `agents.py` and `config.py` took mcp-kb's
+  names. A reviewer's list of small comment fixes, and the saga citations left in code under
+  `kubed/` and `scripts/`, went in with this entry.
 - Stops, left as they were: `GET /secrets` is shaped by hand and was not folded into the shared
   answer wrapper (it would read a body, log and change its caller); the unknown-action check in
   `interact`, `frame` and `dialog` was not folded, because `tests/test_discoverability.py` greps for

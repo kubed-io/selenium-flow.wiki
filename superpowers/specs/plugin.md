@@ -46,8 +46,8 @@ The image workflow's path filter lists `plugin/**`, so a change under it rebuild
 
 **PLG-6.** `skill.py`, `prompts.py` and `agents.py` each find their folder the same way, through
 `skill.plugin_folder`: beside the module (`mcp/plugin/`) when that directory exists, else `plugin/`
-at the repo root of a checkout. The test is for `plugin/` and not `agents/`, so a wheel with `plugin/` and no `agents/` has no agents and
-never falls back to a `plugin/agents` elsewhere.
+at the repo root of a checkout. The test is for `plugin/` and not `agents/`, so a wheel with
+`plugin/` and no `agents/` has no agents and never falls back to a `plugin/agents` elsewhere.
 
 **PLG-7.** A missing folder is not an error: no skill, no prompts or no agents is a valid state and
 the server starts. The folders are read once, when the server is built, so a file changed on disk is
@@ -123,8 +123,9 @@ fails with `-32602` and `Skill not found`.
 **PLG-22.** `skills/list` has one page. Any `cursor` fails with `-32602` and `Invalid skills cursor`.
 Each result is a deep copy of the entry, so one caller's edit changes nothing for the next.
 
-**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`, because
-FastMCP has no support for the Skills extension of its own. The file can be deleted once it has.
+**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`,
+because the module stands in for what FastMCP's own skills provider would serve. The file can be
+deleted once the server moves to FastMCP's own.
 
 ## The prompts
 
