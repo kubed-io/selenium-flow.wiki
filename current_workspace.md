@@ -18,6 +18,10 @@ grid_timeout is how many seconds the Grid lets a session in this workspace sit i
 
 capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation. What was captured is the workspace's, not the browser's: it stays readable after the session ends, until capture.ttl passes with nothing new or open_session is called without capture.
 
+config is this workspace's own settings, each with its value and its source (default or workspace). Only an admin changes them, at config_url when the server has one.
+
+tags maps each tag in use on this workspace's flows, and the global flows it is offered, to how many carry it: reuse one when you tag a flow.
+
 Reading this never opens a browser: live is false when no session is open.
 
 ## Parameters
@@ -34,6 +38,7 @@ _This action takes no parameters._
 | `browser` | string |  |
 | `url` | string | The page it is on. |
 | `flows_here` | array | Present only when saved flows say they apply to url: at most 10, this workspace's own first. Read from the record, so a page that moved by itself since the last call is not reflected. |
+| `tags` | object | The tags in use on the flows this workspace is offered, its own and global's, each with how many carry it, in tag order. Empty when no flow has one. |
 | `live` | boolean | Whether a session is open in this workspace. |
 | `recording` | boolean | Whether the browser this workspace holds is being recorded. |
 | `capture` | boolean | Whether this workspace opens its browsers with capture on. |

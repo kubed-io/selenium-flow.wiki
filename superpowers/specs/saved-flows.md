@@ -27,8 +27,9 @@ and the resources and routes that serve them.
 
 ## The document
 
-**FLOW-2.** A flow document is a YAML mapping with the keys `name`, `description`, `sites`, `paths`,
-`parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the other six. A document with any other top-level key
+**FLOW-2.** A flow document is a YAML mapping with the keys `name`, `description`, `tags`, `sites`,
+`paths`, `parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the
+other seven. A document with any other top-level key
 is refused at save, except `workspace` and `shared`; a saved flow that has one still runs, the key
 ignored.
 
@@ -331,12 +332,11 @@ across sessions or windows. Replaces, when built, FLOW-6's "`args` holds exactly
 named tool takes when called directly" for `session` and `transport`. How `save_flow` refuses a step
 that names one, and whether a run may follow a popup window its own page opened, are open.
 
-## Proposed: tags
+## Tags
 
-Not built. The reasoning is in [the flow tags design](../plans/2026-11-14-flow-tags-design.md).
+The reasoning is in [the flow tags design](../plans/2026-11-14-flow-tags-design.md).
 
-**FLOW-52.** *(proposed)* A flow document has an optional key `tags`, a list of at most 20 tags,
-placed after `description` among FLOW-2's keys. A tag is 1 to 50 characters of lowercase letters,
+**FLOW-52.** `tags` is a list of at most 20 tags. A tag is 1 to 50 characters of lowercase letters,
 digits, `:`, `_`, `-`, `/` and `.`, starting with a letter or a digit. Case does not matter: a tag
 is read trimmed and lowercased wherever it is read, and one that repeats an earlier tag after that is
 dropped, the order given kept. `save_flow` writes the tags so read; the admin's save keeps its text
@@ -344,24 +344,24 @@ verbatim (FLOW-45). Anything else is refused at save, naming the tag and the rul
 `auth:ldap` is one string. A stored flow whose tags cannot be read is listed without them and still
 runs.
 
-**FLOW-53.** *(proposed)* A library listing carries each flow's `tags` when it has any. Tags group
+**FLOW-53.** A library listing carries each flow's `tags` when it has any. Tags group
 flows and never place them: which flows a page offers stays with `sites` and `paths` (FLOW-19).
 
-**FLOW-55.** *(proposed)* A tag filter is a list of rows. A row is tags joined by commas, each read
+**FLOW-55.** A tag filter is a list of rows. A row is tags joined by commas, each read
 as a save reads a tag, and a flow matches a row when it carries every tag in it. A flow passes the
 filter when it matches any row, so `["foo:bar,baz", "dud"]` passes a flow tagged both `foo:bar` and
 `baz`, or tagged `dud`. An empty row, or one holding something that is not a tag, is refused naming
 it. An empty list passes no flow. The admin UI's filter (UI-70) and a workspace's `flows.global`
 (WS-67) read a filter the same way.
 
-**FLOW-56.** *(proposed)* The tags in use in a workspace are the tags of the flows it is offered,
+**FLOW-56.** The tags in use in a workspace are the tags of the flows it is offered,
 its own and the `global` flows its filter lets through (WS-67), each with the number of those flows
 that carry it. They are worked out when first read and cached per library under its revision, as
 `flows_here` is (FLOW-25), so a warm read stats the directories and parses no flow.
 
-**FLOW-57.** *(proposed)* `workspace://current` carries `tags`, the tags in use as `{tag: count}` in
+**FLOW-57.** `workspace://current` carries `tags`, the tags in use as `{tag: count}` in
 tag order, an empty map when no flow has one, and `workspace://current/tags` answers them alone
 (WS-64).
 
-**FLOW-58.** *(proposed)* `flow://schema` describes `tags` with FLOW-52's rule, and says to read
+**FLOW-58.** `flow://schema` describes `tags` with FLOW-52's rule, and says to read
 `workspace://current/tags` and reuse a tag in use before making up a new one.

@@ -4,8 +4,8 @@
 > 2026-11-17, and the build is the [workspace config round](2026-11-17-workspace-config-round.md).
 > Its requirements are WS-61 to WS-63 and WS-64 to WS-71 in
 > [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md), UI-71 to UI-75 in
-> [admin-ui.md](../specs/admin-ui.md) and PLG-62 in [plugin.md](../specs/plugin.md). Open 8, the
-> domain allow-list, was split off to its own issue. Ownership and roles (#66,
+> [admin-ui.md](../specs/admin-ui.md), UI-77 there too, and PLG-62 in [plugin.md](../specs/plugin.md). Open 8, the
+> domain allow-list, was split off to #172. Ownership and roles (#66,
 > [its design](2026-11-14-workspace-ownership-design.md)) is built on this.
 
 ## Brief

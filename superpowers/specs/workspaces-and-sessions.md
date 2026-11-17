@@ -62,9 +62,10 @@ A record holds `session_id` ("" when no session is open), `opened_at`, `settings
 **WS-8.** The backend is `memory` or `redis` (`workspace.store`). Redis asked for and unreachable,
 or its package missing, stops the boot (`StoreUnavailable`); it never falls back to memory.
 
-**WS-9.** Every write sets the record's expiry to now plus `workspace.ttl` (default 86400 s).
+**WS-9.** Every write sets the record's expiry to now plus `workspace.ttl` (default 86400 s), except a
+kept workspace's (WS-63).
 A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries whenever
-`records()` runs, and Redis expires them with `EX`. Nothing deletes a workspace: it expires, and
+`records()` runs, and Redis expires them with `EX`. Nothing deletes a workspace: one that is not kept expires, and
 the next call that names it starts a new record.
 
 **WS-10.** Every write is a compare-and-set against the record as it is at write time. Redis
@@ -152,12 +153,8 @@ session attached it asks `Grid.is_alive`, which reads any answer but `invalid se
 
 Two calls that find one browser gone leave one new browser, and both drive it (WS-14).
 
-**WS-21.** The cause is judged before the reopen. The window is the longer
-of `grid_timeout` (else 300 s) and `session.keep_alive`. `session.keep_alive` widens it only when a
-monitor of this process kept the browser alive since its last activity: never with no monitor, and
-never for activity before this process began. The last activity is the later of `called_at` and
-`opened_at`. Idle for the window or longer is `reaped`, sooner is `lost`. The log
-line names the cause, and the bus still says `lost`.
+**WS-21.** The cause is judged before the reopen, as WS-71 measures it. The log line names the
+cause, and the bus still says `lost`.
 
 **WS-22.** Every reopen holds a notice on the record, `reopened = {"browser", "cause",
 "report"}`, whether or not site data came back. `Workspace.notice` reads it only while the record
@@ -304,8 +301,9 @@ capabilities (GRID-5).
 
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
 `browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
-`grid_timeout`, `version`, `store` and `settings`, and `flows_here`, `captured`, `site_data` and
-`guidance` when they apply. A workspace with no record answers `live` false and empty values.
+`grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57) and `config` (WS-66), and
+`flows_here`, `captured`, `site_data`, `guidance` and `config_url` when they apply. Its parts are
+served one at a time (WS-64). A workspace with no record answers `live` false and empty values.
 
 - It is scrubbed as a resource is ([secrets-and-scope.md](secrets-and-scope.md)).
 - Reading it never opens a browser.
@@ -402,44 +400,45 @@ under the session, and a session that is reopened gets its own site data back. R
 built, the site-data area's "a workspace's record has ... `site_data`" (SITE-2) with one per
 session. Whether a new session starts empty or is seeded from another's saved data is open.
 
-## Proposed: a config for each workspace
+## A config for each workspace
 
-Not built. The reasoning is in
-[the workspace config design](../plans/2026-11-14-workspace-config-design.md).
+The reasoning is in [the workspace config design](../plans/2026-11-14-workspace-config-design.md).
 
-**WS-61.** *(proposed)* A workspace can have a config: the file `workspace.yaml` in the root of its
+**WS-61.** A workspace can have a config: the file `workspace.yaml` in the root of its
 folder, `<data.dir>/workspaces/<name>/`. It is a YAML mapping, and a JSON object reads too. Its one
 key is `flows`, which holds `global` (WS-67). Any other key, at any level, is refused naming it, so
 the file never holds a secret's value: no key takes one. With no `data.dir` there is no folder and no
 config, and the admin API's config routes answer 409, `this server keeps no workspace folders:
 data.dir is unset`.
 
-**WS-62.** *(proposed)* The config is read while the server runs. A read goes through a cache keyed by
+**WS-62.** The config is read while the server runs. A read goes through a cache keyed by
 the file's revision (inode, size and modification time) that holds the parsed result, valid or not,
 so a warm read is one `stat` and an edit on disk is seen at the next read. The server's own config
 stays as it was read at start ([config.md](config.md)).
 
-**WS-63.** *(proposed)* A workspace whose folder holds `workspace.yaml` is kept: its record is written
-with no expiry while the file exists, and the first write after the file is removed sets the expiry
-again (WS-9). The admin's list of workspaces shows a kept workspace even when it has no record.
-Replaces, when built, WS-9's "Nothing deletes a workspace: it expires" for a kept workspace.
+**WS-63.** A workspace whose folder holds `workspace.yaml` is kept: its record is written
+with no expiry while the file exists. Saving the file drops the expiry of a record that has one,
+and removing the file sets it again (WS-9), both at once, not at the record's next write. The
+admin's list of workspaces shows a kept workspace even when it has no record.
 
-**WS-65.** *(proposed)* Only the admin writes a workspace's config, with `GET`, `PUT` and
+**WS-65.** Only the admin writes a workspace's config, with `GET`, `PUT` and
 `DELETE /admin/workspaces/{key}/config` behind the Admin door. No MCP tool and no Token-door route
-writes it.
-- `GET` answers `{text, config, error, kept}`. `text` is the file as written, and null when there is
+writes it. The `global` key is refused with a 400, `the shared library has no workspace config`:
+no caller is named `global`, so a config there would never apply.
+- `GET` answers `{text, config, error, kept, ttl}`, `ttl` being `workspace.ttl`. `text` is the file as written, and null when there is
   none. `config` is WS-66's rows. `error` is the reason the file is refused, else null.
-- `PUT {text}` validates the text. Text that does not parse or validate is refused with a 400 naming
+- `PUT {text}` validates the text. Text that does not parse or validate, including YAML nested too
+  deeply to parse safely, is refused with a 400 naming
   the reason, and the file stays as it was. Valid text is written whole to a new file renamed over
   the old, so no read sees half of it.
-- `DELETE` removes the file, and the workspace expires again from its next write.
+- `DELETE` removes the file, and the workspace expires again (WS-63).
 
-**WS-66.** *(proposed)* `workspace://current` carries `config`, every setting the file may hold as
+**WS-66.** `workspace://current` carries `config`, every setting the file may hold as
 `{path: {value, source}}`. `source` is `workspace` when the file sets the value and `default`
 otherwise, as the Settings tab's rows say where theirs came from (UI-72). It also carries
 `config_url`, the admin UI's view of this workspace's config, when the server knows its public URL.
 
-**WS-67.** *(proposed)* `flows.global` is a tag filter (FLOW-55) over the `global` library.
+**WS-67.** `flows.global` is a tag filter (FLOW-55) over the `global` library.
 - Unset, the workspace is offered every `global` flow.
 - Set, a `global` flow the filter does not let through is not offered to the workspace. It is
   missing from the listing, from `flows_here` and from the tags in use (FLOW-56), and reading or
@@ -447,31 +446,33 @@ otherwise, as the Settings tab's rows say where theirs came from (UI-72). It als
 - The workspace's own flows are never filtered, and the admin still sees every `global` flow
   (UI-77).
 
-**WS-68.** *(proposed)* A workspace whose `workspace.yaml` does not parse or validate refuses every
-MCP call and every Token-door request that names it, `workspace://current` included. The refusal is
+**WS-68.** A workspace whose `workspace.yaml` does not parse or validate refuses every
+MCP call and every Token-door request that names it, `workspace://current` included, except a
+read of the embedded skill (`skill://`), which holds no workspace data and says how to guide a
+person to the fix (PLG-62). The refusal is
 a 409: `this workspace's config is invalid: <reason>. An admin fixes it in the admin UI`, followed
 by `config_url` when there is one. The admin UI and API still read, edit and delete the file. The
 log names the workspace and the reason once for each revision of the file.
 
-**WS-69.** *(proposed)* A config the admin saved applies from the next call that reads it, with
+**WS-69.** A config the admin saved applies from the next call that reads it, with
 nothing restarted. A call already running finishes under the config it started with.
 
-## Proposed: the context in parts
+## The context in parts
 
-**WS-64.** *(proposed)* `workspace://current/{part}` answers one key of `workspace://current` as
+**WS-64.** `workspace://current/{part}` answers one key of `workspace://current` as
 `{workspace, <part>: value}`. It is built and scrubbed as the whole is, and it never opens a browser.
 A key the context leaves out for this workspace answers null. A part that is not one of the
 context's keys is refused with a 400 that lists them. `workspace://current` stays the whole.
 
-## Proposed: the cause, from the last ping the Grid answered
+## The cause, from the last ping the Grid answered
 
-**WS-70.** *(proposed)* The record keeps `pinged_at`, the time of the last keep-alive ping that the
+**WS-70.** The record keeps `pinged_at`, the time of the last keep-alive ping that the
 Grid answered for the browser the record holds. The monitor writes it after such a ping and never
 before. A ping that failed, or found the session gone, writes nothing. The write moves no
 `called_at`.
 
-**WS-71.** *(proposed)* The cause (WS-21) is measured from the last activity, the latest of
+**WS-71.** The cause (WS-21) is measured from the last activity, the latest of
 `called_at`, `opened_at` and `pinged_at`, against `grid_timeout` (else 300 s). Idle for that long or
 longer is `reaped`, and sooner is `lost`. A ping the Grid answered is activity to the node, so this is
 the clock the node reaps by, and neither `session.keep_alive` nor the process that sent the pings
-plays a part. Replaces, when built, WS-21's window.
+plays a part.

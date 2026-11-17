@@ -3,8 +3,8 @@
 > **History.** Planned 2026-11-17 for issues #171, #160 and #161, the groundwork for #94
 > (several sessions in a workspace) and #66 (ownership and roles), which come next. Designs:
 > [flow tags](2026-11-14-flow-tags-design.md) and [workspace config](2026-11-14-workspace-config-design.md);
-> #171 needed only its ruling, recorded below. The requirements are *(proposed)* until their package
-> lands, then the marker goes: WS-61 to WS-71, FLOW-52, FLOW-53, FLOW-55 to FLOW-58, UI-70 to UI-77,
+> #171 needed only its ruling, recorded below. Built on 2026-11-17 as planned, with one review of the
+> whole and a fix wave; its requirements are in the spec: WS-61 to WS-71, FLOW-52, FLOW-53, FLOW-55 to FLOW-58, UI-70 to UI-77,
 > PLG-62 and PLG-63. The domain allow and block list, first planned with the config, was split off to
 > its own issue.
 

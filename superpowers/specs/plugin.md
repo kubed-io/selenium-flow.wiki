@@ -311,9 +311,9 @@ resources, and the text is chosen on each handshake.
 **PLG-60.** With the skill served, `workspace://current` carries a `guidance` URI for the
 `WORKSPACES.md` reference page. With the skill off it carries none.
 
-## Proposed: managing a workspace
+## Managing a workspace
 
-**PLG-62.** *(proposed)* `WORKSPACES.md` has a section for managing a workspace, which an agent
+**PLG-62.** `WORKSPACES.md` has a section for managing a workspace, which an agent
 follows when a person wants its config changed. It says that only an admin changes the config, and
 an agent never can. It gives three ways to guide the person, in this order:
 - the link in `config_url`, to open the admin UI's Config tab;
@@ -322,5 +322,5 @@ an agent never can. It gives three ways to guide the person, in this order:
 
 Each way comes with the new YAML in a block that is ready to paste.
 
-**PLG-63.** *(proposed)* `FLOWS.md` says to tag a flow with tags already in use, read from
+**PLG-63.** `FLOWS.md` says to tag a flow with tags already in use, read from
 `workspace://current/tags`, and to make up a new tag only when none fits.

@@ -26,6 +26,7 @@ Falls back to the shared library when this workspace has no flow of that name.
 | `workspace` | string | The library it was read from. |
 | `shared` | boolean | True when it came from the shared global library. |
 | `description` | string |  |
+| `tags` | array | Tags that group this flow, at most 20. A tag is 1 to 50 characters of lowercase letters, digits, :, _, -, / and ., starting with a letter or a digit; case does not matter and a tag is saved lowercase. Read workspace://current/tags and reuse a tag already in use before making up a new one. Tags never decide where a flow applies: sites and paths do. |
 | `sites` | array | Where this flow applies: hosts with an optional port, such as localhost:8080, example.com or *.example.com. A site with a port matches only that port; one without matches any. The scheme is ignored. Leave it out to match any site. A flow with neither sites nor paths is never named in flows_here. This is for finding a flow, never a restriction: a run is not stopped by it. |
 | `paths` | array | The paths this flow applies at: exact, with * for one segment and ** for any depth, such as /login or /apps/*/settings. For an app that routes after #, add the route: /#/auth/* or /app/#/settings/**; an entry without # matches any route. The query is ignored, and so is any fragment that is not a route. Leave it out to match any path. |
 | `parameters` | object | JSON Schema for the values a run accepts. |

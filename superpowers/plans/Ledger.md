@@ -798,6 +798,25 @@ Issue #162, on the branch `fix/known-bugs`.
   FLOW-43), [config](../specs/config.md) (CFG-34, CFG-37, CFG-59) and the other areas' ids named
   in the commit.
 
+## 2026-11-17 The workspace config round
+
+Issues #171, #160 and #161, on the branch `feat/workspace-config`, built as three packages merged
+into it, one review of the whole and a fix wave. The groundwork for #94 (several sessions in a
+workspace) and #66 (ownership and roles). Plan: [the round](2026-11-17-workspace-config-round.md).
+
+- Shipped: the reap cause is measured from the last keep-alive ping the Grid answered, which the
+  record keeps (#171); `workspace://current/{part}` serves one key of the context; a flow carries
+  tags, a filter of tag rows picks flows by them, and the tags in use are in the context (#160); a
+  workspace may have a `workspace.yaml` that only the admin writes, which keeps the workspace,
+  refuses every call while it is invalid, and filters the `global` flows it is offered by tag
+  (#161). The admin UI gained the tag filter and chips and a Config tab, drawn first in Penpot.
+- Split off: the domain allow-list and block-list, planned with the config, is #172.
+- Found while testing: `write` appends to a React-controlled field (#173).
+- Held by: [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-9, WS-21, WS-43,
+  WS-61 to WS-71), [saved-flows](../specs/saved-flows.md) (FLOW-2, FLOW-52, FLOW-53, FLOW-55 to
+  FLOW-58), [admin-ui](../specs/admin-ui.md) (UI-70 to UI-77) and [plugin](../specs/plugin.md)
+  (PLG-62, PLG-63).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
