@@ -1,7 +1,10 @@
 # Tags on a flow
 
-**Status: DRAFT 2026-11-14, issue #160.** The rulings are Dr K's, from the chat of that day. No
-plan, and nothing built. The requirements it proposes are FLOW-52, FLOW-53 and UI-70.
+> **History.** Drafted 2026-11-14 for issue #160; rulings 5 to 9 settled its Open list on
+> 2026-11-17, and the build is the [workspace config round](2026-11-17-workspace-config-round.md).
+> Its requirements are FLOW-52, FLOW-53 and FLOW-55 to FLOW-58 in
+> [saved-flows.md](../specs/saved-flows.md) and UI-70, UI-76 and UI-77 in
+> [admin-ui.md](../specs/admin-ui.md).
 
 ## Brief
 
@@ -25,6 +28,25 @@ flow, then in the UI I can filter by tag."
 - A library listing carries each flow's tags, because the admin's filter reads the listing.
 - Tags group flows. They don't place them: which flows a page offers stays the business of `sites`
   and `paths` (FLOW-19).
+
+5. **A tag is a short lowercase string, and nothing more to the code** (Dr K, 11-17: "like gha
+   issue labels"). Letters, digits and `:`, `_`, `-`, `/`, `.`, starting with a letter or a digit.
+   Case does not matter: a tag is saved in lowercase. `foo:bar` and `foo/bar` are delimiters a
+   person may use for structure; the code never splits on them. GitHub caps a label at 50
+   characters, and so does a tag.
+6. **A filter is a list of rows,** each row tags joined by commas that a flow must all carry, and a
+   flow passes when any row matches. The admin UI and the workspace config's `global` flow filter
+   read it the same way (Dr K, 11-17).
+7. **Adding a tag in the admin UI offers the tags already in use** in the workspace's library and
+   in `global` (Dr K, 11-17).
+8. **The agent sees the tags in use in its context,** at `workspace://current/tags`, and the flow
+   schema's description of `tags` names that URI, so an agent reaches for the existing tags at the
+   moment it sets them (Dr K, 11-17).
+9. **The tags in use are read just in time and cached,** under the library's revision as
+   `flows_here` is (Dr K, 11-17).
+
+Settled below: 1 (ruling 5; at most 20 tags on a flow), 2 (ruling 8: the agent reads them, no
+argument on a tool), 3 (ruling 6).
 
 ## Open
 

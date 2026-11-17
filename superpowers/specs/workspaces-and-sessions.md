@@ -404,15 +404,74 @@ session. Whether a new session starts empty or is seeded from another's saved da
 
 ## Proposed: a config for each workspace
 
-Not built. The reasoning, and the questions still open, are in
+Not built. The reasoning is in
 [the workspace config design](../plans/2026-11-14-workspace-config-design.md).
 
-**WS-61.** *(proposed)* A workspace can have a config: one YAML or JSON file in the root of its
-folder. Its name and what it may hold are open. It never holds a secret's value.
+**WS-61.** *(proposed)* A workspace can have a config: the file `workspace.yaml` in the root of its
+folder, `<data.dir>/workspaces/<name>/`. It is a YAML mapping, and a JSON object reads too. Its one
+key is `flows`, which holds `global` (WS-67). Any other key, at any level, is refused naming it, so
+the file never holds a secret's value: no key takes one. With no `data.dir` there is no folder and no
+config, and the admin API's config routes answer 409, `this server keeps no workspace folders:
+data.dir is unset`.
 
-**WS-62.** *(proposed)* The workspace's config is read and written while the server runs. The
-server's own config stays as it was read at start ([config.md](config.md)).
+**WS-62.** *(proposed)* The config is read while the server runs. A read goes through a cache keyed by
+the file's revision (inode, size and modification time) that holds the parsed result, valid or not,
+so a warm read is one `stat` and an edit on disk is seen at the next read. The server's own config
+stays as it was read at start ([config.md](config.md)).
 
-**WS-63.** *(proposed)* A workspace that has saved a config is kept, where a workspace without one
-expires as today. Replaces, when built, WS-9's "Nothing deletes a workspace: it expires" for a
-workspace with a config. What is kept is open.
+**WS-63.** *(proposed)* A workspace whose folder holds `workspace.yaml` is kept: its record is written
+with no expiry while the file exists, and the first write after the file is removed sets the expiry
+again (WS-9). The admin's list of workspaces shows a kept workspace even when it has no record.
+Replaces, when built, WS-9's "Nothing deletes a workspace: it expires" for a kept workspace.
+
+**WS-65.** *(proposed)* Only the admin writes a workspace's config, with `GET`, `PUT` and
+`DELETE /admin/workspaces/{key}/config` behind the Admin door. No MCP tool and no Token-door route
+writes it.
+- `GET` answers `{text, config, error, kept}`. `text` is the file as written, and null when there is
+  none. `config` is WS-66's rows. `error` is the reason the file is refused, else null.
+- `PUT {text}` validates the text. Text that does not parse or validate is refused with a 400 naming
+  the reason, and the file stays as it was. Valid text is written whole to a new file renamed over
+  the old, so no read sees half of it.
+- `DELETE` removes the file, and the workspace expires again from its next write.
+
+**WS-66.** *(proposed)* `workspace://current` carries `config`, every setting the file may hold as
+`{path: {value, source}}`. `source` is `workspace` when the file sets the value and `default`
+otherwise, as the Settings tab's rows say where theirs came from (UI-72). It also carries
+`config_url`, the admin UI's view of this workspace's config, when the server knows its public URL.
+
+**WS-67.** *(proposed)* `flows.global` is a tag filter (FLOW-55) over the `global` library.
+- Unset, the workspace is offered every `global` flow.
+- Set, a `global` flow the filter does not let through is not offered to the workspace. It is
+  missing from the listing, from `flows_here` and from the tags in use (FLOW-56), and reading or
+  running it by name answers as for a name in neither library (FLOW-18).
+- The workspace's own flows are never filtered, and the admin still sees every `global` flow
+  (UI-77).
+
+**WS-68.** *(proposed)* A workspace whose `workspace.yaml` does not parse or validate refuses every
+MCP call and every Token-door request that names it, `workspace://current` included. The refusal is
+a 409: `this workspace's config is invalid: <reason>. An admin fixes it in the admin UI`, followed
+by `config_url` when there is one. The admin UI and API still read, edit and delete the file. The
+log names the workspace and the reason once for each revision of the file.
+
+**WS-69.** *(proposed)* A config the admin saved applies from the next call that reads it, with
+nothing restarted. A call already running finishes under the config it started with.
+
+## Proposed: the context in parts
+
+**WS-64.** *(proposed)* `workspace://current/{part}` answers one key of `workspace://current` as
+`{workspace, <part>: value}`. It is built and scrubbed as the whole is, and it never opens a browser.
+A key the context leaves out for this workspace answers null. A part that is not one of the
+context's keys is refused with a 400 that lists them. `workspace://current` stays the whole.
+
+## Proposed: the cause, from the last ping the Grid answered
+
+**WS-70.** *(proposed)* The record keeps `pinged_at`, the time of the last keep-alive ping that the
+Grid answered for the browser the record holds. The monitor writes it after such a ping and never
+before. A ping that failed, or found the session gone, writes nothing. The write moves no
+`called_at`.
+
+**WS-71.** *(proposed)* The cause (WS-21) is measured from the last activity, the latest of
+`called_at`, `opened_at` and `pinged_at`, against `grid_timeout` (else 300 s). Idle for that long or
+longer is `reaped`, and sooner is `lost`. A ping the Grid answered is activity to the node, so this is
+the clock the node reaps by, and neither `session.keep_alive` nor the process that sent the pings
+plays a part. Replaces, when built, WS-21's window.

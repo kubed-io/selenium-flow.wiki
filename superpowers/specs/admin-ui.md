@@ -385,9 +385,35 @@ and History belong is open.
 ## Proposed: flow tags and the workspace's config
 
 Not built. See [the flow tags design](../plans/2026-11-14-flow-tags-design.md) and
-[the workspace config design](../plans/2026-11-14-workspace-config-design.md).
+[the workspace config design](../plans/2026-11-14-workspace-config-design.md). Drawn in the Penpot
+file **Admin UI**, on the pages Workspace · Flows, Workspace · Config and Admin.
 
-**UI-70.** *(proposed)* The Flows tab filters its list by tag (FLOW-52).
+**UI-70.** *(proposed)* The Flows tab filters its list by tag. Picking tags builds a row that a flow
+must match in full, and `or` adds another row, read as FLOW-55 reads a filter. The list says how many
+of its flows pass, as `2 of 5`.
 
-**UI-71.** *(proposed)* The admin UI edits a workspace's config (WS-61), and a change takes effect
-without a restart.
+**UI-71.** *(proposed)* A workspace has a Config tab after History. It shows WS-66's rows and edits
+the file in a YAML editor. A save that is refused keeps the editor open with the reason under it.
+A saved change takes effect without a restart (WS-69).
+
+**UI-72.** *(proposed)* Each row of the Config tab shows its value and a source pill, `default` or
+`workspace`, as the Settings tab's rows do. A `flows.global` row shows its filter as rows of tag
+chips, and unset reads `every global flow`.
+
+**UI-73.** *(proposed)* A workspace whose config is refused (WS-68) shows the reason in a banner on
+every tab, with a way into the editor.
+
+**UI-74.** *(proposed)* The workspaces list shows a `kept` pill on a workspace with a config, and
+the Config tab says whether the workspace is kept or expires a day after its last use (WS-63).
+
+**UI-75.** *(proposed)* A URL opens a workspace's Config tab directly, and it is the `config_url` of
+WS-66.
+
+**UI-76.** *(proposed)* A flow's detail shows its tags as chips, and the flow list shows them under
+each flow. Adding a tag offers the tags in use in the workspace and in `global`, with their counts,
+as the admin types. Adding or removing a tag saves at once through
+`PUT /admin/workspaces/{key}/flows/{name}/tags {tags}`, which validates the tags as FLOW-52 does
+and rewrites only the document's top-level `tags` in its text, every other line kept as it was.
+
+**UI-77.** *(proposed)* A `global` flow the workspace's filter does not offer (WS-67) is listed dimmed
+with a `not offered here` pill. The admin can still open and edit it.

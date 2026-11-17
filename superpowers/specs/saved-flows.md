@@ -333,11 +333,35 @@ that names one, and whether a run may follow a popup window its own page opened,
 
 ## Proposed: tags
 
-Not built. The reasoning, and the questions still open, are in
-[the flow tags design](../plans/2026-11-14-flow-tags-design.md).
+Not built. The reasoning is in [the flow tags design](../plans/2026-11-14-flow-tags-design.md).
 
-**FLOW-52.** *(proposed)* A flow document has an optional key `tags`, a list of strings. What a tag
-may be is open.
+**FLOW-52.** *(proposed)* A flow document has an optional key `tags`, a list of at most 20 tags,
+placed after `description` among FLOW-2's keys. A tag is 1 to 50 characters of lowercase letters,
+digits, `:`, `_`, `-`, `/` and `.`, starting with a letter or a digit. Case does not matter: a tag
+is read trimmed and lowercased wherever it is read, and one that repeats an earlier tag after that is
+dropped, the order given kept. `save_flow` writes the tags so read; the admin's save keeps its text
+verbatim (FLOW-45). Anything else is refused at save, naming the tag and the rule. The code never splits a tag on its punctuation:
+`auth:ldap` is one string. A stored flow whose tags cannot be read is listed without them and still
+runs.
 
-**FLOW-53.** *(proposed)* A library listing carries each flow's `tags`. Tags group flows and never
-place them: which flows a page offers stays with `sites` and `paths` (FLOW-19).
+**FLOW-53.** *(proposed)* A library listing carries each flow's `tags` when it has any. Tags group
+flows and never place them: which flows a page offers stays with `sites` and `paths` (FLOW-19).
+
+**FLOW-55.** *(proposed)* A tag filter is a list of rows. A row is tags joined by commas, each read
+as a save reads a tag, and a flow matches a row when it carries every tag in it. A flow passes the
+filter when it matches any row, so `["foo:bar,baz", "dud"]` passes a flow tagged both `foo:bar` and
+`baz`, or tagged `dud`. An empty row, or one holding something that is not a tag, is refused naming
+it. An empty list passes no flow. The admin UI's filter (UI-70) and a workspace's `flows.global`
+(WS-67) read a filter the same way.
+
+**FLOW-56.** *(proposed)* The tags in use in a workspace are the tags of the flows it is offered,
+its own and the `global` flows its filter lets through (WS-67), each with the number of those flows
+that carry it. They are worked out when first read and cached per library under its revision, as
+`flows_here` is (FLOW-25), so a warm read stats the directories and parses no flow.
+
+**FLOW-57.** *(proposed)* `workspace://current` carries `tags`, the tags in use as `{tag: count}` in
+tag order, an empty map when no flow has one, and `workspace://current/tags` answers them alone
+(WS-64).
+
+**FLOW-58.** *(proposed)* `flow://schema` describes `tags` with FLOW-52's rule, and says to read
+`workspace://current/tags` and reuse a tag in use before making up a new one.
