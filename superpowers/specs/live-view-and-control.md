@@ -193,7 +193,8 @@ paste (LIVE-36) is exempt by its tool name. A flow step refused for control stop
 refusal, whatever its `onError` says. A flow cannot call `await_control`.
 
 **LIVE-24.** The refusal names who and since when. `<who>` is the viewers now requesting or holding,
-joined with `and`, where `admin` and `open` read `a person`. The time is `HH:MM` UTC, of the grant
+joined with `and`, where `admin`, `open` and a nameless OIDC viewer read `a person` and any other
+OIDC viewer reads as its plain name. The time is `HH:MM` UTC, of the grant
 when held and of the ask when requested.
 - Held: `<who> has control of this browser since 01:42 UTC. Call await_control (POST
   /browser/await-control), which returns when they hand back.`
@@ -315,7 +316,8 @@ unknown session`):
 unreadable password file and an unexpected failure (by its type) warn too.
 
 The viewer is `admin` for an admin credential, else `oidc:<username>` for an OIDC principal, else
-`oidc:<subject>`, else `oidc`, or `open` with no token; control characters become `?`, cut to 64 characters. No line holds a frame, a
+`oidc:<subject>`, else `oidc`, or `open` with no token; control characters become `?`, cut to 64 characters.
+That identity is what control compares (AUTH-22); a line shows an OIDC viewer by the plain name. No line holds a frame, a
 keystroke, pasted text, the password, the link's query, a page's URL or title, or a Grid id.
 
 ## Settings
