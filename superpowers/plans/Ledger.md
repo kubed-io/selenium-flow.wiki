@@ -752,15 +752,21 @@ Pull request #164, merged 2026-11-14. Record: [the docs round](2026-11-14-docs-r
 Plan: [refactor round](2026-11-14-refactor-round.md). Issue #147, pull request #. Reproduction
 tests for the bugs it found are on #162.
 
-- Shipped: nine packages (R1 to R9) on one integration branch, `refactor-round`, and one pull
-  request in place of twelve. No feature changed: the OpenAPI document and `tests/golden/` are as
-  they were, and the unit suite ends at 4,588 passed, 20 skipped and 22 strict xfails.
+- Shipped: eleven packages (R1 to R11) on one integration branch, `refactor-round`, and one pull
+  request in place of twelve. The round ran in one session, with subagents in worktrees because the
+  agent flow was unavailable; every package was reviewed before it merged. No feature changed: the
+  OpenAPI document and `tests/golden/` are as they were, and the unit suite ends at 4,562 passed, 20 skipped and 22 strict xfails.
 - Built: R1 steadied the suite (the flaky tests it found fixed at their cause, five `FURB`/`PERF`
   hits fixed). R2 to R9 cut comments and docstrings to what the code cannot say, then folded
   repeated shapes, one abstraction per commit. Over the eight code scopes, code went from about
   23,900 to 23,500 lines and comment plus docstring lines from about 9,800 to 7,000. The `mcp/`
   package gained `instructions.py` and `extensions.py`; `agents.py` and `config.py` took mcp-kb's
-  names. A reviewer's list of small comment fixes, and the saga citations left in code under
+  names. R10 and R11 then took the tests: shared fakes and fixtures, look-alike tests folded into
+  parametrised ones, duplicates and pointless tests deleted, and the benchmarks and flame graph
+  removed with their extras, jobs and report script. The final review's fixes closed the round.
+  Over the whole round `kubed/selenium_flow` went from 23,324 to 22,905 code lines, 3,528 to 2,296
+  comment lines and 6,209 to 4,635 docstring lines; test code is up about 60 lines net of the new
+  known-bug tests and the removed benchmarks, and test functions went from 3,257 to 3,163. A reviewer's list of small comment fixes, and the saga citations left in code under
   `kubed/` and `scripts/`, went in with this entry.
 - Stops, left as they were: `GET /secrets` is shaped by hand and was not folded into the shared
   answer wrapper (it would read a body, log and change its caller); the unknown-action check in

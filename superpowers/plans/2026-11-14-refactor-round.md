@@ -1,8 +1,10 @@
 # The refactor round: less code, fewer comments, a leaner test suite
 
-> **History.** Planned 2026-11-14, after the docs round. Nothing has shipped. The work is parent
-> issue #147 with a sub-issue per package below, each built by the agent flow when Dr K starts
-> it. The Progress table is the state of the round.
+> **History.** Planned 2026-11-14, after the docs round, and built 2026-11-17 in one session. The
+> agent flow was unavailable, so the packages below ran as subagents in git worktrees, one after
+> another. Each was reviewed and merged into the branch `refactor-round`, and the round ships as
+> one pull request from it. The work is parent issue #147 with a sub-issue per package. The
+> Progress table is the state of the round.
 
 ## What it is for
 
@@ -91,10 +93,17 @@ docstring lines, as in the Packages table. R1's row is the whole of `kubed/selen
 | R7 | #154 | | merged into refactor-round | 2,843 | 868 |
 | R8 | #155 | | merged into refactor-round | 1,655 | 393 |
 | R9 | #156 | | merged into refactor-round | 2,477 | 661 |
-| R10 | #157 | | in progress |  |  |
-| R11 | #158 | | in progress |  |  |
+| R10 | #157 | | merged into refactor-round | 36,864 | 5,230 |
+| R11 | #158 | | merged into refactor-round | 36,938 | 5,273 |
 | R12 | #159 | | done: the recommendation below |  |  |
-| Final review |  | | in progress |  |  |
+| Final review |  | | done: the fixes it asked for are in the branch | 22,905 | 6,931 |
+
+R10 and R11 count `tests/`; the table-driven folds added lines the repeats did not have, which
+is why R10's code lines rose. The final review row counts
+`kubed/selenium_flow` alone. Over the whole round the package went from 23,324 to 22,905 code
+lines, from 3,528 to 2,296 comment lines and from 6,209 to 4,635 docstring lines. In `tests/`,
+code lines are up about 60 net of the new known-bug tests and the removed benchmarks, and test
+functions went from 3,257 to 3,163.
 
 ## Recommendation
 
