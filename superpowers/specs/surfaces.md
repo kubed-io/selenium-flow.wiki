@@ -142,9 +142,10 @@ a read and what is logged are ERR-13, ERR-14 and ERR-31.
 screenshot's response declares beside the capture (`file`, `file_error`, `site_data`, `reopened`,
 `page`, `flows_here`), each only when present. Over HTTP the capture is base64 in `image`.
 
-**SURF-23.** The middleware runs outermost first: `HideMirrors`, `InstructionsFor`, `Carry`,
-`control.Notices`, `failures.Explained`, the resource scrub. A control notice follows the sentence
-`Explained` wrote, and a scrub failure's fixed sentence passes through `Explained` unchanged.
+**SURF-23.** The middleware runs outermost first: `HideMirrors`, `InstructionsFor`
+(`mcp/instructions.py`), `Carry`, `control.Notices`, `failures.Explained`, the resource scrub. A
+control notice follows the sentence `Explained` wrote, and a scrub failure's fixed sentence passes
+through `Explained` unchanged.
 
 **SURF-24.** `run_flow` sends `notifications/progress` to a client that put a `progressToken` on the
 call, so a long run stays alive: when the step changes (looked at every 0.5 s) and every 15 s

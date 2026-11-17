@@ -99,7 +99,7 @@ that kept losing to other writers) have no mapping in `status_for` and would ans
 answers the same way and logs every status at INFO. A filesystem error there answers its `strerror`
 and type, never the path.
 
-**ERR-12.** The three signed-link file routes answer with no exception text, because a link is
+**ERR-12.** The four signed-link file routes answer with no exception text, because a link is
 shareable. See AUTH-28.
 
 **ERR-13.** Over MCP a failed tool call is a tool error whose text is `Error calling tool '<name>':

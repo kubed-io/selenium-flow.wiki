@@ -44,9 +44,9 @@ A test holds that every file under `plugin/` is matched.
 **PLG-5.** The Dockerfile copies the repo and installs the project, so the folder is in the image.
 The image workflow's path filter lists `plugin/**`, so a change under it rebuilds the image.
 
-**PLG-6.** `skill.py`, `prompts.py` and `agents.py` each find their folder the same way: beside the module
-(`mcp/plugin/`) when that directory exists, else `plugin/` at the repo root of a checkout. The test
-is for `plugin/` and not `agents/`, so a wheel with `plugin/` and no `agents/` has no agents and
+**PLG-6.** `skill.py`, `prompts.py` and `agents.py` each find their folder the same way, through
+`skill.plugin_folder`: beside the module (`mcp/plugin/`) when that directory exists, else `plugin/`
+at the repo root of a checkout. The test is for `plugin/` and not `agents/`, so a wheel with `plugin/` and no `agents/` has no agents and
 never falls back to a `plugin/agents` elsewhere.
 
 **PLG-7.** A missing folder is not an error: no skill, no prompts or no agents is a valid state and

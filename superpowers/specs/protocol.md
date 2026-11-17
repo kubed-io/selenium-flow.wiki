@@ -167,8 +167,8 @@ App can call it.
 
 ## The instructions
 
-**PROT-28.** The handshake result carries an `instructions` string. The server builds it from a
-fixed text and up to two further paragraphs. The fixed text says:
+**PROT-28.** The handshake result carries an `instructions` string, built in `mcp/instructions.py`.
+The server builds it from a fixed text and up to two further paragraphs. The fixed text says:
 
 - what the server is: a real Chrome or Firefox browser on a Selenium Grid that stays alive between
   calls;
@@ -186,10 +186,10 @@ everything the server has to read is a URI, how `read_resource(uri)` reads one a
 `skill://selenium-flow/SKILL.md` and asks the client to read it before its first call, "with
 `read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
 
-**PROT-30.** The text is chosen for each `initialize` and each `server/discover`, from the client
-that message names (PROT-4), because one server object serves every client. The object itself
-starts with the text for a client it cannot tell, which is the text for a client that reads
-resources.
+**PROT-30.** The `InstructionsFor` middleware in `mcp/instructions.py` chooses the text for each
+`initialize` and each `server/discover`, from the client that message names (PROT-4), because one
+server object serves every client. The object itself starts with the text for a client it cannot
+tell, which is the text for a client that reads resources.
 
 **PROT-31.** The instructions name only what exists. With the skill off or not loaded they carry no
 pointer, so no URI a client cannot read is offered. They do not mention the prompts, the agents or
