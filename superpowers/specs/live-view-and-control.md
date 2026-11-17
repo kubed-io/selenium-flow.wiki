@@ -220,7 +220,8 @@ after its own sentence. HTTP results, a caller naming no workspace and a call th
   Call await_control for what they did, or look at the page before carrying on.`
 
 **LIVE-27.** A hand-back is said once per workspace, to the first MCP result after the release or to
-an `await_control` that returns it. A new episode forgets one that was not said. `await_control` is
+an `await_control` that returns it. A new episode forgets one that was not said. A hand-back that a
+cancelled `await_control` woke but never said stays unsaid, for the next call. `await_control` is
 passed through whole, since its answer says control itself.
 
 ## `await_control`
@@ -260,7 +261,7 @@ stops releases every waiter, which reads nothing and answers `handed_back` false
 **LIVE-34.** Over MCP the tool supports background tasks (`optional`, polled each second, Docket in memory).
 A client on the older protocol gets the blocking call, which reports progress at once and every 15
 seconds as `waiting for <who> to hand back control` (PROT-15). Cancelling a wait changes nothing
-for the person. A task's worker learns the caller's workspace as PROT-17 says.
+for the person, and a hand-back the cancelled wait woke but never said stays unsaid. A task's worker learns the caller's workspace as PROT-17 says.
 
 **LIVE-35.** While control is held, the monitor's `control` reason subscribes `browsingContext.load`,
 `historyUpdated` and `contextCreated` on the browser's connection, and lets them go with the
@@ -276,7 +277,9 @@ control. Control never counts as capture: a workspace owing only control has no 
 ## Paste
 
 **LIVE-36.** `POST /admin/workspaces/{key}/live/paste` with `{"text": "..."}` types the text at the
-element the person focused and answers `{"typed": n}`, the characters typed. It is the admin's, like
+element the person focused and answers `{"typed": n}`, the characters typed. The workspace's record is
+read before any typing, so a store failure is a refusal answered as JSON with nothing typed, and the
+audit facts are known before the keys go. It is the admin's, like
 End: no capability, no tool. A body without a string `text` is a 400. The viewer admitted must hold
 the workspace's episode as `held` in a tunnel of its own, else it is `409 paste needs Control:
 switch the live view to Control first`.
@@ -311,8 +314,8 @@ unknown session`):
 (AUTH-32), written in place of `left` by a tunnel that ends before both handshakes finish. An
 unreadable password file and an unexpected failure (by its type) warn too.
 
-The viewer is `admin` for an admin credential, else the principal's username, subject or `oidc`, or
-`open` with no token; control characters become `?`, cut to 64 characters. No line holds a frame, a
+The viewer is `admin` for an admin credential, else `oidc:<username>` for an OIDC principal, else
+`oidc:<subject>`, else `oidc`, or `open` with no token; control characters become `?`, cut to 64 characters. No line holds a frame, a
 keystroke, pasted text, the password, the link's query, a page's URL or title, or a Grid id.
 
 ## Settings

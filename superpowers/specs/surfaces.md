@@ -221,8 +221,9 @@ alone, through `secrets.perform_write`; `read_back` never. `GET /browser` answer
 
 **SURF-35.** A body is JSON or `multipart/form-data`. A JSON body over 1 MiB, or an upload over 64
 MiB, is a 413 naming the cap, counted as it arrives. A file part becomes `content` and `filename`,
-and an explicit `filename` field wins. An absent or unparseable JSON body reads as `{}`. A body
-that is not an object is a 400, "body must be a JSON object".
+and an explicit `filename` field wins. An empty JSON body reads as `{}`. A body
+that is not valid JSON, one nested too deep included, is a 400, "the body is not valid JSON", and a
+body that is not an object is a 400, "body must be a JSON object".
 
 **SURF-36.** `/openapi.yaml` and `/openapi.json` are OpenAPI 3.1, need no token, and are built
 once on first request by `spec.build_spec`. The committed snapshot is `tests/golden/openapi.json`,

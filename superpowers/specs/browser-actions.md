@@ -103,7 +103,9 @@ several never fails a call by itself and is never resolved blindly.
 
 **ACT-12.** Every page action returns the top page's `url` and `title`, from inside a frame too. An
 open dialog does not fail a call that otherwise succeeded: `url` and `title` are null, `dialog` holds
-the message and `hint` says to answer it with `dialog`.
+the message and `hint` says to answer it with `dialog`. A dialog that opens during an action is
+still page state; an action called while a dialog is already open fails with a 400 naming `dialog`
+and does nothing.
 
 **ACT-13.** `write(submit=true)` and `press_key` with Enter or Return wait for a navigation the
 keystroke may have started, since sending keys carries no promise to wait: up to 2 s for the focused
@@ -207,7 +209,7 @@ the window is clamped to its edge and `clamped` says where. The result has `from
 ## Typing and keys
 
 **ACT-26.** `write` waits for a clickable element, clears it unless `clear` is false, types `text` and
-returns `value`, the field's value read back.
+returns `value`, the field's value read back. A `text` of null is refused, never typed.
 
 - A password field is never read back, nor is a bound secret's field: with the read turned off it
   is not made (SEC-22).
@@ -231,7 +233,8 @@ An unknown name is refused naming it and listing every key name.
 ## Frames, dialogs and the window
 
 **ACT-29.** `frame` takes `switch`, `parent` or `default`; `switch` needs a selector or an index, and
-a selector wins when both are given. The frame the session is in is state on the Grid: it lasts across
+a selector wins when both are given. An `index` that cannot be read as a number is refused, and `""`
+still means frame 0. The frame the session is in is state on the Grid: it lasts across
 calls until something switches back, `in_frame` reports it, and every locator looks in that frame
 only. `in_frame` is `window !== window.top`, never `window.self`, which a page can forge with
 `self = top`.

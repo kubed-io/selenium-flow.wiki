@@ -302,7 +302,8 @@ page (not on first paint or a route change), and is zero under `prefers-reduced-
 
 **UI-51.** The Secrets tab shows `GET /admin/secrets` under a heading and one sentence, one card per
 secret: its name, warning pills (`unusable until fixed`, `key unresolved`, `inline value`), its
-description, the reason it is refused, its key pills with their source when not a file, its
+description, the reason it is refused, its key pills with their source when not a file and
+`unmasked` for a key set `masked: false`, its
 `allowed` leash (`—` when none) and `from`, where its definition came from. The catalogue is in
 [secrets-and-scope.md](secrets-and-scope.md).
 

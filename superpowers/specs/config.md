@@ -182,8 +182,9 @@ directory that cannot be read, a data directory holding a folder in the old layo
 rule broken in code.
 
 **CFG-34.** Redis named and unreachable raises `StoreUnavailable`, which is a `RuntimeError` and
-not a `ConfigError`. `main` does not catch it, so the process ends with a traceback, and the
-message carries the host without the password or the URL's userinfo.
+not a `ConfigError`. `main` catches it as it does a `ConfigError`, so the process exits with
+`selenium-flow: <reason>` and no traceback, and the message carries the host without the password or
+the URL's userinfo.
 
 **CFG-35.** After a good load `main` sets the root log level from `log_level` (`DEBUG` to
 `CRITICAL`) and logs one `config=` line: the file or `none`, the Grid URL without userinfo, and
@@ -195,7 +196,8 @@ is set on an HTTP server whose `host` is not `localhost`, `127.0.0.1` or `::1`.
 ## Keys with no other area
 
 **CFG-37.** `transport` is `http` or `stdio`, defaulting to `http`. `host` and `port`, defaulting
-to `0.0.0.0` and `8000`, are where `http` listens, and `stdio` ignores them.
+to `0.0.0.0` and `8000`, are where `http` listens, and `stdio` ignores them. `port` is 1 to 65535,
+refused at load.
 
 **CFG-38.** `route_prefix` mounts every route, `/mcp` and `/admin` included, under one path. `/`
 and the empty string both mean no prefix, and slashes at either end are trimmed.
@@ -286,7 +288,8 @@ which is the three of CFG-40 today, so the test changes with it.
 `default_factory`. Its name has no underscore and does not collide (CFG-4).
 
 **CFG-59.** A URL setting shown on the Settings tab that may carry userinfo is added to
-`URL_LEAVES`.
+`URL_LEAVES`. `session.capabilities` is shown with the userinfo of every URL in it stripped, and with
+`user:pass@` stripped from the W3C proxy keys `httpProxy`, `sslProxy`, `socksProxy` and `ftpProxy`.
 
 **CFG-60.** A rule over two or more settings is a function called by `load` and by the object
 that depends on it (CFG-30), not a field validator. The consumer takes its section of `Settings`

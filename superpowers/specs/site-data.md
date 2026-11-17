@@ -86,7 +86,8 @@ kept under its own origin; a page with no origin (`about:blank`, `data:`) saves 
 other origins and an empty `session`.
 
 **SITE-15.** An origin that cannot be read is named in `skipped` as `{site, reason}` and keeps its storage
-from the previous snapshot.
+from the previous snapshot. An origin in the history that the capture never read keeps its previous
+storage too, while one read empty is dropped.
 
 - When the spare tab cannot be created, every origin left unread is named with that failure's text.
 - An origin whose service worker answered the spare tab is named with the reason `a service worker
@@ -176,7 +177,8 @@ The result says `site_data: {"forgotten": n}`, n the number of hosts, only when 
 restorable was there to forget. It does so with `insecure=true` too.
 
 **SITE-34.** `insecure=true` restores nothing and deletes nothing. It reports one skipped entry,
-`an insecure browser gets no saved site data`.
+`an insecure browser gets no saved site data`. A save from an insecure browser keeps the stored
+snapshot and reports that one skipped entry.
 
 **SITE-35.** `fresh=true` drops only the remembered page. The snapshot and the history stay.
 

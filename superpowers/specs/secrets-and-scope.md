@@ -55,7 +55,8 @@ description, leash and keys. A name with no directory is a secret only the confi
 and a key with a directory file's name replaces that file for that key only.
 
 **SEC-7.** A config key is exactly one of `{file: <path>}`, `{env: <NAME>}` and `{value: <text>}`,
-and anything else stops the boot. A key name cannot be empty or start with `_`. A `file` or `env`
+each with an optional strict boolean `masked` (default true), or `{masked}` alone for a key a secret
+directory provides, and anything else stops the boot. A key name cannot be empty or start with `_`. A `file` or `env`
 key is read at the moment it is used. A `value` key is held as a secret string and is never logged,
 listed or shown in the Settings tab.
 
@@ -87,7 +88,8 @@ config is declared and allows nowhere, so the secret is refused.
 **SEC-13.** Each listing entry has `name`, `keys`, `description`, `allowed_urls`, `restricted`,
 `origins` and `key_sources`. `restricted` says whether a leash was declared. `origins` lists each
 source the entry was assembled from. `key_sources` says where each key is read from, as a path or
-an environment variable's name, never a value.
+an environment variable's name, never a value, and carries `masked: false` for a key the scrub leaves
+alone.
 
 **SEC-14.** A refused entry carries `refused`, one sentence that names the source to fix: the
 directory's `_allowed_urls` or the config entry's `allowed_urls`. A rejected line is listed in
@@ -96,7 +98,8 @@ was dropped, or `<a line that is not a URL>`. Each refused secret is logged once
 WARNING, naming it and the reason.
 
 **SEC-15.** An entry carries `keys_unresolved` when a config key's file is missing or its variable
-is unset, and `inline_keys` when a key is a `value`. A bind of an unresolved key is refused with the
+is unset, or a settings-only key that no directory provides (`no directory provides it`), and
+`inline_keys` when a key is a `value`. A bind of an unresolved key is refused with the
 reason.
 
 **SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted by name.
@@ -137,7 +140,8 @@ write into an `input` of `type=password` is never read back, bound or not (ACT-2
 the page between the check and the typing, and it is refused while a person holds the browser.
 
 **SEC-24.** The forms of the typed value are handed to capture before the keystrokes, so a page
-that echoes it is masked from its first event. If capture cannot take them, the write fails. A
+that echoes it is masked from its first event. A key set `masked: false` hands capture no forms. If
+capture cannot take them, the write fails. A
 failed write keeps its exception's type and status, scrubbed in place, so a dead browser is still a
 404.
 
@@ -149,7 +153,8 @@ checked against the page the step read first. A step's line shows `text=[secret:
 ## The secrets in scope
 
 **SEC-26.** A secret is in scope on an origin when its `allowed_urls` holds that origin. The scrub
-looks for the values of every secret in scope, typed or not. Nothing remembers what was typed, so a
+looks for the values of every key of every secret in scope, typed or not, except a key set
+`masked: false`. A masked value is scrubbed even when it equals or contains an unmasked one. Nothing remembers what was typed, so a
 restart or a reap loses nothing that matters.
 
 **SEC-27.** Each workspace's browser has a current origin, held in memory and compared on every

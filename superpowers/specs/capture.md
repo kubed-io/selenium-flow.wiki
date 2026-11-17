@@ -232,8 +232,9 @@ it. The call reads the buffer's running totals when it begins and subtracts them
 Before the count, it does one `session.status` round trip on the held connection, so the events
 the browser sent before it land first.
 
-**CAP-55.** A call that has no buffer at its start, because none was created or it expired, has no
-hint.
+**CAP-55.** A call on a session that owes capture and finds no buffer at its start, because none was
+created yet or it expired, counts from zero and gets its hint. A call on a session that owes no
+capture has none.
 
 **CAP-56.** A flow run's report carries the sum of its steps' hints. A call that raised carries the hint as
 one note on its error: `This call caused N page error(s) and M failed request(s): read <see>.`

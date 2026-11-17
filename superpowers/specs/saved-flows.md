@@ -28,7 +28,9 @@ and the resources and routes that serve them.
 ## The document
 
 **FLOW-2.** A flow document is a YAML mapping with the keys `name`, `description`, `sites`, `paths`,
-`parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the other six.
+`parameters`, `timeout` and `steps`. `name` and `steps` are required. A caller sets the other six. A document with any other top-level key
+is refused at save, except `workspace` and `shared`; a saved flow that has one still runs, the key
+ignored.
 
 **FLOW-3.** `description` is a string. `sites` and `paths` are lists of strings, each a place
 (FLOW-19 to FLOW-24). `parameters` is a JSON Schema object whose `properties` are the parameters and
@@ -53,8 +55,8 @@ holds exactly the arguments the named tool takes when called directly. `id` and 
 and `id` is unique in the flow. `return` is a boolean: true puts the step's full result in the
 report (FLOW-35). `onError` is `abort` (the default) or `continue` (FLOW-32).
 
-**FLOW-7.** A step names any browser action in the capability table, including `save_site_data`,
-`screenshot` and `keep_file`. It may not name `open_session`, `end_browser`, `await_control`,
+**FLOW-7.** A step names any browser action in the capability table, including `save_site_data`
+and `screenshot`. It may not name `open_session`, `end_browser`, `await_control`,
 `outline` or `network_body`, and each refusal says why: a flow runs in the browser the caller holds,
 a person cannot be waited for inside a run, and the last two are for working a flow out. `run_flow`,
 `save_flow` and the resource tools are not steps, and `args` may not name `session_id`.
@@ -188,8 +190,9 @@ out, and a report with `url_redacted` has none.
 
 **FLOW-30.** `run_flow(name, params, verbose)` and `POST /flows/{name}/runs` (body `params`,
 `verbose`) run a flow in the caller's browser. The caller names a workspace, because a run drives a
-browser. With no open browser the run is refused with `no session is open in workspace <name> yet`
-before the flow is read, and a reaped browser is reopened first. The browser is resolved once.
+browser. A flow that does not exist is named before the browser is looked for. With no open browser the run
+is refused with `no session is open in workspace <name> yet`, and a reaped browser is reopened
+first. The browser is resolved once.
 
 **FLOW-31.** Steps run in order, once each, with no branching, loop or step reading another's
 output. Each step takes the browser's turn for its duration, so another call on the session runs
@@ -274,7 +277,7 @@ An argument that is exactly one reference is not type-checked, since the run sup
 `$${` escape named. `parameters` written as a map of names (`{email: string}`, or with no
 `properties`, names the steps reference) instead of a schema is refused with the corrected
 `properties` object. A `parameters` that is not an object, `properties` that is not an object and
-`required` that is not a list of names are refused.
+`required` that is not a list of names are refused, at save and at run.
 
 **FLOW-44.** `null` for `timeout`, `sites` or `paths` means unset, `workspace` and `shared` in the document are
 dropped and a `timeout` given as digits is stored as an integer. The file is written whole by

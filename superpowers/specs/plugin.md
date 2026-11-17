@@ -135,7 +135,9 @@ or not the skill is, and listed the same to every caller ([surfaces.md](surfaces
 
 **PLG-24.** A prompt file is YAML frontmatter and a body. The keys read are `description` (whitespace
 collapsed; none when empty) and `arguments`, a list of mappings with a `name` and optionally
-`description`, `required` (default false) and `default`.
+`description`, `required` (default false) and `default`. The header opens only on a first line that is
+exactly `---`, trailing whitespace allowed, and ends at the next such line. A `\r\n` file reads like
+any other.
 
 **PLG-25.** A placeholder is `{{ name }}`, spaces optional, `name` being a letter or `_` and then
 letters, digits or `_`. Single braces are text, so a flow's `${param}` and a JSON example render as

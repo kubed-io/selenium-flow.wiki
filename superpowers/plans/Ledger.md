@@ -781,6 +781,23 @@ tests for the bugs it found are on #162.
 - Held by: no requirement changed. The spec's names were brought up to date (PLG-6, PROT-28 to
   PROT-30, SURF-23, ERR-12 and the mentions listed in the plan).
 
+## 2026-11-17 The known-bugs round
+
+Issue #162, on the branch `fix/known-bugs`.
+
+- Shipped: the bugs the refactor round pinned, fixed in four packages (workspaces and the
+  session record, HTTP and the boot, secrets and the scrub, actions and flows). Their tests moved
+  out of `tests/test_known_bugs.py` beside the code they cover. One addition: a config key may set
+  `masked: false`, so the scrub leaves a value that is not secret alone.
+- Left: a browser whose every keep-alive ping failed is still reaped as if it had been kept alive,
+  because the record cannot tell a lost watch from a lost ping; telling them apart needs the ping
+  history, pending a ruling.
+- Held by: [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-11, WS-14, WS-18,
+  WS-21, WS-45), [capture](../specs/capture.md) (CAP-55), [secrets-and-scope](../specs/secrets-and-scope.md)
+  (SEC-7, SEC-13, SEC-15, SEC-24, SEC-26), [saved-flows](../specs/saved-flows.md) (FLOW-7, FLOW-30,
+  FLOW-43), [config](../specs/config.md) (CFG-34, CFG-37, CFG-59) and the other areas' ids named
+  in the commit.
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

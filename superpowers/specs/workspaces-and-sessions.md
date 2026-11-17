@@ -76,7 +76,7 @@ retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key 
 
 - anything but a JSON object is a miss;
 - a field of the wrong type reads as empty: `grid_timeout` is read only as a positive int and
-  `called_at` only as a finite non-negative number that is not a bool;
+  `called_at` and `opened_at` only as a finite non-negative number that is not a bool;
 - a record whose `set_by` does not name a known source for exactly its settings' keys keeps no
   settings and no `session_id`.
 
@@ -101,7 +101,7 @@ data in the bind, so a losing open erases nothing.
 
 **WS-14.** The bind is one atomic create-or-update (`Workspaces.remember`). A record that already
 names a browser other than the one this open replaced was bound by a concurrent open. That browser
-is kept, this one is quit and announced `ended`, and its caller is answered with the kept one and
+is kept, this one is quit and announced `ended` when the quit is confirmed, and its caller is answered with the kept one and
 a `note`. A bind writes `session_id`, `opened_at`, `settings`, `set_by`, `grid_timeout`,
 `window_seen`, `sent` and `ran`, clears `ended` and any held notice, and keeps the rest.
 
@@ -126,7 +126,8 @@ releases control by ending the session.
 3. detaches the record only if it still names that browser, writing
    `ended = {"at", "by": "caller" | "admin"}`;
 4. forgets the browser's origin and secret forms;
-5. announces `session.ended` with cause `ended`, only when the quit was confirmed.
+5. announces `session.ended` with cause `ended`, only when the quit was confirmed. A quit that failed
+   announces nothing and releases the browser's keep-alive, so the Grid's idle timeout can end it.
 
 With no session open it does nothing. A detached record keeps its settings and sources, history,
 site data, `grid_timeout`, `window_seen`, `sent` and `ran`, so the next `open_session()` carries
@@ -152,8 +153,10 @@ session attached it asks `Grid.is_alive`, which reads any answer but `invalid se
 Two calls that find one browser gone leave one new browser, and both drive it (WS-14).
 
 **WS-21.** The cause is judged before the reopen. The window is the longer
-of `grid_timeout` (else 300 s) and `session.keep_alive`. The last activity is the later of
-`called_at` and `opened_at`. Idle for the window or longer is `reaped`, sooner is `lost`. The log
+of `grid_timeout` (else 300 s) and `session.keep_alive`. `session.keep_alive` widens it only when a
+monitor of this process kept the browser alive since its last activity: never with no monitor, and
+never for activity before this process began. The last activity is the later of `called_at` and
+`opened_at`. Idle for the window or longer is `reaped`, sooner is `lost`. The log
 line names the cause, and the bus still says `lost`.
 
 **WS-22.** Every reopen holds a notice on the record, `reopened = {"browser", "cause",
@@ -321,7 +324,8 @@ session's and serves `session://downloads` and `session://downloads/{name}` only
 browser that took it", never answered empty.
 
 **WS-45.** A moved URI is refused with its new spelling by `names.retired_uri`, in `show`,
-`read_resource`, `keep_file` and `upload_file`, so a saved flow names its own fix; saved flows are
+`read_resource`, `keep_file` and `upload_file`, and when the URI is read directly (`session://console`,
+for one), so a saved flow names its own fix; saved flows are
 never rewritten. `names.MOVED` is tried in order, and the first prefix matching the URI, or the URI
 followed by `/` or `?`, answers:
 

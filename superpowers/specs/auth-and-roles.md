@@ -148,7 +148,7 @@ principal, any admitted caller may use every tool and name any workspace, and a 
 owner.
 
 **AUTH-22.** A person watching the live view is named `open` with no principal,
-`admin` for the token, else by username, else subject, else `oidc`, with control characters
+`admin` for the token, else `oidc:<username>`, else `oidc:<subject>`, else `oidc`, with control characters
 replaced by `?` and cut to 64 characters.
 
 ## Signed links

@@ -97,7 +97,8 @@ that kept losing to other writers) have no mapping in `status_for` and would ans
 
 **ERR-11.** Over HTTP a failure is `{"error": <text>}` with the status (SURF-42). The admin API
 answers the same way and logs every status at INFO. A filesystem error there answers its `strerror`
-and type, never the path.
+and type, never the path. A failure ending a session or pasting text there is JSON too, never plain
+text.
 
 **ERR-12.** The four signed-link file routes answer with no exception text, because a link is
 shareable. See AUTH-28.
@@ -222,11 +223,13 @@ and status stay.
 **ERR-31.** The status decides the level, by `errors.status_for`. A 4xx is the caller's and is not
 an incident, so a mistyped selector is one INFO line over HTTP and one WARNING line with the message
 over MCP, with no traceback. Over HTTP a 503 is one WARNING line and a 500 an ERROR with a traceback.
-Over MCP every 5xx, a 503 included, is an ERROR with a traceback, because FastMCP writes the line
-before any middleware runs and a filter on its logger rewrites only the 4xx.
+Over MCP only a 500 is an ERROR with a traceback, because FastMCP writes the line before any
+middleware runs; a filter on its logger rewrites every other status, a 503 included, to one WARNING
+line, as over HTTP.
 
-**ERR-32.** A traceback is written through `faults.formatted`, which strips every URL's userinfo,
-because the frames quote the Grid URL.
+**ERR-32.** Every traceback the server logs is written through `faults.formatted`, which strips every
+URL's userinfo, because the frames quote the Grid URL. A debug line formats it lazily. No log call
+passes `exc_info`.
 
 **ERR-33.** The `config=` line names the file (or `none`), the Grid URL without userinfo, and `auth`,
 `oidc`, `workspaces`, `skill`, `flows`, `secrets` and `recordings` as on, off or a kind. It carries

@@ -107,7 +107,8 @@ or `filename`, narrowed by FILE-13. A PDF is the browser's W3C print, with `land
 (<ExceptionType>)`, not a path. With no `DATA_DIR` it fails with the FILE-3 message.
 
 **FILE-20.** `upload_file` takes exactly one of `text`, `content` (base64) or `file` (a file's address,
-FILE-25). An empty string counts as not given, and zero or more than one is a 400. A `content` that
+FILE-25). An empty `content` or `file` counts as not given, `text` of `""` uploads an empty file, and zero or
+more than one is a 400. A `content` that
 is not base64 is a 400 that points at the multipart form of the HTTP route. The page sees the name
 from `safe_name(filename or the file's own name, mime_type)`, and reads its type from the
 extension.
