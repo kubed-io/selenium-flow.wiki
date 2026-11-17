@@ -709,7 +709,7 @@ Plan: [docs round](2026-11-14-docs-round.md). Pull request #163, merged 2026-11-
 ## 2026-11-14 The refactor round
 
 Plan: [refactor round](2026-11-14-refactor-round.md), which carries a History header and stays.
-Issue #147 with sub-issues #148 to #159. Not started.
+Issue #147 with sub-issues #148 to #159. Built on 2026-11-17; the next entry says what it did.
 
 - Planned: less code and fewer comments with every feature as it was. The baseline at `4603a3a` is
   23,934 code lines, 3,594 comment lines and 6,299 docstring lines in `kubed/selenium_flow` and
@@ -747,11 +747,42 @@ Pull request #164, merged 2026-11-14. Record: [the docs round](2026-11-14-docs-r
   first server is `/`. Both were one cluster's in-cluster addresses. The example viewer in tests
   and docs is `alex`.
 
+## 2026-11-17 The refactor round, built
+
+Plan: [refactor round](2026-11-14-refactor-round.md). Issue #147, pull request #. Reproduction
+tests for the bugs it found are on #162.
+
+- Shipped: nine packages (R1 to R9) on one integration branch, `refactor-round`, and one pull
+  request in place of twelve. No feature changed: the OpenAPI document and `tests/golden/` are as
+  they were, and the unit suite ends at 4,588 passed, 20 skipped and 22 strict xfails.
+- Built: R1 steadied the suite (the flaky tests it found fixed at their cause, five
+  `FURB`/`PERF` hits fixed). R2 to R9 cut comments and docstrings to what the code cannot say, then folded repeated
+  shapes, one abstraction per commit. Over the eight code scopes, code went from about 23,900 to
+  23,500 lines and comment plus docstring lines from about 9,800 to 7,000. The `mcp/` package gained
+  `instructions.py` and `extensions.py`; `agents.py` and `config.py` took mcp-kb's names. A reviewer's
+  list of small comment fixes, and the saga citations left in code under `kubed/` and `scripts/`,
+  went in with this entry.
+- Stops, left as they were: `GET /secrets` is shaped by hand and was not folded into the shared
+  answer wrapper (it would read a body, log and change its caller); the unknown-action check in
+  `interact`, `frame` and `dialog` was not folded, because `tests/test_discoverability.py` greps for
+  it.
+- Found: 18 real bugs, pinned by strict xfails in #162, and not fixed here. Examples: a cancelled
+  task-mode `await_control` can swallow a hand-back; `Workspace.from_json` reads `opened_at` with a
+  bare float; four admin handlers read the store on the event loop.
+- R12 compared the two servers: keep them separate, with the written parity rules in the plan.
+  FastMCP 4.2 deprecates `SkillProvider` and removes it in 4.3; moving to its replacement would
+  delete `mcp/skill_extension.py` and is a behaviour change with its own issue.
+- Held by: no requirement changed. The spec's names were brought up to date (PLG-6, PROT-28 to
+  PROT-30, SURF-23, ERR-12 and the mentions listed in the plan).
+
 ## Saga section numbers still cited in code
 
-The code cites sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
+The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
 table says what each cited section decided, so a citation can still be looked up. `git -C docs show
-2ae3705:saga/<chapter>` shows the section. 53 distinct numbers are cited.
+2ae3705:saga/<chapter>` shows the section. The refactor round removed the citations from the code
+under `kubed/` and `scripts/`, except `§F1.10` in a served resource description in
+`http/files.py` (a description is behaviour, so it stays). Only the tests still cite the rest; a
+later package removes those.
 
 | Number | What the section decided |
 |---|---|

@@ -76,20 +76,97 @@ directory, proven by `ast_same.py`), then the repeated shapes, one abstraction p
 
 ## Progress
 
+The numbers are `radon raw` over the package's scope: code lines (SLOC), and comment plus
+docstring lines, as in the Packages table. R1's row is the whole of `kubed/selenium_flow` and
+`scripts`. The round ships as one pull request from `refactor-round`, so no row has its own.
+
 | Package | Issue | Pull request | State | Code lines after | Comment lines after |
 |---|---|---|---|---|---|
-| R1 | #148 | | todo | | |
-| R2 | #149 | | todo | | |
-| R3 | #150 | | todo | | |
-| R4 | #151 | | todo | | |
-| R5 | #152 | | todo | | |
-| R6 | #153 | | todo | | |
-| R7 | #154 | | todo | | |
-| R8 | #155 | | todo | | |
-| R9 | #156 | | todo | | |
-| R10 | #157 | | todo | | |
-| R11 | #158 | | todo | | |
-| R12 | #159 | | todo | | |
+| R1 | #148 | | merged into refactor-round | 23,933 | 9,893 |
+| R2 | #149 | | merged into refactor-round | 3,428 | 986 |
+| R3 | #150 | | merged into refactor-round | 2,713 | 772 |
+| R4 | #151 | | merged into refactor-round | 3,015 | 861 |
+| R5 | #152 | | merged into refactor-round | 3,495 | 1,626 |
+| R6 | #153 | | merged into refactor-round | 3,879 | 824 |
+| R7 | #154 | | merged into refactor-round | 2,843 | 868 |
+| R8 | #155 | | merged into refactor-round | 1,655 | 393 |
+| R9 | #156 | | merged into refactor-round | 2,477 | 661 |
+| R10 | #157 | | in progress |  |  |
+| R11 | #158 | | in progress |  |  |
+| R12 | #159 | | done: the recommendation below |  |  |
+| Final review |  | | in progress |  |  |
+
+## Recommendation
+
+R12 read both servers' shared concerns side by side after R2 to R9. Keep selenium-flow and
+mcp-kb separate, with the common pattern written down as the parity rules below. What is the same
+in both today is about 100 to 140 lines a side, all of it on FastMCP's middleware and extension
+API, the part FastMCP is changing in 4.2 and 4.3. Everything else is one idea in two shapes, and
+the 36 differences the docs round listed (10 config, 26 skills, prompts and agents) are behaviour
+that R6 and R9 kept on purpose. A shared library would turn each change to those lines into three
+releases (the library, then a pin bump and image build in each server), force one FastMCP range on
+both, and need a second suite, for code that has changed twice in a year.
+
+These would reopen it:
+
+- A third FastMCP server in kubed-io that needs the extensions envelope, the request reader or the
+  handshake middleware. Three copies of one shape is when a library starts paying.
+- Both servers settle on FastMCP's skills API (4.3 or later) and the same-today code, measured
+  again, is over about 300 lines a side.
+- A wire change both must make together, such as the agents extension leaving draft or a new
+  envelope field. If that happens twice and one side lags each time, the `extensions` module moves
+  to a library first.
+- A bug fixed in one repository and later found unfixed in the other. Two in a year is the
+  threshold (a judgment, not measured).
+
+### Parity rules
+
+Names
+
+- One name for one thing in both: `complete`, `AdvertiseLegacyExtensions`, `SETTINGS`,
+  `AGENT_NOT_FOUND`, `parse_agent`, `routing_hint`, `configure_logging`. The skills and agents
+  extension ids are `EXTENSION_ID` and `AGENTS_EXTENSION_ID` in mcp-kb and `EXTENSION_ID` in each
+  selenium-flow module; keep them, since each of those modules stands alone.
+- The `tools/list` filter has two names, `HideMirrors` (selenium-flow) and `HideMirrorTools`
+  (mcp-kb). Pick one at the next change to either.
+- The instructions middleware keeps its two names: `InstructionsFor` has no scope, and the name
+  says so.
+
+Module boundaries
+
+- Both keep `mcp/extensions.py` for the envelope and the legacy declaration. mcp-kb holds them in
+  `mcp/skills.py` today; moving them is an mcp-kb change for an mcp-kb issue, with no behaviour
+  change.
+- Both keep `mcp/instructions.py` for the handshake middleware.
+- "What the request says about itself" is `mcp/request.py` in mcp-kb and `mcp/clients.py` plus
+  `Caller` in selenium-flow. A new request-derived setting goes in that module on each side.
+- Each keeps a FastMCP-free layer and proves it with `tests/test_boundaries.py`.
+- A module copied in shape from the sibling says so in its docstring, naming the sibling's file
+  (selenium-flow's `mcp/extensions.py` already names mcp-kb).
+
+Config conventions
+
+- `ConfigError(ValueError)`, `extra="forbid"` on every model, refusal text `<prog>: <reason>`, no
+  input echoed, URL userinfo masked.
+- A setting that exists in both (transport, host, port, log level) has the same key and the same
+  environment name. The exit codes and layering differ as behaviour and stay listed in each spec.
+- Both declare every package they import. mcp-kb is short `mcp` and `pydantic`; neither declares
+  `mcp-types`.
+- One FastMCP range for both, moved in the same week, and one runner label (`ubuntu-26.04`).
+
+Header conventions
+
+- A product-prefixed header first (`Sf-`, `Kb-`), an `X-` alias read only when the prefixed one
+  gives nothing, and a query parameter equivalent. Both follow this today.
+- `X-MCP-Resources` and `?resources=` mean the same in both, with the same five off values.
+- A repeated value has one rule in both. Today it differs (selenium-flow reads the last value,
+  mcp-kb the first non-empty one); the next change to either reader picks one, and the spec on
+  each side states it.
+- Whether naming a value in both a header and the query is refused (selenium-flow, for the
+  workspace) or resolved by precedence (mcp-kb) is per setting, and each spec says which.
+
+When one side changes a piece the two share, the pull request names the sibling's file and opens
+an issue there.
 
 ## Found on the way
 
