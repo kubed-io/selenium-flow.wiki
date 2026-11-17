@@ -211,6 +211,10 @@ the window is clamped to its edge and `clamped` says where. The result has `from
 **ACT-26.** `write` waits for a clickable element, clears it unless `clear` is false, types `text` and
 returns `value`, the field's value read back. A `text` of null is refused, never typed.
 
+- A field that holds text is cleared by selecting all and pressing Backspace, so a framework that
+  holds the field's text (React's controlled inputs) sees it emptied and does not put it back at
+  the next keystroke. Only its length is read, never its text. An empty field gets no key.
+
 - A password field is never read back, nor is a bound secret's field: with the read turned off it
   is not made (SEC-22).
 - A bound write into an element that hosts another document is refused (SEC-20).

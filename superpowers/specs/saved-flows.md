@@ -115,7 +115,10 @@ with its steps, `workspace` (the library it came from) and `shared`. A name in n
 `no flow called '<name>' in <workspace> or the shared library. flow://flows lists what there is.`, a
 400.
 
-**FLOW-54.** A flow document is parsed with the safe YAML loader, libyaml when PyYAML has it. The parsed
+**FLOW-54.** A flow document is parsed with the safe YAML loader: libyaml, when PyYAML has it, for a
+document of at most 8 KiB characters, and the pure-Python loader for a longer one. libyaml crashes
+the process on nesting tens of thousands of levels deep, which a document that short cannot reach;
+the pure-Python loader refuses such nesting, and the file reads as unreadable (FLOW-48). The parsed
 document is cached by its text, one entry per distinct text, so a save, a hand edit or a coarse
 clock cannot serve a stale flow. The cache holds 4 MiB of YAML plus 1,024 bytes per entry, least
 recently used out first, and a document larger than the whole cache is parsed and not kept. A
