@@ -63,6 +63,7 @@ stop a client from retrying something that may be the server's.
 | `SocketClosed` | A socket to the Grid closed, or never opened | 503 |
 | `NoNodeTook` | No node took a new browser before the Grid's queue gave up | 503 |
 | `NodeRefused` | A node took the request and could not start the browser | 400 when the open asked for a raw capability or a version the caller chose, else 503 |
+| `TabClosed` | The tab a call was to act on closed before it could act (ACT-51) | 409 |
 | `Ended` (`core/cancel.py`) | `end_browser` ran while this call drove the browser | 404 |
 
 **ERR-6.** The other failures the server raises are `ValueError`s and so 400s: an invalid workspace,
@@ -135,6 +136,7 @@ because the others belong to a library.
 | `NodeLost` | `the browser's Grid node stopped answering during this call (it may have crashed or run out of memory): call open_session for a new browser, which goes back to the page this one was on` |
 | `Ended` | `the browser was ended while this call was waiting` |
 | `ScrubFailed` | `this call's result could not be checked for secrets, so it is not returned. The action itself may have run: read the page before you repeat it.` |
+| `TabClosed` | `the tab this call was to act on closed before it could act; the session is now on <tab> (<url>): call again to act there` |
 | `BidiUnavailable` | `the browser's BiDi channel did not answer: retry, and if it persists the Grid's /se/bidi route is down`, or the open's and the save's variants of it |
 
 The `ScriptTimedOut` sentence leaves out `of <n>s` when the timeout cannot be read.

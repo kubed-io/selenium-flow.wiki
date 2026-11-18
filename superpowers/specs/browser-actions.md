@@ -388,8 +388,9 @@ reported.
 
 **ACT-51.** An action whose own tab closes after it acted, such as a popup's submit,
 succeeds: the session moves as ACT-49 says, and the result carries the new tab's page and
-`closed`. An action that cannot act because its tab is gone fails, naming the tab the session is
-on now.
+`closed`. An action that cannot act because its tab is gone fails with a 409 naming the tab the
+session is on now. Any other call that fails after a tab check moved the session carries a note,
+"The session moved to tab tN (url) during this call."
 
 **ACT-52.** The current tab is the one in front, so the live view and the recording
 show what the session acts on. A person moving between tabs in the live view does not change the

@@ -4,8 +4,8 @@
 > Dr K's rulings are 1 to 7 below. Shipped as `tab` and the automatic popup follow. What it asked
 > for now lives in ACT-45 to ACT-53 in [browser-actions.md](../specs/browser-actions.md), WS-76 in
 > [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and FLOW-59 in
-> [saved-flows.md](../specs/saved-flows.md). Nothing in it was overtaken; the background-tab and
-> BiDi-action questions stay with #177. The build is [the tabs plan](2026-11-18-tabs.md).
+> [saved-flows.md](../specs/saved-flows.md). Nothing in it was overtaken; the BiDi action layer and
+> transport setting stay with #177. The build is [the tabs plan](2026-11-18-tabs.md).
 
 ## Brief
 
