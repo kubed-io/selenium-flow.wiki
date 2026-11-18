@@ -161,6 +161,9 @@ BiDi. When BiDi cannot answer, the current tab is read over classic and the othe
   Grid, and holds on both. The check lists the tabs from `getTree` and activates by context id, so
   it relies on it. Chrome holds `window_handles` while a popup loads a host that never answers;
   `getTree` answers at once.
+- **One BiDi channel per check.** A check, or a `tab` call, lists and activates over one
+  channel. When BiDi will not open or answer, that browser's checks use `window_handles` alone
+  for 30 s, so a route that hangs costs one call its timeout, not every call.
 - **An action's own `url`** navigates the tab that is current after the before-check. `tab`'s
   `url` is a match text for `switch` and a load target for `open`. No shared `url` handling may
   treat it as a navigation.
