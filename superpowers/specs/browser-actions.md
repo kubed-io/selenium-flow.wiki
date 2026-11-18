@@ -336,15 +336,13 @@ The page scripts are files in `js/`, concatenated into one string because `execu
 module loader. A click's receiver, a timeout's reason and `outline` share one helper file, so the
 error and the map cannot disagree about one element.
 
-## Proposed: several sessions in a workspace
+## Proposed: sub-sessions
 
 Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**ACT-43.** *(proposed)* Every session can switch between its tabs and follow the popup windows its
-pages open, whether or not another agent shares it.
+**ACT-43.** *(proposed)* A session's tabs and the popups its pages open are the session's own, since
+each session has its own browser (WS-51). How they are listed, followed and switched is #178's.
 
-**ACT-44.** *(proposed)* An action reaches the browser over one of two transports, classic WebDriver
-or BiDi, chosen as `auto`, `classic` or `bidi`. Classic stays for every action, and BiDi is used
-where it is needed. Where the choice is set, beyond `run_flow` (FLOW-50), and what `auto` picks for
-each action are open; the BiDi action layer has a design of its own.
+**ACT-44.** *(proposed)* An action reaches the browser over classic WebDriver or BiDi. Classic stays
+for every action. The BiDi action layer, and the setting that picks a transport, are #177's.

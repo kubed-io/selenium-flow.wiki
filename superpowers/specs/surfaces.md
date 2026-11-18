@@ -276,18 +276,18 @@ the admin API exist over HTTP only.
 resource has a view, and `test_golden` the shapes under `tests/golden/` and that a tool and its
 endpoint answer alike. A golden changes only with the contract.
 
-## Proposed: several sessions in a workspace
+## Proposed: sub-sessions
 
 Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**SURF-45.** *(proposed)* SURF-8's table gains the header and the query parameter that pin a
-connection to a session (WS-50). If the parameter is `?session=`, this replaces SURF-11's
-"`?session=` is read nowhere".
+**SURF-45.** *(proposed)* SURF-8's table gains `Sf-Session` and `?session=`, which pin a connection to
+a session (WS-49). A claude.ai connector, which sends only allowlisted headers, pins with
+`?session=`. Replaces, when built, SURF-11's "`?session=` is read nowhere".
 
-**SURF-46.** *(proposed)* A tool or route that acts on a session takes `session`, the loose name of
-WS-50, on every call: a request carries nothing else that tells two callers on one connection
-apart.
+**SURF-46.** *(proposed)* Every tool and route that acts on a session takes an optional `session`
+(WS-49): a request carries nothing else that tells two callers on one connection apart. A caller
+that never names one reaches the default session, as today.
 
 ## Proposed: ownership and roles
 

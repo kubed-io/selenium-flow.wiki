@@ -1,16 +1,17 @@
-# Multiplayer: several sessions in a workspace, and tabs
+# Multiplayer: sub-sessions in a workspace
 
-> **History.** Nothing is built. Since 2026-11-14 the rulings are written into the spec as
-> *(proposed)* requirements: 1 and 2 in WS-47; 3 in WS-48; 4 in WS-49; 5 and 6 in WS-50, SURF-45
-> and SURF-46; 7 in ACT-43; 8 in LIVE-42; 9 in WS-54, CAP-81 and UI-65; 10 in UI-64; 13 in WS-51
-> and WS-52; 14 in WS-53; 15 in ACT-44; 16 in FLOW-50 and FLOW-51. Rulings 11 and 12 are about how
-> to build, and hold no requirement. CAP-81 reads ruling 9's Console and Network tabs as capture
-> belonging to the session.
+> **History.** Drafted 2026-11-13 for issue #94 as "several sessions in a workspace, and tabs".
+> Rulings 1 to 20 (11-12 to 11-14) designed sessions as lanes of windows in one shared browser.
+> On 2026-11-18, rulings 21 to 36 replaced that with today's model: the workspace's own default
+> session, plus sub-sessions, each its own Grid browser. They overtook rulings 4, 8, 13, 14, 15
+> (now #177), 19 and 20, and most of the Open list. Tabs and popups moved to their own issue,
+> #178, and the BiDi action layer to #177. The requirements are *(proposed)* in the spec: WS-47 to
+> WS-54, WS-59, WS-60 and WS-72 to WS-75 in workspaces-and-sessions.md, plus SURF-45, SURF-46,
+> ACT-43, ACT-44, LIVE-42, FLOW-50, FLOW-51, CAP-81, UI-64 and UI-65. No plan yet.
 
-Status: draft, issue #94. Rulings 1 to 16 are settled; the Open section is not, and its questions
-are taken with Dr K one at a time (package B1 of the cleanup round). Everything marked *(proposal)*
-still needs his read. Drawn in Penpot: Kubed › Selenium Flow › **Sessions**, which links the
-**Admin UI** file as a shared library. No plan yet.
+Status: rulings 1 to 36 are recorded; the model below is settled; the small Open list at the end is
+not. Drawn in Penpot (Kubed › Selenium Flow › **Sessions**), but drawn for the lanes model, so it
+needs redrawing for sub-sessions.
 
 This builds on [the workspaces rename](2026-10-09-workspaces-rename-design.md) (*workspace* is the
 box a caller names; *session* is the live browser in it) and
@@ -219,172 +220,172 @@ like the sub/role could be the session name by default if a name wasn't given."
 The first and third lean away from ruling 4 (no name means the default session, which takes a
 generated name). Open 8 and 9.
 
-## Design *(proposal, to be settled)*
+### Rulings, 2026-11-18
 
-### Naming a session on a call
+Taken one question at a time with Dr K. Each names what it overtakes.
 
-- **Precedence:**
-  1. A pinned name (header `Sf-Session` or param `?session=`).
-  2. The `session` argument on the tool call.
-  3. The default session.
+21. **One session per workspace is the default session, the workspace's own.** It is today's
+    workspace record and browser, unchanged: its settings, last page, saved site data and reopening
+    where it left off. A user who never uses multiplayer sees nothing new (Dr K: "it just works
+    totally fine with one workspace to one session like it does now. then the multiplayer stuff
+    kicks when more join the party").
+22. **Every other session is a sub-session** (Dr K: "call all the session that are not the default
+    one the sub-sessions. then we can be more intentional"). Sub-sessions show up, when one exists,
+    as their own visibly separate thing, so it is plain which is which and who is in charge.
+23. **The first session opened is the default.** It takes the name its open gave, else `default`,
+    and `default` is an alias of it whatever it is called ("default is an alias to at least one of
+    them"). Overtakes ruling 4's generated name.
+24. **A call that names no session reaches the default session, unless its token's subject differs
+    from the subject that opened the default:** then it gets a sub-session of its own, keyed by that
+    subject and shown by the username, made on its first call. A caller with no subject (the token,
+    stdio, auth off) always reaches the default. Narrows ruling 19.
+25. **Callers that name the same session are one caller.** Their calls queue and run in order; the
+    server does not tell them apart. Keeping a subagent out of the boss's session is the main
+    agent's job (Dr K: "we simply execute the flow of tools calls as if they all came from one and
+    simply make sure they are queued correctly"). Overtakes ruling 14 (a window per agent) and ruling
+    8 (agents contending for control).
+26. **Placement, for now: each session is its own Grid browser** (Dr K: "generally safer to simply
+    have one grid session per session for us too. then each agent get's their own pod even. then the
+    windows in a session thing can come later"). One layer in the code places a session; no tool
+    knows how. Several sessions per browser (windows in BiDi user contexts) comes later, behind that
+    layer. Overtakes rulings 13 and 20.
+27. **No cap.** The Grid and its autoscaler decide how many browsers run. An open with no free
+    browser waits and fails as the Grid says; the operator sizes the Grid (Dr K: "the grid limits
+    and we shouldn't care how the queue is divvied").
+28. **A sub-session starts empty.** Nothing is seeded from another session. Settles Open 18.
+29. **Every session keeps a record in the store, never in `workspace.yaml`.** A sub-session's
+    settings, last page and site data are its own, `save_site_data` saves there, and a reaped
+    sub-session reopens where it left off, signed in. The default session's record lives
+    `workspace.ttl` (or for ever in a kept workspace); a sub-session's lives `session.sub_ttl`, an
+    hour by default, after its last use (Dr K: "make the cache ttl in the mem store just less
+    time ... none of this stuff should be saved or persisted on the workspace config").
+30. **Settings are each session's own.** A sub-session can be Firefox while the default is Chrome.
+31. **History is the workspace's,** each entry naming its session; the History tab filters by the
+    picked session. Settles Open 2's History half.
+32. **A session's data is read by its name:** `session://{name}` and `session://{name}/console`,
+    `/network` and `/downloads`, since a resource read carries no `session` argument.
+    `workspace://current` describes the caller's resolved session and lists every session.
+33. **A person's control covers one session,** its own browser; while a person holds it, that
+    session's acting calls wait (Dr K, "the whole browser waits", which with one browser per
+    session is that session). Sub-sessions elsewhere keep working.
+34. **A flow run is one session.** `run_flow` takes `session`; no step names one. A flow may follow
+    a popup its own page opened, within its session, once tabs exist (#178). Keeps ruling 16.
+35. **Tabs and popups are their own issue, #178,** a prerequisite: a `tab` tool, popups followed
+    and reported, the tabs in the context, and a hint when the current tab changes. Overtakes ruling
+    7's place here.
+36. **The transport (classic or BiDi) is its own issue, #177,** with a BiDi action layer and a
+    workspace setting. Classic takes turns; BiDi is "the streaming version". Overtakes ruling 15's
+    place here.
 
-  A call whose argument differs from a pinned name is refused with a 400 that names
-  both.
-- **`open_session(session=…)`** starts or rejoins the named session. With no name it
-  rejoins the default, or creates it with a generated name, and its result carries
-  `session`.
-- **Every action tool takes an optional `session`.** A single agent never passes it,
-  and its calls behave exactly as today.
-- **`end_browser` ends the caller's session only.** Ending the whole workspace is a
-  separate admin action ("End all").
+## Design
 
-### Lanes, isolation and transport *(rulings 13-15)*
+### The two lifetimes
 
-- **`open_session(session=…)` in a workspace whose browser is already open adds a
-  window lane.** It doesn't add a Grid session. The workspace's first session opens the
-  browser, and the browser closes when its last session ends.
-- **Classic commands lock the browser and switch to the lane's window first.** Lanes
-  then take turns, correctly. BiDi commands carry the lane's browsing context and run
-  in parallel. The two mix safely (measured).
-- **`isolated: true`** opens the lane in its own `browser.createUserContext`, seeded
-  from the workspace's saved site data. Only one isolated lane may save site data back
-  at a time; Kernel's last-save-wins warning applies.
-- **Its own browser:** a lane gets a Grid session of its own only when asked for, or
-  when it needs another browser, version or `headless`.
-- **`transport: auto | classic | bidi`**, per session, overridable per call:
-  - `auto` prefers BiDi where it covers the action: navigate, script, screenshot,
-    print, `locateNodes`, input actions, `setFiles`, user prompts, cookies and storage.
-  - It falls back to classic where classic is better, element click first of all (its
-    built-in scroll and interception check is what #116 reports on).
-  - The BiDi action layer is a follow-up spec. This one ships lanes with classic and
-    the lock.
+```yaml
+# the server's config
+workspace:
+  ttl: 86400        # the default session: a day after its last use
+session:
+  sub_ttl: 3600     # a sub-session: an hour after its last use
+```
 
-### Flows *(ruling 16)*
+### The store: one record per session
 
-- **`run_flow(name, session=…, transport=…)`** runs every step in that one lane.
-- **Steps can't carry `session`, `window` or `transport`.** `save_flow` refuses a step
-  that names one, with the fix ("set it on run_flow"). `flow://schema` leaves them out
-  of the step arguments.
-- **Popups during a run:** see Open 6.
+```yaml
+# selenium-flow:session:shop-app            the default session: today's record, unchanged
+workspace: shop-app
+name: boss                    # what the first open called it; `default` aliases it
+opened_by: {kind: admin}      # or {kind: oidc, subject: 7b1e..., username: kelly}
+session_id: 4f1c...           # its own Grid browser
+settings: {browser: chrome, width: 1600, height: 1000}
+url: https://shop.test/admin
+site_data: {shop.test: ...}
+history:                      # the workspace's, each entry tagged
+- {session: boss,   url: https://shop.test/admin}
+- {session: tester, url: https://shop.test/login}
+subs: [tester, 7b1e4c2a-...]  # the index of its sub-sessions
 
-### What a session keeps
+# selenium-flow:session:shop-app/tester     a sub-session (lives session.sub_ttl)
+workspace: shop-app
+name: tester
+session_id: 9b2e...           # its own Grid browser
+settings: {browser: firefox, width: 1280, height: 800}
+url: https://shop.test/login
+site_data: {shop.test: ...}   # its own sign-ins
 
-- **A named session is durable, like the workspace.** Its name outlives its browser,
-  so `open_session(session="boss")` after a reap comes back to boss's last page and
-  settings.
-- **Capture is keyed by workspace and session name.** So "capture outlives the browser
-  on purpose" (session-URIs spec, Dr K's ruling) still holds per session.
-- **Resource URIs gain the session:**
-  - `session://<name>/console` and `session://<name>/network`;
-  - `session://<name>/downloads`;
-  - `session://current` for the caller's own session.
-- **Site data:** see Open 2. If it stays the workspace's, a save merges per site and
-  records which session saved it, because today each save replaces the whole set.
+# selenium-flow:session:shop-app/7b1e4c2a-...   made for a second token subject
+name: 7b1e4c2a-...            # compared by subject
+label: kelly                  # shown by username
+```
 
-### Presence
+### Which session a call reaches
 
-- **The workspace knows who is in it.** Each session records its holder: the pinned
-  name, the agent or subagent, or a person in the live view. It also records its
-  browser tabs and who is on each.
-- **`workspace://current`** lists the sessions and their holders.
-- **`open_session`'s result says who else is in the workspace**, so an agent knows
-  before its first action.
+| The call | Reaches |
+|---|---|
+| a pinned name (`Sf-Session` header, `?session=`), else the `session` argument | that session; `default` reaches the default |
+| no name, and no session open yet | opens the default session, named `default` |
+| no name, from a caller with no subject, or the subject that opened the default | the default session |
+| no name, from another subject | that subject's sub-session, made on its first call |
+
+### What an agent sees
+
+```text
+open_session(url="https://shop.test/admin")
+→ {"workspace": "shop-app", "session": "default", "default": true, ...}
+
+open_session(session="tester", url="https://shop.test/login", browser="firefox")
+→ {"session": "tester", "default": false,
+   "others": [{"session": "default", "live": true, "url": "https://shop.test/admin"}], ...}
+write(session="tester", selector={"css": "#password"},
+      secret={"name": "shop-customer", "key": "password"}, submit=true)
+save_site_data(session="tester")               # tester's own record
+run_flow(name="shop-login", session="tester")  # every step in tester
+end_browser(session="tester")                  # its browser quits; its record stays an hour
+
+workspace://current        → the workspace, `session` (the caller's), `sessions` (each one's
+                             name, label, default, live, url)
+session://tester           → tester's context
+session://tester/console   → its console rows; /network and /downloads likewise
+```
+
+A pin, as a subagent's own MCP entry or a claude.ai connector (which controls its URL):
+`https://flows.example.com/mcp?workspace=shop-app&session=tester`, or `Sf-Session: tester`.
+
+### What changes in the code
+
+- **One placement layer** hands a session its Grid browser. Everything that today reads "the
+  workspace's browser" reads "the session's browser" through it: the turn lock (WS-39), the
+  monitor and keep-alive (one watch per browser, as now), capture (already keyed by Grid session),
+  secrets' origins, the current frame, recordings, downloads and the live view.
+- **The store** gains sub-session records under `<workspace>/<name>`, with their own TTL, and an
+  index on the workspace record. The default session's record stays where it is, so nothing moves.
+- **Every acting tool** takes an optional `session`. A caller that never names one behaves as
+  today.
 
 ### The admin UI
 
-Drawn in the Penpot file **Sessions**:
-
-- **Switcher:** the dropdown described in ruling 10. Each row shows the session's
-  name, holder, live or idle state and tab count. "End session" acts on the selected
-  session, and "End all" sits in the dropdown's footer.
-- **Grouped tabs:** Session · Console · Network · Live carry the selected session's
-  name, then a divider, then Files · Flows · Site data · History.
-- **Session tab:** the selected session's Grid card, plus a strip of its browser tabs
-  and popups, plus its control line (who holds it, who is waiting).
-- **Live:** watches the selected session, with a tab picker and Take control scoped to
-  that session.
-- **Admin list:** each workspace shows its session count and occupant pills.
-- **History:** see Open 2.
+- The workspace page is the default session's, exactly as today.
+- When a sub-session exists, a row of sub-sessions appears under the workspace card, each shown by
+  label, live or idle. Picking one opens its Session, Console, Network, Live and Site data tabs,
+  marked as a sub-session. Files, Flows, Config and History stay the workspace's.
+- "End browser" ends the picked session; "End all" ends every session's browser.
 
 ## Open
 
-1. **Settled by ruling 13:** a session is a lane of windows in the workspace's
-   browser. `isolated` and its own browser are opt-ins.
-2. **Site data and History: workspace or session?**
-   - The proposal is site data in the workspace (shared sign-ins, saves merged per
-     site).
-   - The proposal for History is the workspace, with each entry tagged by session, a
-     session view, and an "all sessions" toggle.
-3. **How agents contend for control** (ruling 8):
-   - who wins a race;
-   - whether a holder can refuse;
-   - the timeout that hands control back;
-   - what the waiting agent is told.
-4. **Grid capacity** if sessions are browsers: per-workspace or global caps, and what
-   an agent is told when the Grid is full.
-5. **The hook** (ruling 11): whether selenium-flow's plugin (issue #115) ships it, and
-   what name it gives an unnamed subagent (`agent_type`, or `agent_type-<short id>`).
-6. **Popups during a flow.** An SSO login opens a popup window. Can a flow follow a
-   window its own page opened (within its lane) and come back, or does it stay in the
-   one window it started in?
+Settled by the rulings above: 1 (26), 2 (31; site data is each session's by 29), 3 (25: agents
+in one session never contend), 4 (27), 6 (34, with #178), 7 to 11 (23 to 25; ending: the admin ends
+any session), 12 to 15 (26: each session has its own browser, so its own frame, origin, window
+size, screen, downloads and turn), 17 and 18 (28, 29).
 
-### Raised by #66, 2026-11-14
+Still open:
 
-Rulings 17 to 19 have since settled 7, 8, 9 and 10. Their text stays for the reasoning.
-
-The options and their costs are in the ownership design; the numbers are its Open list.
-
-7. **How the three sources of identity stack:** the token's `sub`, a pinned name, a name on the
-   call. Whether a session belongs to one `sub`, so another `sub` pinning or passing the same name
-   is refused or gets a session of its own; or the `sub` only supplies a default name. Sharing one
-   named session across `sub`s shares its window and, in a shared lane, its sign-ins.
-8. **A second `sub` that names no session:** the default session (ruling 4) or its own (Dr K's
-   leaning). Ownership Open 3.
-9. **The default session's name:** generated (ruling 4), the `sub`, the username or a role.
-   Ownership Open 2.
-10. **A different `sub` gets an `isolated` lane without asking?** The one place the two features
-    could leak sign-ins between identities. Ownership Open 1.
-11. **Who may end or rename another's session,** and whether `end_browser` ends only the caller's.
-    Ownership Open 12.
-
-### Found against the code, 2026-11-14
-
-12. **What a lane keeps of its own.** Classic WebDriver keeps one current window and one current
-    frame per Grid session. A lane in a frame (ACT-29) loses it when another lane's call switches
-    window. The current origin, which decides the secrets in scope and the leash
-    (`workspace/origins.py`), is one slot per workspace. `resize` writes the window size into the
-    workspace's settings (ACT-30), and the settings (browser, version, headless, record, capture)
-    are the Grid browser's, which lanes share. Each needs to move to the lane or be stated as
-    shared.
-13. **The live view is the node's whole screen** (LIVE-5): every window of the browser draws on
-    one display. Ruling 9 makes Live a session's tab, but the view can't show one lane's window
-    alone, and a person's input reaches whichever window is on top. Either Live shows the browser
-    with the picked lane's window raised, or a person's control takes the whole browser.
-14. **Downloads are the Grid browser's.** `session://downloads` (WS-44) lists the Grid session's
-    download folder, which every lane shares, so the proposed `session://<name>/downloads` would
-    show every lane's downloads unless they are attributed.
-15. **One turn per Grid browser** (WS-39). Lanes on classic take turns under one lock, so ruling
-    14's windows run in parallel only once the BiDi action layer exists.
-16. **`?session=` is documented as ignored** (WS-4, SURF-11). Using it as the pin means a client
-    still sending a stale `?session=` starts pinning.
-
-17. **Settled by ruling 20: yes.** Does ruling 17 give every session its own cookies? Ruling 13 has sessions share the
-    browser's cookies, with `isolated` as the opt-in. Ruling 17 binds cookies and site data to the
-    session.
-    - **Each session has its own cookie jar** (a BiDi user context per session), and
-      `save_site_data` saves under the session's name. A new session starts signed out unless it
-      is seeded from saved data. `isolated` stops being an option, because it is the rule.
-    - **Sessions keep sharing the browser's cookies** (ruling 13), and only the saved site data is
-      kept per session. Two sessions then still see each other's sign-ins live.
-
-18. **What a new session starts with.** With its own cookies (ruling 20), a second session starts
-    signed out.
-    - **Empty, always.** Simple, and what two roles in one app want.
-    - **Seeded on request** from another session's saved site data, as an option on
-      `open_session`. *The orchestrating session's recommendation:* this one, with empty as the
-      default.
-    - **Seeded from the default session without asking.** Convenient, and it brings back the
-      shared sign-in ruling 20 moves away from.
+1. **The hook** (ruling 11, Open 5): whether selenium-flow's plugin stamps a subagent's calls with
+   a session name. Dr K, 11-18: possibly later, with the plugin served from the server itself; not
+   this issue.
+2. **`?session=` as the pin** (Open 16): a client still sending a stale `?session=` starts pinning.
+   With one user, accepted unless Dr K says otherwise.
+3. **Several sessions per browser** (ruling 26's "later"): windows in BiDi user contexts behind the
+   placement layer, with its own issue when wanted.
 
 ## Out of scope
 

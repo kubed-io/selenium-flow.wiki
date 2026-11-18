@@ -322,18 +322,19 @@ annotated destructive, `save_flow` and `delete_flow` idempotent. The HTTP routes
 takes the keys of FLOW-2 from the body and ignores any other; an HTTP run reads `verbose` as a
 boolean, so the string `"false"` is false.
 
-## Proposed: several sessions in a workspace
+## Proposed: sub-sessions
 
 Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**FLOW-50.** *(proposed)* One run of a flow is one lane. `run_flow` takes `session` and `transport`
-(ACT-44), and every step runs in that session over that transport.
+**FLOW-50.** *(proposed)* One run of a flow is one session. `run_flow` takes `session` (WS-49), and
+every step runs in that session.
 
-**FLOW-51.** *(proposed)* A step names no session, window or transport, so one flow never reaches
-across sessions or windows. Replaces, when built, FLOW-6's "`args` holds exactly the arguments the
-named tool takes when called directly" for `session` and `transport`. How `save_flow` refuses a step
-that names one, and whether a run may follow a popup window its own page opened, are open.
+**FLOW-51.** *(proposed)* A step names no session, so a flow never reaches another session; `save_flow`
+refuses a step whose `args` holds `session`, saying to set it on `run_flow`. A flow may follow a
+popup its own page opened, within its session, once tabs exist (#178). Replaces, when built,
+FLOW-6's "`args` holds exactly the arguments the named tool takes when called directly" for
+`session`.
 
 ## Tags
 

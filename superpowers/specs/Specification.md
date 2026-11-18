@@ -34,8 +34,8 @@ shipping are in CONTRIBUTING.md.
 | [Grid](grid.md) | GRID | The contract with Selenium Grid: endpoints, socket addresses, binding to a session, timeouts, failures, the reaper, what is assumed |
 | [Runtime](runtime.md) | RUN | Startup and shutdown, the probes, what survives a restart, the concurrency map, data on disk and in Redis, packaging, every limit, Chrome and Firefox |
 
-Work not built yet is in a `## Proposed:` section at the end of an area file: several sessions in a
-workspace in WS, SURF, ACT, LIVE, FLOW, CAP and UI, and ownership and roles in AUTH and SURF.
+Work not built yet is in a `## Proposed:` section at the end of an area file: sub-sessions in WS,
+SURF, ACT, LIVE, FLOW, CAP and UI, and ownership and roles (deferred) in AUTH and SURF.
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/secrets.md` would answer to the same address as

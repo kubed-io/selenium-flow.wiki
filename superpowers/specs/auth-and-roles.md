@@ -311,6 +311,10 @@ with the reason one of `no numeric exp`, `nbf not numeric or in the future`, `no
 Not built. The reasoning, and the questions still open, are in
 [the ownership design](../plans/2026-11-14-workspace-ownership-design.md).
 
+*Deferred on 2026-11-18.* What was decided before #66 was put aside, and the direction left
+unruled, are in [the ownership design](../plans/2026-11-14-workspace-ownership-design.md)
+(rulings 4 to 7). AUTH-50 to AUTH-54 stand as written until it is picked up.
+
 **AUTH-50.** *(proposed)* A workspace created by an OIDC caller takes that caller's roles. Which of
 its roles count, what counts as creating a workspace, and how long the workspace keeps them are
 open. Replaces, when built, AUTH-21's "a workspace has no owner".

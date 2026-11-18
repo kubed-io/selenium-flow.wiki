@@ -344,61 +344,79 @@ Before anything reads the data directory, `DATA_DIR/sessions/` is renamed to
 boot. A `sessions` folder in the flat layout (flows, files or screenshots directly in it) is a
 workspace and is left alone.
 
-## Proposed: several sessions in a workspace
+## Proposed: sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
-[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+Not built. The reasoning is in
+[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
-**WS-47.** *(proposed)* A workspace holds several sessions at once, and an agent that joins a
-workspace gets its own session. What a workspace is, how it is named (WS-1 to WS-4) and the
+**WS-47.** *(proposed)* A workspace has one default session and may have sub-sessions beside it.
+The default session is the workspace's session as it is today: its record is the workspace's record
+(WS-7 to WS-9), and a workspace whose only session is the default behaves exactly as before. Every
+other session is a sub-session. What a workspace is, how it is named (WS-1 to WS-4) and the
 `global` library do not change. Replaces, when built, the glossary's "at most one at a time" and
 the intro's "at most one".
 
-**WS-48.** *(proposed)* A session has a name, given when it starts. `open_session` answers with it.
+**WS-48.** *(proposed)* A session has a name. The first session opened in a workspace is its
+default session, named as its open named it, else `default`. `default` always reaches the default
+session, whatever it is called. `default`, `current` and `downloads` cannot name a sub-session, and
+any other name follows WS-2's rule. `open_session` answers `session`, the name, and `default`, true
+for the default session.
 
-**WS-49.** *(proposed)* A call that names no session is about the workspace's default session, the
-first one opened in it. There is no `main` session. When nobody named the first session, it takes
-a generated name, such as `swift-otter`.
+**WS-49.** *(proposed)* A call reaches, first match wins:
+1. the session pinned on its connection, by the `Sf-Session` header or the `?session=` parameter;
+   no call on that connection reaches another session;
+2. the session its `session` argument names;
+3. when its token has a subject other than the one that opened the default session, that
+   subject's sub-session, made by its first call;
+4. the default session; when none is open, the call that opens one opens the default.
 
-**WS-50.** *(proposed)* A session's name reaches a call one of two ways:
+A call whose `session` argument differs from its pinned session is refused with a 400 naming both.
 
-- pinned from outside: a header or a query parameter on the connection names the session, and no
-  call on that connection reaches another session;
-- loose: with nothing pinned, the caller names the session on the call, as the `session`
-  argument.
+**WS-50.** *(proposed)* A sub-session made for a token's subject (WS-49, 3) is named by the subject
+and shown by the token's `preferred_username` as its `label`; the server compares the name. Every
+other session's label is its name.
 
-A pinned name wins over the argument, and the argument over the default (WS-49). Which header and
-parameter, and what a call whose argument differs from the pinned name is told, are open. If the
-parameter is `?session=`, this replaces WS-4's "`X-Session-Key` and `?session=` name nothing" for
-`?session=`.
+**WS-51.** *(proposed)* Each session is its own Grid browser. One placement layer gives a session its
+browser, and no tool or route knows how. Opening a sub-session never ends another session: WS-13's
+step that ends the held browser applies only to the same session. Several sessions in one browser
+are not built.
 
-**WS-51.** *(proposed)* A session is a lane of windows in the workspace's one Grid browser. It
-starts as one window, and windows and popups its pages open join it. A window holds tabs. Sessions
-share that browser, and each has its own cookies and storage (WS-52). A session gets a Grid browser
-of its own only as an escalation. Opening a session while another is open adds a lane and ends
-nothing, which replaces, when built, WS-13's step that ends the held browser when the open is for a
-new session.
+**WS-52.** *(proposed)* Each session has its own cookies, storage, downloads, capture, current frame,
+current origin and window, since each has its own browser. A sub-session starts empty: nothing is
+seeded from another session.
 
-**WS-52.** *(proposed)* Each session has its own BiDi user context, so its cookies and storage are
-its own and it signs in on its own. One session can sign out, or sign in as another user, while
-another stays signed in. Callers that want to share a sign-in name the same session (WS-60).
+**WS-53.** *(proposed)* Callers that name the same session share it, whatever their token, and their
+calls take turns (WS-39). The server does not tell them apart.
 
-**WS-53.** *(proposed)* Two agents in one session each get a window of it. Tabs are for one agent
-moving between its own pages, because a tab that is not showing does not render.
+**WS-54.** *(proposed)* A workspace's files, flows, config and history are the workspace's, shared by
+every session. Each history entry names the session it happened in.
 
-**WS-54.** *(proposed)* A workspace's files and flows are the workspace's, shared by every session
-in it. Site data goes with the session (WS-60). Whether History is the workspace's or each
-session's is open.
+**WS-59.** *(proposed)* A session's record holds its settings, last page and saved site data, and
+none of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
+the server's config, the headers and its call, never from another session's settings.
+`save_site_data` saves into the calling session's record, and a session reopened after a reap
+restores its own (SITE-37).
 
-**WS-59.** *(proposed)* A caller that names no session gets the session named after its token's
-`sub`. A caller with no `sub` gets the default session (WS-49). A `sub` is never tied to a session:
-callers with the same credentials tell themselves apart by naming their sessions.
+**WS-60.** *(proposed)* The default session's record lasts as WS-9 and WS-63 say. A sub-session's
+record lasts `session.sub_ttl` (default 3600 s) after its last use, in a kept workspace too. After
+that the sub-session is gone: a call that names it is refused as a session never opened is
+(`faults.NoSession`), and `open_session` starts it afresh.
 
-**WS-60.** *(proposed)* A session's cookies and saved site data go with the session, whoever calls.
-Two callers that name the same session share it, whatever their `sub`. `save_site_data` saves
-under the session, and a session that is reopened gets its own site data back. Replaces, when
-built, the site-data area's "a workspace's record has ... `site_data`" (SITE-2) with one per
-session. Whether a new session starts empty or is seeded from another's saved data is open.
+**WS-72.** *(proposed)* `workspace://current` carries `session`, the caller's session as WS-49
+resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
+`url`, the default first. `open_session`'s result carries `others`, the same entries for every
+session but the caller's.
+
+**WS-73.** *(proposed)* A session's data is read by its name: `session://{name}` is its context, and
+`session://{name}/console`, `/network` and `/downloads` its capture and downloads.
+`workspace://current`, `workspace://console`, `workspace://network` and `session://downloads`
+answer for the caller's session (WS-49).
+
+**WS-74.** *(proposed)* `end_browser` ends the caller's session's browser and keeps its record. The
+admin ends any session's browser, or every session's at once.
+
+**WS-75.** *(proposed)* Nothing caps a workspace's sessions. An open that finds no free browser
+waits and fails as the Grid says, as any open does today.
 
 ## A config for each workspace
 

@@ -1,8 +1,12 @@
 # Workspace ownership and roles
 
-> **History.** Written 2026-11-14 for issue #66. Nothing is built. Its one ruling is in
+> **History.** Written 2026-11-14 for issue #66. Nothing is built. Its rulings are in
 > [auth-and-roles.md](../specs/auth-and-roles.md) as AUTH-50 to AUTH-54 and in
-> [surfaces.md](../specs/surfaces.md) as SURF-47, all *(proposed)*.
+> [surfaces.md](../specs/surfaces.md) as SURF-47, all *(proposed)*. **Deferred on 2026-11-18**
+> (Dr K: "I have too many questions ideas and concerns ... let's back burner the issue 66 for now,
+> just take some notes"). Rulings 4 to 7 and the unruled direction below are where it stands.
+> Sub-sessions (#94) went ahead without it: who shares a session is decided by its name, and a
+> second token subject gets a sub-session of its own.
 
 Status: draft. One ruling, from the programme; everything else here is open or a proposal.
 Nothing is drawn in Penpot for it yet.
@@ -89,6 +93,43 @@ So a request has three sources of identity, strongest first: the token's `sub`, 
    place for roles on the workspace"). The workspace config is a feature of its own, issue #161: a
    file in the root of the workspace's folder that the admin UI edits. Ownership is built on it.
    Settles where the roles live and how long a workspace keeps them (the second half of Open 5).
+
+4. **A workspace's roles are written by the admin, in `workspace.yaml`** (Dr K, 11-18, the
+   recommended option). Nothing claims a workspace automatically; a workspace with no roles is open
+   to every admitted caller, as today. Retires R14's "takes the caller's roles". Settles Open 4
+   and Open 5.
+5. **Tool policy is the server's, and a workspace may only narrow it** (Dr K, 11-18). Settles
+   Open 10's where, not its shape.
+6. **The admin on `/mcp` is the token and any caller holding the admin roles** (Dr K, 11-18).
+   Settles Open 7.
+7. **A session made for a token subject is keyed by the subject and shown by its username**
+   (Dr K, 11-18). Settles Open 2, and is built with #94 (WS-50).
+
+### Where it was heading when deferred, 2026-11-18 (not rulings)
+
+- **One `roles:` map of grants, not a list per surface** (Dr K: "There should just be 'roles' and
+  then each one has some kind of grant construct ... roles can have arbitrary names and simply a
+  defined set of actions it can do"). This replaces `oidc.roles`, `oidc.admin_roles` and the
+  `api_roles` idea. The agent's sketch, not agreed (Dr K: "something is off here"):
+
+  ```yaml
+  roles:
+    admin: {grants: ["*"]}
+    user:  {grants: [mcp, read, browse, flows:run]}
+    dev:   {grants: [mcp, api, read, browse, script, secrets, flows:run, flows:write]}
+  # surfaces: mcp | api | console
+  # groups: read, browse, script (execute_script AND assert: assert runs arbitrary JS too),
+  #         secrets (write(secret=...)), flows:run (each step checked), flows:write
+  ```
+
+- **REST takes a JWT too,** so `api` grants mean something (Dr K: "recommendation is almost right").
+- **`Sf-Role`, with `X-Role` as its alias, narrows** (Dr K: "if many roles are given the most
+  permissive is default. then dropping a header to restrict for maybe like a subagent would be
+  interesting"). The caller acts with the union of its token's roles; the header keeps a subset,
+  and never adds a role the token does not hold. How it names the subset was not ruled.
+- **Still open when picked up:** what a grant names (groups, exact tools or fixed levels); how a
+  workspace lists its roles (a map narrowing grants, or a `workspace:` grant on the role); what
+  happens to `oidc.roles` and `oidc.admin_roles`; per-step checks in flows; the refusal sentence.
 
 ### Dr K's leanings, 2026-11-14 (not rulings)
 
