@@ -301,7 +301,7 @@ capabilities (GRID-5).
 
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
 `browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
-`grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57) and `config` (WS-66), and
+`tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57) and `config` (WS-66), and
 `flows_here`, `captured`, `site_data`, `guidance` and `config_url` when they apply. Its parts are
 served one at a time (WS-64). A workspace with no record answers `live` false and empty values.
 
@@ -495,9 +495,9 @@ longer is `reaped`, and sooner is `lost`. A ping the Grid answered is activity t
 the clock the node reaps by, and neither `session.keep_alive` nor the process that sent the pings
 plays a part.
 
-## Proposed: tabs in the context
+## Tabs in the context
 
-**WS-76.** *(proposed)* `workspace://current` carries `tabs`, the session's tabs as `tab` `list` answers
+**WS-76.** `workspace://current` carries `tabs`, the session's tabs as `tab` `list` answers
 them (ACT-47), and `workspace://current/tabs` serves it alone (WS-64). It is read live when the
 browser is, like `in_frame`. With no live browser it is an empty list. A failure reading it leaves
 it as an empty list and never fails the read. Reading it never follows a popup: a tab no call has

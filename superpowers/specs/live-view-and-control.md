@@ -241,7 +241,8 @@ the page and outline when a browser is open, and `nobody has control of this bro
 **LIVE-30.** A hand-back answers `handed_back` true, `control` as `{"who", "since", "until",
 "held_for"}` (UTC ISO times, whole seconds), the `page` (`url`, `title`) and `outline` read live,
 and `<who> handed back at 01:57 UTC after 5m12s; <pages>`. The duration reads `12s`, `5m12s` or
-`1h05m`.
+`1h05m`. That read follows the tabs as any call does, so a popup the person opened is the current
+tab, and `tab`, `opened` and `closed` say it as they do on any result.
 
 **LIVE-31.** `visited` lists the pages the person reached, oldest first, as `{"url", "title"?}`,
 with `dropped` counting earlier ones past 100. The last keeps its whole URL, credentials cut;

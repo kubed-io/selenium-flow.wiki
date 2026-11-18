@@ -46,6 +46,7 @@ _This action takes no parameters._
 | `captured` | object | What was captured since the last navigation. |
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
+| `tabs` | array | The session's tabs as tab list answers them, read live; empty with no live browser. |
 | `grid_timeout` | integer | Seconds the Grid lets a session in this workspace sit idle before it ends it, read from its node at the last open. Null when the Grid did not say. |
 | `version` | string | The browser version the Grid started at the last open; settings.version is the one asked for. Null when the Grid did not say. |
 | `store` | string |  |

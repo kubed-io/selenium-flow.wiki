@@ -28,6 +28,9 @@ _This action takes no parameters._
 | `ended` | boolean | True when the browser ended while a person had control: there is no page to read; call open_session. |
 | `control` | object | Who had control and for how long; at the cap, who has it and since when. Null with nobody in control. |
 | `page` | object | Where the browser is now. Absent when it ended. |
+| `tab` | string | The tab the session is on now (t1, t2, ...). Present only when the current tab changed during the call: a popup opened, or the current tab closed. |
+| `opened` | array | The tabs that opened, each with its URL. Present only when some did. |
+| `closed` | array | The ids of the tabs that closed. Present only when some did. |
 | `visited` | array | Every page the person reached, oldest first: the last with its whole URL, earlier ones origin, path and hash route. Absent when the pages could not be followed. |
 | `dropped` | integer | Earlier pages left out of visited, past its 100. |
 | `outline` | object | The current page's elements, as outline maps them. |
