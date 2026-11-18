@@ -390,13 +390,15 @@ reported.
 succeeds: the session moves as ACT-49 says, and the result carries the new tab's page and
 `closed`. An action that cannot act because its tab is gone fails with a 409 naming the tab the
 session is on now. Any other call that fails after a tab check moved the session carries a note,
-"The session moved to tab tN (url) during this call."
+"The session moved to tab tN (url) during this call.", or "… before this call." for a call refused
+before it began.
 
 **ACT-52.** The current tab is the one in front, so the live view and the recording
 show what the session acts on. A person moving between tabs in the live view does not change the
-session's current tab, and the next call brings the current tab back to the front. While a person
-holds the browser, popups are still followed, which brings them forward as the browser itself would,
-but the session never brings a tab back to the front.
+session's current tab, and the next call brings the current tab back to the front. Bringing a tab to
+the front never leaves the session's frame, and needs BiDi: without it, no tab is brought forward.
+While a person holds the browser, popups are still followed, which brings them forward as the
+browser itself would, but the session never brings a tab back to the front.
 
 **ACT-53.** Downloads, capture, recording and site data stay the browser's, across
 all its tabs. `outline`, `screenshot` and `print` act on the current tab only.

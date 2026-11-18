@@ -82,8 +82,8 @@ and again after:
   the tab the session moved to, and its result says so.
 - **After:** a tab the call opened is followed, and a current tab the call closed is left.
 
-A check is one `window_handles` request, compared with the tabs the server knows for that
-browser. They are kept in the store under the Grid session id, beside the workspace's record and
+A check is one `browsingContext.getTree` over BiDi (`window_handles` only when BiDi cannot
+answer), compared with the tabs the server knows for that browser. They are kept in the store under the Grid session id, beside the workspace's record and
 with its TTL, never inside it:
 
 ```yaml
@@ -99,7 +99,7 @@ Keyed by the browser, the state starts empty for every new browser, so ids resta
 no reset step and no migration of old records. It never contends with the record's own
 compare-and-set writes. A handle the server has not seen gets the next id, with `from` set to the
 tab that was current when it appeared. Several handles first seen together get ids in the order
-`window_handles` lists them. **Newest** always means the highest id.
+the browser lists them. **Newest** always means the highest id.
 
 ### Listing
 
@@ -123,9 +123,11 @@ BiDi. When BiDi cannot answer, the current tab is read over classic and the othe
 - **What is browser-wide stays browser-wide:** downloads, capture (console and network across all
   tabs), recording and site data. `outline`, `screenshot` and `print` act on the current tab only.
 - **The visible tab:** the live view and the recording show whichever tab is in front. The
-  current tab must be the one in front, so a person sees what the agent acts on. The builder
-  measures whether `switch_to.window` brings a tab to the front on Chrome 152 and Firefox 155
-  behind the Grid. Where it does not, the switch also calls `browsingContext.activate`.
+  current tab must be the one in front, so a person sees what the agent acts on. It is brought
+  there with `browsingContext.activate`, which keeps the session's frame. A classic
+  `switch_to.window`, even to the window the session is already on, puts it back at the top page
+  (measured on Chrome 152 and Firefox 155), so the driver switches only when it is on another
+  window. Without BiDi, no tab is brought forward.
 - **A person switching tabs in the live view** does not move the session: WebDriver's current
   window is unchanged. The next call still acts on the session's current tab, which is then
   brought back to the front. This is Claude's call, and the simplest rule a person can predict.
@@ -156,7 +158,9 @@ BiDi. When BiDi cannot answer, the current tab is read over classic and the othe
 - **A popup that opens and closes within one call** is never seen by either check. It gets no
   id and is not reported. Capture's `browsingContext` events could tell it later.
 - **Handle equals BiDi context id** is measured first, on Chrome 152 and Firefox 155 behind the
-  Grid. Where it does not hold, `list` falls back as ACT-47 says, and the build carries on.
+  Grid, and holds on both. The check lists the tabs from `getTree` and activates by context id, so
+  it relies on it. Chrome holds `window_handles` while a popup loads a host that never answers;
+  `getTree` answers at once.
 - **An action's own `url`** navigates the tab that is current after the before-check. `tab`'s
   `url` is a match text for `switch` and a load target for `open`. No shared `url` handling may
   treat it as a navigation.
