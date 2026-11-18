@@ -817,6 +817,22 @@ workspace) and #66 (ownership and roles). Plan: [the round](2026-11-17-workspace
   FLOW-58), [admin-ui](../specs/admin-ui.md) (UI-70 to UI-77) and [plugin](../specs/plugin.md)
   (PLG-62, PLG-63).
 
+## 2026-11-18 The tabs round
+
+Issue #178, on the branch `feat/tabs`, a prerequisite of sub-sessions (#94). Design:
+[tabs and popups](2026-11-18-tabs-design.md). Plan: [the round](2026-11-18-tabs.md).
+
+- Shipped: a `tab` action that lists, opens, switches and closes tabs; popups followed before and
+  after every call, route, bound write and flow step, with `opened`, `closed` and `tab` in the
+  result; `tabs` in `workspace://current`; the skill's section on tabs and popups; and a live flow
+  that follows a real popup. Tab ids are `t1`, `t2`, … per browser and never reused.
+- Decided while building: the Grid answered yes on Chrome 152 and Firefox 155 to handle-is-context
+  and switch-fronts, so a switch fronts a tab by `switch_to.window` alone.
+- Left: the BiDi action layer and the transport setting are #177's. The admin UI shows no tabs.
+- Held by: [browser-actions](../specs/browser-actions.md) (ACT-45 to ACT-53),
+  [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-76) and
+  [saved-flows](../specs/saved-flows.md) (FLOW-59).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

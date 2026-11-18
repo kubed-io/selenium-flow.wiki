@@ -34,6 +34,9 @@ n8n opens a new MCP transport for every tool call, so name the workspace in the 
 A workspace name is an address, not a secret. The bearer token, or a JWT from your identity provider,
 is the credential, and anyone holding one who knows your workspace's name can drive your browser.
 
+`workspace://current` lists the session's `tabs`, each with its id, URL and title; a popup a page opens
+becomes the current tab by itself.
+
 ## `open_session` comes first
 
 No call opens a first browser for you, because `open_session` is the only place to choose the window

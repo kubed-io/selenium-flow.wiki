@@ -348,9 +348,9 @@ switched.
 **ACT-44.** *(proposed)* An action reaches the browser over classic WebDriver or BiDi. Classic stays
 for every action. The BiDi action layer, and the setting that picks a transport, are #177's.
 
-## Proposed: tabs
+## Tabs
 
-See [the tabs design](../plans/2026-11-18-tabs-design.md). Not built.
+See [the tabs design](../plans/2026-11-18-tabs-design.md).
 
 **ACT-45.** `tab` takes `action`: `list`, `open`, `switch` or `close` (default `list`),
 and `id` and `url`. Every other action acts on the session's current tab. `tab`'s description
