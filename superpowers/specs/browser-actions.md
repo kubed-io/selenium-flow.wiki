@@ -356,7 +356,7 @@ See [the tabs design](../plans/2026-11-18-tabs-design.md). Not built.
 and `id` and `url`. Every other action acts on the session's current tab. `tab`'s description
 says once that a tab not in front is not rendered by Chrome and is throttled by Firefox.
 
-**ACT-46.** *(proposed)* A tab's id is `t1`, `t2`, … in the order the session first saw it, kept in
+**ACT-46.** A tab's id is `t1`, `t2`, … in the order the session first saw it, kept in
 the store under the browser's Grid session id and never reused while that browser lives. A new
 browser starts at `t1`. Tabs first seen together are numbered in the order the browser lists
 them. The newest tab is the one with the highest id.
