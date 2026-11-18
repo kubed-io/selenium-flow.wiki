@@ -494,3 +494,10 @@ before. A ping that failed, or found the session gone, writes nothing. The write
 longer is `reaped`, and sooner is `lost`. A ping the Grid answered is activity to the node, so this is
 the clock the node reaps by, and neither `session.keep_alive` nor the process that sent the pings
 plays a part.
+
+## Proposed: tabs in the context
+
+**WS-76.** *(proposed)* `workspace://current` carries `tabs`, the session's tabs as `tab` `list` answers
+them (ACT-47), and `workspace://current/tabs` serves it alone (WS-64). It is read live when the
+browser is, like `in_frame`. With no live browser it is an empty list. A failure reading it leaves
+it as an empty list and never fails the read.

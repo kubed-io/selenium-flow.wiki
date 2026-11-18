@@ -369,3 +369,11 @@ tag order, an empty map when no flow has one, and `workspace://current/tags` ans
 
 **FLOW-58.** `flow://schema` describes `tags` with FLOW-52's rule, and says to read
 `workspace://current/tags` and reuse a tag in use before making up a new one.
+
+## Proposed: tabs in a flow
+
+**FLOW-59.** *(proposed)* `tab` is a step like any browser action (FLOW-7). A flow reaches a popup its
+own step opened without knowing its id: popups are followed (ACT-49), and `switch` with no `id`
+or with `url` finds a tab by recency or by URL (ACT-48). A run starts on the session's current
+tab and leaves the session on whichever tab its last step ended on. A step that fails because its
+tab is gone fails like any step, and its `onError` applies.

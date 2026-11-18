@@ -342,7 +342,58 @@ Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
 **ACT-43.** *(proposed)* A session's tabs and the popups its pages open are the session's own, since
-each session has its own browser (WS-51). How they are listed, followed and switched is #178's.
+each session has its own browser (WS-51). ACT-45 to ACT-53 say how they are listed, followed and
+switched.
 
 **ACT-44.** *(proposed)* An action reaches the browser over classic WebDriver or BiDi. Classic stays
 for every action. The BiDi action layer, and the setting that picks a transport, are #177's.
+
+## Proposed: tabs
+
+See [the tabs design](../plans/2026-11-18-tabs-design.md). Not built.
+
+**ACT-45.** *(proposed)* `tab` takes `action`: `list`, `open`, `switch` or `close` (default `list`),
+and `id` and `url`. Every other action acts on the session's current tab. `tab`'s description
+says once that a tab not in front is not rendered by Chrome and is throttled by Firefox.
+
+**ACT-46.** *(proposed)* A tab's id is `t1`, `t2`, … in the order the session first saw it, kept in
+the store under the browser's Grid session id and never reused while that browser lives. A new
+browser starts at `t1`. Tabs first seen together are numbered in the order the browser lists
+them. The newest tab is the one with the highest id.
+
+**ACT-47.** *(proposed)* `list` answers `tabs`, in opening order, each with `tab`, `url`, `title` and
+`current`. Tabs other than the current one are read without switching, over BiDi. A tab that
+cannot be read so has `url` and `title` null.
+
+**ACT-48.** *(proposed)* `open` opens a new tab, never a window, makes it current and loads `url`
+when given. `switch` makes a tab current: by `id`; else the newest tab whose URL contains `url`;
+else, with neither, the newest tab. `close` closes `id`, or the current tab with none. Giving
+both `id` and `url` is refused. An unknown `id`, or a `url` no tab matches, is a 400 that lists
+each tab's id and URL. Closing the last tab is refused, saying `end_browser` ends the browser.
+Every `tab` result carries `tab` (the current tab) and the current tab's page (ACT-12), with
+`in_frame` false.
+
+**ACT-49.** *(proposed)* Popups are followed. Every call on the browser (a tool, a route or a flow
+step) compares the browser's tabs with the ones the record knows, before it acts and again after.
+A tab that appeared becomes current, the newest when several did. When the current tab is gone,
+the session moves to the tab that was current when it appeared, or, when that is gone too, to
+the newest tab left.
+
+**ACT-50.** *(proposed)* A result says what changed: `opened` (each new tab's `tab` and `url`) and
+`closed` (the ids gone), when not empty, and `tab` when the current tab changed during the call.
+When the session moved, the result's `url` and `title` are the new current tab's, and `in_frame`
+is false. That check runs before the call's origin is noted, so secret scope follows the move
+([secrets-and-scope.md](secrets-and-scope.md)). A tab that opens and closes within one call is not
+reported.
+
+**ACT-51.** *(proposed)* An action whose own tab closes after it acted, such as a popup's submit,
+succeeds: the session moves as ACT-49 says, and the result carries the new tab's page and
+`closed`. An action that cannot act because its tab is gone fails, naming the tab the session is
+on now.
+
+**ACT-52.** *(proposed)* The current tab is the one in front, so the live view and the recording
+show what the session acts on. A person moving between tabs in the live view does not change the
+session's current tab, and the next call brings the current tab back to the front.
+
+**ACT-53.** *(proposed)* Downloads, capture, recording and site data stay the browser's, across
+all its tabs. `outline`, `screenshot` and `print` act on the current tab only.
