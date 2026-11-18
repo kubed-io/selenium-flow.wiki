@@ -363,7 +363,10 @@ drawn on every read.
 
 ## The design source
 
-**UI-62.** The design is a Penpot file named *Admin UI*, whose `Admin` page holds the top-level views.
+**UI-62.** The design is the Penpot project *Selenium Flow*. Its **Library** file holds the tokens and
+every shared component, and each area has its own file linked to it: **Admin**, **Workspace**
+(Session, Config, Site data, History), **Live**, **Files**, **Flows**, **Capture** (Console,
+Network), **MCP App** (Show) and **Sub-sessions**. Each page is one view and its states.
 
 **UI-63.** *(proposed)* Where the drawing and the code differ, the code is the truth, and the drawing is
 redrawn in the round that notices. A change to a view edits the drawing, and a change to behaviour
@@ -388,7 +391,7 @@ every session's browser. Replaces, when built, UI-28's table for those tabs.
 
 See [the flow tags design](../plans/2026-11-14-flow-tags-design.md) and
 [the workspace config design](../plans/2026-11-14-workspace-config-design.md). Drawn in the Penpot
-file **Admin UI**, on the pages Workspace · Flows, Workspace · Config and Admin.
+files **Flows**, **Workspace** (its Config page) and **Admin**.
 
 **UI-70.** The Flows tab filters its list by tag. Picking tags builds a row that a flow
 must match in full, and `or` adds another row, read as FLOW-55 reads a filter. The list says how many

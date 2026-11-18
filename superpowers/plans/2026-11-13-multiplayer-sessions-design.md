@@ -10,8 +10,9 @@
 > ACT-43, ACT-44, LIVE-42, FLOW-50, FLOW-51, CAP-81, UI-64 and UI-65. No plan yet.
 
 Status: rulings 1 to 36 are recorded; the model below is settled; the small Open list at the end is
-not. Drawn in Penpot (Kubed › Selenium Flow › **Sessions**), but drawn for the lanes model, so it
-needs redrawing for sub-sessions.
+not. Drawn in Penpot (Kubed › Selenium Flow › **Sub-sessions**): the Session tab, Live, History
+and Workspaces pages, built from the **Library** file's `session-chip`, `sessions / row` and
+`sub-session / band` components.
 
 This builds on [the workspaces rename](2026-10-09-workspaces-rename-design.md) (*workspace* is the
 box a caller names; *session* is the live browser in it) and
@@ -295,7 +296,7 @@ session:
 # selenium-flow:session:shop-app            the default session: today's record, unchanged
 workspace: shop-app
 name: boss                    # what the first open called it; `default` aliases it
-opened_by: {kind: admin}      # or {kind: oidc, subject: 7b1e..., username: kelly}
+opened_by: {kind: admin}      # or {kind: oidc, subject: 7b1e..., username: alex}
 session_id: 4f1c...           # its own Grid browser
 settings: {browser: chrome, width: 1600, height: 1000}
 url: https://shop.test/admin
@@ -315,7 +316,7 @@ site_data: {shop.test: ...}   # its own sign-ins
 
 # selenium-flow:session:shop-app/7b1e4c2a-...   made for a second token subject
 name: 7b1e4c2a-...            # compared by subject
-label: kelly                  # shown by username
+label: alex                   # shown by username
 ```
 
 ### Which session a call reaches
