@@ -352,7 +352,7 @@ for every action. The BiDi action layer, and the setting that picks a transport,
 
 See [the tabs design](../plans/2026-11-18-tabs-design.md). Not built.
 
-**ACT-45.** *(proposed)* `tab` takes `action`: `list`, `open`, `switch` or `close` (default `list`),
+**ACT-45.** `tab` takes `action`: `list`, `open`, `switch` or `close` (default `list`),
 and `id` and `url`. Every other action acts on the session's current tab. `tab`'s description
 says once that a tab not in front is not rendered by Chrome and is throttled by Firefox.
 
@@ -361,11 +361,11 @@ the store under the browser's Grid session id and never reused while that browse
 browser starts at `t1`. Tabs first seen together are numbered in the order the browser lists
 them. The newest tab is the one with the highest id.
 
-**ACT-47.** *(proposed)* `list` answers `tabs`, in opening order, each with `tab`, `url`, `title` and
+**ACT-47.** `list` answers `tabs`, in opening order, each with `tab`, `url`, `title` and
 `current`. Tabs other than the current one are read without switching, over BiDi. A tab that
 cannot be read so has `url` and `title` null.
 
-**ACT-48.** *(proposed)* `open` opens a new tab, never a window, makes it current and loads `url`
+**ACT-48.** `open` opens a new tab, never a window, makes it current and loads `url`
 when given. `switch` makes a tab current: by `id`; else the newest tab whose URL contains `url`;
 else, with neither, the newest tab. `close` closes `id`, or the current tab with none. Giving
 both `id` and `url` is refused. An unknown `id`, or a `url` no tab matches, is a 400 that lists

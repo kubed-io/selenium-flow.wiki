@@ -25,6 +25,7 @@
 *Going places*
 - [`navigate`](navigate)
 - [`frame`](frame)
+- [`tab`](tab)
 - [`resize`](resize)
 
 *Doing things*

@@ -28,6 +28,7 @@ Everything you can do to a page.
 | [`print`](print) | `POST /browser/print` | Print the page into the workspace's files, kept past the browser. |
 | [`execute_script`](execute_script) | `POST /browser/script` | Run JavaScript in the page and return what it returns. |
 | [`frame`](frame) | `POST /browser/frame` | Move into an iframe (switch, with a selector or an index), up one level (parent), or back to the page (default). |
+| [`tab`](tab) | `POST /browser/tab` | List the browser's tabs (the default), open one (loading url in it), switch to one (by id; by url, the newest tab whose URL contains that text; or, with neither, the newest), or close one (id, or the current tab). |
 | [`dialog`](dialog) | `POST /browser/dialog` | Answer a native alert, confirm or prompt: accept, dismiss, read (see the message without answering), or send_text (fill a prompt with text and accept it). |
 | [`resize`](resize) | `POST /browser/resize` | Resize the browser window. |
 | [`upload_file`](upload_file) | `POST /browser/upload` | Attach a file to a file input (selector). Give exactly one source: |
