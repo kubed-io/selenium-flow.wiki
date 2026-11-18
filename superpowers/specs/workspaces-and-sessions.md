@@ -500,4 +500,5 @@ plays a part.
 **WS-76.** *(proposed)* `workspace://current` carries `tabs`, the session's tabs as `tab` `list` answers
 them (ACT-47), and `workspace://current/tabs` serves it alone (WS-64). It is read live when the
 browser is, like `in_frame`. With no live browser it is an empty list. A failure reading it leaves
-it as an empty list and never fails the read.
+it as an empty list and never fails the read. Reading it never follows a popup: a tab no call has
+seen yet is left out until the next call.

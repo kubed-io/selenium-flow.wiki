@@ -370,8 +370,8 @@ when given. `switch` makes a tab current: by `id`; else the newest tab whose URL
 else, with neither, the newest tab. `close` closes `id`, or the current tab with none. Giving
 both `id` and `url` is refused. An unknown `id`, or a `url` no tab matches, is a 400 that lists
 each tab's id and URL. Closing the last tab is refused, saying `end_browser` ends the browser.
-Every `tab` result carries `tab` (the current tab) and the current tab's page (ACT-12), with
-`in_frame` false.
+Every `tab` result carries `tab` (the current tab) and the current tab's page (ACT-12). `open`,
+`switch` and `close` also carry `in_frame` false.
 
 **ACT-49.** *(proposed)* Popups are followed. Every call on the browser (a tool, a route or a flow
 step) compares the browser's tabs with the ones the record knows, before it acts and again after.
@@ -393,7 +393,8 @@ on now.
 
 **ACT-52.** *(proposed)* The current tab is the one in front, so the live view and the recording
 show what the session acts on. A person moving between tabs in the live view does not change the
-session's current tab, and the next call brings the current tab back to the front.
+session's current tab, and the next call brings the current tab back to the front. While a person
+holds the browser, popups are still followed but no tab is brought to the front.
 
 **ACT-53.** *(proposed)* Downloads, capture, recording and site data stay the browser's, across
 all its tabs. `outline`, `screenshot` and `print` act on the current tab only.
