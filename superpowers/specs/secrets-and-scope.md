@@ -220,6 +220,8 @@ unknown until a result says which.
 **SEC-40.** A call that raises is scrubbed with every usable secret, since its page is unknown.
 `network_body` is scrubbed with every usable secret too, because a body comes from the request's
 origin, which the browser may never have been on.
+A `tab` result, and any result that carries `opened`, is scrubbed with every usable secret too,
+because it carries the pages of tabs the call was not on.
 
 **SEC-41.** A scrub waits at most 10 seconds for a read. Anything that fails or runs out of time
 raises `faults.ScrubFailed`, a 500, and the call answers a fixed sentence: the result could not be

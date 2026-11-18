@@ -379,22 +379,22 @@ A tab that appeared becomes current, the newest when several did. When the curre
 the session moves to the tab that was current when it appeared, or, when that is gone too, to
 the newest tab left.
 
-**ACT-50.** *(proposed)* A result says what changed: `opened` (each new tab's `tab` and `url`) and
+**ACT-50.** A result says what changed: `opened` (each new tab's `tab` and `url`) and
 `closed` (the ids gone), when not empty, and `tab` when the current tab changed during the call.
 When the session moved, the result's `url` and `title` are the new current tab's, and `in_frame`
 is false. That check runs before the call's origin is noted, so secret scope follows the move
 ([secrets-and-scope.md](secrets-and-scope.md)). A tab that opens and closes within one call is not
 reported.
 
-**ACT-51.** *(proposed)* An action whose own tab closes after it acted, such as a popup's submit,
+**ACT-51.** An action whose own tab closes after it acted, such as a popup's submit,
 succeeds: the session moves as ACT-49 says, and the result carries the new tab's page and
 `closed`. An action that cannot act because its tab is gone fails, naming the tab the session is
 on now.
 
-**ACT-52.** *(proposed)* The current tab is the one in front, so the live view and the recording
+**ACT-52.** The current tab is the one in front, so the live view and the recording
 show what the session acts on. A person moving between tabs in the live view does not change the
 session's current tab, and the next call brings the current tab back to the front. While a person
 holds the browser, popups are still followed but no tab is brought to the front.
 
-**ACT-53.** *(proposed)* Downloads, capture, recording and site data stay the browser's, across
+**ACT-53.** Downloads, capture, recording and site data stay the browser's, across
 all its tabs. `outline`, `screenshot` and `print` act on the current tab only.

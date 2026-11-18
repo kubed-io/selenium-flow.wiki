@@ -25,8 +25,11 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 
 | Field | Type | Notes |
 |---|---|---|
-| `action` | string | The switch that was performed. |
+| `tab` | string | The tab the session is on now (t1, t2, ...). Present only when the current tab changed during the call: a popup opened, or the current tab closed. |
+| `opened` | array | The tabs that opened, each with its URL. Present only when some did. |
+| `closed` | array | The ids of the tabs that closed. Present only when some did. |
 | `in_frame` | boolean | Whether the session is now inside a frame. |
+| `action` | string | The switch that was performed. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
@@ -41,7 +44,7 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 | `400` | The request cannot succeed as sent — a missing field, a value that was rejected, a locator that matched nothing before the wait ran out, or a page whose certificate the browser does not trust. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
 | `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
-| `409` | A person holds this workspace's browser in the live view. Call POST /browser/await-control, then retry. |
+| `409` | A person holds this workspace's browser in the live view (call POST /browser/await-control, then retry), or the tab the call was to act on closed before it could act (call again). |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |

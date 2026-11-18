@@ -29,6 +29,10 @@ Content is listed before navigation, header, footer and sidebars, and region nam
 
 | Field | Type | Notes |
 |---|---|---|
+| `tab` | string | The tab the session is on now (t1, t2, ...). Present only when the current tab changed during the call: a popup opened, or the current tab closed. |
+| `opened` | array | The tabs that opened, each with its URL. Present only when some did. |
+| `closed` | array | The ids of the tabs that closed. Present only when some did. |
+| `in_frame` | boolean | False when the session moved to another tab, which leaves any frame. Present only when it moved. |
 | `count` | integer | How many elements are listed. |
 | `total` | integer | How many matched before limit cut the list. More than count means scope it with selector, filter by text, or raise limit. |
 | `elements` | array | What is on the page: its content first, then its navigation, banner, footer and sidebars, each in document order. |
@@ -46,7 +50,7 @@ Content is listed before navigation, header, footer and sidebars, and region nam
 | `400` | The request cannot succeed as sent — a missing field, a value that was rejected, a locator that matched nothing before the wait ran out, or a page whose certificate the browser does not trust. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
 | `404` | No such browser session. It ended, the Grid reaped it, or the id was never real. Open a new one and retry. |
-| `409` | A person holds this workspace's browser in the live view. Call POST /browser/await-control, then retry. |
+| `409` | A person holds this workspace's browser in the live view (call POST /browser/await-control, then retry), or the tab the call was to act on closed before it could act (call again). |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
