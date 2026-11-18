@@ -394,7 +394,8 @@ on now.
 **ACT-52.** The current tab is the one in front, so the live view and the recording
 show what the session acts on. A person moving between tabs in the live view does not change the
 session's current tab, and the next call brings the current tab back to the front. While a person
-holds the browser, popups are still followed but no tab is brought to the front.
+holds the browser, popups are still followed, which brings them forward as the browser itself would,
+but the session never brings a tab back to the front.
 
 **ACT-53.** Downloads, capture, recording and site data stay the browser's, across
 all its tabs. `outline`, `screenshot` and `print` act on the current tab only.
