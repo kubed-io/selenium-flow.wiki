@@ -373,7 +373,7 @@ each tab's id and URL. Closing the last tab is refused, saying `end_browser` end
 Every `tab` result carries `tab` (the current tab) and the current tab's page (ACT-12). `open`,
 `switch` and `close` also carry `in_frame` false.
 
-**ACT-49.** *(proposed)* Popups are followed. Every call on the browser (a tool, a route or a flow
+**ACT-49.** Popups are followed. Every call on the browser (a tool, a route or a flow
 step) compares the browser's tabs with the ones the record knows, before it acts and again after.
 A tab that appeared becomes current, the newest when several did. When the current tab is gone,
 the session moves to the tab that was current when it appeared, or, when that is gone too, to
