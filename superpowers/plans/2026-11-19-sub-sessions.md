@@ -1,6 +1,6 @@
 # Sub-sessions Implementation Plan
 
-> **History.** Drafted 2026-11-19 for #94 from [the multiplayer design](2026-11-13-multiplayer-sessions-design.md), rulings 21 to 38 and "After the review", after a builder check of the design. Built in nine tasks (2026-11-19).
+> **History.** Drafted 2026-11-19 for #94 from [the multiplayer design](2026-11-13-multiplayer-sessions-design.md), rulings 21 to 38 and "After the review", after a builder check of the design. Built in nine tasks (2026-11-19), each reviewed, then a whole-branch review and one fix wave. Built beyond the text: `session_of` takes `opening`, and a read-only `reading` resolves resources and the context; six names are reserved (`current`, `downloads`, `console`, `network`, `files`, `site-data`); a dead sub-session's page loses its query after `session.sub_ttl`; log lines name a sub-session only as "a sub-session" (`sessions.logged`); a listing asks the Grid once and prunes dead names from `subs`; other sessions' pages are listed without their query; admin History has a row per host and session. The Penpot Library holds the split tab bar and the workspace-only card; the Sub-sessions file keeps local copies.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
