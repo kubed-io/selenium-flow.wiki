@@ -131,7 +131,7 @@ starts, the earlier page's rows, console sources, mark and the headers `referer`
 
 ## Where it is kept
 
-**CAP-32.** Captured rows live in the server's memory, in one buffer per workspace. Nothing is
+**CAP-32.** Captured rows live in the server's memory, in one buffer per session (CAP-81). Nothing is
 written to disk or to the workspace store, so a restart loses them.
 
 **CAP-33.** A buffer holds at most 1000 console entries and 1000 requests. When one is full, the
@@ -148,7 +148,7 @@ goes.
 **CAP-36.** A buffer expires `capture.ttl` seconds after the last row that landed in it. The key
 `capture.ttl` defaults to 10800 and is at least 60. Reading never extends it.
 
-**CAP-37.** Captured rows belong to the workspace and outlive the browser. After `end_browser`, an
+**CAP-37.** Captured rows belong to the session and outlive the browser. After `end_browser`, an
 admin's End or a reap, `workspace://console` and `workspace://network` still answer until
 `capture.ttl` passes with nothing new, or until an explicit `open_session` without `capture=true`.
 
@@ -361,7 +361,6 @@ browser's masker and cut to 100,000 bytes, and it does not pass the workspace sc
 Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**CAP-81.** *(proposed)* What a session's pages logged and requested is that session's: capture is
-kept per session's browser, and a reader sees one session's rows (WS-73). A sub-session's capture
-lasts as long as its record (WS-60). Replaces, when built, CAP-32's "one buffer per workspace" and
-CAP-37's "Captured rows belong to the workspace".
+**CAP-81.** What a session's pages logged and requested is that session's: capture is
+kept per session, and a reader sees one session's rows (WS-73). A sub-session's capture
+lasts as long as its record (WS-60).

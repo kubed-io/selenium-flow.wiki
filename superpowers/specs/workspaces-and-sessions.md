@@ -305,7 +305,8 @@ capabilities (GRID-5).
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
 `browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
 `tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57) and `config` (WS-66), and
-`flows_here`, `captured`, `site_data`, `guidance` and `config_url` when they apply. Its parts are
+`flows_here`, `captured`, `site_data`, `guidance` and `config_url` when they apply, and
+`session`, `default` and `sessions` (WS-72). Its parts are
 served one at a time (WS-64). A workspace with no record answers `live` false and empty values.
 
 - It is scrubbed as a resource is ([secrets-and-scope.md](secrets-and-scope.md)).
@@ -416,15 +417,16 @@ record lasts `session.sub_ttl` (default 3600 s) after its last use, in a kept wo
 that the sub-session is gone: a call that names it is refused as a session never opened is
 (`faults.NoSession`), and `open_session` starts it afresh.
 
-**WS-72.** *(proposed)* `workspace://current` carries `session`, the caller's session as WS-49
+**WS-72.** `workspace://current` carries `session`, the caller's session as WS-49
 resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
 `url`, the default first. `open_session`'s result carries `others`, the same entries for every
 session but the caller's.
 
-**WS-73.** *(proposed)* A session's data is read by its name: `session://{name}` is its context, and
+**WS-73.** A session's data is read by its name: `session://{name}` is its context, and
 `session://{name}/console`, `/network` and `/downloads` its capture and downloads.
 `workspace://current`, `workspace://console`, `workspace://network` and `session://downloads`
-answer for the caller's session (WS-49).
+answer for the caller's session (WS-49). A name with no session is not found, and reading
+makes none.
 
 **WS-74.** `end_browser` ends the caller's session's browser and keeps its record. The
 admin ends any session's browser, or every session's at once.
