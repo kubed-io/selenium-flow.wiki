@@ -322,9 +322,20 @@ From a review before the plan, with the research above.
 - **Only `open_session` opens a browser,** for every session, as today. A call naming a session
   with no browser gets `faults.NoSession` (WS-60), so a mistyped name never starts a browser. A
   token subject's sub-session (WS-49, 3) is made by that subject's `open_session`.
+- **The default's owner** (WS-50, from the builder check, read from Dr K's 11-18 words "if it's
+  the very first one, it's for sure the default one. However if another sub comes in then we can
+  actually differentiate"): the first subject that reaches the default owns it, kept once as
+  `owner` on its record. A later open, ending the browser or naming `default` never moves it; a
+  new record starts unowned. An unowned record (reached only by callers with no subject, or written
+  before this build) is claimed by the next subject, so a workspace in use today keeps its sign-ins
+  for the subject that comes back first. `Principal.opener()` stays what it is, shown only.
+- **Downloads in the admin UI.** Files stays the workspace's and lists each session's downloads
+  under its label; the downloads routes and `keep_file` take `session`, the caller's by default.
 - **The MCP App's view** shows the caller's session, as `workspace://current` resolves it, and
   names it.
-- **The current drawing has drifted** from the code (no Config tab); it is redrawn with ruling 37.
+- **The drawing** had drifted from the code (no Config tab). The Sub-sessions file is redrawn to
+  ruling 37 with local copies of the tab bar and the workspace card. The Library keeps today's
+  until the build moves the split bar into it (UI-63).
 
 ## Design
 

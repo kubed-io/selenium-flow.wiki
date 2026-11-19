@@ -390,7 +390,9 @@ browser is live. Past five, the rest are in a `+N` menu. The session tabs show t
 and a sub-session is marked by its chip and an accent edge on the session area, never by a line of
 helper text. Each chip carries its browser, and its dot says whether that browser is live. The
 workspace tabs never follow the chips; History has a session filter of its own,
-all sessions by default (WS-54). The button that ends a browser names the picked session ("End
+all sessions by default (WS-54). Files lists each session's downloads under its label, since a
+download is its browser's (WS-52), and its routes take `session`, the default when absent. The
+button that ends a browser names the picked session ("End
 tester"), and End all ends every session's browser.
 
 **UI-78.** *(proposed)* The MCP App's view shows the caller's session as `workspace://current`

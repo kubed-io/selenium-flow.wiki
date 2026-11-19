@@ -366,15 +366,22 @@ default session.
 1. the session pinned on its connection, by the `Sf-Session` header or the `?session=` parameter;
    no call on that connection reaches another session;
 2. the session its `session` argument names;
-3. when its token has a subject other than the one that opened the default session, that
+3. when its token has a subject and the default session's owner (WS-50) is another subject, that
    subject's sub-session, made by its first call;
 4. the default session.
 
 A call whose `session` argument differs from its pinned session is refused with a 400 naming both.
 
-**WS-50.** *(proposed)* A sub-session made for a token's subject (WS-49, 3) is named by the subject
-and shown by the token's `preferred_username` as its `label`; the server compares the name. Every
-other session's label is its name.
+**WS-50.** *(proposed)* The default session's owner is the first token subject that reaches it,
+kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
+`default`, leaves it, and ending the browser keeps it. A record with no owner, because only
+callers with no subject have reached it or it was written before sub-sessions, is claimed by the
+next subject that reaches it. A new record starts with none. A caller with no subject never owns
+the default and always reaches it.
+
+A sub-session made for a token's subject (WS-49, 3) is named by the subject and shown by the
+token's `preferred_username` as its `label`; the server compares the name. Every other session's
+label is its name.
 
 **WS-51.** *(proposed)* Each session is its own Grid browser. One placement layer gives a session its
 browser, and no tool or route knows how. Opening a sub-session never ends another session: WS-13's
@@ -427,7 +434,8 @@ sub-sessions.
 **WS-78.** *(proposed)* Only `open_session` opens a browser, for any session. A call that names a
 session with no browser, or a sub-session with no record, is refused with `faults.NoSession`,
 saying `open_session` opens it, so a mistyped name never starts a browser. A token subject's
-sub-session (WS-49, 3) is made by that subject's first `open_session`.
+sub-session (WS-49, 3) gets its record at that subject's first call, and its browser from that
+subject's `open_session`.
 
 ## A config for each workspace
 
