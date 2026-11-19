@@ -139,9 +139,13 @@ JPEG, GIF, WebP, AVIF and SVG.
 | Files | `workspace://files/<name>` |
 | Screenshots | `workspace://files/screenshots/<name>` |
 | Recordings | `workspace://files/recordings/<name>` |
-| Downloads | `session://downloads/<name>` |
+| Downloads | `session://downloads/<name>`, the caller's own session's |
+| A named session's downloads | `session://<session>/downloads/<name>` |
 
-A name is percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
+A named session's address carries its session: `keep_file` and `upload_file` act in it, and a
+`session` argument that names another is refused (WS-49). A listing and its entries use the
+named form when they are another session's than the caller's own (WS-79). A name is
+percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
 are refused with a message naming the current spelling.
 
 **FILE-26.** `url` is signed (FILE-36) and absolute when `public_base_url` is set, otherwise
@@ -154,11 +158,12 @@ added, and `application/octet-stream` when it has no guess.
 
 **FILE-28.** The resources are `workspace://files` (Files and the two folders with their counts,
 not expanded), `workspace://files/screenshots`, `workspace://files/recordings` and
-`session://downloads`. Each listing is newest first and carries `workspace`, `folder`, `uri`,
+`session://downloads`, and `session://{name}/downloads` for a session by name (WS-73). Each
+listing is newest first and carries `workspace`, `folder`, `uri`,
 `count` and `files`.
 
-**FILE-29.** Reading `workspace://files/<name>`, `.../screenshots/<name>` or
-`session://downloads/<name>` returns the bytes with the file's media type. Reading a Files entry
+**FILE-29.** Reading `workspace://files/<name>`, `.../screenshots/<name>`,
+`session://downloads/<name>` or `session://{session}/downloads/<name>` returns the bytes with the file's media type. Reading a Files entry
 whose type starts `video/` returns the entry as JSON, and so does `.../recordings/<name>`: a model
 cannot watch a video, and a resource would carry it as base64. The `url` in the entry plays it.
 
@@ -168,8 +173,9 @@ cannot watch a video, and a resource would carry it as base64. The `url` in the 
 (WS-49), by its pin; the keep's body may name one as `session`.
 
 **FILE-31.** A listing or a read never opens a browser. Downloads belong to one session's browser
-(WS-52): `session://downloads` and a download's read answer the caller's session, and
-`upload_file(file=)` reads the session the call acts in. They read that session's record and, with
+(WS-52): `session://downloads` and a download's read answer the caller's own session,
+`session://{name}/downloads` and its reads the named one, and `upload_file(file=)` reads the session
+the call acts in, or the one its address names (FILE-25). They read that session's record and, with
 no session open, are refused with `no session is open in this workspace; a download lives only as long
 as the browser that took it`, without asking the Grid. A Grid failure on a browser the record says
 is live is raised, not shown as an empty list.

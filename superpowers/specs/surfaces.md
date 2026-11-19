@@ -112,7 +112,8 @@ resources (SURF-13), and `show` only to a client that declares the MCP Apps exte
 that is switched off still lists its resources and answers a read with the reason. The schemes:
 `workspace://` (`current`, `site-data` and its `{site}`, `console`, `network` and its `{id}` with
 the `?level`, `?filter` and `?pages` forms, `files` with its folders and items), `session://`
-(`downloads`), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
+(`downloads` and its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data`
+and its `{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
 `skill://selenium-flow/...` and `ui://selenium-flow/component`, which is listed only when apps are
 on. Each is specified in the area that owns its data.
 

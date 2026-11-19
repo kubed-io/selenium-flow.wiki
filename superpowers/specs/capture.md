@@ -160,8 +160,9 @@ whole.
 
 ## Reading
 
-**CAP-41.** The workspace has three resources: `workspace://console`, `workspace://network` and
-`workspace://network/{id}`. The first two take a query: `?level=` and `?pages=` for the console,
+**CAP-41.** The caller's own session has three resources: `workspace://console`,
+`workspace://network` and `workspace://network/{id}`; a session by name has the same three as
+`session://{name}/console`, `/network` and `/network/{id}` (WS-73). The first two of each take a query: `?level=` and `?pages=` for the console,
 `?filter=` and `?pages=` for the network. Reading never opens a browser.
 
 **CAP-42.** The query values read like this:
@@ -184,8 +185,9 @@ whole.
 - `not_kept` has `debug` or `static`.
 
 **CAP-44.** A request's own view is the row with `request_headers`, `response_headers`,
-`headers_dropped` and its `uri`, `workspace://network/{id}`. An id that is not in the buffer is a
-400 naming `workspace://network`. Rows in a list carry none of the header fields.
+`headers_dropped` and its `uri`, the URI it was read at (`workspace://network/{id}` or
+`session://<name>/network/{id}`). An id that is not in the buffer is a 400 pointing at the network
+listing in both forms, the named one as `session://{name}/network` (WS-79). Rows in a list carry none of the header fields.
 
 **CAP-45.** A view carries `dropped` when the browser sent events capture never heard (CAP-17, and
 the waits in CAP-60), and `unmasked` when a credential was too long to learn (CAP-62). Each appears
@@ -225,7 +227,10 @@ during the call. `failed_requests` counts documents, fetches and XHRs that faile
 (`merge.counts_in_hint`).
 
 **CAP-53.** `see` is `workspace://console?level=error` when `errors` is non-zero, else
-`workspace://network?filter=failed`.
+`workspace://network?filter=failed`; for a call that acted in a session other than the caller's
+own, `session://<name>/console?level=error` and `session://<name>/network?filter=failed` (WS-79).
+The sentence a failed call's error carries (CAP-56) gives the caller's-own form, or, for another
+session, `session://{name}/…` with `{name}` written as is: an error's text is logged.
 
 **CAP-54.** The call's window is its turn on the session's lock, so another call's events do not land in
 it. The call reads the buffer's running totals when it begins and subtracts them when it ends.
@@ -309,7 +314,7 @@ null`, and the row's `mime` and `size`. Text is `text/*`, or a subtype `json`, `
 allowed. An empty MIME type is asked for.
 
 **CAP-70.** A text body whose row says it is over 8,000,000 bytes is refused with a 400 before
-anything is asked, naming `workspace://network/{id}`.
+anything is asked, pointing at the request's own view in both forms (WS-79).
 
 **CAP-71.** The body is asked with `network.getData` on a connection of its own, never the one
 capture holds, because Chrome answers in one frame and a frame over 16 MiB closes its socket. A

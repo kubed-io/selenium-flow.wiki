@@ -237,29 +237,35 @@ copy.
 ## The explorer agent
 
 **PLG-44.** `plugin/agents/explorer.md` is the one shipped agent. It explores a website for a main
-agent, in that agent's workspace and browser, and hands back a short report. Its habit is to try a
+agent, in that agent's workspace and in a sub-session of its own (WS-48), and hands back a short
+report. The main agent keeps its own browser meanwhile. Its habit is to try a
 saved flow before driving by hand, and to save a flow for what will recur.
 
 **PLG-45.** Its frontmatter holds `name: explorer`; a `description` written for the main agent, saying
-that the explorer drives the workspace's browser so the main agent calls no selenium-flow tool until it
-reports, that it needs the question, the start URL and the values a flow needs, and that it changes
+that the explorer works in a session of its own, which the hand-off may name, so the main agent keeps
+using its own browser; that it starts with no sign-ins of its own; that it needs the question, the
+start URL and the values a flow needs, and that it changes
 nothing on a site unless the hand-off names the exact step; `model: sonnet`, which routes as `medium`;
 `maxTurns: 40`; `skills: [selenium-flow]`; and a `tools` list.
 
-**PLG-46.** The `tools` list names fourteen registered tools: `open_session`, `navigate`, `extract`,
+**PLG-46.** The `tools` list names fifteen registered tools: `open_session`, `navigate`, `extract`,
 `outline`, `screenshot`, `interact`, `write`, `press_key`, `frame`, `dialog`, `await_control`,
-`run_flow`, `save_flow` and `execute_script`. It uses no host-qualified name (`mcp__…`). It leaves out
-`end_browser`, `delete_flow`, `resize`, `save_site_data`, `upload_file`, `drag`, `print`, `keep_file`,
-`show`, `assert` and `network_body`.
+`run_flow`, `save_flow`, `execute_script` and `end_browser`; and the host's resource reader,
+`ReadMcpResourceTool` and `ToolSearch` (Claude Code's names), without which a Claude Code subagent
+reads no resource, `skill://` included. It uses no host-qualified name (`mcp__…`). It leaves out
+`delete_flow`, `resize`, `save_site_data`, `upload_file`, `drag`, `print`, `keep_file`, `show`,
+`assert` and `network_body`.
 
 **PLG-47.** The body tells the explorer to read `skill://selenium-flow/SKILL.md` before any browser
-call and `FLOWS.md` before its first `save_flow`, following the body where they differ; to read
-`workspace://current` and start on the open session's page; to call `open_session` only when there is
-none, because opening one ends the browser the main agent holds; to call `await_control` once on a
-refusal that names it and stop if a person still holds the browser; and to leave the browser open on
-its last page.
+call and `FLOWS.md` before its first `save_flow`, following the body where they differ; to work in
+the session the hand-off names, or `explorer` when it names none, opening it with
+`open_session(session=…)` and passing that `session` on every call, since a subagent that leaves it
+out acts in the main agent's session (WS-49); to read that session's state at `session://<name>/…`,
+never `workspace://…`, which is the main agent's; to sign in through flows, since a sub-session starts
+with no site data; to call `await_control` once on a refusal that names it and stop if a person still
+holds the browser; and to end its session's browser when it reports.
 
-**PLG-48.** Where a result or `workspace://current` carries `flows_here`, the explorer applies the
+**PLG-48.** Where a result or its session's context (`session://<name>`) carries `flows_here`, the explorer applies the
 skill's rule to the step in hand before driving by hand. It runs a flow only with values the main agent
 gave it or the page shows, never because a flow is hinted, and counts a flow that changes the site as
 that change.

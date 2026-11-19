@@ -318,10 +318,12 @@ served one at a time (WS-64). A workspace with no record answers `live` false an
 
 ## The two schemes
 
-**WS-44.** A URI's scheme says how long its data lasts. `workspace://` is the workspace's:
-`current`, `site-data`, `files` and its folders, `console` and `network`. `session://` is the
-session's and serves `session://downloads` and `session://downloads/{name}` only
-([workspace-files.md](workspace-files.md)). A `session://` read with no session open is refused with
+**WS-44.** A URI's scheme says whose data it is. `workspace://` reads the workspace and the
+caller's own session (WS-73): `files` and its folders are the workspace's; `current`, `site-data`,
+`console` and `network` are the caller's session's. `session://` is a session's:
+`session://downloads` and `session://downloads/{name}` are the caller's own session's downloads
+([workspace-files.md](workspace-files.md)), and `session://{name}/…` reads a session by its name
+(WS-73). A downloads read with no browser open in that session is refused with
 `faults.NoSession`, "no session is open in this workspace; a download lives only as long as the
 browser that took it", never answered empty.
 
@@ -374,7 +376,9 @@ default session.
    subject's sub-session, made by its first call;
 4. the default session.
 
-A call whose `session` argument differs from its pinned session is refused with a 400 naming both.
+A call whose `session` argument differs from its pinned session is refused with a 400 that names
+neither (WS-79). So is a `keep_file` or `upload_file` whose `session://{name}/downloads/{file}`
+address names one session and whose `session` argument names another.
 
 **WS-50.** The default session's owner is the first token subject that reaches it,
 kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
@@ -420,16 +424,32 @@ that the sub-session is gone: a call that names it is refused as a session never
 
 **WS-72.** `workspace://current` carries `session`, the caller's session as WS-49
 resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
-`url`, the default first. `open_session`'s result carries `others`, the same entries for every
+`url`, and its `uri`, `session://<name>`, the default first. `open_session`'s result carries `others`, the same entries for every
 session but the caller's. Only the caller's own entry has its whole `url`; every other session's is
 its origin, path and hash route, without the query or fragment, which can carry OAuth codes and
 reset tokens and may be another token subject's (WS-49, 3).
 
-**WS-73.** A session's data is read by its name: `session://{name}` is its context, and
-`session://{name}/console`, `/network` and `/downloads` its capture and downloads.
-`workspace://current`, `workspace://console`, `workspace://network` and `session://downloads`
-answer for the caller's session (WS-49). A name with no session is not found, and reading
-makes none.
+**WS-73.** A session's data is read by its name: `session://{name}` is its context;
+`session://{name}/console`, `/network` and `/network/{id}` its capture; `/site-data` and
+`/site-data/{site}` its saved site data; `/downloads` and `/downloads/{file}` its downloads. Each
+answers as its caller's-own twin does: `workspace://current`, `workspace://console`,
+`workspace://network`, `workspace://network/{id}`, `workspace://site-data`,
+`workspace://site-data/{site}`, `session://downloads` and `session://downloads/{file}`, which
+answer for the caller's own session as a call that names none reaches it (WS-49). A name with no
+session is not found. Reading, by either form, makes no record and claims no default (WS-50).
+
+**WS-79.** A URI a result hands back reads the session the call acted in. It is the
+`workspace://` or `session://downloads` form when that session is the caller's own (WS-73), so a
+call that names no session, and every call on a pinned connection, hands back what it always has;
+otherwise it is the `session://<name>/…` form, `default` included. This holds for a call's
+`page.see` (CAP-53), `save_site_data`'s and a restore report's `uri` (SITE-16), `network_body`'s
+`uri`, a downloads listing's `uri` and its entries' `uri` and `keep_with` (FILE-25), `keep_file`'s
+`from`, and the `site_data` of a session's context. An error's text never names a sub-session
+(WS-49, 3), since error texts are logged: where one points at a session's data, it gives the
+`workspace://` form and the `session://{name}/…` form with `{name}` written as is.
+
+**WS-80.** A blank `session` argument counts as not given, as every blank optional argument does
+(SURF-25): the call reaches what WS-49 reaches without it.
 
 **WS-74.** `end_browser` ends the caller's session's browser and keeps its record. The
 admin ends any session's browser (`DELETE /admin/workspaces/{key}/session?session=`), or every

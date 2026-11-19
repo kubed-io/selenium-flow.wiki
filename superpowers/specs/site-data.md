@@ -97,7 +97,9 @@ storage too, while one read empty is dropped.
 **SITE-16.** The result is the page fields plus `saved` and `uri`. `saved` is `{cookies, sites,
 skipped}`: the cookie count, the origins whose storage was read and kept (the page's origin
 included when it has sessionStorage), and the origins not read this time. `uri` is
-`workspace://site-data`. No value is in the result.
+`workspace://site-data`, or `session://<name>/site-data` when the call named a session other than
+the caller's own (WS-79); a restore report's `uri` (SITE-47) follows the same rule. No value is in
+the result.
 
 **SITE-17.** The capture travels back from the action under a private key that is removed before the store
 is asked anything, so a failing store cannot leave it in what the caller gets.
@@ -227,8 +229,9 @@ site data.
 
 ## What an agent reads
 
-**SITE-47.** `workspace://site-data` and `GET /site-data` answer `{sites, saved_at, uri}`: one entry
-per host, `{site, uri, cookies, storage}`, with counts only (`storage` holds, per origin,
+**SITE-47.** `workspace://site-data`, `session://{name}/site-data` (WS-73) and `GET /site-data`
+answer `{sites, saved_at, uri}`: one entry per host, `{site, uri, cookies, storage}`, each `uri`
+under the listing's own, with counts only (`storage` holds, per origin,
 `local_storage` and `session_storage` as counts). With no record the listing is empty. Reading it
 never opens a browser.
 
@@ -239,7 +242,8 @@ Rows are the hosts in the history first, newest first, then the rest alphabetica
 **SITE-49.** A cookie is listed under its own domain. A parent's leading-dot cookie is listed under
 every row it covers, marked `shared`, and belongs to none of them.
 
-**SITE-50.** `workspace://site-data/{site}` and `GET /site-data/{site}` answer one host in full:
+**SITE-50.** `workspace://site-data/{site}`, `session://{name}/site-data/{site}` (WS-73) and
+`GET /site-data/{site}` answer one host in full:
 
 - `site`, `uri` and `cookies`;
 - `storage` per origin, with both stores' values;

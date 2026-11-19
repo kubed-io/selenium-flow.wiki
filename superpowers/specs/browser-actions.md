@@ -315,7 +315,7 @@ did not hold for <n>s` when it had been true. The script is never echoed, since 
 literal.
 
 **ACT-40.** `upload_file` takes exactly one source: `text`, `content` (base64) or `file`, a
-`workspace://files` or `session://downloads` address. FILE-20 and FILE-21 say how the source is
+`workspace://files`, `session://downloads` or `session://{name}/downloads` address (FILE-25). FILE-20 and FILE-21 say how the source is
 checked and how the bytes reach the browser, and FILE-12 to FILE-14 how the name the page sees is
 made.
 
