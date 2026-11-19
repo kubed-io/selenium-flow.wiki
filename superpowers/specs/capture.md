@@ -360,10 +360,9 @@ browser's masker and cut to 100,000 bytes, and it does not pass the workspace sc
 - cookie values or their names as rows, beyond the masked `Cookie` and `Set-Cookie` headers;
 - anything from a browser opened without `capture=true`.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
-[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
 **CAP-81.** What a session's pages logged and requested is that session's: capture is
 kept per session, and a reader sees one session's rows (WS-73). A sub-session's capture

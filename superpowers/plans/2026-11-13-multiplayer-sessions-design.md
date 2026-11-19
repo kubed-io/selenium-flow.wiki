@@ -11,7 +11,7 @@
 > before the plan added rulings 37 and 38 (the admin UI's split bar; the default session is always
 > `default`, overtaking ruling 23's name), the calls under "After the review", and WS-77, WS-78
 > and UI-78. The build is
-> [the sub-sessions plan](2026-11-19-sub-sessions.md).
+> [the sub-sessions plan](2026-11-19-sub-sessions.md), and it is built.
 
 Status: rulings 1 to 38 are recorded; the model below is settled; the small Open list at the end is
 not, and none of it blocks the build. Drawn in Penpot (Kubed › Selenium Flow › **Sub-sessions**): the Session tab, Live, History

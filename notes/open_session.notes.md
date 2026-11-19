@@ -10,8 +10,8 @@ action behaves the same on both and only this call differs.
 Reach for Firefox when the task is about Firefox: a rendering difference, or a site that treats the
 two differently.
 
-- A workspace holds one session at a time. Opening the other browser ends the one you hold; to
-  compare the two side by side, use two workspace names. `workspace://current` reports which
+- Opening the other browser ends the one you hold in that session; to compare the two side by side,
+  open a sub-session with `session="tester"`. `workspace://current` reports which
   browser you hold.
 - The Grid has to offer it. With no Firefox node registered, a Firefox request waits in the Grid's
   session queue until the Grid gives up, then fails with a 503 saying no node took it and what was

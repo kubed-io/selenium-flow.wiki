@@ -348,9 +348,9 @@ Before anything reads the data directory, `DATA_DIR/sessions/` is renamed to
 boot. A `sessions` folder in the flat layout (flows, files or screenshots directly in it) is a
 workspace and is left alone.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-The rows marked *(proposed)* are not built. The reasoning is in
+The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
 **WS-47.** A workspace has one default session and may have sub-sessions beside it.

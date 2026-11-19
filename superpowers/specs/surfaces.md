@@ -278,9 +278,9 @@ the admin API exist over HTTP only.
 resource has a view, and `test_golden` the shapes under `tests/golden/` and that a tool and its
 endpoint answer alike. A golden changes only with the contract.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-The rows marked *(proposed)* are not built. The reasoning, and the questions still open, are in
+The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
 **SURF-45.** `Sf-Session` and `?session=` (SURF-8) pin a connection to a session (WS-49). A

@@ -1,6 +1,6 @@
 # Sub-sessions Implementation Plan
 
-> **History.** Drafted 2026-11-19 for #94 from [the multiplayer design](2026-11-13-multiplayer-sessions-design.md), rulings 21 to 38 and "After the review", after a builder check of the design. Not built yet.
+> **History.** Drafted 2026-11-19 for #94 from [the multiplayer design](2026-11-13-multiplayer-sessions-design.md), rulings 21 to 38 and "After the review", after a builder check of the design. Built in nine tasks (2026-11-19).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
