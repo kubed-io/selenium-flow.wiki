@@ -211,11 +211,13 @@ call still slides the record's expiry. A browser's open records the page it land
 report shows and then the run's own URL, in order, except the run's URL when redaction touched it.
 A failed step records nothing.
 
-**SITE-43.** Writing prunes. Every entry below its session's top that is older than `workspace.ttl`
-goes, a session's top entry never goes, and at most 100 entries stay, the oldest dropped first.
+**SITE-43.** Writing prunes. Every entry older than `workspace.ttl` goes, except a session's top
+entry while the session can reopen: the default's always, a sub-session's until it is older than
+`session.sub_ttl`, after which it is an entry like any other. At most 100 entries stay, the oldest
+dropped first, and the default's top entry is never the one dropped.
 
-**SITE-44.** Only a session's top entry keeps its whole URL. Below it a URL is its origin, path and
-hash route, never the route's query. A route containing `=` is dropped as an anchor is.
+**SITE-44.** Only a top entry SITE-43 keeps keeps its whole URL. Every other URL is its origin, path
+and hash route, never the route's query. A route containing `=` is dropped as an anchor is.
 
 **SITE-45.** Clearing site data does not touch the history, and clearing the history does not touch
 site data.
@@ -273,11 +275,12 @@ With no record all lists are empty.
 whatever a secret allows. A secret whose leash was rejected, or that was refused, is allowed
 nowhere and is not listed.
 
-**SITE-55.** `clears` is the origin of every history entry below its session's top, so a second
-port of the current host, which is no row of its own, still says there is something to clear.
+**SITE-55.** `clears` is the origin of every history entry SITE-56 would take, so a second port of
+the current host, which is no row of its own, still says there is something to clear.
 
-**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only each session's top entry and
-answers `{cleared}`: the hosts it no longer holds. Site data and the live browser are untouched.
+**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only the top entry of the default and
+of each sub-session that still has a record, and answers `{cleared}`: the hosts it no longer holds.
+Site data and the live browser are untouched.
 
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.

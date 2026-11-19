@@ -405,8 +405,8 @@ compare-and-set, so two sessions writing at once lose no entry, and each entry n
 happened in (`session`: `default` or the sub-session's name). A session's page is its own newest
 entry, and a save reads only its own session's sites (SITE-11).
 
-**WS-59.** A session's record holds its settings, last page and saved site data, and
-none of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
+**WS-59.** A session's record holds its settings and saved site data; its last page is its
+newest entry in the workspace's history (WS-54). None of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
 the server's config, the headers and its call, never from another session's settings.
 `save_site_data` saves into the calling session's record, and a session reopened after a reap
 restores its own (SITE-37).
