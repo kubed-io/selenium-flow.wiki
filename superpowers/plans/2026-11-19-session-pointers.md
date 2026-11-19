@@ -6,7 +6,11 @@
 > the scope. Dr K's rulings: a blank `session` stays "your own" and is documented; the missing
 > `session://{name}/…` resources are added, downloads included; subagent resource access is fixed in
 > the explorer agent and the docs, not by showing the mirror tools; the explorer works in a session
-> of its own.
+> of its own. Built in four tasks (2026-11-19), each reviewed, then a whole-branch review and one fix wave.
+> Built beyond the text: `session://{name}/console` and `/network` honour their query (the plain
+> templates matched first and dropped it); `upload_file` reads a named session's download from it and is
+> never refused for it, so one session can upload another's; the explorer stops on a pinned connection;
+> a named session's downloads, listings and keeps are scrubbed with that session's secrets.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
