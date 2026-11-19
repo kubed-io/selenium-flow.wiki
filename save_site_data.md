@@ -3,7 +3,7 @@
 
 # `save_site_data`
 
-> Save this workspace's site data, so a new browser comes back signed in.
+> Save this session's site data, so a new browser comes back signed in.
 
 |  |  |
 |---|---|
@@ -12,14 +12,14 @@
 
 It keeps every cookie the browser holds, the localStorage of the sites it has been to, and the sessionStorage of the page it is on. Call it right after a sign-in is confirmed, and after changing a setting you want kept; never before checking you landed, or you keep a failed sign-in.
 
-One save covers every site a call ended on, while the workspace keeps its history (a day by default, 100 sites): one passed through inside a call is not read, and one last visited longer ago loses its storage at the next save, its cookies staying. Each save replaces the last, so a save after signing out saves you signed out. Every browser opened for this workspace has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; workspace://site-data lists what is saved.
+One save covers every site a call ended on, while the workspace keeps its history (a day by default, 100 sites): one passed through inside a call is not read, and one last visited longer ago loses its storage at the next save, its cookies staying. Each save replaces the last, so a save after signing out saves you signed out. Every browser this session opens has it back before open_session returns, the one that replaces a reaped browser included. Values are never returned; the result's uri lists what is saved: workspace://site-data, or session://<name>/site-data for a named session.
 
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `url` | string | no | — |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 
@@ -30,7 +30,7 @@ One save covers every site a call ended on, while the workspace keeps its histor
 | `closed` | array | The ids of the tabs that closed. Present only when some did. |
 | `in_frame` | boolean | False when the session moved to another tab, which leaves any frame. Present only when it moved. |
 | `saved` | object | What this save kept, in place of the last. Never a value. |
-| `uri` | string | workspace://site-data, which lists what is saved. |
+| `uri` | string | Where what is saved is listed: workspace://site-data, or session://{name}/site-data for a session not your own. |
 | `url` | string | Current URL after the action. |
 | `title` | string | Page title after the action. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |

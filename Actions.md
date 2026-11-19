@@ -57,7 +57,7 @@ What a workspace's browsers have produced, and how to keep one past the browser 
 | [`workspace://files`](list_files) | `GET /files` | Files' own listing, and its two folders. |
 | [`workspace://files/screenshots`](list_screenshots) | `GET /files/screenshots` | This workspace's saved screenshots, not yet kept. |
 | [`workspace://files/recordings`](list_recordings) | `GET /files/recordings` | This workspace's recordings, not yet kept. |
-| [`session://downloads`](list_downloads) | `GET /browser/downloads` | The downloads of the session open in this workspace. |
+| [`session://downloads`](list_downloads) | `GET /browser/downloads` | Your own session's downloads. |
 | [`keep_file`](keep_file) | `PUT /files/{folder}/{name}/kept` | Moves a screenshot or a recording into Files, or copies a download there. |
 
 ## Secrets
@@ -74,7 +74,7 @@ The cookies and storage a workspace keeps, so a browser that replaces another co
 
 | MCP | Endpoint | Does |
 |---|---|---|
-| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this workspace's site data, so a new browser comes back signed in. |
+| [`save_site_data`](save_site_data) | `POST /browser/save-site-data` | Save this session's site data, so a new browser comes back signed in. |
 | [`workspace://site-data`](list_site_data) | `GET /site-data` | The sites this workspace has saved data for. |
 | [`workspace://site-data/{site}`](get_site_data) | `GET /site-data/{site}` | One site's saved cookies and storage. |
 

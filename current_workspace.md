@@ -10,7 +10,7 @@
 | **MCP resource** | `workspace://current` |
 | **HTTP** | `GET /browser` |
 
-The workspace this client named, and the session (browser) open in it.
+The workspace this client named, and your own session (browser) in it. Any session, by name, is session://{name}.
 
 Returns the workspace name, which browser it is, the page it is on, the window size as WxH, whether it is inside a frame, and whether a session is currently open (live). Read it before judging anything about layout — the window is not a fixed size and is what decides whether something is off-screen.
 

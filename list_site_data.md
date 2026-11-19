@@ -10,9 +10,9 @@
 | **MCP resource** | `workspace://site-data` |
 | **HTTP** | `GET /site-data` |
 
-What this workspace's last save_site_data holds: one entry per site with counts, never a value; the sites the workspace went to come first. Every browser this workspace opens has it back before open_session returns.
+What your session's last save_site_data holds: one entry per site with counts, never a value; the sites the workspace went to come first. Every browser this session opens has it back before open_session returns.
 
-workspace://site-data/{site} shows one site in full. Reading this never opens a browser.
+workspace://site-data/{site} shows one site in full; session://{name}/site-data is another session's. Reading this never opens a browser.
 
 ## Parameters
 

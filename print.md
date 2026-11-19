@@ -23,7 +23,7 @@ To give it to a person, give them the file's url: it opens in any browser withou
 | `filename` | string | no | — |  |
 | `landscape` | boolean | no | `false` |  |
 | `background` | boolean | no | `false` |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 

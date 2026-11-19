@@ -10,21 +10,21 @@
 | **MCP tool** | `network_body` |
 | **HTTP** | `POST /browser/network-body` |
 
-workspace://network (an id looks like 3.7). Text comes back up to 100 kB, with truncated=true beyond that; for an image or other binary you get its type and size, not its bytes. The browser keeps bodies only while it lives, so read one soon after the request; it needs open_session(capture=true).
+workspace://network, or from session://<name>/network with that same session (an id looks like 3.7). Text comes back up to 100 kB, with truncated=true beyond that; for an image or other binary you get its type and size, not its bytes. The browser keeps bodies only while it lives, so read one soon after the request; it needs open_session(capture=true).
 
 ## Parameters
 
 | Name | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `id` | string | **yes** | — |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string | The request id that was asked for. |
-| `uri` | string | workspace://network/{id}, which shows the request itself. |
+| `uri` | string | The request's own view: workspace://network/{id}, or session://{name}/network/{id} for a session not your own. |
 | `mime` | string | The response's content type. |
 | `size` | integer | Bytes of a text body as the browser handed it back, before any cut. A binary body is never fetched, so its size is the request row's; null when that is unknown. |
 | `binary` | boolean | True for a body that is not text: it is not fetched, and only its type and size come back. |

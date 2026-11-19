@@ -3,7 +3,7 @@
 
 # `session://downloads`
 
-> The downloads of the session open in this workspace.
+> Your own session's downloads.
 
 |  |  |
 |---|---|

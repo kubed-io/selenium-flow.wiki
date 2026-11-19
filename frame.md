@@ -10,7 +10,7 @@
 | **MCP tool** | `frame` |
 | **HTTP** | `POST /browser/frame` |
 
-Elements inside a frame are invisible to every tool until you switch in, and the switch sticks for every later call. If a selector that should work keeps failing, read workspace://current: in_frame says where you are.
+Elements inside a frame are invisible to every tool until you switch in, and the switch sticks for every later call. If a selector that should work keeps failing, read workspace://current (session://<name> for a named session): in_frame says where you are.
 
 ## Parameters
 
@@ -20,7 +20,7 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 | `selector` | Selector | no | — |  |
 | `index` | integer | no | — |  |
 | `wait_timeout` | integer | no | `30` |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 
