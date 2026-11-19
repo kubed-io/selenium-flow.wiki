@@ -258,8 +258,8 @@ download as FILE-33, and refuses another folder.
 `GET /admin/workspaces/{key}/files/downloads` answers `{key, session, browser, downloads}`: one
 session's downloads, listed only while its browser is alive on the Grid. The downloads routes (this
 one, the keep of a download and the clear of FILE-43) take `?session=`, a sub-session's name, the
-default when absent (UI-65). A session with no record has no browser and no downloads; a name that
-cannot be a session's is a 400.
+default when absent (UI-65). A sub-session with no record is a 404, as on every other session
+route; a name that cannot be a session's is a 400.
 
 **FILE-43.** `DELETE /admin/workspaces/{key}/files/{name}` decides by `name`: `downloads` clears the
 Grid's store when the browser is alive (and succeeds without a call when it is not), `screenshots`
