@@ -162,11 +162,16 @@ anywhere on it opens the workspace. A card shows:
 mark, the name and, for a kept workspace, `kept · config`. It is blank until the workspace's row
 arrives.
 
-**UI-27.** The detail view has a Back button to the list and an End browser button, disabled unless a
-browser is attached. It asks through the browser's `confirm`, then sends
-`DELETE /admin/workspaces/{key}/session` (WS-17). The workspace and its context stay. A failure
-alerts `Could not end the browser: <error>`. A success closes the overlays about the browser's
-downloads and reloads Files and Flows.
+**UI-27.** The detail view has a Back button to the list and an End browser button, disabled unless the
+picked session's browser is attached. It asks through the browser's `confirm`, then sends
+`DELETE /admin/workspaces/{key}/session`, with `?session=<name>` for a sub-session (WS-17). The
+workspace and its context stay. A failure alerts `Could not end the browser: <error>`. A success closes
+the overlays about the browser's downloads and reloads Files and Flows. With sub-sessions the button
+is in the chips row, reads `End <label>`, and is joined by `End all`: a confirmation lists each
+session (`<label> · <browser>`, or `<label> · idle, no browser`) and sends
+`POST /admin/workspaces/{key}/end-all`, which ends every session's browser and keeps every record.
+Clear downloads is per session: each session's group has its own Clear, enabled only while that
+session's browser is live, whose confirmation names the session and lists that session's files.
 
 ## A workspace's tabs
 
@@ -196,7 +201,8 @@ group, then a Capabilities section that starts closed. A fact with no value is l
 
 - The workspace group: the key and who holds it (only for an unnamed workspace), the browser asked
   for with its version (`latest` when none), the window, insecure, headless, record and capture
-  (the last two only while a browser is up). Each setting a caller or the server chose carries a
+  (the last two only while a browser is up) and the session's last page, a link only when it starts
+  `http://` or `https://`. Each setting a caller or the server chose carries a
   pill naming where it came from.
 - The Grid group: the browser and version, the session id, the node, the start time, the idle
   timeout, and then `grid: not answering`, or `live view: yes/no`, or how the last session ended
