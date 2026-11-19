@@ -263,12 +263,14 @@ workspace's record and never touches a browser. A route that changes the record 
 the admin's workspace list.
 
 **SITE-53.** `GET /admin/workspaces/{key}/history` answers `{key, sites, clears}`. `sites` has one row per
-host the workspace landed on, the current host first, each `{site, url, at, saved, secrets}`:
+host and session the workspace landed on, the most recent first, each `{site, url, at, session, saved,
+secrets}`, so a host two sessions visited is two rows:
 
-- the host's latest URL and time;
-- `saved`, the `{cookies, local, session}` counts of the snapshot for it, or null;
-- `secrets`, those allowed there, as `{name, description, keys}`;
-- `session`, the session that made the latest visit.
+- that session's latest URL on the host and its time;
+- `session`, the session that went there;
+- `saved`, the `{cookies, local, session}` counts of that session's own snapshot for the host (WS-59),
+  or null, as it is once a sub-session's record is gone;
+- `secrets`, those allowed there, as `{name, description, keys}`.
 
 With no record all lists are empty.
 
