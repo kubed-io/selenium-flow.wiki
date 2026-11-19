@@ -310,7 +310,9 @@ comes back without it, and a save made after saves it again.
 **SITE-61.** Each workspace row of the admin list carries `site_data_count` (hosts),
 `site_data_rev` (the JSON of `[saved_at, hosts]`), `history_count` (hosts) and `history_rev` (the
 JSON of every entry's `[origin, url]` in order, with no times). A save moves `saved_at`, a forget or
-clear moves the hosts, and the clock alone moves nothing.
+clear moves the hosts, and the clock alone moves nothing. Those are the default session's; each
+entry of the row's `sessions` carries its own session's `site_data_rev`, from its own record's
+snapshot.
 
 ## Limits
 

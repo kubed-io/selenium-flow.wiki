@@ -254,7 +254,8 @@ nothing for the tab costs nothing:
 
 - Files reloads when `files_rev`, which also holds the browser id, changes.
 - Flows reloads when `flows_rev` changes, which covers the workspace's flows and the shared ones.
-- Site data and History both reload when either revision changes, since each reads the other.
+- Site data and History both reload when either revision changes, or any session's own
+  `site_data_rev` does, since each reads the other and History counts every session's snapshot.
 
 **UI-38.** When a push shows a different browser id, or `live` flipped, the page closes the
 lightbox and any confirm that acts on the browser's downloads, blanks the Downloads grid, and forces
