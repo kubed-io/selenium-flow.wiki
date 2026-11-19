@@ -16,9 +16,13 @@ It returns the moment they hand back, saying who had control and for how long, t
 
 On a client without background tasks it returns after about 90 seconds with handed_back=false, saying to call again; do, until it hands back.
 
+A person's control covers one session: pass the session a refused call named (or leave it out for your own) and this waits for that one only.
+
 ## Parameters
 
-_This action takes no parameters._
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

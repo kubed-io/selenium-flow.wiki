@@ -336,16 +336,15 @@ The page scripts are files in `js/`, concatenated into one string because `execu
 module loader. A click's receiver, a timeout's reason and `outline` share one helper file, so the
 error and the map cannot disagree about one element.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
-[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**ACT-43.** *(proposed)* A session's tabs and the popups its pages open are the session's own, since
+**ACT-43.** A session's tabs and the popups its pages open are the session's own, since
 each session has its own browser (WS-51). ACT-45 to ACT-53 say how they are listed, followed and
 switched.
 
-**ACT-44.** *(proposed)* An action reaches the browser over classic WebDriver or BiDi. Classic stays
+**ACT-44.** An action reaches the browser over classic WebDriver or BiDi. Classic stays
 for every action. The BiDi action layer, and the setting that picks a transport, are #177's.
 
 ## Tabs

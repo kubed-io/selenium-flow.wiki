@@ -137,7 +137,7 @@ door or by a link minted for it. No tool, route or flow step takes, grants, refu
 control. An agent, HTTP caller or flow is refused by it (LIVE-21 to LIVE-24) and can wait for it to
 end (LIVE-28 to LIVE-34).
 
-**LIVE-16.** Control is a state of the workspace's current browser: one episode at a time,
+**LIVE-16.** Control is a state of one session's current browser: one episode at a time per session,
 requested, then held, then released. An episode records who asked (every viewer that joined, in
 order, once), when it was requested, granted and released, whether the browser ended under it, and
 the pages the person reached.
@@ -327,12 +327,14 @@ keystroke, pasted text, the password, the link's query, a page's URL or title, o
 blank value reads as none), `grace` (default 30, at least 15) and `await_cap` (default 90, at least
 30). Spellings and precedence are in [config.md](config.md).
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
-[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**LIVE-42.** *(proposed)* A person's control covers one session: that session's browser, since each
+**LIVE-42.** A person's control covers one session: that session's browser, since each
 session has its own (WS-51). While a person holds it, that session's acting calls are refused as
 LIVE-15 says, and other sessions keep working. Agents never contend for control with each other:
 callers in one session are one caller (WS-53).
+The live view's mint, socket and paste take the session as `?session=` (the default when absent),
+the link is signed for that session only, and `await_control` takes `session` and waits for that
+session's episode, the default's when it names none.

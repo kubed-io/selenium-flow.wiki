@@ -52,7 +52,8 @@ name, `session_id` removed), `x-parameters` and `x-secret`.
 
 **FLOW-6.** A step is an object with `tool` and `args`, and may carry `id`, `onError`, `return` and
 `note`. Any other key is refused, naming the keys a step takes. `timeout` is not a step key. `args`
-holds exactly the arguments the named tool takes when called directly. `id` and `note` are strings,
+holds exactly the arguments the named tool takes when called directly, except `session`, which
+belongs to the run (FLOW-51). `id` and `note` are strings,
 and `id` is unique in the flow. `return` is a boolean: true puts the step's full result in the
 report (FLOW-35). `onError` is `abort` (the default) or `continue` (FLOW-32).
 
@@ -322,19 +323,17 @@ annotated destructive, `save_flow` and `delete_flow` idempotent. The HTTP routes
 takes the keys of FLOW-2 from the body and ignores any other; an HTTP run reads `verbose` as a
 boolean, so the string `"false"` is false.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
-[the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
+The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**FLOW-50.** *(proposed)* One run of a flow is one session. `run_flow` takes `session` (WS-49), and
-every step runs in that session.
+**FLOW-50.** One run of a flow is one session. `run_flow` takes `session` (WS-49), as does
+`POST /flows/{name}/runs` in its body, and every step runs in that session: its browser, its turn,
+its origins and frame, and its record.
 
-**FLOW-51.** *(proposed)* A step names no session, so a flow never reaches another session; `save_flow`
+**FLOW-51.** A step names no session, so a flow never reaches another session; `save_flow`
 refuses a step whose `args` holds `session`, saying to set it on `run_flow`. A flow may follow a
-popup its own page opened, within its session, once tabs exist (#178). Replaces, when built,
-FLOW-6's "`args` holds exactly the arguments the named tool takes when called directly" for
-`session`.
+popup its own page opened, within its session, once tabs exist (#178).
 
 ## Tags
 
