@@ -286,17 +286,20 @@ Site data and the live browser are untouched.
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.
 It holds no secrets. It takes `?session=`, the default when absent, and puts first the hosts that
-session's own pages went to, since another session's visits are its own tab's (UI-65); the snapshot
-itself is the workspace's. A sub-session with no record is a 404.
+session's own pages went to, since another session's visits are its own tab's (UI-65). The
+snapshot is that session's own (WS-59). A sub-session with no record is a 404.
 
 **SITE-58.** `DELETE /admin/workspaces/{key}/site-data` empties the snapshot and answers
-`{cleared}`, the hosts it listed. The history and the live browser are untouched.
+`{cleared}`, the hosts it listed. It takes `?session=` like SITE-57 and empties that session's
+snapshot only. The history and the live browser are untouched.
 
 **SITE-59.** `DELETE /admin/workspaces/{key}/site-data/{site}` forgets one host, lower-cased: its storage,
 its sessionStorage when its origin is that host's, and the cookies whose domain is the host or
 `.host`. A parent's cookie stays, and so does `saved_at`, because a forget is not a save. It
 answers `{forgotten: {site, cookies, origins, kept_shared}}`. A host with nothing to remove is a
 404, a host that only a parent's cookie covers included.
+
+SITE-59 takes `?session=` too, and forgets from that session's snapshot only.
 
 **SITE-60.** Forget and the two clears rewrite the record as it is when the write lands, so a save
 or an open that lands meanwhile is kept. The live browser keeps what it holds, only the next browser
