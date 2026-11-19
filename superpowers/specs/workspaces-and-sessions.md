@@ -361,7 +361,8 @@ other session is a sub-session. What a workspace is, how it is named (WS-1 to WS
 
 **WS-48.** A session has a name. The default session is always `default`; any other
 name, given on a call or pinned, is a sub-session's, so which session is the workspace's never
-depends on who opened first. `current` and `downloads` cannot name a session, and any other name
+depends on who opened first. `current`, `downloads`, `console`, `network`, `files` and `site-data` cannot name a
+session, and any other name
 follows WS-3's rule. `open_session` answers `session`, the name, and `default`, true for the
 default session.
 

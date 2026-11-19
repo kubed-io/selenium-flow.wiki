@@ -33,6 +33,9 @@ _This action takes no parameters._
 | Field | Type | Notes |
 |---|---|---|
 | `workspace` | string | The name you called with. |
+| `session` | string | The session this describes: yours, by its name. |
+| `default` | boolean | Whether that is the workspace's default session. |
+| `sessions` | array | Every session of the workspace, the default first. |
 | `named_by` | string | Which mechanism supplied the name. |
 | `principal` | object | Who the credential says you are: kind admin or oidc, with subject and username for oidc. Null on an open server. |
 | `browser` | string |  |
@@ -53,6 +56,8 @@ _This action takes no parameters._
 | `settings` | object |  |
 | `site_data` | object | Present only when the workspace has saved site data. |
 | `guidance` | string | The skill reference that explains workspaces. |
+| `config` | array | The workspace's own settings, with value and source. |
+| `config_url` | string | Where an admin changes them, when the server has one. |
 
 ## Errors
 
