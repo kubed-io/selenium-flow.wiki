@@ -14,12 +14,13 @@ Elements inside a frame are invisible to every tool until you switch in, and the
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `action` | string | no | `switch` |
-| `selector` | Selector | no | — |
-| `index` | integer | no | — |
-| `wait_timeout` | integer | no | `30` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `action` | string | no | `switch` |  |
+| `selector` | Selector | no | — |  |
+| `index` | integer | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

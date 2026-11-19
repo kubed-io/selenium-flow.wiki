@@ -14,11 +14,12 @@ The cheapest way to read a page; prefer it to a screenshot. //body reads everyth
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `selector` | Selector | no | — |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `selector` | Selector | no | — |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

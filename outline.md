@@ -16,14 +16,15 @@ Content is listed before navigation, header, footer and sidebars, and region nam
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `selector` | Selector | no | — |
-| `text` | string | no | — |
-| `limit` | integer | no | `50` |
-| `interactive` | boolean | no | `true` |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `selector` | Selector | no | — |  |
+| `text` | string | no | — |  |
+| `limit` | integer | no | `50` |  |
+| `interactive` | boolean | no | `true` |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

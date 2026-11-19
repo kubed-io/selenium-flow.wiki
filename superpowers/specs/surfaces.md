@@ -286,7 +286,7 @@ The rows marked *(proposed)* are not built. The reasoning, and the questions sti
 **SURF-45.** `Sf-Session` and `?session=` (SURF-8) pin a connection to a session (WS-49). A
 claude.ai connector, which sends only allowlisted headers, pins with `?session=`.
 
-**SURF-46.** *(proposed)* Every tool and route that acts on a session takes an optional `session`
+**SURF-46.** Every tool and route that acts on a session takes an optional `session`
 (WS-49): a request carries nothing else that tells two callers on one connection apart. A caller
 that never names one reaches the default session, as today.
 

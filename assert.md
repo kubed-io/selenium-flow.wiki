@@ -16,13 +16,14 @@ message is the sentence a failure shows, and in a flow it becomes the failing st
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `script` | string | **yes** | — |
-| `message` | string | no | — |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
-| `stable_for` | number | no | `0` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `script` | string | **yes** | — |  |
+| `message` | string | no | — |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `stable_for` | number | no | `0` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

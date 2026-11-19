@@ -14,10 +14,11 @@ Check the other tools first: interact, write, extract and outline cover most nee
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `script` | string | **yes** | — |
-| `url` | string | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `script` | string | **yes** | — |  |
+| `url` | string | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

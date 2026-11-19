@@ -14,11 +14,12 @@ Every other tool acts on the current tab. A popup a page opens becomes the curre
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `action` | string | no | `list` |
-| `id` | string | no | — |
-| `url` | string | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `action` | string | no | `list` |  |
+| `id` | string | no | — |  |
+| `url` | string | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

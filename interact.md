@@ -20,13 +20,14 @@ Returns the URL and title after the action, so a navigation it caused shows.
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `action` | string | **yes** | — |
-| `selector` | Selector | no | — |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
-| `glide` | boolean | no | `false` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `action` | string | **yes** | — |  |
+| `selector` | Selector | no | — |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `glide` | boolean | no | `false` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

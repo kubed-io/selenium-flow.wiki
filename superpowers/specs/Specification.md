@@ -64,10 +64,11 @@ Each word below means one thing, here and in the code. The area named at a term 
   flows, files, site data, history, capture and the settings it opens browsers with. It is never
   deleted: it expires `workspace.ttl` seconds after its last use
   ([workspaces-and-sessions.md](workspaces-and-sessions.md)).
-- Session. The live browser open in a workspace, at most one at a time, started by `open_session`
-  and ended by `end_browser`, the admin's End or the Grid's reaper. It is the Grid's WebDriver
-  session, whose id is `session_id`. An idle workspace has no session. Where the Grid's own
-  session or the MCP transport session is meant, the text says so.
+- Session. A live browser open in a workspace: its default session, or a sub-session named beside
+  it (WS-47), each one browser at a time, started by `open_session` and ended by `end_browser`, the
+  admin's End or the Grid's reaper. It is the Grid's WebDriver session, whose id is `session_id`.
+  An idle session has no browser. Where the Grid's own session or the MCP transport session is
+  meant, the text says so.
 - Record. What the store keeps per workspace: the `session_id` when a browser is open, the browser
   asked for, the settings a caller passed and the page it was on. It never holds a browser (WS-7).
 - Grid, node. Selenium Grid owns every browser. A node runs browsers, films them and serves their

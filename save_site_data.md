@@ -16,9 +16,10 @@ One save covers every site a call ended on, while the workspace keeps its histor
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `url` | string | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `url` | string | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

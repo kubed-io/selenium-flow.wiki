@@ -199,8 +199,8 @@ with `Grid.ping` (GRID-11), and the server runs no other cleanup (WS-57).
 - The new-session queue's timeout is the longest an open waits. Nothing in the server shortens it.
 - A node with a display serves VNC, with the password in `live.password_file` when it has one
   (LIVE-6).
-- One browser holds one slot, and the server holds at most one browser per workspace, so the
-  Grid's slot count is the cap on concurrent workspaces with a browser.
+- One browser holds one slot, and the server holds at most one browser per session, so the
+  Grid's slot count is the cap on concurrent sessions with a browser (WS-75).
 
 A Grid that is down at start does not stop the server: nothing contacts it before the first call,
 and `/ready` answers 503 until it answers.

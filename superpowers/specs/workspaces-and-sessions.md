@@ -1,9 +1,10 @@
 # Workspaces and sessions
 
 A caller names a workspace, and the server hands it the browser that name holds. The workspace
-lasts: a record, a flow library and files, under one name. The session is the live browser open in
-it, at most one, held on the Grid. Its settings are in [session-settings.md](session-settings.md),
-and the headers that carry them in [surfaces.md](surfaces.md).
+lasts: a record, a flow library and files, under one name. A session is a live browser open in it,
+held on the Grid: every workspace has its default session and may have sub-sessions beside it
+(WS-47). Its settings are in [session-settings.md](session-settings.md), and the headers that carry
+them in [surfaces.md](surfaces.md).
 
 ## Use cases
 
@@ -94,7 +95,7 @@ call `open_session`. A detached record reads the same as none.
    ([live-view-and-control.md](live-view-and-control.md)).
 2. Settings are resolved and checked ([session-settings.md](session-settings.md)).
 3. An explicit `url` is checked by `allowed_navigation`.
-4. The held browser is ended (WS-18).
+4. The browser this session holds is ended (WS-18); no other session's is (WS-51).
 5. The new browser opens at `url`, else at the remembered page unless `fresh`.
 6. The record is bound.
 
@@ -350,12 +351,11 @@ workspace and is left alone.
 The rows marked *(proposed)* are not built. The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
-**WS-47.** *(proposed)* A workspace has one default session and may have sub-sessions beside it.
+**WS-47.** A workspace has one default session and may have sub-sessions beside it.
 The default session is the workspace's session as it is today: its record is the workspace's record
 (WS-7 to WS-9), and a workspace whose only session is the default behaves exactly as before. Every
 other session is a sub-session. What a workspace is, how it is named (WS-1 to WS-4) and the
-`global` library do not change. Replaces, when built, the glossary's "at most one at a time" and
-the intro's "at most one".
+`global` library do not change.
 
 **WS-48.** A session has a name. The default session is always `default`; any other
 name, given on a call or pinned, is a sub-session's, so which session is the workspace's never
@@ -377,35 +377,37 @@ A call whose `session` argument differs from its pinned session is refused with 
 kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
 `default`, leaves it, and ending the browser keeps it. A record with no owner, because only
 callers with no subject have reached it or it was written before sub-sessions, is claimed by the
-next subject that reaches it. A new record starts with none. A caller with no subject never owns
-the default and always reaches it.
+next subject that reaches it. A new record starts with none, and the first subject to open a new
+workspace owns it. A caller with no subject never owns the default and always reaches it. A subject
+that is not the owner and cannot name a session (it breaks WS-3's rule, is reserved, or is
+`default`) is refused with a 400 asking for a `session` argument or a pin.
 
 A sub-session made for a token's subject (WS-49, 3) is named by the subject and shown by the
 token's `preferred_username` as its `label`; the server compares the name. Every other session's
 label is its name.
 
-**WS-51.** *(proposed)* Each session is its own Grid browser. One placement layer gives a session its
+**WS-51.** Each session is its own Grid browser. One placement layer gives a session its
 browser, and no tool or route knows how. Opening a sub-session never ends another session: WS-13's
 step that ends the held browser applies only to the same session. Several sessions in one browser
 are not built.
 
-**WS-52.** *(proposed)* Each session has its own cookies, storage, downloads, capture, current frame,
+**WS-52.** Each session has its own cookies, storage, downloads, capture, current frame,
 current origin and window, since each has its own browser. A sub-session starts empty: nothing is
 seeded from another session.
 
-**WS-53.** *(proposed)* Callers that name the same session share it, whatever their token, and their
+**WS-53.** Callers that name the same session share it, whatever their token, and their
 calls take turns (WS-39). The server does not tell them apart.
 
 **WS-54.** *(proposed)* A workspace's files, flows, config and history are the workspace's, shared by
 every session. Each history entry names the session it happened in.
 
-**WS-59.** *(proposed)* A session's record holds its settings, last page and saved site data, and
+**WS-59.** A session's record holds its settings, last page and saved site data, and
 none of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
 the server's config, the headers and its call, never from another session's settings.
 `save_site_data` saves into the calling session's record, and a session reopened after a reap
 restores its own (SITE-37).
 
-**WS-60.** *(proposed)* The default session's record lasts as WS-9 and WS-63 say. A sub-session's
+**WS-60.** The default session's record lasts as WS-9 and WS-63 say. A sub-session's
 record lasts `session.sub_ttl` (default 3600 s) after its last use, in a kept workspace too. After
 that the sub-session is gone: a call that names it is refused as a session never opened is
 (`faults.NoSession`), and `open_session` starts it afresh.
@@ -420,10 +422,10 @@ session but the caller's.
 `workspace://current`, `workspace://console`, `workspace://network` and `session://downloads`
 answer for the caller's session (WS-49).
 
-**WS-74.** *(proposed)* `end_browser` ends the caller's session's browser and keeps its record. The
+**WS-74.** `end_browser` ends the caller's session's browser and keeps its record. The
 admin ends any session's browser, or every session's at once.
 
-**WS-75.** *(proposed)* Nothing caps a workspace's sessions. An open that finds no free browser
+**WS-75.** Nothing caps a workspace's sessions. An open that finds no free browser
 waits and fails as the Grid says, as any open does today.
 
 **WS-77.** A sub-session's record is kept under `<workspace>/<name>`, beside its

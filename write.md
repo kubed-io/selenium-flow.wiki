@@ -16,15 +16,16 @@ To type a secret, pass secret={"name": ..., "key": ...} instead of text; secret:
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `text` | string | no | — |
-| `selector` | Selector | no | — |
-| `url` | string | no | — |
-| `clear` | boolean | no | `true` |
-| `submit` | boolean | no | `false` |
-| `wait_timeout` | integer | no | `30` |
-| `secret` | SecretRef | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `text` | string | no | — |  |
+| `selector` | Selector | no | — |  |
+| `url` | string | no | — |  |
+| `clear` | boolean | no | `true` |  |
+| `submit` | boolean | no | `false` |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `secret` | SecretRef | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

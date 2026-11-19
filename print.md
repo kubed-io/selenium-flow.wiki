@@ -16,13 +16,14 @@ To give it to a person, give them the file's url: it opens in any browser withou
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `url` | string | no | — |
-| `format` | string | no | `pdf` |
-| `filename` | string | no | — |
-| `landscape` | boolean | no | `false` |
-| `background` | boolean | no | `false` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `url` | string | no | — |  |
+| `format` | string | no | `pdf` |  |
+| `filename` | string | no | — |  |
+| `landscape` | boolean | no | `false` |  |
+| `background` | boolean | no | `false` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

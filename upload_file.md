@@ -19,16 +19,17 @@ The page reads the type from the filename's extension, so name it report.csv, no
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `selector` | Selector | no | — |
-| `text` | string | no | — |
-| `filename` | string | no | — |
-| `mime_type` | string | no | — |
-| `content` | string | no | — |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
-| `file` | string | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `selector` | Selector | no | — |  |
+| `text` | string | no | — |  |
+| `filename` | string | no | — |  |
+| `mime_type` | string | no | — |  |
+| `content` | string | no | — |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `file` | string | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

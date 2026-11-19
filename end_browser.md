@@ -16,7 +16,9 @@ Call it when finished, and on failure paths too: browsers are scarce, and an aba
 
 ## Parameters
 
-_This action takes no parameters._
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

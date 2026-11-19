@@ -14,15 +14,16 @@ The pointer presses, glides and releases with short holds at each end, which dra
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `selector` | Selector | no | — |
-| `to` | Selector | no | — |
-| `by_x` | integer | no | — |
-| `by_y` | integer | no | — |
-| `url` | string | no | — |
-| `wait_timeout` | integer | no | `30` |
-| `glide` | boolean | no | `true` |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `selector` | Selector | no | — |  |
+| `to` | Selector | no | — |  |
+| `by_x` | integer | no | — |  |
+| `by_y` | integer | no | — |  |
+| `url` | string | no | — |  |
+| `wait_timeout` | integer | no | `30` |  |
+| `glide` | boolean | no | `true` |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

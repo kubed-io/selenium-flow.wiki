@@ -14,9 +14,10 @@ Every other action also takes url, and navigates there first only if the browser
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `url` | string | **yes** | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `url` | string | **yes** | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 

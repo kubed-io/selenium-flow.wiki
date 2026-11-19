@@ -14,10 +14,11 @@ Set a size before judging anything visual: the default window is small and varie
 
 ## Parameters
 
-| Name | Type | Required | Default |
-|---|---|---|---|
-| `width` | integer | no | — |
-| `height` | integer | no | — |
+| Name | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `width` | integer | no | — |  |
+| `height` | integer | no | — |  |
+| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out to act in your own. Only open_session opens one. |
 
 ## Returns
 
