@@ -263,7 +263,10 @@ the session the hand-off names, or `explorer` when it names none, opening it wit
 out acts in the main agent's session (WS-49); to read that session's state at `session://<name>/…`,
 never `workspace://…`, which is the main agent's; to sign in through flows, since a sub-session starts
 with no site data; to call `await_control` once on a refusal that names it and stop if a person still
-holds the browser; and to end its session's browser when it reports.
+holds the browser; on a connection pinned to one session, to stop at the first refusal saying the
+connection is pinned to another session and report under *Couldn't* that it cannot work in a session
+of its own, never dropping `session`, which would drive the main agent's browser; and to end its
+session's browser when it reports.
 
 **PLG-48.** Where a result or its session's context (`session://<name>`) carries `flows_here`, the explorer applies the
 skill's rule to the step in hand before driving by hand. It runs a flow only with values the main agent
