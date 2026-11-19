@@ -37,7 +37,8 @@ the Grid's reaper. Binding a new browser keeps both, except that a declined rest
 **SITE-4.** A record read from a store whose `history` or `site_data` is malformed does not fail.
 
 - A history entry is dropped unless it has a string origin, a string URL that has an origin, and a
-  numeric time. A record with no history reads as one that has been nowhere.
+  numeric time, and a `session` that, when present, is a non-empty string. An entry with no
+  `session` is the default's. A record with no history reads as one that has been nowhere.
 - A `site_data` that is not an object reads as empty.
 - Inside a snapshot, a cookie without a string name and domain, and an origins or session entry of
   the wrong shape, count as nothing in every view.
@@ -70,8 +71,8 @@ first. It is not read-only, not destructive and idempotent.
 **SITE-11.** A save reads, through `site_data.transfer.capture`:
 1. the whole cookie jar over BiDi `storage.getCookies`, httpOnly cookies included;
 2. the page's own origin, localStorage and sessionStorage, by a script in the page;
-3. the localStorage of every other `http` or `https` origin in the workspace's history, in the
-   spare tab, one origin at a time.
+3. the localStorage of every other `http` or `https` origin in the calling session's own history
+   entries, never another session's (WS-54), in the spare tab, one origin at a time.
 
 **SITE-12.** The history a save reads is as the next write would keep it, pruned first, so an origin that has
 aged out is not read.
@@ -196,10 +197,12 @@ run, never on a step.
 
 ## History
 
-**SITE-39.** `history` is a list of `{origin, url, at}`, one per origin, newest first.
+**SITE-39.** `history` is a list of `{origin, url, at, session}`, one per origin and session,
+newest first. It is on the workspace's record for every session, `session` naming the one the entry
+happened in (WS-54).
 
-**SITE-40.** A call that leaves the browser on a page with an origin moves that origin to the top with the
-URL and the time. A URL that is withheld, and a page with no origin, record nothing, though the
+**SITE-40.** A call that leaves the browser on a page with an origin moves its session's entry for that
+origin to the top with the URL and the time; another session's entry for the origin stays. A URL that is withheld, and a page with no origin, record nothing, though the
 call still slides the record's expiry. A browser's open records the page it landed on.
 
 **SITE-41.** A result from a browser the record does not name records no page.
@@ -208,17 +211,17 @@ call still slides the record's expiry. A browser's open records the page it land
 report shows and then the run's own URL, in order, except the run's URL when redaction touched it.
 A failed step records nothing.
 
-**SITE-43.** Writing prunes. Every entry below the top that is older than `workspace.ttl` goes, the
-top entry never goes, and at most 100 entries stay, the oldest dropped first.
+**SITE-43.** Writing prunes. Every entry below its session's top that is older than `workspace.ttl`
+goes, a session's top entry never goes, and at most 100 entries stay, the oldest dropped first.
 
-**SITE-44.** Only the top entry keeps its whole URL. Below it a URL is its origin, path and hash
-route, never the route's query. A route containing `=` is dropped as an anchor is.
+**SITE-44.** Only a session's top entry keeps its whole URL. Below it a URL is its origin, path and
+hash route, never the route's query. A route containing `=` is dropped as an anchor is.
 
 **SITE-45.** Clearing site data does not touch the history, and clearing the history does not touch
 site data.
 
-**SITE-46.** The current page is the top entry's URL, or empty. A reopen and an `open_session` with no `url`
-go there.
+**SITE-46.** A session's current page is its top entry's URL, or empty. Its reopen and an
+`open_session` with no `url` go there.
 
 ## What an agent reads
 
@@ -270,12 +273,11 @@ With no record all lists are empty.
 whatever a secret allows. A secret whose leash was rejected, or that was refused, is allowed
 nowhere and is not listed.
 
-**SITE-55.** `clears` is the origin of every history entry below the top, so a second port of the
-current host, which is no row of its own, still says there is something to clear.
+**SITE-55.** `clears` is the origin of every history entry below its session's top, so a second
+port of the current host, which is no row of its own, still says there is something to clear.
 
-**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only the top entry and answers
-`{cleared}`: the hosts of the history except the first. Site data and the live browser are
-untouched.
+**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only each session's top entry and
+answers `{cleared}`: the hosts it no longer holds. Site data and the live browser are untouched.
 
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.

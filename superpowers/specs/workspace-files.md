@@ -164,10 +164,13 @@ cannot watch a video, and a resource would carry it as base64. The `url` in the 
 
 **FILE-30.** The same operations are HTTP routes on the caller's workspace (named by header or
 `?workspace=`): `GET /files`, `GET /files/screenshots`, `GET /files/recordings`,
-`GET /browser/downloads` and `PUT /files/{folder}/{name}/kept`.
+`GET /browser/downloads` and `PUT /files/{folder}/{name}/kept`. Downloads are the caller's session's
+(WS-49), by its pin; the keep's body may name one as `session`.
 
-**FILE-31.** A listing or a read never opens a browser. Downloads read the workspace's record and, with no
-session open, are refused with `no session is open in this workspace; a download lives only as long
+**FILE-31.** A listing or a read never opens a browser. Downloads belong to one session's browser
+(WS-52): `session://downloads` and a download's read answer the caller's session, and
+`upload_file(file=)` reads the session the call acts in. They read that session's record and, with
+no session open, are refused with `no session is open in this workspace; a download lives only as long
 as the browser that took it`, without asking the Grid. A Grid failure on a browser the record says
 is live is raised, not shown as an empty list.
 
@@ -176,7 +179,7 @@ call touched, because the site names a download (SEC-58).
 
 ## Keeping
 
-**FILE-33.** `keep_file(uri)` puts one file in Files and returns `kept`, `from`, `uri`, `name`,
+**FILE-33.** `keep_file(uri, session=None)` puts one file in Files and returns `kept`, `from`, `uri`, `name`,
 `size` and `created`. What it does depends on the section:
 
 - Files: the file stays; the result is its own entry. A name not in Files is a 400.
@@ -187,9 +190,9 @@ call touched, because the site names a download (SEC-58).
   (a copy where links cannot cross), then the source is removed. If the source cannot be removed
   the Files copy is removed and the call fails; a source replaced by a different file in between
   is left alone.
-- Downloads: the bytes are read from the Grid and written to Files under the download's name
-  (renamed by FILE-8), replacing a file of that name already in Files. The download stays on the
-  Grid.
+- Downloads: the bytes are read from the Grid, from the browser of the caller's session or the one
+  `session` names, and written to Files under the download's name (renamed by FILE-8), replacing a
+  file of that name already in Files. The download stays on the Grid.
 
 **FILE-34.** A screenshot or recording that is not there is a 400 saying it may be kept already or
 cleared, and naming the folder's address.
@@ -251,6 +254,12 @@ an error, and a key that cannot be a directory name has no files.
 
 `POST /admin/workspaces/{key}/files/{folder}/{name}/keep` keeps a screenshot, a recording or a
 download as FILE-33, and refuses another folder.
+
+`GET /admin/workspaces/{key}/files/downloads` answers `{key, session, browser, downloads}`: one
+session's downloads, listed only while its browser is alive on the Grid. The downloads routes (this
+one, the keep of a download and the clear of FILE-43) take `?session=`, a sub-session's name, the
+default when absent (UI-65). A session with no record has no browser and no downloads; a name that
+cannot be a session's is a 400.
 
 **FILE-43.** `DELETE /admin/workspaces/{key}/files/{name}` decides by `name`: `downloads` clears the
 Grid's store when the browser is alive (and succeeds without a call when it is not), `screenshots`

@@ -59,7 +59,8 @@ JWT, who knows a name drives that workspace's browser. Sharing a browser is by n
 **WS-7.** The store maps a name to one record (`workspace.store.Workspace`), never a browser.
 A record holds `session_id` ("" when no session is open), `opened_at`, `settings`, `set_by`,
 `history`, `site_data`, `reopened`, `called_at`, `opened_by`, `grid_timeout`, `window_seen`,
-`sent`, `ran` and `ended`. Its page, `url`, is the top of `history` ([site-data.md](site-data.md)).
+`sent`, `ran` and `ended`. Its page, `url`, is the default session's top entry in `history`
+([site-data.md](site-data.md)).
 
 **WS-8.** The backend is `memory` or `redis` (`workspace.store`). Redis asked for and unreachable,
 or its package missing, stops the boot (`StoreUnavailable`); it never falls back to memory.
@@ -398,8 +399,11 @@ seeded from another session.
 **WS-53.** Callers that name the same session share it, whatever their token, and their
 calls take turns (WS-39). The server does not tell them apart.
 
-**WS-54.** *(proposed)* A workspace's files, flows, config and history are the workspace's, shared by
-every session. Each history entry names the session it happened in.
+**WS-54.** A workspace's files, flows, config and history are the workspace's, shared by every
+session. History is written to the workspace's record from every session, through its
+compare-and-set, so two sessions writing at once lose no entry, and each entry names the session it
+happened in (`session`: `default` or the sub-session's name). A session's page is its own newest
+entry, and a save reads only its own session's sites (SITE-11).
 
 **WS-59.** A session's record holds its settings, last page and saved site data, and
 none of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
