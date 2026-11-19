@@ -51,8 +51,8 @@ UI-65 and UI-78 in [admin-ui.md](../specs/admin-ui.md). Drawn in Penpot: Kubed â
   line carries a Grid id, a URL, a title or a subject; log failures by `type(exc).__name__`.
 - Use the shared doubles in `tests/fakes.py` and `tests/conftest.py`; extend them, never copy them.
 - Never edit `.github/`.
-- Values: the default session is `default` (`sessions.DEFAULT`). `current` and `downloads` cannot
-  name a session (`sessions.RESERVED`). A sub-session's key is `<workspace>/<name>`
+- Values: the default session is `default` (`sessions.DEFAULT`). `current`, `downloads`, `console`,
+  `network`, `files` and `site-data` cannot name a session (`sessions.RESERVED`). A sub-session's key is `<workspace>/<name>`
   (`sessions.SEP = "/"`). The pin is the `Sf-Session` header or the `?session=` parameter. A
   sub-session's record lives `session.sub_ttl` seconds after its last use (default 3600, config
   `session.sub_ttl`, env `SESSION_SUB_TTL`). The default's owner is the record field `owner` (a
