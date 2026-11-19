@@ -142,8 +142,9 @@ JPEG, GIF, WebP, AVIF and SVG.
 | Downloads | `session://downloads/<name>`, the caller's own session's |
 | A named session's downloads | `session://<session>/downloads/<name>` |
 
-A named session's address carries its session: `keep_file` and `upload_file` act in it, and a
-`session` argument that names another is refused (WS-49). A listing and its entries use the
+A named session's address carries its session. `keep_file` keeps from it, and a `session` argument
+that names another is refused (WS-49). `upload_file` reads the file from it and types it into the
+browser of the session the call acts in, so one session can upload another's download. A listing and its entries use the
 named form when they are another session's than the caller's own (WS-79). A name is
 percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
 are refused with a message naming the current spelling.

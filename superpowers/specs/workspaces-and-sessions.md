@@ -377,8 +377,8 @@ default session.
 4. the default session.
 
 A call whose `session` argument differs from its pinned session is refused with a 400 that names
-neither (WS-79). So is a `keep_file` or `upload_file` whose `session://{name}/downloads/{file}`
-address names one session and whose `session` argument names another.
+neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address names one
+session and whose `session` argument names another (FILE-25).
 
 **WS-50.** The default session's owner is the first token subject that reaches it,
 kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
