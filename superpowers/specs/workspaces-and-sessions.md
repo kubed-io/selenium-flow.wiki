@@ -356,11 +356,11 @@ other session is a sub-session. What a workspace is, how it is named (WS-1 to WS
 `global` library do not change. Replaces, when built, the glossary's "at most one at a time" and
 the intro's "at most one".
 
-**WS-48.** *(proposed)* A session has a name. The first session opened in a workspace is its
-default session, named as its open named it, else `default`. `default` always reaches the default
-session, whatever it is called. `default`, `current` and `downloads` cannot name a sub-session, and
-any other name follows WS-2's rule. `open_session` answers `session`, the name, and `default`, true
-for the default session.
+**WS-48.** *(proposed)* A session has a name. The default session is always `default`; any other
+name, given on a call or pinned, is a sub-session's, so which session is the workspace's never
+depends on who opened first. `current` and `downloads` cannot name a session, and any other name
+follows WS-3's rule. `open_session` answers `session`, the name, and `default`, true for the
+default session.
 
 **WS-49.** *(proposed)* A call reaches, first match wins:
 1. the session pinned on its connection, by the `Sf-Session` header or the `?session=` parameter;
@@ -368,7 +368,7 @@ for the default session.
 2. the session its `session` argument names;
 3. when its token has a subject other than the one that opened the default session, that
    subject's sub-session, made by its first call;
-4. the default session; when none is open, the call that opens one opens the default.
+4. the default session.
 
 A call whose `session` argument differs from its pinned session is refused with a 400 naming both.
 
@@ -417,6 +417,17 @@ admin ends any session's browser, or every session's at once.
 
 **WS-75.** *(proposed)* Nothing caps a workspace's sessions. An open that finds no free browser
 waits and fails as the Grid says, as any open does today.
+
+**WS-77.** *(proposed)* A sub-session's record is kept under `<workspace>/<name>`, beside its
+workspace's record, which cannot collide since a name holds no `/` (WS-3). One index on the
+workspace's record lists its sub-sessions, and whatever lists workspaces (the admin, the monitor's
+owner lookup, the live tunnels) reads workspaces only. Forgetting a workspace forgets its
+sub-sessions.
+
+**WS-78.** *(proposed)* Only `open_session` opens a browser, for any session. A call that names a
+session with no browser, or a sub-session with no record, is refused with `faults.NoSession`,
+saying `open_session` opens it, so a mistyped name never starts a browser. A token subject's
+sub-session (WS-49, 3) is made by that subject's first `open_session`.
 
 ## A config for each workspace
 

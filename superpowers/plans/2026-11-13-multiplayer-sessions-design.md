@@ -7,10 +7,14 @@
 > (now #177), 19 and 20, and most of the Open list. Tabs and popups moved to their own issue,
 > #178, and the BiDi action layer to #177. The requirements are *(proposed)* in the spec: WS-47 to
 > WS-54, WS-59, WS-60 and WS-72 to WS-75 in workspaces-and-sessions.md, plus SURF-45, SURF-46,
-> ACT-43, ACT-44, LIVE-42, FLOW-50, FLOW-51, CAP-81, UI-64 and UI-65. No plan yet.
+> ACT-43, ACT-44, LIVE-42, FLOW-50, FLOW-51, CAP-81, UI-64 and UI-65. On 2026-11-19 a review
+> before the plan added rulings 37 and 38 (the admin UI's split bar; the default session is always
+> `default`, overtaking ruling 23's name), the calls under "After the review", and WS-77, WS-78
+> and UI-78. The build is
+> [the sub-sessions plan](2026-11-19-sub-sessions.md).
 
-Status: rulings 1 to 36 are recorded; the model below is settled; the small Open list at the end is
-not. Drawn in Penpot (Kubed › Selenium Flow › **Sub-sessions**): the Session tab, Live, History
+Status: rulings 1 to 38 are recorded; the model below is settled; the small Open list at the end is
+not, and none of it blocks the build. Drawn in Penpot (Kubed › Selenium Flow › **Sub-sessions**): the Session tab, Live, History
 and Workspaces pages, built from the **Library** file's `session-chip`, `sessions / row` and
 `sub-session / band` components.
 
@@ -111,6 +115,16 @@ maybe they can pick a tab or even battle it out for control for the fun of it."
   `Sf-Workspace` header, with `X-Workspace` as its alias (WS-1, SURF-9). `named_by` says which.
   A workspace's record holds one `session_id` (WS-7). `?session=` and `X-Session-Key` are read
   nowhere (WS-4, SURF-11).
+- **How comparable UIs scope a page to one of several runs (read 2026-11-19).**
+  - NN/g, *Tabs, Used Right*: one tab bar holds one kind of content; mixing in-page and
+    navigation tabs disorients.
+  - PatternFly's context selector and VA's segmented button: a scope selector sits directly above
+    the content it controls, and only that content; past about eight static options, a menu.
+  - Browserbase (Sessions list, then a Session Inspector with Events, Pages, Console and Network),
+    BrowserStack Automate (a build's sessions, each with Text, Console and Network logs and video),
+    Cloudflare Browser Run (Live Sessions, expand one for its tabs) and GitHub Actions (a run's jobs
+    beside one job's log) all show a parent, a list of its sessions, and one session's detail.
+    Nothing a session does not own is filtered by picking it.
 - **Who is calling, checked 2026-11-14 against the Claude Code docs.**
   - There is no client id. Subagents share the parent's connection, and the protocol carries no
     session id.
@@ -278,6 +292,40 @@ Taken one question at a time with Dr K. Each names what it overtakes.
     workspace setting. Classic takes turns; BiDi is "the streaming version". Overtakes ruling 15's
     place here.
 
+### Rulings, 2026-11-19
+
+From a review before the plan, with the research above.
+
+37. **The admin UI splits the workspace page by scope** (Dr K picked the split bar). The workspace
+    card shows the workspace only: its name, whether it is kept, and its config. The session chips
+    sit directly above the session tabs (Session, Live, Console, Network, Site data). A divider, then
+    the workspace tabs (Files, Flows, History, Config), which picking a session does not change.
+    History has a session filter of its own. The session's state (recording, capture, its last
+    page) moves from the card to its Session tab, a chip's dot says whether its browser is live, and the button that ends a browser names its
+    session ("End tester"). With only the default session there are no chips, and the tabs are
+    today's in the new order. A sub-session is marked by its chip and an accent edge on the session
+    area, never by a line of helper text. Overtakes the drawing's single mixed bar and banner, and
+    ruling 10's dropdown: chips, with the ones past five in a `+N` menu.
+38. **The default session is always `default`** (Dr K). Naming or pinning any other name always
+    means a sub-session, and a main agent reaches the workspace's session by naming nothing or
+    `default`. Which session is the workspace's never depends on who arrives first. Overtakes
+    ruling 23's name taken from the first open (a pinned `boss` in a workspace that already had its
+    record would have got an empty, hour-long sub-session) and ruling 5's `boss` example.
+
+### After the review (Claude's calls)
+
+- **Keys.** A sub-session's record is `<prefix><workspace>/<name>` beside the workspace's own
+  `<prefix><workspace>`. Names cannot hold `/` (WS-3), so the two never collide. One index answers
+  which keys are workspaces, so the admin's Workspaces list, the monitor's owner lookup and the live
+  tunnels never take a sub-session for a workspace; a workspace forgotten takes its sub-sessions
+  with it.
+- **Only `open_session` opens a browser,** for every session, as today. A call naming a session
+  with no browser gets `faults.NoSession` (WS-60), so a mistyped name never starts a browser. A
+  token subject's sub-session (WS-49, 3) is made by that subject's `open_session`.
+- **The MCP App's view** shows the caller's session, as `workspace://current` resolves it, and
+  names it.
+- **The current drawing has drifted** from the code (no Config tab); it is redrawn with ruling 37.
+
 ## Design
 
 ### The two lifetimes
@@ -293,20 +341,19 @@ session:
 ### The store: one record per session
 
 ```yaml
-# selenium-flow:session:shop-app            the default session: today's record, unchanged
+# selenium-flow:workspace:shop-app            the default session: today's record, unchanged
 workspace: shop-app
-name: boss                    # what the first open called it; `default` aliases it
 opened_by: {kind: admin}      # or {kind: oidc, subject: 7b1e..., username: alex}
 session_id: 4f1c...           # its own Grid browser
 settings: {browser: chrome, width: 1600, height: 1000}
 url: https://shop.test/admin
 site_data: {shop.test: ...}
 history:                      # the workspace's, each entry tagged
-- {session: boss,   url: https://shop.test/admin}
-- {session: tester, url: https://shop.test/login}
+- {session: default, url: https://shop.test/admin}
+- {session: tester,  url: https://shop.test/login}
 subs: [tester, 7b1e4c2a-...]  # the index of its sub-sessions
 
-# selenium-flow:session:shop-app/tester     a sub-session (lives session.sub_ttl)
+# selenium-flow:workspace:shop-app/tester     a sub-session (lives session.sub_ttl)
 workspace: shop-app
 name: tester
 session_id: 9b2e...           # its own Grid browser
@@ -314,7 +361,7 @@ settings: {browser: firefox, width: 1280, height: 800}
 url: https://shop.test/login
 site_data: {shop.test: ...}   # its own sign-ins
 
-# selenium-flow:session:shop-app/7b1e4c2a-...   made for a second token subject
+# selenium-flow:workspace:shop-app/7b1e4c2a-...   made for a second token subject
 name: 7b1e4c2a-...            # compared by subject
 label: alex                   # shown by username
 ```
@@ -323,8 +370,8 @@ label: alex                   # shown by username
 
 | The call | Reaches |
 |---|---|
-| a pinned name (`Sf-Session` header, `?session=`), else the `session` argument | that session; `default` reaches the default |
-| no name, and no session open yet | opens the default session, named `default` |
+| a pinned name (`Sf-Session` header, `?session=`), else the `session` argument | `default` reaches the default; any other name is a sub-session |
+| no name, and no session open yet | opens the default session |
 | no name, from a caller with no subject, or the subject that opened the default | the default session |
 | no name, from another subject | that subject's sub-session, made on its first call |
 
@@ -360,16 +407,30 @@ A pin, as a subagent's own MCP entry or a claude.ai connector (which controls it
   secrets' origins, the current frame, recordings, downloads and the live view.
 - **The store** gains sub-session records under `<workspace>/<name>`, with their own TTL, and an
   index on the workspace record. The default session's record stays where it is, so nothing moves.
+  Whatever lists records asks the index, so a sub-session is never listed as a workspace.
 - **Every acting tool** takes an optional `session`. A caller that never names one behaves as
   today.
 
 ### The admin UI
 
-- The workspace page is the default session's, exactly as today.
-- When a sub-session exists, a row of sub-sessions appears under the workspace card, each shown by
-  label, live or idle. Picking one opens its Session, Console, Network, Live and Site data tabs,
-  marked as a sub-session. Files, Flows, Config and History stay the workspace's.
-- "End browser" ends the picked session; "End all" ends every session's browser.
+Ruling 37's split bar:
+
+```text
+┌ claudecode ─────────────────────────── kept · config ┐
+└──────────────────────────────────────────────────────┘
+ ● default │ Sub-sessions  ● tester  ○ alex      [End all]
+┃ Session  Live  Console  Network  Site data ┃ Files  Flows  History  Config
+┃ SESSION · TESTER       ● REC · capture     ┃
+┃ chrome 152 · 1280×800         [End tester] ┃
+```
+
+- The workspace card is the workspace's only. The session's state is on its chip and its tabs.
+- The chips appear only when a sub-session exists: the default first, a divider, then each
+  sub-session by label, a filled dot when its browser is live. Past five, the rest are in `+N`.
+- The session tabs follow the picked chip. The workspace tabs never do; History filters by its own
+  session control, all sessions by default.
+- "End tester" ends the picked session's browser; "End all" ends every session's.
+- With only the default session, the page is today's with the tabs in the new order.
 
 ## Open
 

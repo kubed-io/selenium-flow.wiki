@@ -377,15 +377,24 @@ edits this file.
 Not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**UI-64.** *(proposed)* The workspace page is the default session's, as today. When a workspace has a
-sub-session, a row of sub-sessions appears under the workspace card, each by its label, live or
-idle, set apart from the default session so it is plain which is in charge. With none, nothing
-shows.
+**UI-64.** *(proposed)* The workspace page is split by scope. The workspace card shows the workspace
+only: its name, whether it is kept, and its config. Below it, the session tabs (Session, Live,
+Console, Network, Site data), a divider, then the workspace tabs (Files, Flows, History, Config).
+With only the default session, that is all: today's page with the tabs in this order. The
+session's state (recording, capture, its last page) moves from the card to its Session tab.
+Replaces, when built, UI-28's order and the card's session state.
 
-**UI-65.** *(proposed)* Picking a sub-session opens its own Session, Console, Network, Live and Site
-data tabs, marked as a sub-session. Files, Flows, Config and History stay the workspace's, and
-History filters by the picked session (WS-54). End browser ends the picked session; End all ends
-every session's browser. Replaces, when built, UI-28's table for those tabs.
+**UI-65.** *(proposed)* When a workspace has a sub-session, chips appear directly above the session
+tabs: `default` first, a divider, then each sub-session by its label, with a filled dot while its
+browser is live. Past five, the rest are in a `+N` menu. The session tabs show the picked session,
+and a sub-session is marked by its chip and an accent edge on the session area, never by a line of
+helper text. Each chip carries its browser, and its dot says whether that browser is live. The
+workspace tabs never follow the chips; History has a session filter of its own,
+all sessions by default (WS-54). The button that ends a browser names the picked session ("End
+tester"), and End all ends every session's browser.
+
+**UI-78.** *(proposed)* The MCP App's view shows the caller's session as `workspace://current`
+resolves it (WS-72), and names it when it is a sub-session.
 
 ## Flow tags and the workspace's config
 
