@@ -117,6 +117,7 @@ and on every `hashchange`:
 | `#/workspaces/<key>/flows/<name>` | Flows with that flow open |
 | `#/workspaces/<key>/site-data/<host>` | Site data with that host open |
 | `#/workspaces/<key>/network/<id>` | Network with that request open |
+| any workspace hash, then `?session=<name>` | the picked sub-session (UI-65); absent reads as the default |
 
 An unknown tab reads as Session. A key or segment that does not decode reads as the list.
 
@@ -153,12 +154,13 @@ anywhere on it opens the workspace. A card shows:
   paused` otherwise;
 - a meta line: browser and version, counts per file kind (zero counts left out), the age of the
   start, the node, and `by <opener>` (`token` or the OIDC username);
-- the last page's URL.
+- the last page's URL;
+- when the workspace has sub-sessions, a `Sub-sessions` line of each by its label, a filled dot while
+  its browser is live, and its browser (`idle` with none).
 
-**UI-26.** A workspace opens on a masthead and a row of tabs. The masthead repeats the mark,
-the name, the state pill, a `● REC` pill while a recording runs, the capture pill, and the last page
-as a link only when it starts `http://` or `https://` (else as text, or `nowhere yet`). It is blank
-until the workspace's row arrives.
+**UI-26.** A workspace opens on a card and a row of tabs. The card is the workspace only (UI-64): the
+mark, the name and, for a kept workspace, `kept · config`. It is blank until the workspace's row
+arrives.
 
 **UI-27.** The detail view has a Back button to the list and an End browser button, disabled unless a
 browser is attached. It asks through the browser's `confirm`, then sends
@@ -168,18 +170,19 @@ downloads and reloads Files and Flows.
 
 ## A workspace's tabs
 
-**UI-28.** The tabs, in order, each routed by UI-18:
+**UI-28.** The tabs, in order (UI-64), each routed by UI-18, with a divider after Site data:
 
 | Tab | What it is for | Count | Routes and rules |
 |---|---|---|---|
 | Session | What the workspace asks for, what the Grid gave, and every capability the last open sent | none | the pushed row |
-| Files | Downloads, Screenshots, Recordings and Files | files in the row | [workspace-files.md](workspace-files.md) |
-| Flows | The saved flows and the open one | flows, or `off` | [saved-flows.md](saved-flows.md) |
-| Site data | What is saved per host | hosts | [site-data.md](site-data.md) |
-| History | Where the workspace has been | hosts | [site-data.md](site-data.md) |
+| Live | The browser's screen | none | [live-view-and-control.md](live-view-and-control.md) |
 | Console | The page's console | entries | [capture.md](capture.md) |
 | Network | The page's requests | requests | [capture.md](capture.md) |
-| Live | The browser's screen | none | [live-view-and-control.md](live-view-and-control.md) |
+| Site data | What is saved per host | hosts | [site-data.md](site-data.md) |
+| Files | Downloads, Screenshots, Recordings and Files | files in the row | [workspace-files.md](workspace-files.md) |
+| Flows | The saved flows and the open one | flows, or `off` | [saved-flows.md](saved-flows.md) |
+| History | Where the workspace has been | hosts | [site-data.md](site-data.md) |
+| Config | The workspace's config | none | UI-71 |
 
 **UI-30.** Console and Network are disabled (`aria-disabled`, muted, with a title) when the row says
 capture is off, and their pane then says `Capture is off for this workspace. Open the browser with
@@ -187,7 +190,8 @@ open_session(capture=true).` Live is disabled with a title that gives the first 
 in this order: `no live view · switched off`, `no live view · grid not answering`, `no live view ·
 no browser`, `no live view · headless`, `no live view · this Grid has no VNC`.
 
-**UI-31.** The Session tab shows a workspace group and, once a browser has been opened, a Grid
+**UI-31.** The Session tab shows a workspace group (headed `session · <label>` once the workspace has a
+sub-session, and then of the picked session) and, once a browser has been opened, a Grid
 group, then a Capabilities section that starts closed. A fact with no value is left out.
 
 - The workspace group: the key and who holds it (only for an unnamed workspace), the browser asked
@@ -386,19 +390,18 @@ Network), **MCP App** (Show) and **Sub-sessions**. Each page is one view and its
 redrawn in the round that notices. A change to a view edits the drawing, and a change to behaviour
 edits this file.
 
-## Proposed: sub-sessions
+## Sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
+The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**UI-64.** *(proposed)* The workspace page is split by scope. The workspace card shows the workspace
+**UI-64.** The workspace page is split by scope. The workspace card shows the workspace
 only: its name, whether it is kept, and its config. Below it, the session tabs (Session, Live,
 Console, Network, Site data), a divider, then the workspace tabs (Files, Flows, History, Config).
 With only the default session, that is all: today's page with the tabs in this order. The
-session's state (recording, capture, its last page) moves from the card to its Session tab.
-Replaces, when built, UI-28's order and the card's session state.
+session's state (recording, capture, its last page) is on its Session tab, never on the card.
 
-**UI-65.** *(proposed)* When a workspace has a sub-session, chips appear directly above the session
+**UI-65.** When a workspace has a sub-session, chips appear directly above the session
 tabs: `default` first, a divider, then each sub-session by its label, with a filled dot while its
 browser is live. Past five, the rest are in a `+N` menu. The session tabs show the picked session,
 and a sub-session is marked by its chip and an accent edge on the session area, never by a line of
@@ -409,8 +412,8 @@ download is its browser's (WS-52), and its routes take `session`, the default wh
 button that ends a browser names the picked session ("End
 tester"), and End all ends every session's browser.
 
-**UI-78.** *(proposed)* The MCP App's view shows the caller's session as `workspace://current`
-resolves it (WS-72), and names it when it is a sub-session.
+**UI-78.** The MCP App's view shows the caller's session as `workspace://current`
+resolves it (WS-72), and names it, as a pill, when it is a sub-session.
 
 ## Flow tags and the workspace's config
 
