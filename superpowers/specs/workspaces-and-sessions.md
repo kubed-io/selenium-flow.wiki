@@ -421,7 +421,9 @@ that the sub-session is gone: a call that names it is refused as a session never
 **WS-72.** `workspace://current` carries `session`, the caller's session as WS-49
 resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
 `url`, the default first. `open_session`'s result carries `others`, the same entries for every
-session but the caller's.
+session but the caller's. Only the caller's own entry has its whole `url`; every other session's is
+its origin, path and hash route, without the query or fragment, which can carry OAuth codes and
+reset tokens and may be another token subject's (WS-49, 3).
 
 **WS-73.** A session's data is read by its name: `session://{name}` is its context, and
 `session://{name}/console`, `/network` and `/downloads` its capture and downloads.
