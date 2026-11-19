@@ -10,7 +10,7 @@
 | **MCP resource** | `workspace://site-data/{site}` |
 | **HTTP** | `GET /site-data/{site}` |
 
-One site's saved data: its cookies, and the localStorage and sessionStorage of each of its origins. An httpOnly cookie's value is shown as •••; nothing else is hidden. The site is a host from the workspace://site-data listing.
+One site's saved data: its cookies, and the localStorage and sessionStorage of each of its origins. An httpOnly cookie's value is shown as •••; nothing else is hidden. The site is a host from the workspace://site-data listing. This is your own session's; session://{name}/site-data/{site} is another's.
 
 ## Parameters
 
