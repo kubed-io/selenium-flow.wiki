@@ -34,12 +34,13 @@ rewritten.
 
 **WS-4.** An unnamed request is refused with `UNNAMED`, a 400, by anything that needs a
 workspace. The flow library is the exception: an unnamed caller reads the shared `global` library,
-which nobody may write (`Caller.library`). `X-Session-Key` and `?session=` name nothing: alone they
-leave the request unnamed, and beside a name they are ignored. A retired `X-` setting header is
+which nobody may write (`Caller.library`). `X-Session-Key` names nothing: alone it leaves the
+request unnamed, and beside a name it is ignored. `?session=` names no workspace: alone it leaves the
+request unnamed, and beside a name it pins a session (WS-49). A retired `X-` setting header is
 refused in place of the name (SURF-10).
 
-**WS-5.** A background task's worker is named only by the private header `Carry` wrote at
-submission. See PROT-17 and PROT-18.
+**WS-5.** A background task's worker is named and pinned only by the private headers `Carry` wrote
+at submission. See PROT-17 and PROT-18.
 
 **WS-6.** No MCP tool or `/browser` endpoint takes or returns a Grid session id. The open's result
 drops it, with what was sent and what ran (`OPEN_PRIVATE`). The admin API may show it.
@@ -346,7 +347,7 @@ workspace and is left alone.
 
 ## Proposed: sub-sessions
 
-Not built. The reasoning is in
+The rows marked *(proposed)* are not built. The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
 **WS-47.** *(proposed)* A workspace has one default session and may have sub-sessions beside it.
@@ -356,13 +357,13 @@ other session is a sub-session. What a workspace is, how it is named (WS-1 to WS
 `global` library do not change. Replaces, when built, the glossary's "at most one at a time" and
 the intro's "at most one".
 
-**WS-48.** *(proposed)* A session has a name. The default session is always `default`; any other
+**WS-48.** A session has a name. The default session is always `default`; any other
 name, given on a call or pinned, is a sub-session's, so which session is the workspace's never
 depends on who opened first. `current` and `downloads` cannot name a session, and any other name
 follows WS-3's rule. `open_session` answers `session`, the name, and `default`, true for the
 default session.
 
-**WS-49.** *(proposed)* A call reaches, first match wins:
+**WS-49.** A call reaches, first match wins:
 1. the session pinned on its connection, by the `Sf-Session` header or the `?session=` parameter;
    no call on that connection reaches another session;
 2. the session its `session` argument names;
@@ -372,7 +373,7 @@ default session.
 
 A call whose `session` argument differs from its pinned session is refused with a 400 naming both.
 
-**WS-50.** *(proposed)* The default session's owner is the first token subject that reaches it,
+**WS-50.** The default session's owner is the first token subject that reaches it,
 kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
 `default`, leaves it, and ending the browser keeps it. A record with no owner, because only
 callers with no subject have reached it or it was written before sub-sessions, is claimed by the
@@ -431,7 +432,7 @@ workspace's record lists its sub-sessions, and whatever lists workspaces (the ad
 owner lookup, the live tunnels) reads workspaces only. Forgetting a workspace forgets its
 sub-sessions.
 
-**WS-78.** *(proposed)* Only `open_session` opens a browser, for any session. A call that names a
+**WS-78.** Only `open_session` opens a browser, for any session. A call that names a
 session with no browser, or a sub-session with no record, is refused with `faults.NoSession`,
 saying `open_session` opens it, so a mistyped name never starts a browser. A token subject's
 sub-session (WS-49, 3) gets its record at that subject's first call, and its browser from that

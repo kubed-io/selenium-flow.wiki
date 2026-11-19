@@ -59,6 +59,7 @@ the browser is a 404, not a "no session" 400.
 | Header | Query | Read for |
 |---|---|---|
 | `Sf-Workspace`, `X-Workspace` | `workspace` | The workspace (SURF-9) |
+| `Sf-Session` | `session` | The session the connection is pinned to (SURF-45) |
 | `Sf-Browser`, `Sf-Version` | `browser`, `version` | Default browser and version |
 | `Sf-Window-Width`, `Sf-Window-Height` | `width`, `height` | Default window |
 | `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` | `page_load_timeout`, `script_timeout` | Default timeouts |
@@ -79,8 +80,9 @@ replaces the workspace name. It reads "`X-Browser` is now `Sf-Browser`: rename t
 clause per header, joined with "; ".
 
 **SURF-11.** The refusals of naming (SURF-10, `BOTH`, an unnamed request, a malformed name) are
-raised when something asks for the name, as WS-2 says. `X-Session-Key` and `?session=` are read
-nowhere (WS-4).
+raised when something asks for the name, as WS-2 says. A pin's refusals (`Sf-Session` and
+`?session=` both, two values, a name WS-48 refuses) are raised when something asks for the session.
+`X-Session-Key` is read nowhere (WS-4).
 
 **SURF-12.** The six defaults follow SET-3 to SET-6: the header wins over its query parameter,
 and a value that cannot be used is ignored with a log warning, never refused. What a default does
@@ -278,12 +280,11 @@ endpoint answer alike. A golden changes only with the contract.
 
 ## Proposed: sub-sessions
 
-Not built. The reasoning, and the questions still open, are in
+The rows marked *(proposed)* are not built. The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**SURF-45.** *(proposed)* SURF-8's table gains `Sf-Session` and `?session=`, which pin a connection to
-a session (WS-49). A claude.ai connector, which sends only allowlisted headers, pins with
-`?session=`. Replaces, when built, SURF-11's "`?session=` is read nowhere".
+**SURF-45.** `Sf-Session` and `?session=` (SURF-8) pin a connection to a session (WS-49). A
+claude.ai connector, which sends only allowlisted headers, pins with `?session=`.
 
 **SURF-46.** *(proposed)* Every tool and route that acts on a session takes an optional `session`
 (WS-49): a request carries nothing else that tells two callers on one connection apart. A caller

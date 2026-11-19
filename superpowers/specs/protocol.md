@@ -113,14 +113,16 @@ sync function when the tool is registered. The browser actions, `open_session`, 
 `read_resource` and `await_control` are async.
 
 **PROT-17.** A task's worker has no request, only a snapshot of the submission's headers, so
-`?workspace=` never reaches it. The `Carry` middleware writes the caller's workspace into the
-private header `sf-carried-workspace` as the call is submitted, for a tool whose own task config
-allows tasks. The worker names the workspace from that header alone.
+`?workspace=` and `?session=` never reach it. The `Carry` middleware writes the caller's workspace
+into the private header `sf-carried-workspace`, and the session it pins into
+`sf-carried-session`, as the call is submitted, for a tool whose own task config allows tasks. The
+worker names the workspace and its pin from those headers alone.
 
-**PROT-18.** On every HTTP call, a `sf-carried-workspace` header the client sent is removed. A task's
-worker ignores the snapshot's `Sf-Workspace` and `X-Workspace`. A request that names no workspace,
-or names it twice or in a malformed way, is refused at submission in the words the tool would use
-(`Error calling tool '<name>': <message>`), because the worker could not say why.
+**PROT-18.** On every HTTP call, a `sf-carried-workspace` or `sf-carried-session` header the client
+sent is removed. A task's worker ignores the snapshot's `Sf-Workspace`, `X-Workspace` and
+`Sf-Session`. A request that names no workspace, or names it or its pin twice or in a malformed way,
+is refused at submission in the words the tool would use (`Error calling tool '<name>': <message>`),
+because the worker could not say why.
 
 **PROT-19.** Tasks run on Docket, which the server pins to `memory://` in code. A stray
 `FASTMCP_DOCKET_URL` cannot move it. A task lives in process memory and is lost with the process.
