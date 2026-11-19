@@ -425,7 +425,7 @@ admin ends any session's browser, or every session's at once.
 **WS-75.** *(proposed)* Nothing caps a workspace's sessions. An open that finds no free browser
 waits and fails as the Grid says, as any open does today.
 
-**WS-77.** *(proposed)* A sub-session's record is kept under `<workspace>/<name>`, beside its
+**WS-77.** A sub-session's record is kept under `<workspace>/<name>`, beside its
 workspace's record, which cannot collide since a name holds no `/` (WS-3). One index on the
 workspace's record lists its sub-sessions, and whatever lists workspaces (the admin, the monitor's
 owner lookup, the live tunnels) reads workspaces only. Forgetting a workspace forgets its
