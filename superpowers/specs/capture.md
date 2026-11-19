@@ -334,6 +334,10 @@ cut.
 - `POST /network/{id}/body` answers the body of CAP-67;
 - `GET /tail?kind=console|network` streams the live tail.
 
+Each takes `?session=`, a sub-session's name, the default when absent (UI-33): capture is one
+session's (CAP-81). The tail link is signed over the session's own key, so it opens no other
+session's tail.
+
 **CAP-76.** The console and network views carry `tail_url`, a signed link to the tail minted only for a
 caller the admin door admitted, when capture is on. The tail opens on that link (AUTH-29), since an
 `EventSource` cannot send a header. A `kind` that is not `console` or `network` is a 400.

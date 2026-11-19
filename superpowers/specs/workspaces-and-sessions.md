@@ -430,7 +430,9 @@ answer for the caller's session (WS-49). A name with no session is not found, an
 makes none.
 
 **WS-74.** `end_browser` ends the caller's session's browser and keeps its record. The
-admin ends any session's browser, or every session's at once.
+admin ends any session's browser (`DELETE /admin/workspaces/{key}/session?session=`), or every
+session's at once (`POST /admin/workspaces/{key}/end-all`, which answers how many ended). Either
+keeps every record, and ending one session leaves the others' browsers open.
 
 **WS-75.** Nothing caps a workspace's sessions. An open that finds no free browser
 waits and fails as the Grid says, as any open does today.

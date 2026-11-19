@@ -214,6 +214,20 @@ The page opens `events_url` once, resolved against the page's base, and applies 
 the new list. The indicator is a dot while the stream is live, `connecting…` before it opens and
 `reconnecting…` after an error.
 
+The rows are workspaces only, never a sub-session's record. Each carries `sessions`, the default
+first and then each sub-session that still has a record, as `{name, label, default, live,
+browser}`; a workspace made only by opening a sub-session in it lists with no browser. The row's
+own session fields are the default's. `GET /admin/workspaces/{key}/session` answers one session's:
+`{key, session, label, default}` and those fields, with `url` the session's page.
+
+A route about one session takes `?session=`, the default when absent: that one, end browser
+(`DELETE .../session`), console, network and its request body, the tail, and site data. A name with
+no session is a 404 and a name that cannot be a session's a 400. The site data listing orders its
+hosts by that session's own pages, and the History rows carry `session`, that of the latest visit.
+`POST /admin/workspaces/{key}/end-all` ends every
+session's browser in the workspace, keeps every record, and answers `{success, key, ended}`, the
+number of browsers it ended.
+
 **UI-34.** One server task computes the list every 2 seconds for all connected pages, and only
 while a page is connected. A page receives a message when the payload differs from its last. A
 keepalive comment goes out after 20 seconds of no change. A route that changes what the list shows

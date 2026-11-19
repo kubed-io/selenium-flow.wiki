@@ -267,7 +267,8 @@ host the workspace landed on, the current host first, each `{site, url, at, save
 
 - the host's latest URL and time;
 - `saved`, the `{cookies, local, session}` counts of the snapshot for it, or null;
-- `secrets`, those allowed there, as `{name, description, keys}`.
+- `secrets`, those allowed there, as `{name, description, keys}`;
+- `session`, the session that made the latest visit.
 
 With no record all lists are empty.
 
@@ -284,7 +285,9 @@ Site data and the live browser are untouched.
 
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.
-It holds no secrets.
+It holds no secrets. It takes `?session=`, the default when absent, and puts first the hosts that
+session's own pages went to, since another session's visits are its own tab's (UI-65); the snapshot
+itself is the workspace's. A sub-session with no record is a 404.
 
 **SITE-58.** `DELETE /admin/workspaces/{key}/site-data` empties the snapshot and answers
 `{cleared}`, the hosts it listed. The history and the live browser are untouched.
