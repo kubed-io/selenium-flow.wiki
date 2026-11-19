@@ -29,6 +29,10 @@ never carry a sub-session's name: they use a nameless form, or the literal place
 
 **Tech Stack:** Python 3.11+, FastMCP, Svelte 5 + Vitest (`ui/`), pytest, ruff.
 
+**Spec:** WS-79 (the pointer rule) and WS-80 (a blank `session`) in
+[workspaces-and-sessions.md](../specs/workspaces-and-sessions.md), written for this plan; the
+other rows below were brought up to date with it.
+
 **Spec rows touched:** CAP-37, 41, 44, 48, 51, 53, 70 (capture.md); SITE-16, 47, 50, 52
 (site-data.md); FILE-24, 25, 28, 29, 31, 48 (workspace-files.md); WS-43, 44, 45, 49, 64, 66, 72, 73,
 76 (workspaces-and-sessions.md); SURF-1, 15, 16, 17, 18, 25, 26, 28, 33 (surfaces.md); ACT-40
