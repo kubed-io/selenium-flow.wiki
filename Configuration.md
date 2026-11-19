@@ -75,6 +75,7 @@ How a session opens a browser, and how long it is kept alive.
 | `session.page_load_timeout` | `SESSION_PAGE_LOAD_TIMEOUT` | `--session-page-load-timeout` | — | Seconds a page may take to load. |
 | `session.script_timeout` | `SESSION_SCRIPT_TIMEOUT` | `--session-script-timeout` | — | Seconds a script may run. |
 | `session.keep_alive` | `SESSION_KEEP_ALIVE` | `--session-keep-alive` | `900` | Seconds a browser is kept alive after its last call, 0 for off; each holds a Grid slot. |
+| `session.sub_ttl` | `SESSION_SUB_TTL` | `--session-sub-ttl` | `3600` | Seconds a sub-session's record is kept after its last use. |
 | `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
 | `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | `{}` | W3C capabilities every new session sends, under the caller's, as a JSON object. |
 
