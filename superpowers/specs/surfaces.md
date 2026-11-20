@@ -114,8 +114,9 @@ that is switched off still lists its resources and answers a read with the reaso
 the `?level`, `?filter` and `?pages` forms, `files` with its folders and items), `session://`
 (`downloads` and its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data`
 and its `{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
-`skill://selenium-flow/...` and `ui://selenium-flow/component`, which is listed only when apps are
-on. Each is specified in the area that owns its data.
+`skill://selenium-flow/...`, of which only `SKILL.md` is listed (PLG-14), and
+`ui://selenium-flow/component`, which is listed only when apps are on. Each is specified in the
+area that owns its data.
 
 **SURF-17.** `list_resources` returns a row per resource (`uri`, `name`, `description`,
 `mime_type`) and per template (`uri_template`, `name`, `description`), without `ui://`.

@@ -29,12 +29,15 @@ what the server's instructions say about all of it.
 |---|---|
 | `.claude-plugin/plugin.json` | the Claude plugin manifest |
 | `skills/selenium-flow/` | the skill: `SKILL.md` and `references/*.md` |
-| `prompts/*.md` | the prompts, one file each |
+| `commands/*.md` | the prompts, one file each |
 | `agents/*.md` | the agent definitions, one file each |
 
 **PLG-3.** `plugin.json` holds a `name` (`selenium-flow`) and a one-sentence `description`, and
-nothing else: no `version`, no `commands`. The server does not read it. Claude Code does not offer
-the prompts as commands, because their folder is not one a Claude plugin reads.
+nothing else: no `version`, no `commands`. The server does not read it. The prompts are in
+`commands/` because that is the only folder Claude Code reads a plugin's commands from: a copy of
+`plugin/` installed as a Claude Code plugin offers `build_flow` and `repair_flow` as commands, and
+the server serves the same files as MCP prompts. The rendering rules below (PLG-24 to PLG-27) are
+the server's; a local copy runs the files as Claude Code runs any command.
 
 **PLG-4.** The wheel installs the folder as the package `kubed.selenium_flow.mcp.plugin`:
 `pyproject.toml` maps that package to `plugin/`, and its package data matches `*`, `**/*` and
@@ -78,14 +81,24 @@ of 1 to 1024 characters that says when to use the skill, and a body under 500 li
 
 ## The skill as resources
 
-**PLG-13.** `skill.load` returns a `SkillProvider` over the skill folder, with each supporting file
-an individual resource. It returns nothing, and logs a warning, when `SKILL.md` is missing or the
+**PLG-13.** `skill.load` returns a `SkillProvider` over the skill folder whose listing names the
+skill's `SKILL.md` alone. It returns nothing, and logs a warning, when `SKILL.md` is missing or the
 provider cannot be built; the server then starts without the skill.
 
 **PLG-14.** The URIs are `skill://selenium-flow/SKILL.md`, one per file under the folder
 (`skill://selenium-flow/references/FLOWS.md`), and `skill://selenium-flow/_manifest`, the file list
-as FastMCP builds it. `resources/list` shows each file. FastMCP's client helpers (`list_skills`,
-`get_skill_manifest`) work against them. There is no `_index.md` and no library segment.
+as FastMCP builds it. A listing names entry points, never sub-files, as a locally installed skill
+does:
+
+- `resources/list` shows one `skill://` row, `skill://selenium-flow/SKILL.md`, with the skill's
+  description;
+- `_manifest` and every other file are read by their exact URI and are not listed, as resources or
+  as a template. A reader finds them through the `skill://` links in `SKILL.md`, or in `_manifest`;
+- each file is read with its own media type (PLG-15).
+
+`SKILL.md` names its files as `skill://` URIs, and that form is kept. FastMCP's client helpers
+(`list_skills`, `get_skill_manifest`, `download_skill`) work against these URIs. There is no
+library segment.
 
 **PLG-15.** A `.md` file is served as `text/markdown` text with its frontmatter kept. It is read as
 text, so a `\r\n` file is served with `\n`.
@@ -129,7 +142,7 @@ deleted once the server moves to FastMCP's own.
 
 ## The prompts
 
-**PLG-23.** `prompts.register` publishes every `plugin/prompts/*.md` file as an MCP prompt, named by
+**PLG-23.** `prompts.register` publishes every `plugin/commands/*.md` file as an MCP prompt, named by
 the file name without `.md`: `build_flow` and `repair_flow` are shipped. Prompts are served whether
 or not the skill is, and listed the same to every caller ([surfaces.md](surfaces.md), SURF-16).
 
@@ -297,11 +310,12 @@ resource or template. A test holds both.
 
 ## A client that does not know the extensions
 
-**PLG-54.** Every client reads the skill as resources: `resources/list`, `resources/read` and
-`skill://selenium-flow/_manifest`, with no extension in play (PLG-14).
+**PLG-54.** Every client reads the skill as resources, with no extension in play: `SKILL.md` from
+`resources/list`, and its other files by the URIs `SKILL.md` names or `skill://selenium-flow/_manifest`
+lists (PLG-14).
 
 **PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`, which
-list and read the same `skill://` URIs (SURF-15).
+list the same one `skill://` row and read every `skill://` URI (SURF-15).
 
 **PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`.
 
