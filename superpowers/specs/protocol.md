@@ -72,6 +72,9 @@ reads the transport, host and port off the settings (quick-mcp APP-7, APP-8). Th
 `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
+An action declared without it stops the server at registration. The HTTP routes, the flow runs,
+the workspaces and the admin hold the same instance, handed to them at build, so overriding
+`Actions` in the container reaches the tools alone.
 
 **PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1,<0.2`, which owns the FastMCP pin,
 `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
