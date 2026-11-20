@@ -25,6 +25,12 @@
 >   the plain not-found, since it is not a folder URI. `read_resource` passes the same hint on.
 > - Errors: `Directory not found` and `Invalid directory cursor`, both `-32602`, after
 >   `Skill not found` and `Invalid skills cursor`.
+> **After the whole-branch review:** a skill file named `_index.md` or `_index.json` sent its folder
+> into infinite recursion. It is now never a child, the entry leaves it out, and a warning names it
+> (PLG-67, PLG-19). The heading read skips code fences and tolerates a file that is not UTF-8, so no
+> file loses the skill (PLG-68). A cursor too long for `int()` is refused, and the cursor text says
+> what is accepted (PLG-66). `show` and `read_resource` refuse a folder as a plain miss with the hint
+> (PLG-69).
 
 > **For agentic workers:** steps use checkbox (`- [ ]`) syntax for tracking. Every python command
 > runs with `SF_WORKTREE` and `PYTHONPATH` pointing at the worktree (see the brief).

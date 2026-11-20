@@ -131,7 +131,8 @@ a warning names the reason, and the extension is not declared.
 **PLG-19.** The one entry is built once, with the server. Its keys are `uri`
 (`skill://selenium-flow/SKILL.md`), `frontmatter` (the header exactly as parsed) and `resources`:
 every file of the skill, `SKILL.md` included, sorted by URI, each as `uri`, `digest`
-(`sha256:<hex>`) and `size`.
+(`sha256:<hex>`) and `size`. It leaves out a file that a read cannot serve: one with an index's
+name (PLG-67), and a `text/*` file that is not UTF-8, which a warning names.
 
 **PLG-20.** A resource's `digest` and `size` are those of the bytes `resources/read` returns, not the
 bytes on disk: a `text/*` file is read as text and re-encoded as UTF-8, any other file is read raw.
@@ -168,8 +169,9 @@ folder's directory resource (PLG-64), not its contents. `_manifest` and the inde
 server's, not the folder's, and are never children.
 
 **PLG-66.** A `uri` that names no folder, a file's and a folder's with a trailing slash included,
-fails with `-32602` and `Directory not found`. A `cursor` the server did not issue fails with
-`-32602` and `Invalid directory cursor`. An empty folder returns `{"resources": []}`. The method
+fails with `-32602` and `Directory not found`. A `cursor` is the decimal offset of a child, from 1
+to one less than the number of children; any other value fails with `-32602` and
+`Invalid directory cursor`. An empty folder returns `{"resources": []}`. The method
 answers any caller, and is bound only while the Skills extension is declared (PLG-18).
 
 **PLG-67.** Beside each folder are `<folder>/_index.json` and `<folder>/_index.md`, read with plain
@@ -181,15 +183,19 @@ answers any caller, and is bound only while the Skills extension is declared (PL
 | `_index.md` | `text/markdown` | one `<uri>: <description>` line per child, in the same order, and nothing else |
 
 They are served whether or not the extension is declared. The names are reserved: a skill file
-called `_index.json` or `_index.md` would be shadowed by the index.
+called `_index.json` or `_index.md` is not served. Its URI reads as the folder's index, it is never
+a child, the Skills extension's entry leaves it out (PLG-19), and a warning names it when the skill
+loads.
 
 **PLG-68.** A file child's description is the skill's description for `SKILL.md`, a Markdown file's
-first `# ` heading, and FastMCP's `File from selenium-flow skill` for any other file. A file read by
-its URI resolves to the same description.
+first `# ` heading outside a code fence, and FastMCP's `File from selenium-flow skill` for any other
+file, a Markdown file with no such heading or that is not UTF-8 included. A file read by its URI
+resolves to the same description. No file's content stops the skill from loading.
 
 **PLG-69.** A folder serves no content. `resources/read` of a folder URI fails with `-32602`, the
 `data` `{"uri": <uri>}` a missing URI gets, and the message `Resource not found: '<uri>'. <uri> is a
-folder: read <uri>/_index.md to list it.` `read_resource` answers it with the same hint (SURF-17).
+folder: read <uri>/_index.md to list it.` `read_resource` (SURF-17) and `show` refuse it as they
+refuse a URI with no resource, `no resource at '<uri>'.`, followed by the same hint.
 
 **PLG-70.** `_manifest` keeps its own job beside the indexes: every file of the skill, recursive,
 with size and hash, the resource form of `skills/get`'s manifest, for fetching and verifying a whole
