@@ -168,8 +168,8 @@ provider hands it the folders, and the extension binds its `resources/directory/
 and each folder under it, such as `skill://selenium-flow/references`. Its URI has no trailing
 slash, its `mimeType` is `inode/directory`, its `name` is the skill's name with the folder's path
 (`selenium-flow/references`), and its description says which skill it is a folder of. The folders
-are those the skill's files sit in, at any depth, so a directory with no file under it is no folder;
-only the root can be a directory resource with no children. No folder is listed (PLG-14).
+are those the skill's files sit in, at any depth, so a directory with no file under it is no folder.
+No folder is listed (PLG-14).
 
 **PLG-65.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`.
 It returns `{"resources": [...]}`, the folder's direct children sorted by URI, with `nextCursor`
@@ -181,8 +181,7 @@ server's, not the folder's, and are never children.
 **PLG-66.** A `uri` that names no folder, a file's and a folder's with a trailing slash included,
 fails with `-32602` and `Directory not found`. A `cursor` is the decimal offset of a child, from 1
 to one less than the number of children; any other value fails with `-32602` and `Invalid directory
-cursor`. An empty folder returns `{"resources": []}`. The method answers any caller, and is bound
-with the Skills extension (PLG-17). The method matches the `uri` exactly as sent,
+cursor`. The method answers any caller, and is bound with the Skills extension (PLG-17). It matches the `uri` exactly as sent,
 while `resources/read` normalises a URI first (scheme case, dot segments), so
 `skill://selenium-flow/x/../references` names no folder here, though a read of
 `skill://selenium-flow/x/../references/_index.md` resolves to that folder's index.
