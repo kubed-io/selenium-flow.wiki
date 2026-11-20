@@ -125,8 +125,10 @@
   - `_get_resource`: keep the returned object a `SkillFileResource` with the same `file`
     (`model_copy(update={"description": ...})`); give a file with no title
     `File from selenium-flow skill` (`f"File from {name} skill"`).
-  - The extension's rebinding reuses FastMCP's `ListSkillsParams`, `GetSkillParams`,
-    `_handle_list`, `_handle_get`. `clone()` returns `type(self)()`.
+  - The extension's rebinding copies FastMCP's own bindings with `protocol_versions=None`
+    (`dataclasses.replace` on each of `super().methods()`); it never names FastMCP's private
+    `_handle_list` / `_handle_get` or `_candidate_sources`. `clone()` returns `type(self)()`.
+    *(Amended after review, 11-20: the first draft named the private handlers.)*
 - [ ] **Step 4: Run the whole suite** (`pytest -q -x -p no:cacheprovider`, `ruff check .`,
   `ruff format --check .`) and fix every remaining test that named the old API or copy.
 - [ ] **Step 5: The range.** In a throwaway venv in the scratchpad, install the project with

@@ -199,8 +199,8 @@ called `_index.json` or `_index.md` is not served: its URI reads as the folder's
 never a child and neither `_manifest` nor the Skills extension's entry names it (PLG-19). A folder
 with either name is not a directory resource, and neither is any folder under it: its URI would be
 its parent's index. The files under it still read by their URIs and stay in `_manifest`, but no
-folder lists them. A file called `_manifest` at the skill's root is reserved the same way, since
-its URI reads as the file list; one under a folder is an ordinary file. A warning names each such
+folder lists them. A file or folder called `_manifest` at the skill's root is reserved the same
+way, since its URI reads as the file list; one under a folder is an ordinary file or folder. A warning names each such
 file and folder when the skill loads.
 
 **PLG-68.** A file child's description is the skill's description for `SKILL.md`, a Markdown file's
