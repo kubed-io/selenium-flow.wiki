@@ -2,7 +2,7 @@
 
 The server ships its own guidance and serves it itself, so a client needs nothing but the server.
 That material lives in one folder, `plugin/`, laid out as a Claude Code plugin: a skill that
-teaches an agent to drive the browser, two prompts a person picks, and an agent that explores a
+teaches an agent to drive the browser, two prompts, and an agent that explores a
 site. This area covers the folder and how it ships, the three ways the server serves it (the skill
 as resources, the Skills extension, the Agents extension), the prompts, the explorer agent, and
 what the server's instructions say about all of it.
@@ -37,7 +37,10 @@ nothing else: no `version`, no `commands`. The server does not read it. The prom
 `commands/` because that is the only folder Claude Code reads a plugin's commands from: a copy of
 `plugin/` installed as a Claude Code plugin offers `build_flow` and `repair_flow` as commands, and
 the server serves the same files as MCP prompts. The rendering rules below (PLG-24 to PLG-27) are
-the server's; a local copy runs the files as Claude Code runs any command.
+the server's; a local copy runs the files as Claude Code runs any command. Claude Code lets the
+model run a command that has a description, and that is intended: no command file carries
+`disable-model-invocation`. Each carries an `argument-hint` for the `/` menu
+(`<task> <url> [name]`, `<flow> [step] [symptom]`), which the server ignores.
 
 **PLG-4.** The wheel installs the folder as the package `kubed.selenium_flow.mcp.plugin`:
 `pyproject.toml` maps that package to `plugin/`, and its package data matches `*`, `**/*` and
@@ -147,8 +150,8 @@ the file name without `.md`: `build_flow` and `repair_flow` are shipped. Prompts
 or not the skill is, and listed the same to every caller ([surfaces.md](surfaces.md), SURF-16).
 
 **PLG-24.** A prompt file is YAML frontmatter and a body. The keys read are `description` (whitespace
-collapsed; none when empty) and `arguments`, a list of mappings with a `name` and optionally
-`description`, `required` (default false) and `default`. The header opens only on a first line that is
+collapsed; none when empty) and `arguments`; any other key is ignored. `arguments` is a list of
+mappings with a `name` and optionally `description`, `required` (default false) and `default`. The header opens only on a first line that is
 exactly `---`, trailing whitespace allowed, and ends at the next such line. A `\r\n` file reads like
 any other.
 
@@ -174,8 +177,9 @@ argument not given fails with `Missing required arguments: <names>`.
 **PLG-28.** `repair_flow`'s `flow` argument completes from the flow names the caller can read, from
 `flow://flows`.
 
-**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`, because an agent cannot
-invoke a prompt but can tell a person which to pick. With the skill served the hint also carries a
+**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`. Over MCP a person
+picks it, since the server offers no tool that fetches a prompt; where the plugin is installed as
+Claude Code commands, the model may run it itself (PLG-3). The skill says both. With the skill served the hint also carries a
 `read` URI of a reference page and a `section` beside it.
 
 ## The agents extension

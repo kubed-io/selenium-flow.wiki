@@ -12,6 +12,12 @@
 > as `application/octet-stream` (breaking PLG-15 and the MCP App's markdown view), and the template
 > would itself be a listed `skill://selenium-flow/{path*}` row. The provider stays in `"resources"`
 > mode, and a subclass lists `SKILL.md` alone.
+> **After the build (2026-11-20):** an external review capped FastMCP below 4.3 (`SkillProvider` is
+> removed there), moved the filter to the public `skill_info.main_file`, and sent the listing tests
+> through a `Client`. It also found that Claude Code lets the model run a plugin command with a
+> description, which the skill denied. Dr K ruled the model may run them: the skill now says so, and
+> each command carries an `argument-hint`. The material-delivery design's ruling 10 was revised to
+> match (cluster 15a2f16).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
