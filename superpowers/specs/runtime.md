@@ -211,7 +211,8 @@ configured (CFG-37).
 and `test`. The runtime dependencies are the behavioural contract: FastMCP 4
 with its tasks extra and `mcp` 2 (see [protocol.md](protocol.md)), Selenium 4, `websockets`,
 `watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`, `pyyaml`,
-`python-multipart`, `sse-starlette`, `pydantic-settings` and `requests`.
+`python-multipart`, `sse-starlette`, `pydantic-settings`, `requests` and `kubed-mcp` (the shared
+platform, `kubed.mcp`, held only for its version so far).
 
 **RUN-22.** The wheel holds the `kubed.selenium_flow` packages and three trees that are not Python:
 the page JavaScript, `js/*.js` in the checkout, installed as `kubed/selenium_flow/core/js` and read
