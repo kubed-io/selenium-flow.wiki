@@ -30,7 +30,6 @@ is generated into the wiki's [Configuration](../../Configuration.md) page from t
 | `data.dir`, `recording.*`, `public_base_url`, `link_ttl` | [workspace-files.md](workspace-files.md) |
 | `security.frame_ancestors`, `grid.console_url`, the Settings tab's drawing | [admin-ui.md](admin-ui.md) |
 | `mcp.apps` | [surfaces.md](surfaces.md) |
-| `mcp.skill` | [plugin.md](plugin.md) |
 | `transport`, `host`, `port`, `log_level`, `route_prefix`, `config_file` | this file |
 
 ## One setting, three spellings

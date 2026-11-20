@@ -41,7 +41,10 @@ or route and method, stops the import.
 
 **SURF-5.** `mcp/tools.py` declares one tool per row, which supplies its name, annotations and
 body; a row with no declaration stops the server at registration. A tool's signature is its input
-schema, which forbids additional properties, and its docstring is its description.
+schema, which forbids additional properties, and its docstring is its description. A row that acts
+through `Actions` takes it as a keyword-only `actions: Inject[Actions]`, the server's singleton
+(PROT-8), which the schema leaves out; `open_session`, `end_browser` and `await_control` act through
+`Workspaces` and take none.
 
 **SURF-6.** `extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` have
 `under_control` `answers`; every other row is `refused`, a 409 while a person holds the browser
@@ -114,7 +117,7 @@ that is switched off still lists its resources and answers a read with the reaso
 the `?level`, `?filter` and `?pages` forms, `files` with its folders and items), `session://`
 (`downloads` and its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data`
 and its `{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
-`skill://selenium-flow/...`, of which only `SKILL.md` is listed (PLG-14), and
+`skill://selenium-flow/selenium-flow/...`, of which only `SKILL.md` is listed (PLG-14), and
 `ui://selenium-flow/component`, which is listed only when apps are on. Each is specified in the
 area that owns its data.
 

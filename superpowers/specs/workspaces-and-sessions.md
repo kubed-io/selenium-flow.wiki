@@ -304,8 +304,9 @@ capabilities (GRID-5).
 
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
 `browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
-`tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57) and `config` (WS-66), and
-`flows_here`, `captured`, `site_data`, `guidance` and `config_url` when they apply, and
+`tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57), `guidance`
+(PLG-60) and `config` (WS-66), and `flows_here`, `captured`, `site_data` and `config_url` when they
+apply, and
 `session`, `default` and `sessions` (WS-72). Its parts are
 served one at a time (WS-64). A workspace with no record answers `live` false and empty values.
 

@@ -25,32 +25,37 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 ## Starting
 
 **RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) loads the configuration, configures
-logging, builds the server, logs one `config=` line and its warnings (CFG-35, CFG-36), and serves.
-Logging is configured after a good load and before the build, so a build failure is logged.
+logging, builds the server with `create_app(settings)`, logs one `config=` line and its warnings
+(CFG-35, CFG-36), and serves with the server's `run()`, which hands the settings' transport, host and
+port to `QuickMCP.run` (PROT-8). Logging is configured after a good load and before the build, so a
+build failure is logged.
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
 1. the Grid client (no request is sent);
-2. the workspace store (Redis is pinged here), then the pointer store on the same backend;
-3. the optional skill;
-4. the flow and file store over `data.dir`;
-5. the event bus, capture, the live view's page follower and the session monitor;
-6. control and the tunnels, the BiDi channels and the recording collector;
-7. the secrets catalogue and the workspaces object;
-8. the auth doors;
-9. the MCP app with its lifespan and the Tasks extension;
-10. the tools, resources, prompts, mirror tools, `show`, files tools, flow tools and secret routes;
-11. the middleware;
-12. the HTTP routes and the admin routes.
+2. the workspace store (Redis is pinged here), then the pointer store on the same backend, and the
+   `Actions`;
+3. the flow and file store over `data.dir`;
+4. the event bus, capture, the live view's page follower and the session monitor;
+5. control and the tunnels, the BiDi channels and the recording collector;
+6. the secrets catalogue and the workspaces object;
+7. the auth doors;
+8. the MCP app, `QuickMCP("selenium-flow", config=settings, ...)` with its lifespan, the `Actions`
+   as its singleton, and the Tasks extension;
+9. the tools, the plugin (`add_plugin`: the skill, the prompts and the agents; PLG-13), resources,
+   mirror tools, `show`, files tools, flow tools and secret routes;
+10. the middleware;
+11. the HTTP routes and the admin routes.
 
 **RUN-4.** The lifespan starts, in order, control, the bus, the monitor and the collector. Nothing
 is listening for a call before it has run.
 
 **RUN-5.** These stop the boot, with no listener: a `ConfigError` from load or from the build, which
 exits 1 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, FILE-51, WS-46); and Redis named
-and unreachable, or its package missing, which ends with a traceback (CFG-34). A missing or
-unloadable packaged skill, a missing admin UI build (the page answers a placeholder) and an
-unreachable Grid do not stop it.
+and unreachable, or its package missing, which ends with a traceback (CFG-34); and a missing
+`plugin/` folder, which `add_plugin` refuses, also with a traceback (PLG-7). A skill that does not
+load (PLG-16), a missing admin UI build (the page answers a placeholder) and an unreachable Grid do
+not stop it.
 
 **RUN-6.** Over `stdio` the same build and lifespan run with no HTTP listener, no probes and no
 admin routes, and the caller's workspace is `stdio` (WS-1).
@@ -208,11 +213,10 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`), `build`
-and `test`. The runtime dependencies are the behavioural contract: FastMCP 4
-with its tasks extra and `mcp` 2 (see [protocol.md](protocol.md)), Selenium 4, `websockets`,
-`watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`, `pyyaml`,
-`python-multipart`, `sse-starlette`, `pydantic-settings`, `requests` and `kubed-mcp` (the shared
-platform, `kubed.mcp`, held only for its version so far).
+and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.1 with its tasks
+extra, the shared platform that brings FastMCP 4 (PROT-41), Selenium 4, `websockets`, `watchfiles`
+(the recording inbox), `cryptography` (VNC's DES), `cachetools`, `pyyaml`, `python-multipart`,
+`sse-starlette`, `pydantic-settings` and `requests`.
 
 **RUN-22.** The wheel holds the `kubed.selenium_flow` packages and three trees that are not Python:
 the page JavaScript, `js/*.js` in the checkout, installed as `kubed/selenium_flow/core/js` and read

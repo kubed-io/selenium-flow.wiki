@@ -122,9 +122,9 @@ Each word below means one thing, here and in the code. The area named at a term 
   taking the browser: requested, granted once the calls ahead have finished, then handed back.
   While it is held, calls that would change the browser are refused, and `await_control` waits for
   the hand-back ([live-view-and-control.md](live-view-and-control.md)).
-- Skill, prompt, agent. What `plugin/` ships and the server serves: the skill at
-  `skill://selenium-flow/SKILL.md`, prompts a person picks, and agent definitions through the
-  agents extension ([plugin.md](plugin.md)).
+- Skill, prompt, agent. What `plugin/` ships and the server serves with kubed-mcp's
+  `add_plugin`: the skill at `skill://selenium-flow/selenium-flow/SKILL.md`, prompts a person
+  picks, and agent definitions through the agents extension ([plugin.md](plugin.md)).
 - MCP App, `show`. `show(uri)` draws one resource inside a client that can show UI, using the app
   shell built from `ui/` ([protocol.md](protocol.md)).
 - Mirror. `list_resources` and `read_resource`, two tools that read resources for a client that
@@ -151,22 +151,22 @@ Each word below means one thing, here and in the code. The area named at a term 
 
 ## Architecture
 
-One Python package, `kubed/selenium_flow`, served by FastMCP over stdio or HTTP. It holds no
-browser: each browser lives on the Grid, and a workspace's name leads back to it. It runs as one
-replica, because the MCP transport session lives in its memory, as do each browser's turn, the
-monitor's watches and bus, capture buffers, live-view tunnels, control episodes and background
-tasks. A second replica would let two calls drive one browser and would watch nothing the first
-opened. [runtime.md](runtime.md) has the startup order, the probes, shutdown and what survives a
-restart (RUN-2 to RUN-11), what runs on the event loop and what on worker threads (RUN-12 to
-RUN-15), and where every piece of data lives (RUN-16 to RUN-19). [grid.md](grid.md) has
-everything the server says to the Grid.
+One Python package, `kubed/selenium_flow`, served by kubed-mcp's `QuickMCP` over FastMCP, on stdio
+or HTTP (PROT-8). It holds no browser: each browser lives on the Grid, and a workspace's name leads
+back to it. It runs as one replica, because the MCP transport session lives in its memory, as do
+each browser's turn, the monitor's watches and bus, capture buffers, live-view tunnels, control
+episodes and background tasks. A second replica would let two calls drive one browser and would
+watch nothing the first opened. [runtime.md](runtime.md) has the startup order, the probes, shutdown
+and what survives a restart (RUN-2 to RUN-11), what runs on the event loop and what on worker
+threads (RUN-12 to RUN-15), and where every piece of data lives (RUN-16 to RUN-19).
+[grid.md](grid.md) has everything the server says to the Grid.
 
 | Package | Responsible for |
 |---|---|
-| `server.py`, `main.py`, `config.py` | Loading the settings and wiring every part below into one FastMCP app |
+| `server.py`, `main.py`, `config.py` | Loading the settings and wiring every part below into one `QuickMCP`: `create_app(settings)` builds it, `run()` serves it |
 | `core/` | The browser actions (`actions.py`), the recipe, the Grid client (`browser.py`), the capability table, element probes, the pointer, keys and the page JavaScript in `js/` |
 | `workspace/` | Which browser a caller means (`workspaces.py`), the record store, session settings, the per-session turn, the call bracket (`calls.py`), the current origin and the secret scrub |
-| `mcp/` | The MCP surface: tools, resources, the mirror, prompts, the skill and its extension, agents, `show`, completions, progress and long waits, and the middleware for failures, control notices and scrubbed resources |
+| `mcp/` | The MCP surface: tools, resources, the mirror, where the plugin folder sits (`skill.py`), `show`, completions, progress and long waits, and the middleware for failures, control notices and scrubbed resources |
 | `http/` | The HTTP surface's shared parts: auth and doors, the one request answer, files and signed links; `http/admin/` is the admin UI's page and API |
 | `routes.py`, `spec/` | The HTTP routes for every capability and the OpenAPI document built from the same table |
 | `flows/` | Flow documents, their store (which also holds the workspace's files), places, parameters, the run and its step loop, and the run's redaction |

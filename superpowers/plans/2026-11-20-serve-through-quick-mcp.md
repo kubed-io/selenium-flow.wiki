@@ -9,6 +9,8 @@
 > - **No `mcp.skill` toggle:** a loaded plugin is served.
 >
 > #195 (five skills) builds on this.
+> Dr K (11-20): the server is renamed `selenium-flow`, so its name is the plugin's namespace
+> (PLUG-15); `serverInfo.name` changes.
 > **Dr K's terms:** work locally against an editable quick-mcp (`SETUPTOOLS_SCM_PRETEND_VERSION=0.1.0`),
 > in a worktree. Push the branch, but open no PR until `kubed-mcp` 0.1.0 is released.
 > **The call made here:** a gap in quick-mcp is reported to cluster-d2, who owns quick-mcp main, and is

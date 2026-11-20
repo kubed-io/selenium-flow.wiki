@@ -237,8 +237,8 @@ every value the run typed and every secret in scope where it ran (SEC-46). A sum
 typed text. A value typed from a secret shows as `[secret:<name>/<key>]`.
 
 **FLOW-37.** A failed run carries `hint` for its last step: `{prompt: "repair_flow", arguments:
-{flow, step}}`, and `read` and `section` naming a skill page (FLOWS.md or TROUBLESHOOTING.md) when
-the skill is served. The page is chosen by what failed: a budget stop, an assertion or a locator.
+{flow, step}}`, and `read` and `section` naming a skill page (FLOWS.md or TROUBLESHOOTING.md). The
+page is chosen by what failed: a budget stop, an assertion or a locator.
 
 **FLOW-38.** A run is refused before step one, as a report with `status: failed`, `steps_run: 0`, a
 hint and one line giving the reason, when the stored document is malformed (`this flow cannot be run

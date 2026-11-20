@@ -55,18 +55,29 @@ for `initialize`, `_meta` for `server/discover`.
 | `io.modelcontextprotocol/ui` | The client, when it renders MCP Apps | PROT-32 to PROT-35 |
 
 **PROT-6.** FastMCP declares a registered extension in the `server/discover` result and leaves it
-out of the `initialize` result. The server adds the skills and agents extensions to `initialize` in
-middleware, so a client of the older generation learns the methods exist. The two methods of each
-answer any caller.
+out of the `initialize` result. kubed-mcp's `AdvertiseLegacyExtensions` middleware adds the skills
+and agents extensions to `initialize` (quick-mcp SKL-22), so a client of the older generation learns
+the methods exist. The methods of each answer any caller.
 
 **PROT-7.** Over stdio the same server answers, no request headers exist, and the caller is named
 `stdio` (SURF-15).
 
 ## The stack
 
-**PROT-8.** The server is one FastMCP application named `Selenium`, built on FastMCP 4 with its
-`tasks` extra and on the `mcp` package 2. Both are declared with an upper bound below the next
-major: `fastmcp[tasks]>=4.1.4,<5` and `mcp>=2.0,<3`.
+**PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
+which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app(settings)` in
+`server.py` builds it as `QuickMCP("selenium-flow", config=settings, ...)`, with the instructions,
+the auth and the lifespan passed through to FastMCP, and `main` serves it with its `run()`, which
+reads the transport, host and port off the settings (quick-mcp APP-7, APP-8). The browser actions'
+`Actions` is built in `server.py` and registered as the container's singleton,
+`mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
+a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
+
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1,<0.2`, which owns the FastMCP pin,
+`fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
+`fastmcp` or `mcp` directly: every FastMCP and MCP SDK name comes through the `kubed.mcp` facade
+(quick-mcp FAC-2). What `QuickMCP` does not pass through, such as the completion handler and
+`get_tool`, is reached on FastMCP's own server, `mcp.server`.
 
 **PROT-9.** The bounds are held because the server rests on behaviour the libraries do not
 document. What it takes from FastMCP:
@@ -184,18 +195,18 @@ The server builds it from a fixed text and up to two further paragraphs. The fix
 
 **PROT-29.** A client whose model cannot read resources (SURF-13) gets a paragraph saying that
 everything the server has to read is a URI, how `read_resource(uri)` reads one and that
-`list_resources` lists them. When the skill is served, a paragraph points at
-`skill://selenium-flow/SKILL.md` and asks the client to read it before its first call, "with
-`read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
+`list_resources` lists them. A last paragraph points at
+`skill://selenium-flow/selenium-flow/SKILL.md` and asks the client to read it before its first
+call, "with `read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
 
 **PROT-30.** The `InstructionsFor` middleware in `mcp/instructions.py` chooses the text for each
 `initialize` and each `server/discover`, from the client that message names (PROT-4), because one
 server object serves every client. The object itself starts with the text for a client it cannot
 tell, which is the text for a client that reads resources.
 
-**PROT-31.** The instructions name only what exists. With the skill off or not loaded they carry no
-pointer, so no URI a client cannot read is offered. They do not mention the prompts, the agents or
-an extension, and they name the workspace header only as `Sf-Workspace` (SURF-14).
+**PROT-31.** The skill's pointer is always given, since the plugin is always served (PLG-16). The
+instructions do not mention the prompts, the agents or an extension, and they name the workspace
+header only as `Sf-Workspace` (SURF-14).
 
 ## The MCP App
 

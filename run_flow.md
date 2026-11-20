@@ -27,7 +27,7 @@ Every step, in order, server-side, against this workspace's browser. Stops at th
 | `flow` | string |  |
 | `workspace` | string |  |
 | `status` | string |  |
-| `hint` | object | On a failed run: where to read about this kind of failure and which prompt repairs it. `read` is absent when the skill is not being served. |
+| `hint` | object | On a failed run: where to read about this kind of failure and which prompt repairs it. |
 | `steps_run` | integer |  |
 | `steps_total` | integer |  |
 | `steps` | array |  |
