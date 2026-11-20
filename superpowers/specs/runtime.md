@@ -52,8 +52,8 @@ is listening for a call before it has run.
 
 **RUN-5.** These stop the boot, with no listener: a `ConfigError` from load or from the build, which
 exits 1 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, FILE-51, WS-46); and Redis named
-and unreachable, or its package missing, which ends with a traceback (CFG-34); and a missing
-`plugin/` folder, which `add_plugin` refuses, also with a traceback (PLG-7). A skill that does not
+and unreachable, or its package missing, which ends with a traceback (CFG-34); and a `plugin/`
+folder that `add_plugin` refuses, which exits 1 with `selenium-flow: <message>` (PLG-7). A skill that does not
 load (PLG-16), a missing admin UI build (the page answers a placeholder) and an unreachable Grid do
 not stop it.
 

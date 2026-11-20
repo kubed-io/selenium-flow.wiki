@@ -64,7 +64,7 @@ folder under it, for the tests that read the skill's files.
 **PLG-7.** The plugin is read once, when `add_plugin` runs during the build, so a file changed on
 disk is served as it was until the process restarts. A plugin with no skill, no prompt or no agent
 is valid. A `plugin/` folder that is missing is refused by kubed-mcp with a `PluginError`
-([quick-mcp PLUG-8][plugins], PLUG-3), and the boot stops with a traceback (RUN-5).
+([quick-mcp PLUG-8][plugins], PLUG-3), and the boot stops with `selenium-flow: <message>` (RUN-5).
 
 ## The embedded skill
 

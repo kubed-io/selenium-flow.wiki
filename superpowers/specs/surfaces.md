@@ -31,7 +31,7 @@ or route and method, stops the import.
 
 **SURF-3.** The rows are `open_session`, `end_browser`, `navigate`, `interact`, `drag`, `write`,
 `press_key`, `extract`, `execute_script`, `assert`, `outline`, `screenshot`, `frame`, `resize`,
-`dialog`, `upload_file`, `print`, `save_site_data`, `network_body` and `await_control`.
+`dialog`, `tab`, `upload_file`, `print`, `save_site_data`, `network_body` and `await_control`.
 
 **SURF-4.** A row declares its route and method, never derived from its name:
 `press_key` is `POST /browser/press-key`, `execute_script` is `POST /browser/script` and
