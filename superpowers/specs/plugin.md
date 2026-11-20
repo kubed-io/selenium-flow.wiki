@@ -108,9 +108,10 @@ sub-files, as a locally installed skill does:
   folder's index;
 - each file is read with its own media type (PLG-15).
 
-`SKILL.md` names its files as `skill://` URIs, and that form is kept. FastMCP's client helpers
-(`list_skills`, `get_skill_manifest`, `download_skill`) work against these URIs. There is no
-library segment.
+`SKILL.md` names its files as `skill://` URIs, and that form is kept: the server serves each file
+as written, so any change to a file's text belongs in the skill before it is served, never in the
+read, and the digests hold (PLG-20). FastMCP's `Client` (`list_skills`, `get_skill`, `read_skill`,
+which verifies every file) works against these URIs. There is no library segment.
 
 **PLG-15.** A file is served as FastMCP reads it: the bytes on disk, as UTF-8 text for a `text/*`
 media type and as a blob for any other, or for a `text/*` file that is not UTF-8. A `.md` file is

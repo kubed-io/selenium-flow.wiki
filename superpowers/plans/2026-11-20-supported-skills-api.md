@@ -53,6 +53,9 @@
   the skill's name (`server.py:318`), now from the provider rather than `skill_info`.
 - Behaviour tests go through a real `Client` (`list_resources`, `read_resource`, `list_skills`,
   `get_skill`, `read_skill`, and the raw `request` helper in `tests/fakes.py` for legacy mode).
+- The served bytes are the `Skill`'s bytes: `read_file` is never overridden. A future text
+  translation (material delivery ruling 27, MD-50) goes into the `Skill` before the provider is
+  built, so `_manifest`, the entry and every read agree.
 - Commits are signed locally, exact paths staged, never `-a`. The maintainer is "Dr K" in anything
   written.
 
