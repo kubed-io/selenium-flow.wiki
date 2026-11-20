@@ -49,7 +49,7 @@ for `initialize`, `_meta` for `server/discover`.
 
 | Identifier | Declared by | Where it is specified |
 |---|---|---|
-| `io.modelcontextprotocol/skills` | The server, with `skills/list` and `skills/get` | PLG-17 |
+| `io.modelcontextprotocol/skills` | The server, with `skills/list`, `skills/get` and `resources/directory/read` | PLG-17 |
 | `io.modelcontextprotocol/agents` | The server, with `agents/list` and `agents/get` | PLG-31 |
 | `io.modelcontextprotocol/tasks` | The tasks extension, which carries long calls | PROT-11 to PROT-20 |
 | `io.modelcontextprotocol/ui` | The client, when it renders MCP Apps | PROT-32 to PROT-35 |

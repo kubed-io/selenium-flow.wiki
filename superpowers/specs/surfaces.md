@@ -120,8 +120,9 @@ area that owns its data.
 
 **SURF-17.** `list_resources` returns a row per resource (`uri`, `name`, `description`,
 `mime_type`) and per template (`uri_template`, `name`, `description`), without `ui://`.
-`read_resource(uri)` refuses a moved URI with its new spelling and refuses `ui://`; for a URI with
-no resource it names every template. It reads through `FastMCP.read_resource`, so the scrub applies
+`read_resource(uri)` refuses a moved URI with its new spelling and refuses `ui://`; for a folder URI
+it names the folder's index (PLG-69), and for any other URI with no resource it names every
+template. It reads through `FastMCP.read_resource`, so the scrub applies
 as it does to a client's own reads.
 
 **SURF-18.** `read_resource` returns text as text, and a binary body as text when its type is

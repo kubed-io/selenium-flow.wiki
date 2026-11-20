@@ -4,8 +4,8 @@ The server ships its own guidance and serves it itself, so a client needs nothin
 That material lives in one folder, `plugin/`, laid out as a Claude Code plugin: a skill that
 teaches an agent to drive the browser, two prompts, and an agent that explores a
 site. This area covers the folder and how it ships, the three ways the server serves it (the skill
-as resources, the Skills extension, the Agents extension), the prompts, the explorer agent, and
-what the server's instructions say about all of it.
+as resources, the Skills extension, the Agents extension), the skill's folders, the prompts, the
+explorer agent, and what the server's instructions say about all of it.
 
 ## Use cases
 
@@ -13,6 +13,8 @@ what the server's instructions say about all of it.
   as the skill says, with nothing installed on the client.
 - A person picks `repair_flow` after a failed flow run names it in its hint.
 - A host that implements the Agents extension fetches the explorer and runs it as a subagent.
+- A host that reads directory resources lists `skill://selenium-flow` and descends into
+  `references`; a model behind a proxy reads `skill://selenium-flow/_index.md` instead.
 - An operator switches the skill off and the server serves the tools alone.
 
 ## Neighbours
@@ -85,18 +87,22 @@ of 1 to 1024 characters that says when to use the skill, and a body under 500 li
 ## The skill as resources
 
 **PLG-13.** `skill.load` returns a `SkillProvider` over the skill folder whose listing names the
-skill's `SKILL.md` alone. It returns nothing, and logs a warning, when `SKILL.md` is missing or the
+skill's `SKILL.md` alone, and which knows the skill's folders (PLG-64). It returns nothing, and logs a warning, when `SKILL.md` is missing or the
 provider cannot be built; the server then starts without the skill.
 
 **PLG-14.** The URIs are `skill://selenium-flow/SKILL.md`, one per file under the folder
-(`skill://selenium-flow/references/FLOWS.md`), and `skill://selenium-flow/_manifest`, the file list
-as FastMCP builds it. A listing names entry points, never sub-files, as a locally installed skill
-does:
+(`skill://selenium-flow/references/FLOWS.md`), `skill://selenium-flow/_manifest`, the file list
+as FastMCP builds it, one directory resource per folder (`skill://selenium-flow`,
+`skill://selenium-flow/references`; PLG-64) and the two index files beside each folder
+(`skill://selenium-flow/references/_index.md`; PLG-67). A listing names entry points, never
+sub-files, as a locally installed skill does:
 
 - `resources/list` shows one `skill://` row, `skill://selenium-flow/SKILL.md`, with the skill's
   description;
-- `_manifest` and every other file are read by their exact URI and are not listed, as resources or
-  as a template. A reader finds them through the `skill://` links in `SKILL.md`, or in `_manifest`;
+- `_manifest`, the folders, the index files and every other file are not listed, as resources or as
+  a template. A file is read by its exact URI and a folder with `resources/directory/read`
+  (PLG-65). A reader finds them through the `skill://` links in `SKILL.md`, in `_manifest` or in a
+  folder's index;
 - each file is read with its own media type (PLG-15).
 
 `SKILL.md` names its files as `skill://` URIs, and that form is kept. FastMCP's client helpers
@@ -111,8 +117,9 @@ Skills extension and no agents (PLG-30). Every later check of "is the skill serv
 
 ## The Skills extension
 
-**PLG-17.** The server declares `io.modelcontextprotocol/skills` with the value `{}` and binds `skills/list`
-and `skills/get`. They are JSON-RPC methods beside `resources/list`, not tools. FastMCP declares
+**PLG-17.** The server declares `io.modelcontextprotocol/skills` with the value
+`{"directoryRead": true}` and binds `skills/list`, `skills/get` and `resources/directory/read`
+(PLG-65). They are JSON-RPC methods beside `resources/list`, not tools. FastMCP declares
 the extension on `server/discover`; a middleware adds it to `initialize`, which FastMCP leaves
 without it. The methods answer any caller.
 
@@ -141,7 +148,52 @@ Each result is a deep copy of the entry, so one caller's edit changes nothing fo
 
 **PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`,
 because the module stands in for what FastMCP's own skills provider would serve. The file can be
-deleted once the server moves to FastMCP's own.
+deleted once the server moves to FastMCP's own. Folders are in `mcp/directories.py`, which FastMCP
+has no counterpart for and which knows no scheme: the skill's provider hands it the folders, and
+the extension binds its `resources/directory/read`.
+
+## The skill's folders
+
+**PLG-64.** Every folder of the skill is a directory resource: the root, `skill://selenium-flow`,
+and each folder under it, such as `skill://selenium-flow/references`. Its URI has no trailing
+slash, its `mimeType` is `inode/directory`, its `name` is the skill's name with the folder's path
+(`selenium-flow/references`), and its description says which skill it is a folder of. A folder on
+disk with no files in it is a directory resource with no children. No folder is listed (PLG-14).
+
+**PLG-65.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`.
+It returns `{"resources": [...]}`, the folder's direct children sorted by URI, with `nextCursor`
+while more remain. A page holds at most 100 children. A file child is the `Resource` object
+`resources/list` shows for a resource, `SKILL.md`'s being its listed row; a folder child is that
+folder's directory resource (PLG-64), not its contents. `_manifest` and the index files are the
+server's, not the folder's, and are never children.
+
+**PLG-66.** A `uri` that names no folder, a file's and a folder's with a trailing slash included,
+fails with `-32602` and `Directory not found`. A `cursor` the server did not issue fails with
+`-32602` and `Invalid directory cursor`. An empty folder returns `{"resources": []}`. The method
+answers any caller, and is bound only while the Skills extension is declared (PLG-18).
+
+**PLG-67.** Beside each folder are `<folder>/_index.json` and `<folder>/_index.md`, read with plain
+`resources/read`, so they pass a proxy that refuses methods it does not know:
+
+| File | Media type | Body |
+|---|---|---|
+| `_index.json` | `application/json` | exactly the `resources` array `resources/directory/read` returns for the folder, every page joined |
+| `_index.md` | `text/markdown` | one `<uri>: <description>` line per child, in the same order, and nothing else |
+
+They are served whether or not the extension is declared. The names are reserved: a skill file
+called `_index.json` or `_index.md` would be shadowed by the index.
+
+**PLG-68.** A file child's description is the skill's description for `SKILL.md`, a Markdown file's
+first `# ` heading, and FastMCP's `File from selenium-flow skill` for any other file. A file read by
+its URI resolves to the same description.
+
+**PLG-69.** A folder serves no content. `resources/read` of a folder URI fails with `-32602`, the
+`data` `{"uri": <uri>}` a missing URI gets, and the message `Resource not found: '<uri>'. <uri> is a
+folder: read <uri>/_index.md to list it.` `read_resource` answers it with the same hint (SURF-17).
+
+**PLG-70.** `_manifest` keeps its own job beside the indexes: every file of the skill, recursive,
+with size and hash, the resource form of `skills/get`'s manifest, for fetching and verifying a whole
+skill. An index is for browsing one folder.
 
 ## The prompts
 
@@ -315,8 +367,8 @@ resource or template. A test holds both.
 ## A client that does not know the extensions
 
 **PLG-54.** Every client reads the skill as resources, with no extension in play: `SKILL.md` from
-`resources/list`, and its other files by the URIs `SKILL.md` names or `skill://selenium-flow/_manifest`
-lists (PLG-14).
+`resources/list`, and its other files by the URIs `SKILL.md` names, `skill://selenium-flow/_manifest`
+lists or a folder's `_index.md` and `_index.json` name (PLG-14, PLG-67).
 
 **PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`, which
 list the same one `skill://` row and read every `skill://` URI (SURF-15).
