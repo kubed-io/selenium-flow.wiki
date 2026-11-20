@@ -87,8 +87,9 @@ of 1 to 1024 characters that says when to use the skill, and a body under 500 li
 ## The skill as resources
 
 **PLG-13.** `skill.load` returns a `SkillProvider` over the skill folder whose listing names the
-skill's `SKILL.md` alone, and which knows the skill's folders (PLG-64). It returns nothing, and logs a warning, when `SKILL.md` is missing or the
-provider cannot be built; the server then starts without the skill.
+skill's `SKILL.md` alone, and which knows the skill's folders (PLG-64). It returns nothing, and logs
+a warning, when `SKILL.md` is missing or the provider cannot be built; the server then starts
+without the skill.
 
 **PLG-14.** The URIs are `skill://selenium-flow/SKILL.md`, one per file under the folder
 (`skill://selenium-flow/references/FLOWS.md`), `skill://selenium-flow/_manifest`, the file list
@@ -147,11 +148,11 @@ fails with `-32602` and `Skill not found`.
 **PLG-22.** `skills/list` has one page. Any `cursor` fails with `-32602` and `Invalid skills cursor`.
 Each result is a deep copy of the entry, so one caller's edit changes nothing for the next.
 
-**PLG-61.** The extension's methods are in `mcp/skill_extension.py` alone, apart from `skill.py`,
-because the module stands in for what FastMCP's own skills provider would serve. The file can be
-deleted once the server moves to FastMCP's own. Folders are in `mcp/directories.py`, which FastMCP
-has no counterpart for and which knows no scheme: the skill's provider hands it the folders, and
-the extension binds its `resources/directory/read`.
+**PLG-61.** The extension's methods, `skills/list`, `skills/get` and `resources/directory/read`
+(declared as `directoryRead`), are bound in `mcp/skill_extension.py`, apart from `skill.py`.
+FastMCP's own skills provider does not implement `resources/directory/read`, so the module stays
+when the server moves to that provider. Folders are in `mcp/directories.py`, which knows no scheme:
+the skill's provider hands it the folders, and the extension binds its `resources/directory/read`.
 
 ## The skill's folders
 
@@ -170,9 +171,12 @@ server's, not the folder's, and are never children.
 
 **PLG-66.** A `uri` that names no folder, a file's and a folder's with a trailing slash included,
 fails with `-32602` and `Directory not found`. A `cursor` is the decimal offset of a child, from 1
-to one less than the number of children; any other value fails with `-32602` and
-`Invalid directory cursor`. An empty folder returns `{"resources": []}`. The method
-answers any caller, and is bound only while the Skills extension is declared (PLG-18).
+to one less than the number of children; any other value fails with `-32602` and `Invalid directory
+cursor`. An empty folder returns `{"resources": []}`. The method answers any caller, and is bound
+only while the Skills extension is declared (PLG-18). The method matches the `uri` exactly as sent,
+while `resources/read` normalises a URI first (scheme case, dot segments), so
+`skill://selenium-flow/x/../references` names no folder here, though a read of
+`skill://selenium-flow/x/../references/_index.md` resolves to that folder's index.
 
 **PLG-67.** Beside each folder are `<folder>/_index.json` and `<folder>/_index.md`, read with plain
 `resources/read`, so they pass a proxy that refuses methods it does not know:
@@ -183,14 +187,17 @@ answers any caller, and is bound only while the Skills extension is declared (PL
 | `_index.md` | `text/markdown` | one `<uri>: <description>` line per child, in the same order, and nothing else |
 
 They are served whether or not the extension is declared. The names are reserved: a skill file
-called `_index.json` or `_index.md` is not served. Its URI reads as the folder's index, it is never
-a child, the Skills extension's entry leaves it out (PLG-19), and a warning names it when the skill
-loads.
+called `_index.json` or `_index.md` is not served: its URI reads as the folder's index, so it is
+never a child and neither `_manifest` nor the Skills extension's entry names it (PLG-19). A folder
+with either name is not a directory resource, and neither is any folder under it: its URI would be
+its parent's index. The files under it still read by their URIs and stay in `_manifest`, but no
+folder lists them. A warning names each such file and folder when the skill loads.
 
 **PLG-68.** A file child's description is the skill's description for `SKILL.md`, a Markdown file's
 first `# ` heading outside a code fence, and FastMCP's `File from selenium-flow skill` for any other
 file, a Markdown file with no such heading or that is not UTF-8 included. A file read by its URI
-resolves to the same description. No file's content stops the skill from loading.
+resolves to the same description. A supporting file's content never stops the skill from loading; a
+`SKILL.md` that is not UTF-8 or cannot be parsed still does (PLG-13).
 
 **PLG-69.** A folder serves no content. `resources/read` of a folder URI fails with `-32602`, the
 `data` `{"uri": <uri>}` a missing URI gets, and the message `Resource not found: '<uri>'. <uri> is a
@@ -207,11 +214,11 @@ skill. An index is for browsing one folder.
 the file name without `.md`: `build_flow` and `repair_flow` are shipped. Prompts are served whether
 or not the skill is, and listed the same to every caller ([surfaces.md](surfaces.md), SURF-16).
 
-**PLG-24.** A prompt file is YAML frontmatter and a body. The keys read are `description` (whitespace
-collapsed; none when empty) and `arguments`; any other key is ignored. `arguments` is a list of
-mappings with a `name` and optionally `description`, `required` (default false) and `default`. The header opens only on a first line that is
-exactly `---`, trailing whitespace allowed, and ends at the next such line. A `\r\n` file reads like
-any other.
+**PLG-24.** A prompt file is YAML frontmatter and a body. The keys read are `description`
+(whitespace collapsed; none when empty) and `arguments`; any other key is ignored. `arguments` is a
+list of mappings with a `name` and optionally `description`, `required` (default false) and
+`default`. The header opens only on a first line that is exactly `---`, trailing whitespace allowed,
+and ends at the next such line. A `\r\n` file reads like any other.
 
 **PLG-25.** A placeholder is `{{ name }}`, spaces optional, `name` being a letter or `_` and then
 letters, digits or `_`. Single braces are text, so a flow's `${param}` and a JSON example render as
@@ -235,10 +242,10 @@ argument not given fails with `Missing required arguments: <names>`.
 **PLG-28.** `repair_flow`'s `flow` argument completes from the flow names the caller can read, from
 `flow://flows`.
 
-**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`. Over MCP a person
-picks it, since the server offers no tool that fetches a prompt; where the plugin is installed as
-Claude Code commands, the model may run it itself (PLG-3). The skill says both. With the skill served the hint also carries a
-`read` URI of a reference page and a `section` beside it.
+**PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`. Over MCP a
+person picks it, since the server offers no tool that fetches a prompt; where the plugin is
+installed as Claude Code commands, the model may run it itself (PLG-3). The skill says both. With
+the skill served the hint also carries a `read` URI of a reference page and a `section` beside it.
 
 ## The agents extension
 
