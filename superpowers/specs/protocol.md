@@ -66,17 +66,20 @@ the methods exist. The methods of each answer any caller.
 
 **PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
 which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app(settings)` in
-`server.py` builds it as `QuickMCP("selenium-flow", config=settings, ...)`, with the instructions,
+`server.py` builds it as `QuickMCP(SERVER_NAME, config=settings, ...)`, `SERVER_NAME` being
+`selenium-flow` (`names.py`, the one spelling of the namespace), with the instructions,
 the auth and the lifespan passed through to FastMCP, and `main` serves it with its `run()`, which
 reads the transport, host and port off the settings (quick-mcp APP-7, APP-8). The browser actions'
 `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
-An action declared without it stops the server at registration. The HTTP routes, the flow runs,
+An action declared without it, or with a bare `actions: Actions` that the schema would show, stops
+the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1,<0.2`, which owns the FastMCP pin,
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1.1,<0.2`, the first to scan a plugin's
+`agents/` recursively. It owns the FastMCP pin,
 `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
 `fastmcp` or `mcp` directly: every FastMCP and MCP SDK name comes through the `kubed.mcp` facade
 (quick-mcp FAC-2). What `QuickMCP` does not pass through, such as the completion handler and

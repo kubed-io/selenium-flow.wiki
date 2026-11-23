@@ -43,7 +43,8 @@ or route and method, stops the import.
 body; a row with no declaration stops the server at registration. A tool's signature is its input
 schema, which forbids additional properties, and its docstring is its description. A row that acts
 through `Actions` takes it as a keyword-only `actions: Inject[Actions]`, the server's singleton
-(PROT-8), which the schema leaves out; `open_session`, `end_browser` and `await_control` act through
+(PROT-8), which the schema leaves out; one declared without it, or with a bare `Actions`, stops the
+server at registration. `open_session`, `end_browser` and `await_control` act through
 `Workspaces` and take none.
 
 **SURF-6.** `extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` have
@@ -178,7 +179,8 @@ frames. With apps off, or no built shell, it is not listed and answers with the 
 **SURF-27.** `mcp.show.VIEWS` ties each URI form to the component that draws it. A URI is matched
 whole and the first row wins, so a folder precedes its `{name}` row. Every URI form the server
 serves has a row except `ui://`: `context`, `sites`, `site`, `files`, `folder`, `file`, `flows`,
-`flow`, `document` (the flow schema and the skill's files), `console`, `network`, `request` and
+`flow`, `document` (the flow schema and the files of every skill under `skill://selenium-flow/`),
+`console`, `network`, `request` and
 `secrets`. A URI with no row, or one that has moved, is refused with "`<uri>` has no view; show
 draws" and every form.
 

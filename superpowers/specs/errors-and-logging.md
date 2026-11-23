@@ -200,7 +200,8 @@ traceback is multi-line and its first line says what failed. A message that list
 list lines.
 
 **ERR-27.** FastMCP configures its own logger at import with Rich handlers that wrap at 80 columns
-without a terminal. The server removes them and lets the logger propagate to the root. Its level is
+without a terminal. `QuickMCP.run()` removes them and lets the logger propagate to the root, on
+either transport (quick-mcp APP-9); the server sets only its level. Its level is
 the higher of `INFO` and the root's, because at `DEBUG` FastMCP logs every tool's arguments: script
 text, typed text and uploaded content. `log_level: WARNING` still quiets it.
 
