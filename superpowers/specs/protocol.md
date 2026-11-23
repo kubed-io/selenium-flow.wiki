@@ -78,12 +78,14 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1.1,<0.2`, the first to scan a plugin's
-`agents/` recursively. It owns the FastMCP pin,
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.1.2,<0.2`, the first with
+`QuickMCP.websocket_route` and `QuickMCP.get_tool`. It owns the FastMCP pin,
 `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
-`fastmcp` or `mcp` directly: every FastMCP and MCP SDK name comes through the `kubed.mcp` facade
-(quick-mcp FAC-2). What `QuickMCP` does not pass through, such as the completion handler and
-`get_tool`, is reached on FastMCP's own server, `mcp.server`.
+`fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every FastMCP and MCP SDK name comes
+through the `kubed.mcp` facade (quick-mcp FAC-2), and `tests/test_boundaries.py` reads every module's
+imports to hold it. What `QuickMCP` does not pass through, the completion handler and `http_app`,
+is reached on FastMCP's own server, `mcp.server`, by its public methods only: nothing touches a
+private FastMCP name.
 
 **PROT-9.** The bounds are held because the server rests on behaviour the libraries do not
 document. What it takes from FastMCP:

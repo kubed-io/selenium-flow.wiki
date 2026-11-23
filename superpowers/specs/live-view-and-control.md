@@ -32,7 +32,7 @@ at connect, so an open view is not cut off. With no token the URL is the bare pa
 is `open`.
 
 **LIVE-4.** The socket, `/admin/workspaces/{key}/live/socket`, is a WebSocket route mounted beside the custom
-HTTP routes. It admits a link whose `exp`, `sig` and `by` verify, the viewer being `by`, else
+HTTP routes with `mcp.websocket_route` (PROT-41). It admits a link whose `exp`, `sig` and `by` verify, the viewer being `by`, else
 whoever passes the admin door by header, the viewer being that principal; with no token it admits
 anyone as `open`. It accepts the upgrade first and refuses by close code, because a browser sees a
 refused upgrade only as 1006. A request admitted by neither closes `4401` with the reason AUTH-32
