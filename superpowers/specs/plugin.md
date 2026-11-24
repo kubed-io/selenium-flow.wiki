@@ -65,10 +65,27 @@ The image workflow's path filter lists `plugin/**`, so a change under it rebuild
 directory exists, else `plugin/` at the repo root of a checkout. `skill.skills_path()` is its
 `skills/` folder, for the tests that read the skills' files.
 
-**PLG-7.** The plugin is read once, when `add_plugin` runs during the build, so a file changed on
-disk is served as it was until the process restarts. A plugin with no skill, no prompt or no agent
-is valid. A `plugin/` folder that is missing is refused by kubed-mcp with a `PluginError`
-([quick-mcp PLUG-8][plugins], PLUG-3), and the boot stops with `selenium-flow: <message>` (RUN-5).
+**PLG-7.** The plugin is read once, as it enters a set: the server adds its one plugin once, when
+`add_plugin` runs during the build, and makes no other set ([quick-mcp PLUG-50][plugins],
+PLUG-52). No build reads the disk ([quick-mcp PLUG-62][plugins]), so a file changed on disk is
+served as it was until the process restarts. The server sets no view and no rewriter, so every
+request that names no gateway prefix is served the plugin as read (PLUG-56); one that names a
+prefix is PLG-74's. A plugin with no skill, no prompt or no agent is valid. A `plugin/` folder that
+is missing is refused by kubed-mcp with a `PluginError` ([quick-mcp PLUG-8][plugins], PLUG-3), and
+the boot stops with `selenium-flow: <message>` (RUN-5).
+
+**PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
+`X-MCP-Resource-Prefix` header or `?prefix=`) is served the plugin from a build made once per prefix
+and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
+`prompts://` and `agents://` addresses of the texts served: each skill file, each folder's
+`_index.md` and `_index.json`, a prompt as rendered, an argument's addresses included, and the
+agent's instructions (GW-5, GW-7). A structured address stays plain: the `uri` fields of
+`resources/list`, `skills/list`, `skills/get` and `resources/directory/read`, and the skills in the
+agent's `_meta` (GW-8). kubed-mcp takes the prefix off an address a client sends (GW-4), so the
+plain and the prefixed address both read, through `resources/read` and through the mirror's
+`read_resource`. The server's own text does not carry the prefix (GW-10): the instructions and the
+hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a prefixed address
+(`show.row_for`).
 
 ## The embedded skills
 
@@ -177,7 +194,11 @@ caching: [quick-mcp SKL-23][skills].
 **PLG-65.** `resources/directory/read` and a folder's children: [quick-mcp SKL-12][skills], SKL-14.
 
 **PLG-66.** Its refusals, and its exact match where a read normalises: [quick-mcp SKL-14][skills],
-SKL-16.
+SKL-16. A `resources/read` of a `skill://` address, the mirror's `read_resource` included, drops its
+empty and `.` segments and resolves `..` against the segment before it; a `..` with none before it
+reads nothing, and a trailing `/` is kept, so it misses. An address holding `%2F`, in either case,
+reads nothing, through `resources/read`, `skills/get` and `resources/directory/read` alike
+([quick-mcp GW-4][gateway]).
 
 **PLG-67.** The index files and the reserved names: [quick-mcp SKL-15][skills], SKL-6, SKL-7.
 
@@ -355,6 +376,7 @@ TROUBLESHOOTING.
 `workspace://current/tags`, and to make up a new tag only when none fits.
 
 [plugins]: https://github.com/kubed-io/quick-mcp/wiki/plugins
+[gateway]: https://github.com/kubed-io/quick-mcp/wiki/gateway
 [skills]: https://github.com/kubed-io/quick-mcp/wiki/skills
 
 ## Admin work
