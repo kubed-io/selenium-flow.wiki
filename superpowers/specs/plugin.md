@@ -99,7 +99,8 @@ other skills.
 
 **PLG-10.** Each `SKILL.md` has a `name` of 1 to 64 lowercase letters, digits and hyphens, a
 `description` of 1 to 1024 characters that opens `Use when` and says only when to use the skill,
-and a body of 10 to 40 lines (the entry point, with its tool table, up to 100). Every
+and is 10 to 40 lines long, frontmatter included (the entry point, with its tool table, up to
+100). Every
 `references/*.md` file is linked from its own `SKILL.md`, and every link resolves.
 
 **PLG-11.** The skills stay in step with the code through tests, each of which fails when they part:
@@ -112,7 +113,8 @@ and a body of 10 to 40 lines (the entry point, with its tool table, up to 100). 
 - the control-notice phrases `CONTROL.md` quotes, two of them whole, are the sentences in
   `live.control`;
 - every page and anchor a failed run's hint can name is a shipped page and a heading in it;
-- every `skill://selenium-flow/…` address in the server's code, the plugin, README.md, AGENTS.md,
+- every `skill://selenium-flow/…` address the server computes (the entry point, and every page a
+  pointer can name) and every one named literally in the plugin, README.md, AGENTS.md,
   CONTRIBUTING.md and the golden files reads.
 
 ## The skill as resources
@@ -155,7 +157,7 @@ are still served (PLUG-21, PLUG-27). The instructions' pointer (PLG-58), a faile
 PLUG-20. A test loads the packaged skill with FastMCP's `Skill.from_directory`, so an edit that
 breaks it fails CI.
 
-**PLG-19.** The skill's entry: [quick-mcp SKL-23][skills].
+**PLG-19.** Each skill's entry: [quick-mcp SKL-23][skills].
 
 **PLG-20.** Digests and sizes: [quick-mcp SKL-9][skills], SKL-23.
 
@@ -345,7 +347,9 @@ an agent never can. It gives three ways to guide the person, in this order:
 - the path of `workspace.yaml` to edit by hand when there is no admin UI, as on stdio;
 - driving the admin UI with selenium-flow itself, signed in with the admin token held as a secret.
 
-Each way comes with the new YAML in a block that is ready to paste.
+Each way comes with the new YAML in a block that is ready to paste. An invalid config refuses every
+call an agent makes, so `driving-a-browser` routes that refusal there, from its table and from
+TROUBLESHOOTING.
 
 **PLG-63.** `building-flows`' `FLOWS.md` says to tag a flow with tags already in use, read from
 `workspace://current/tags`, and to make up a new tag only when none fits.

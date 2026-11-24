@@ -42,7 +42,7 @@ build failure is logged.
 7. the auth doors;
 8. the MCP app, `QuickMCP("selenium-flow", config=settings, ...)` with its lifespan, the `Actions`
    as its singleton, and the Tasks extension;
-9. the tools, the plugin (`add_plugin`: the skill, the prompts and the agents; PLG-13), resources,
+9. the tools, the plugin (`add_plugin`: the skills, the prompts and the agents; PLG-13), resources,
    mirror tools, `show`, files tools, flow tools and secret routes;
 10. the middleware;
 11. the HTTP routes and the admin routes.
