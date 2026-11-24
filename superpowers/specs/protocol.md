@@ -204,7 +204,7 @@ The server builds it from a fixed text and up to two further paragraphs. The fix
 **PROT-29.** A client whose model cannot read resources (SURF-13) gets a paragraph saying that
 everything the server has to read is a URI, how `read_resource(uri)` reads one and that
 `list_resources` lists them. A last paragraph points at
-`skill://selenium-flow/selenium-flow/SKILL.md` and asks the client to read it before its first
+`skill://selenium-flow/driving-a-browser/SKILL.md` and asks the client to read it before its first
 call, "with `read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
 
 **PROT-30.** The `InstructionsFor` middleware in `mcp/instructions.py` chooses the text for each

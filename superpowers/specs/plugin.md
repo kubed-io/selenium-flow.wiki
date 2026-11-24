@@ -1,22 +1,26 @@
 # Plugin
 
 The server ships its own guidance and serves it itself, so a client needs nothing but the server.
-That material lives in one folder, `plugin/`, laid out as a Claude Code plugin: a skill that teaches
-an agent to drive the browser, two prompts, and an agent that explores a site. The server serves it
+That material lives in one folder, `plugin/`, laid out as a Claude Code plugin: five skills that
+teach an agent to drive the browser, build flows, sign in, use the admin page and deploy the server,
+two prompts, and an agent that explores a site. The server serves it
 with kubed-mcp's plugin layer, `mcp.add_plugin`, whose rules are quick-mcp's [plugins] and [skills]
 areas; a row here that the plugin layer holds points at it. This area covers the folder and how it
-ships, how the server adds it and the addresses it gets, the skill's own content and its checks, the
+ships, how the server adds it and the addresses it gets, the skills' own content and their checks, the
 prompts' and the explorer's text, and what the server's instructions say about all of it.
 
 ## Use cases
 
-- An agent connects to a bare server, reads `skill://selenium-flow/selenium-flow/SKILL.md` and
+- An agent connects to a bare server, reads `skill://selenium-flow/driving-a-browser/SKILL.md` and
   drives the browser as the skill says, with nothing installed on the client.
+- A person asks an agent to move a flow into the shared library; the agent reads
+  `skill://selenium-flow/using-the-admin-ui/SKILL.md` and guides them, or does it in its own browser
+  once they agree.
 - A person picks `repair_flow` after a failed flow run names it in its hint.
 - A host that implements the Agents extension fetches the explorer and runs it as a subagent.
-- A host that reads directory resources lists `skill://selenium-flow/selenium-flow` and descends
-  into `references`; a model behind a proxy reads `skill://selenium-flow/selenium-flow/_index.md`
-  instead.
+- A host that reads directory resources lists `skill://selenium-flow/driving-a-browser` and descends
+  into `references`; a model behind a proxy reads
+  `skill://selenium-flow/driving-a-browser/_index.md` instead.
 
 ## Neighbours
 
@@ -33,14 +37,14 @@ quick-mcp's, PLUG-1 to PLUG-35 in [plugins] and SKL-1 to SKL-23 in [skills]. `fl
 | Path | What |
 |---|---|
 | `.claude-plugin/plugin.json` | the Claude plugin manifest |
-| `skills/selenium-flow/` | the skill: `SKILL.md` and `references/*.md` |
+| `skills/<skill>/` | one folder per skill (PLG-8): `SKILL.md` and `references/*.md` |
 | `commands/*.md` | the prompts, one file each |
 | `agents/*.md` | the agent definitions, one file each |
 
 **PLG-3.** `plugin.json` holds a `name` (`selenium-flow`) and a one-sentence `description`, and
 nothing else: no `version`, no `commands`. kubed-mcp reads it for the plugin's `name` and
 `description` ([quick-mcp PLUG-10][plugins], PLUG-11), and since it declares no component paths, the
-skill, the prompts and the agents are read from their conventional folders (PLUG-13). The prompts
+skills, the prompts and the agents are read from their conventional folders (PLUG-13). The prompts
 are in `commands/` because that is the only folder Claude Code reads a plugin's commands from: a
 copy of `plugin/` installed as a Claude Code plugin offers `build_flow` and `repair_flow` as
 commands, and the server serves the same files as MCP prompts. The MCP rendering rules are
@@ -58,60 +62,81 @@ A test holds that every file under `plugin/` is matched.
 The image workflow's path filter lists `plugin/**`, so a change under it rebuilds the image.
 
 **PLG-6.** `skill.plugin_path()` finds the folder: beside the module (`mcp/plugin/`) when that
-directory exists, else `plugin/` at the repo root of a checkout. `skill.skill_path()` is the skill's
-folder under it, for the tests that read the skill's files.
+directory exists, else `plugin/` at the repo root of a checkout. `skill.skills_path()` is its
+`skills/` folder, for the tests that read the skills' files.
 
 **PLG-7.** The plugin is read once, when `add_plugin` runs during the build, so a file changed on
 disk is served as it was until the process restarts. A plugin with no skill, no prompt or no agent
 is valid. A `plugin/` folder that is missing is refused by kubed-mcp with a `PluginError`
 ([quick-mcp PLUG-8][plugins], PLUG-3), and the boot stops with `selenium-flow: <message>` (RUN-5).
 
-## The embedded skill
+## The embedded skills
 
-**PLG-8.** The skill is `plugin/skills/selenium-flow/`. Its folder's name and its frontmatter `name`
-are the same, `selenium-flow`: FastMCP refuses a skill whose folder is named otherwise
-([quick-mcp SKL-5][skills]), and the folder's name is the skill's segment in its URIs (PLG-14).
+**PLG-8.** The plugin ships five skills, cut by who reads the guidance and when, each a folder under
+`plugin/skills/` whose name is its frontmatter `name`: FastMCP refuses a skill whose folder is named
+otherwise ([quick-mcp SKL-5][skills]), and the folder's name is the skill's segment in its URIs
+(PLG-14).
 
-**PLG-9.** The skill ships in the wheel, so it describes the version of the server that serves it. It
-teaches what the tool list does not: when to extract and when to screenshot, how to name a
-workspace, what a timeout on a good selector means, how to write a flow. `SKILL.md` holds the rules
-and an index; one reference page per topic holds the rest.
+| Skill | Reader and moment | References |
+|---|---|---|
+| `driving-a-browser`, the entry point | any agent with a browser task, mid-task | `READING_PAGES`, `INTERACTION`, `WORKSPACES`, `CONTROL`, `FILES`, `TROUBLESHOOTING`, `RESOURCES` |
+| `building-flows` | an agent saving, running or repairing a flow | `FLOWS` |
+| `signing-in` | an agent at a sign-in | `SECRETS`, `SITE_DATA` |
+| `using-the-admin-ui` | a person asking about the admin page, or an agent asked to do admin work | `ADMIN_UI`, `ADMIN_SIGN_IN`, `WORKSPACE_CONFIG`, `LIVE_VIEW`, `AGENT_AS_ADMIN` |
+| `deploying-the-server` | an operator | `CONFIGURATION` |
 
-**PLG-10.** `SKILL.md` has a `name` of 1 to 64 lowercase letters, digits and hyphens, a `description`
-of 1 to 1024 characters that says when to use the skill, and a body under 500 lines. Every
-`references/*.md` file is linked from `SKILL.md`, and every link resolves.
+A reference's file name is unique across the five, so a page's name says which skill ships it
+(PLG-29).
 
-**PLG-11.** The skill stays in step with the code through tests, each of which fails when they part:
+**PLG-9.** The skills ship in the wheel, so they describe the version of the server that serves
+them. They teach what the tool list does not: when to extract and when to screenshot, how to name
+a workspace, what a timeout on a good selector means, how to write a flow, how a secret is typed,
+what the admin page does. Each `SKILL.md` is short and tabular: one line on what the skill covers, a
+table of when to read which reference by its exact `skill://` URI, and a line naming a sibling skill
+where a task crosses over. The references hold the substance, and a fact lives in one of them.
+`driving-a-browser`'s `SKILL.md` also holds the rules and the tool table (PLG-11) and names the four
+other skills.
 
-- `SKILL.md` has a table row for every tool the server lists (the two mirror tools excepted) and
-  for every resource and template (`ui://` and `skill://` excepted);
-- every `selector=` and `to=` literal in the skill's pages, README.md and AGENTS.md is one that
+**PLG-10.** Each `SKILL.md` has a `name` of 1 to 64 lowercase letters, digits and hyphens, a
+`description` of 1 to 1024 characters that opens `Use when` and says only when to use the skill,
+and a body of 10 to 40 lines (the entry point, with its tool table, up to 100). Every
+`references/*.md` file is linked from its own `SKILL.md`, and every link resolves.
+
+**PLG-11.** The skills stay in step with the code through tests, each of which fails when they part:
+
+- `driving-a-browser/SKILL.md` has a table row for every tool the server lists (the two mirror tools
+  excepted), and its `RESOURCES.md` one for every resource and template (`ui://` and `skill://`
+  excepted);
+- every `selector=` and `to=` literal in the skills' pages, README.md and AGENTS.md is one that
   `core.browser.locator` accepts;
-- the control-notice phrases the skill quotes, two of them whole, are the sentences in `live.control`;
-- every page and anchor a failed run's hint can name is a shipped page and a heading in it.
+- the control-notice phrases `CONTROL.md` quotes, two of them whole, are the sentences in
+  `live.control`;
+- every page and anchor a failed run's hint can name is a shipped page and a heading in it;
+- every `skill://selenium-flow/…` address in the server's code, the plugin, README.md, AGENTS.md,
+  CONTRIBUTING.md and the golden files reads.
 
 ## The skill as resources
 
 **PLG-13.** `server.py` serves the folder with `mcp.add_plugin(skill.plugin_path())`, with no
 namespace, and keeps the `Plugin` it returns as `server.plugin`; the `config=` line names its
 `plugin.skills`, or `none`. The plugin is always added: there is no setting that turns it off.
-Loading, validating and serving the skill is kubed-mcp's ([quick-mcp PLUG-19][plugins], PLUG-20;
+Loading, validating and serving the skills is kubed-mcp's ([quick-mcp PLUG-19][plugins], PLUG-20;
 [quick-mcp SKL-5][skills]).
 
 **PLG-14.** The namespace is the server's name, `selenium-flow` ([quick-mcp PLUG-15][plugins],
-PLUG-16), so every address of the skill starts `skill://selenium-flow/selenium-flow`:
+PLUG-16), so every address of a skill starts `skill://selenium-flow/<skill>`:
 
-- `skill://selenium-flow/selenium-flow/SKILL.md`, the one listed row;
+- `skill://selenium-flow/<skill>/SKILL.md`, the skill's one listed row, five in all;
 - one URI per file under the folder, such as
-  `skill://selenium-flow/selenium-flow/references/FLOWS.md`;
-- `skill://selenium-flow/selenium-flow/_manifest`;
-- the folders, `skill://selenium-flow/selenium-flow` and
-  `skill://selenium-flow/selenium-flow/references`, with an `_index.md` and an `_index.json` beside
-  each.
+  `skill://selenium-flow/building-flows/references/FLOWS.md`;
+- `skill://selenium-flow/<skill>/_manifest`;
+- the folders, `skill://selenium-flow/<skill>` and `skill://selenium-flow/<skill>/references`, with
+  an `_index.md` and an `_index.json` beside each.
 
-`skill://selenium-flow` alone is no folder. What is listed and what only reads is
-[quick-mcp SKL-8][skills] to SKL-11. `SKILL.md` names its files as `skill://` URIs, and that form
-is kept: the server serves each file as written, so any change to a file's text belongs in the skill
+`skill://selenium-flow` alone is no folder. The single skill's old addresses,
+`skill://selenium-flow/selenium-flow/…`, read nothing: nothing redirects them. What is listed and
+what only reads is [quick-mcp SKL-8][skills] to SKL-11. A `SKILL.md` names its files as `skill://`
+URIs, and that form is kept: the server serves each file as written, so any change to a file's text belongs in the skill
 before it is served, never in the read.
 
 **PLG-15.** How a file is served: [quick-mcp SKL-9][skills].
@@ -136,7 +161,7 @@ breaks it fails CI.
 
 **PLG-21.** `skills/list` and `skills/get`: [quick-mcp SKL-23][skills].
 
-**PLG-22.** The server sets no list page size, so the one entry comes in one page. Paging and
+**PLG-22.** The server sets no list page size, so the five entries come in one page. Paging and
 caching: [quick-mcp SKL-23][skills].
 
 **PLG-61.** The Skills extension and the folders are kubed-mcp's (`kubed.mcp.skills`;
@@ -182,8 +207,10 @@ file without failing, so a test loads every shipped prompt strictly with `load_p
 
 **PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`. Over MCP a
 person picks it, since the server offers no tool that fetches a prompt; where the plugin is
-installed as Claude Code commands, the model may run it itself (PLG-3). The skill says both. The
-hint also carries a `read` URI of a reference page and a `section` beside it.
+installed as Claude Code commands, the model may run it itself (PLG-3). `building-flows` says
+both. The hint also carries a `read` URI of a reference page and a `section` beside it: `FLOWS.md`
+in `building-flows` for a failed step it can explain, and `TROUBLESHOOTING.md` in
+`driving-a-browser` for any other.
 
 ## The agents extension
 
@@ -214,7 +241,7 @@ PLUG-29.
 **PLG-40.** `_meta["io.kubed/agent"]` and its `skills`: [quick-mcp PLUG-33][plugins].
 
 **PLG-41.** An agent's instructions are its body as written ([quick-mcp PLUG-34][plugins]). A
-shipped agent names the skill by its full `skill://` URI, which a client reads as any resource.
+shipped agent names each skill by its full `skill://` URI, which a client reads as any resource.
 
 **PLG-42.** Paging, an unknown name and the result envelope: [quick-mcp PLUG-30][plugins], PLUG-31.
 
@@ -230,8 +257,9 @@ saying that the explorer works in a session of its own, which the hand-off may n
 agent keeps using its own browser; that it starts with no sign-ins of its own; that it needs the
 question, the start URL and the values a flow needs, and that it changes nothing on a site unless
 the hand-off names the exact step; `model: sonnet`, which routes as `medium`; `maxTurns: 40`;
-`skills: [selenium-flow]`, which `agents/get` resolves to
-`skill://selenium-flow/selenium-flow/SKILL.md` (PLG-40); and a `tools` list.
+`skills: [driving-a-browser, building-flows]`, which `agents/get` resolves to
+`skill://selenium-flow/driving-a-browser/SKILL.md` and `skill://selenium-flow/building-flows/SKILL.md`
+(PLG-40); and a `tools` list.
 
 **PLG-46.** The `tools` list names fifteen registered tools: `open_session`, `navigate`, `extract`,
 `outline`, `screenshot`, `interact`, `write`, `press_key`, `frame`, `dialog`, `await_control`,
@@ -241,9 +269,10 @@ reads no resource, `skill://` included. It uses no host-qualified name (`mcp__�
 `delete_flow`, `resize`, `save_site_data`, `upload_file`, `drag`, `print`, `keep_file`, `show`,
 `assert` and `network_body`.
 
-**PLG-47.** The body tells the explorer to read `skill://selenium-flow/selenium-flow/SKILL.md`
-before any browser call and `FLOWS.md` before its first `save_flow`, following the body where they
-differ; to work in the session the hand-off names, or `explorer` when it names none, opening it with
+**PLG-47.** The body tells the explorer to read `skill://selenium-flow/driving-a-browser/SKILL.md`
+before any browser call, `building-flows`' `FLOWS.md` before its first `save_flow`, and
+`signing-in`'s `SECRETS.md` only when the hand-off names a sign-in, following the body where they
+differ; never to open the admin page; to work in the session the hand-off names, or `explorer` when it names none, opening it with
 `open_session(session=…)` and passing that `session` on every call, since a subagent that leaves it
 out acts in the main agent's session (WS-49); to read that session's state at `session://<name>/…`,
 never `workspace://…`, which is the main agent's; to sign in through flows, since a sub-session
@@ -282,13 +311,13 @@ resource or template. A test holds both.
 
 ## A client that does not know the extensions
 
-**PLG-54.** Every client reads the skill as resources, with no extension in play: `SKILL.md` from
-`resources/list`, and its other files by the URIs `SKILL.md` names,
-`skill://selenium-flow/selenium-flow/_manifest` lists or a folder's `_index.md` and `_index.json`
+**PLG-54.** Every client reads the skills as resources, with no extension in play: each `SKILL.md`
+from `resources/list`, and its other files by the URIs `SKILL.md` names,
+`skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and `_index.json`
 name (PLG-14; [quick-mcp SKL-9][skills], SKL-15).
 
 **PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`, which
-list the same one `skill://` row and read every `skill://` URI (SURF-15).
+list the same five `skill://` rows and read every `skill://` URI (SURF-15).
 
 **PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`.
 
@@ -297,17 +326,19 @@ not call them never sees an agent.
 
 ## What the instructions say
 
-**PLG-58.** See PROT-28 and PROT-31: the server's instructions end with a pointer to
-`skill://selenium-flow/selenium-flow/SKILL.md`. They mention nothing else from this area.
+**PLG-58.** See PROT-28 and PROT-31: the server's instructions end with a pointer to the entry
+point, `skill://selenium-flow/driving-a-browser/SKILL.md`, and to no other skill: the listing
+carries each one's description. They mention nothing else from this area.
 
 **PLG-59.** See PROT-29 and PROT-30: the pointer's wording depends on whether the client can read
 resources, and the text is chosen on each handshake.
 
-**PLG-60.** `workspace://current` carries a `guidance` URI for the `WORKSPACES.md` reference page.
+**PLG-60.** `workspace://current` carries a `guidance` URI for `driving-a-browser`'s `WORKSPACES.md`
+reference page. A refused `open_session` names its `TROUBLESHOOTING.md`.
 
 ## Managing a workspace
 
-**PLG-62.** `WORKSPACES.md` has a section for managing a workspace, which an agent
+**PLG-62.** `using-the-admin-ui`'s `WORKSPACE_CONFIG.md` covers managing a workspace, which an agent
 follows when a person wants its config changed. It says that only an admin changes the config, and
 an agent never can. It gives three ways to guide the person, in this order:
 - the link in `config_url`, to open the admin UI's Config tab;
@@ -316,8 +347,30 @@ an agent never can. It gives three ways to guide the person, in this order:
 
 Each way comes with the new YAML in a block that is ready to paste.
 
-**PLG-63.** `FLOWS.md` says to tag a flow with tags already in use, read from
+**PLG-63.** `building-flows`' `FLOWS.md` says to tag a flow with tags already in use, read from
 `workspace://current/tags`, and to make up a new tag only when none fits.
 
 [plugins]: https://github.com/kubed-io/quick-mcp/wiki/plugins
 [skills]: https://github.com/kubed-io/quick-mcp/wiki/skills
+
+## Admin work
+
+**PLG-71.** `using-the-admin-ui` is for a person asking about the admin page and for an agent asked
+to do admin work. Its pages say what the page's tabs and confirms do, its hash routes and the admin
+HTTP routes for a person holding the token, how a person signs in with the token or OIDC, a
+workspace's config, and the person's side of the live view. Moving a flow into or out of the shared
+library is its `ADMIN_UI.md`; `FLOWS.md` links there.
+
+**PLG-72.** An agent does admin work only through its own browser, in a sub-session of its own,
+signed in with the server's token held as a secret, or with an issuer account holding an admin
+role. `AGENT_AS_ADMIN.md` states the rules: ask the person first and show them the change; never
+`save_site_data` on the admin page, which would keep the token; never `execute_script` there; never
+take control in Live; a destructive action only on a target the person named, with its confirm
+clicked; stay out of other workspaces' site data and network detail, which the page does not scrub.
+It says what nobody can do from the page: change a secret or a server setting, or reach an admin
+page over stdio. Storing the token as a secret and the OIDC settings are `deploying-the-server`'s
+`CONFIGURATION.md`.
+
+**PLG-73.** `build_flow` names `skill://selenium-flow/building-flows/SKILL.md` and, at its secret
+step, `signing-in`'s `SECRETS.md`; `repair_flow` names `FLOWS.md`'s *When a flow fails* and
+`TROUBLESHOOTING.md` for an error that is not about a locator.
