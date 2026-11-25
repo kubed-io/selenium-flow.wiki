@@ -213,7 +213,7 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`), `build`
-and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.2.0rc3 with its
+and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.3 with its
 tasks extra, the shared platform that brings FastMCP 4 (PROT-41), Selenium 4, `websockets`,
 `watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`, `pyyaml`,
 `python-multipart`, `sse-starlette`, `pydantic-settings` and `requests`.
