@@ -50,7 +50,9 @@ on the pod.
 ## Lists and booleans in env and flags
 
 `secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean setting accepts
-`true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
+`true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`. A mapping (`session.capabilities`,
+`telemetry.tags`) is a JSON object in env and flags, such as
+`TELEMETRY_TAGS='{"cluster": "example"}'`.
 
 ## Secrets
 
