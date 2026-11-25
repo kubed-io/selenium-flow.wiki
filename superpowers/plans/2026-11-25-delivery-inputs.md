@@ -24,7 +24,13 @@
 > - These are named in the PR, not kept: the template rows, and a miss that names every template.
 > - `plan approved` comes when rc3 is on PyPI. Dr K posts the version on #190.
 >
-> **rc3 is published** (2026-11-25 05:19; tag `v0.2.0-rc.3`, pip `0.2.0rc3`). Read at the tag, in
+> **quick-mcp#16's agent approved this plan as written** (05:34). It pins exactly
+> `kubed-mcp[tasks]==0.2.0rc3`, uses public names only, and names six golden cells and five
+> differences. It leaves `Explained` and the cause-less `ToolError` (Review Focus 1) to
+> selenium-flow's review. A mismatch that Task 2's check of the installed rc3 finds against the
+> DLV rows is an upstream finding: report it on quick-mcp#16 as well as on this PR.
+>
+> **rc3 is published** (2026-11-25 05:19; tag `v0.2.0-rc.3`, pip `0.2.0rc3`, on PyPI). Read at the tag, in
 > `kubed/mcp/_tools.py`, `delivery.py` and `app.py`:
 > - The tools are `_ResourceTools`, a provider. `_list_tools` lists them only when
 >   `_resolved().resources == "off"`, and `_get_tool` always answers. Both are annotated with a
@@ -304,7 +310,7 @@ The header records what the plan agent read at the tag. Open the installed copie
 `kubed/mcp/_tools.py` (`_ResourceTools`, `_read`, `_contents`, `NOT_TEXT`), `kubed/mcp/delivery.py`
 (`Resolved`, `_KNOWN_CLIENTS`, `_Resolver.__init__`'s levels) and `kubed/mcp/app.py`
 (`QuickMCP.instructions`, `QuickMCP.binary_pointer`). Check that each matches the header. If one
-does not, stop and report it on the PR.
+does not, stop. Report it on the PR, and on quick-mcp#16 as an upstream finding.
 
 - [ ] **Step 3: Write the failing tests in `tests/test_resources.py`**
 
