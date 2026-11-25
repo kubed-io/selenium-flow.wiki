@@ -17,6 +17,11 @@
 > - The index shape is quick-mcp's PLUG-69 and PLUG-70, not #189's body.
 >
 > The code turn starts after #205 merges.
+>
+> **Shipped** in PR #207 on kubed-mcp 0.2.0rc3, whose PLUG-66 to PLUG-72 matched "The design".
+> PLG-75 (new), PLG-1, PLG-14, PLG-32, PLG-54, PLG-55, PLG-56, PLG-57, SEC-56 and SURF-16 hold it.
+> rc3's index rows also carry `argument-hint` (PLUG-69), and PLG-1's range runs to PLUG-76. #205 had
+> already written the changelog line and SURF-16's clause; this PR extended them in place.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

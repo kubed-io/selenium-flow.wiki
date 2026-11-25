@@ -26,9 +26,9 @@ prompts' and the explorer's text, and what the server's instructions say about a
 
 **PLG-1.** How MCP tools, resources and prompts are listed and hidden is in
 [surfaces.md](surfaces.md) and is not restated here. How a plugin is read and served (its skills as
-resources, the Skills extension, folders and indexes, commands as prompts, the agents extension) is
-quick-mcp's, PLUG-1 to PLUG-35 in [plugins] and SKL-1 to SKL-23 in [skills]. `flows_here` is in
-[saved-flows.md](saved-flows.md).
+resources, the Skills extension, folders and indexes, commands as prompts, the agents extension,
+prompts and agents as resources) is quick-mcp's, PLUG-1 to PLUG-76 in [plugins] and SKL-1 to SKL-23
+in [skills]. `flows_here` is in [saved-flows.md](saved-flows.md).
 
 ## The `plugin/` folder
 
@@ -77,17 +77,17 @@ the boot stops with `selenium-flow: <message>` (RUN-5).
 **PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
 `X-MCP-Resource-Prefix` header or `?prefix=`) is served the plugin from a build made once per prefix
 and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
-`prompts://` and `agents://` addresses of the texts served: each skill file, each folder's
-`_index.md` and `_index.json`, a prompt as rendered, an argument's addresses included, and the
-agent's instructions (GW-5, GW-7). A structured address stays plain: the `uri` fields of
-`resources/list`, `skills/list`, `skills/get` and `resources/directory/read`, and the skills in the
-agent's `_meta` (GW-8). kubed-mcp takes the prefix off an address a client sends (GW-4), so the
-plain and the prefixed address both read, through `resources/read` and through kubed-mcp's
-`read_resource`. How kubed-mcp's `list_resources` writes the prefix into its rows:
-[quick-mcp DLV-6][delivery]. The instructions are written with the prefix, as served text is
-([quick-mcp DLV-11][delivery]). The rest of the server's own text does not carry it (GW-10): the
-hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a prefixed address
-(`show.row_for`).
+`prompts://` and `agents://` addresses of the texts served: each skill file, each prompt and agent
+file read as a resource (PLG-75), each folder's `_index.md` and `_index.json`, a prompt as rendered,
+an argument's addresses included, and the agent's instructions (GW-5, GW-7). A structured address
+stays plain: the `uri` fields of `resources/list`, `skills/list`, `skills/get` and
+`resources/directory/read`, and the skills in the agent's `_meta` (GW-8). kubed-mcp takes the prefix
+off an address a client sends (GW-4), so the plain and the prefixed address both read, through
+`resources/read` and through kubed-mcp's `read_resource`. How kubed-mcp's `list_resources` writes
+the prefix into its rows: [quick-mcp DLV-6][delivery]. The instructions are written with the prefix,
+as served text is ([quick-mcp DLV-11][delivery]). The rest of the server's own text does not carry
+it (GW-10): the hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a
+prefixed address (`show.row_for`).
 
 ## The embedded skills
 
@@ -145,7 +145,9 @@ Loading, validating and serving the skills is kubed-mcp's ([quick-mcp PLUG-19][p
 [quick-mcp SKL-5][skills]).
 
 **PLG-14.** The namespace is the server's name, `selenium-flow` ([quick-mcp PLUG-15][plugins],
-PLUG-16), so every address of a skill starts `skill://selenium-flow/<skill>`:
+PLUG-16), so every address of a skill starts `skill://selenium-flow/<skill>`. The prompts and the
+agent are under the same namespace, at `prompts://selenium-flow/…` and `agents://selenium-flow/…`
+(PLG-75). A skill's addresses are:
 
 - `skill://selenium-flow/<skill>/SKILL.md`, the skill's one listed row, five in all;
 - one URI per file under the folder, such as
@@ -238,6 +240,21 @@ both. The hint also carries a `read` URI of a reference page and a `section` bes
 in `building-flows` for a failed step it can explain, and `TROUBLESHOOTING.md` in
 `driving-a-browser` for any other.
 
+**PLG-75.** Each prompt file also reads as a resource, at `prompts://selenium-flow/<file>`, and each
+agent file at `agents://selenium-flow/<file>`: `build_flow.md`, `repair_flow.md` and `explorer.md`.
+A file is served as its bytes, frontmatter included, as `text/markdown`, except that under a gateway
+prefix its addresses carry the prefix (PLG-74). `prompts://selenium-flow` and
+`agents://selenium-flow` are folders, with an `_index.json` and an `_index.md` beside each and
+answered by `resources/directory/read`. A prompt's index row carries `_meta["io.kubed/prompt"]` with
+its name, its arguments and its `argument-hint`, and the agent's carries `_meta["io.kubed/agent"]`
+([quick-mcp PLUG-66][plugins] to PLUG-70). By default none of them is listed, as a resource, a
+template or in `list_resources`, and the server sets no listing of its own; a request whose listing
+input names `prompts` or `agents` sees that kind's files listed, never a folder or an index
+(PLUG-67; [quick-mcp DLV-8][delivery]). Every file and index reads by its URI, through
+`resources/read` and `read_resource`; a folder reads only through `resources/directory/read`, and
+`resources/read` of it misses with `INVALID_PARAMS`, naming its `_index.md`. They are not scrubbed
+(SEC-56), and `show` has no view for them. Both schemes are kubed-mcp's alone (PLUG-72).
+
 ## The agents extension
 
 **PLG-30.** The explorer is served through the agents extension whenever the plugin is, which is
@@ -246,8 +263,8 @@ always: once a server has a plugin it declares the extension, whatever the folde
 
 **PLG-31.** The extension's declaration and methods: [quick-mcp PLUG-27][plugins].
 
-**PLG-32.** An agent is a definition the host runs, never a resource, a prompt or a tool:
-[quick-mcp PLUG-28][plugins].
+**PLG-32.** An agent is a definition the host runs, never a prompt or a tool, and its file also
+reads as a resource (PLG-75): [quick-mcp PLUG-28][plugins], PLUG-66.
 
 **PLG-33.** Which agent files are read, and which are skipped: [quick-mcp PLUG-28][plugins],
 PLUG-29.
@@ -340,20 +357,21 @@ resource or template. A test holds both.
 **PLG-54.** Every client reads the skills as resources, with no extension in play: each `SKILL.md`
 from `resources/list`, as it lists them for the request (SURF-16), and its other files by the URIs
 `SKILL.md` names, `skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and
-`_index.json` name (PLG-14; [quick-mcp SKL-9][skills], SKL-15).
+`_index.json` name (PLG-14; [quick-mcp SKL-9][skills], SKL-15). The prompts and the agent read the
+same way, at their `prompts://` and `agents://` addresses or from their folders' `_index.md` and
+`_index.json` (PLG-75).
 
 **PLG-55.** A request resolved `X-MCP-Resources` off gets kubed-mcp's `list_resources` and
 `read_resource` ([quick-mcp DLV-6][delivery]). They list the five `skill://` rows among the
-server's, as `resources/list` lists them for the request (SURF-16), and read every `skill://` URI
-(SURF-15).
+server's, as `resources/list` lists them for the request (SURF-16), and read every `skill://` URI,
+and the prompt and agent files (PLG-75) (SURF-15).
 
-**PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`.
+**PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`. A
+client that reads resources also reads each prompt's file (PLG-75).
 
-**PLG-57.** The agents are served through `agents/list` and `agents/get`. Each prompt's and
-agent's file is also a resource: `prompts://selenium-flow/build_flow.md`,
-`prompts://selenium-flow/repair_flow.md` and `agents://selenium-flow/explorer.md`, which
-`resources/read` and kubed-mcp's `read_resource` read. How they and their folders are served and
-listed: [quick-mcp PLUG-66][plugins] to PLUG-68 and [quick-mcp DLV-8][delivery].
+**PLG-57.** A client finds the agents through `agents/list` and `agents/get`, or reads their files
+at `agents://selenium-flow/…` (PLG-75), which no listing names unless a request asks for them. A
+client that does neither never sees an agent ([quick-mcp PLUG-71][plugins]).
 
 ## What the instructions say
 
