@@ -14,25 +14,31 @@
 >   with `_where_to_read`'s logic.
 > - These are named in the PR, not kept: the template rows, and a miss that names every template.
 >
-> **The call made here, for Dr K to confirm at `plan approved`:** rc2 has no DLV-15 table, no
-> DLV-14 `delivery_default` and no DLV-11 `mcp.instructions`. So the brief's two parity rulings
-> cannot both hold on rc2: "VS Code gets the same delivery as today, through kubed-mcp" and
-> "`InstructionsFor` moves onto DLV-11". This plan lands on rc2 anyway:
-> - **VS Code with no header becomes resources-on**, a named difference, until the bump to the rc
->   that carries #22 restores it. The docs tell VS Code users to send `X-MCP-Resources: off`.
-> - **`InstructionsFor` stays** and reads kubed-mcp's own resolution of the request, so the
->   instructions and the tool listing cannot disagree.
+> **Dr K chooses one of two ways to land, at `plan approved`.** rc2 has no DLV-15 table, no DLV-14
+> `delivery_default` and no DLV-11 `mcp.instructions`. So on rc2 the brief's two parity rulings
+> cannot both hold: "VS Code gets the same delivery as today, through kubed-mcp" and
+> "`InstructionsFor` moves onto DLV-11". Both options stay in this plan until Dr K answers. Where
+> they differ, a step is marked **(A)** or **(B)**.
+> - **(A) Land on rc2.** VS Code with no header becomes resources-on, a named difference, until the
+>   bump to the rc that carries #22 restores it. The docs tell VS Code users to send
+>   `X-MCP-Resources: off`. `InstructionsFor` stays and reads kubed-mcp's private resolution
+>   (`kubed.mcp.delivery._resolved()`), so the instructions and the listing cannot disagree.
+> - **(B) Hold for the rc that carries #22, and build the brief as written.** This is the option
+>   quick-mcp#16's agent leans towards (2026-11-25): #23 has left the epic, so #22 is its last step
+>   and the wait is short. Under A, VS Code users with no header would have no material they can
+>   reach in the meantime. The pin is that rc. DLV-15's table gives VS Code today's delivery. The
+>   instructions move onto DLV-11's public `mcp.instructions(fn)`, and nothing reads a private
+>   kubed-mcp name.
 >
-> The alternative is to hold this PR for the rc that carries #22 and build the brief as written.
-> If Dr K picks it, Task 2's steps 5 and 6 change and nothing else does.
+> Under either, the code turn starts only when the release it pins is on PyPI.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
 > task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** selenium-flow runs on `kubed-mcp[tasks]==0.2.0rc2` and serves kubed-mcp's
-`list_resources` and `read_resource` in place of its own. Everything else it serves stays the same,
-and every difference is named.
+**Goal:** selenium-flow runs on kubed-mcp 0.2.0rc2 (A) or the rc that carries #22 (B), and serves
+kubed-mcp's `list_resources` and `read_resource` in place of its own. Everything else it serves
+stays the same, and every difference is named.
 
 **Architecture:** four tasks. Task 1 is a test-only change on rc1: the goldens and the
 annotation tests choose resources on or off with a real `X-MCP-Resources` header over HTTP, and no
@@ -43,26 +49,29 @@ commit:
 - the app-tools half of `HideMirrors` survives as `apps.HideApps`;
 - the link pointer is registered with `mcp.binary_pointer`;
 - the client sniffing goes;
-- `InstructionsFor` reads kubed-mcp's resolution.
+- the instructions follow kubed-mcp's resolution: through `InstructionsFor` (A), or through
+  `mcp.instructions(fn)` (B).
 
 Task 3 regenerates exactly the named golden cells. Task 4 is the spec, the docs and the changelog.
 
-**Tech Stack:** Python 3.11+, kubed-mcp 0.2.0rc2 (FastMCP 4.2.x), pytest, ruff.
+**Tech Stack:** Python 3.11+, kubed-mcp 0.2.0rc2 (A) or the rc that carries #22 (B), on FastMCP
+4.2.x, pytest, ruff.
 
 **Spec:** this plan. The why is #190 and its notes (`.issue/issues.md` on the agent runner). The
-upstream rows are quick-mcp's `delivery.md`, DLV-2 to DLV-8.
+upstream rows are quick-mcp's `delivery.md`: DLV-2 to DLV-8, plus DLV-11 and DLV-15 under (B).
 
 ## The design
 
-**What kubed-mcp does on rc2, and selenium-flow stops doing:**
+**What kubed-mcp does, and selenium-flow stops doing:**
 
-| Behaviour | Today (selenium-flow) | On rc2 |
+| Behaviour | Today (selenium-flow) | With kubed-mcp |
 |---|---|---|
-| Reading `X-MCP-Resources` / `?resources=` | `Caller.flags` via `workspaces.FLAGS`, `clients.reads_resources` | kubed-mcp's resolver (DLV-2, DLV-3): header, then query, then default `on` |
+| Reading `X-MCP-Resources` / `?resources=` | `Caller.flags` via `workspaces.FLAGS`, `clients.reads_resources` | kubed-mcp's resolver (DLV-2, DLV-3): header, then query, then the defaults |
 | An unrecognised value | anything outside `off`, `false`, `0`, `no`, `none` is on | ignored with one warning, and the next source answers (DLV-5) |
-| VS Code with neither sent | off (`NO_RESOURCES`) | **on** (no DLV-15 in rc2) |
+| VS Code with neither sent | off (`NO_RESOURCES`) | (A) **on**, since rc2 has no DLV-15; (B) off, by DLV-15's table |
 | The two tools | `mirror.register`, hidden by `HideMirrors` | kubed-mcp's (DLV-6), listed only when off, always callable |
 | A server tool named either | allowed | refused at boot (DLV-7) |
+| The instructions per request | `InstructionsFor`, from `reads_resources` | (A) `InstructionsFor`, from `_resolved()`; (B) `mcp.instructions(fn)` (DLV-11) |
 
 **What selenium-flow keeps:**
 - **`apps.HideApps(app_tools, apps_enabled)`:** `HideMirrors` without the mirror half. It hides
@@ -76,13 +85,20 @@ upstream rows are quick-mcp's `delivery.md`, DLV-2 to DLV-8.
   It returns `f"Read {listing} for this file's link, which any HTTP client can download."` and
   None otherwise. kubed-mcp prefixes `Not returned: binary content is not text.` and a space, so
   the `read` string is byte-identical to today's.
-- **`InstructionsFor`**, with `_text` choosing `instructions(not clients.resources_off())`.
-  `clients.resources_off()` returns `kubed.mcp.delivery._resolved().resources == "off"`. That name
-  is private. Using it is justified because the pin is exact and because DLV-11 makes the
-  resolution public in #22, when this middleware gives way to `mcp.instructions(fn)`. It gets a row
-  in CONTRIBUTING's "Private APIs we lean on". `_ResolveScope` is kubed-mcp's outermost-but-one
-  middleware, so the resolution is open on `initialize` and `server/discover` when
-  `InstructionsFor` runs.
+- **The instructions chosen per request**:
+  - **(A) `InstructionsFor` stays,** with `_text` choosing
+    `instructions(not clients.resources_off())`. `clients.resources_off()` returns
+    `kubed.mcp.delivery._resolved().resources == "off"`. That name is private. Using it is
+    justified because the pin is exact, and because #22's DLV-11 makes the resolution public, at
+    which point the next bump replaces this middleware. It gets a row in CONTRIBUTING's "Private
+    APIs we lean on". `_ResolveScope` is kubed-mcp's outermost-but-one middleware, so the
+    resolution is open on `initialize` and `server/discover` when `InstructionsFor` runs.
+  - **(B) `instructions.for_delivery(delivery) -> str`** returns
+    `instructions(delivery.resources != "off")`. It is registered with
+    `self.mcp.instructions(instructions.for_delivery)` (DLV-11). `InstructionsFor` and
+    `first_instructions` go, and so does `resources_off`: nothing reads a private kubed-mcp name.
+    `QuickMCP(..., instructions=instructions.instructions())` keeps the built text DLV-11 falls
+    back to.
 - **The instruction strings** (`INSTRUCTIONS`, `READING_POINTER`, `SKILL_POINTER`,
   `instructions()`) stay unchanged. A request resolved off reads today's off text byte for byte; a
   request resolved on reads today's on text.
@@ -94,12 +110,14 @@ upstream rows are quick-mcp's `delivery.md`, DLV-2 to DLV-8.
 - `workspaces.FLAGS`, its two set unions in `CLIENT_PARAMS` and `CLIENT_HEADERS`, and
   `Caller.flags`, which nothing else reads.
 
-`first_instructions()` returns `instructions()`.
+Under (A), `first_instructions()` returns `instructions()`. Under (B) it is deleted, and so is
+`InstructionsFor`.
 
 **Named differences** (the PR body lists each, and Task 3's goldens show them):
-1. VS Code (and Insiders) with no header: the two tools are not listed, and the instructions carry
-   no reading paragraph. Sending `X-MCP-Resources: off` restores today's delivery. The rc that
-   carries #22 restores it with no header.
+1. **(A) only.** VS Code (and Insiders) with no header: the two tools are not listed, and the
+   instructions carry no reading paragraph. Sending `X-MCP-Resources: off` restores today's
+   delivery. The rc that carries #22 restores it with no header. Under (B) this is no difference:
+   DLV-15's table answers as `NO_RESOURCES` did.
 2. An unrecognised `X-MCP-Resources` value is ignored with one warning, and the query or the default
    answers. Before, it meant on.
 3. `list_resources` returns one text content, the JSON `{"resources": [...]}`, holding
@@ -115,10 +133,10 @@ upstream rows are quick-mcp's `delivery.md`, DLV-2 to DLV-8.
 
 ## Global Constraints
 
-- **The pin:** `"kubed-mcp[tasks]==0.2.0rc2"`, or the exact string Dr K posts on #190. Keep the
-  comment above the line in `pyproject.toml`.
-- **The code turn starts only when rc2 is on PyPI.** If `pip install -e ".[test]"` cannot find it,
-  stop and say so on the PR.
+- **The pin:** the exact string Dr K posts on #190. That is `"kubed-mcp[tasks]==0.2.0rc2"` under
+  (A), or the rc that carries #22 under (B). Keep the comment above the line in `pyproject.toml`.
+- **The code turn starts only when that release is on PyPI.** If `pip install -e ".[test]"` cannot
+  find it, stop and say so on the PR.
 - **No golden moves in Task 1, and in Task 3 only these cells:**
   - `tools-off.json`'s keys `list_resources` and `read_resource`;
   - `plugin-auto-off.json`'s and `plugin-legacy-off.json`'s keys `tools/list_resources` and
@@ -130,8 +148,9 @@ upstream rows are quick-mcp's `delivery.md`, DLV-2 to DLV-8.
   golden to pass** (AGENTS.md). Replacing `mirror.MIRROR_TOOLS` with the shared `RESOURCE_TOOLS`
   set is a rename, not a weakened assertion. If kubed-mcp's tools fail a rule (a missing display
   title, say), stop and report it for quick-mcp.
-- **`mcp/instructions.py`:** its strings and `instructions()`'s signature stay. Only
-  `InstructionsFor._text`, `first_instructions` and the module docstring change.
+- **`mcp/instructions.py`:** its strings and `instructions()`'s signature stay. Under (A), only
+  `InstructionsFor._text`, `first_instructions` and the module docstring change. Under (B),
+  `for_delivery` is added, and `InstructionsFor` and `first_instructions` are deleted.
 - **No delivery header is injected by any selenium-flow route.** The only header writes are
   `clients.Carry`'s `sf-carried-*`. Confirm that in Task 2 and change nothing.
 - **No `.github/` edits.** Spec rules (Specification.md, "Ids"): statements only, present tense,
@@ -219,7 +238,7 @@ git add tests/conftest.py tests/test_golden.py tests/test_surfaces.py
 git commit -m "Tests: the goldens choose resources by a real X-MCP-Resources header, over HTTP (#190)"
 ```
 
-### Task 2: kubed-mcp 0.2.0rc2, and its resource tools in place of the mirror
+### Task 2: The kubed-mcp bump, and its resource tools in place of the mirror
 
 **Files:**
 - Modify: `pyproject.toml` (the `kubed-mcp[tasks]` line)
@@ -231,26 +250,28 @@ git commit -m "Tests: the goldens choose resources by a real X-MCP-Resources hea
   `kubed/selenium_flow/workspace/workspaces.py`, `kubed/selenium_flow/server.py`
 - Modify (comments and docstrings that name the mirror): `mcp/scrubbed.py`, `mcp/failures.py`
   (`Explained`), `mcp/apps.py`, `flows/api.py`, `core/guidance.py`
-- Modify: `CONTRIBUTING.md` ("Private APIs we lean on": one row)
+- Modify, (A) only: `CONTRIBUTING.md` ("Private APIs we lean on": one row)
 - Test: `tests/conftest.py` (`RESOURCE_TOOLS`), `tests/test_resources.py`,
   `tests/test_scrub_coverage.py`, `tests/test_surfaces.py`, `tests/test_skill.py`,
   `tests/test_oidc_http.py`, `tests/test_session_pointers.py`, `tests/test_workspaces.py`
 
 **Interfaces:**
-- Consumes: `over_http` (Task 1). From kubed-mcp rc2: `mcp.binary_pointer(fn)` and
-  `kubed.mcp.delivery._resolved()`, whose `.resources` is `"on"` or `"off"`.
+- Consumes: `over_http` (Task 1). From kubed-mcp, `mcp.binary_pointer(fn)`. Under (A), also
+  `kubed.mcp.delivery._resolved()`, whose `.resources` is `"on"` or `"off"`. Under (B), also
+  `mcp.instructions(fn)`, where `fn` takes the request's resolved delivery, whose `.resources` is
+  `"on"` or `"off"` (DLV-11).
 - Produces:
   - `RESOURCE_TOOLS = frozenset({"list_resources", "read_resource"})` in `tests/conftest.py`;
   - `apps.HideApps(app_tools=(), apps_enabled: bool = True)`, a `Middleware` with
     `on_list_tools`;
   - `resources.where_linked(uri: str) -> str | None`;
-  - `clients.resources_off() -> bool`.
+  - (A) `clients.resources_off() -> bool`, or (B) `instructions.for_delivery(delivery) -> str`.
 
 - [ ] **Step 1: Move the pin and reinstall**
 
-`"kubed-mcp[tasks]==0.2.0rc1"` becomes `"kubed-mcp[tasks]==0.2.0rc2"`.
+`"kubed-mcp[tasks]==0.2.0rc1"` becomes the version Dr K posted: `0.2.0rc2` (A) or #22's rc (B).
 Run: `pip install -e ".[test]"`, then `python -c "import kubed.mcp; print(kubed.mcp.__version__)"`
-Expected: `0.2.0rc2`.
+Expected: that version.
 
 - [ ] **Step 2: Read rc2 for what this task relies on**
 
@@ -261,10 +282,14 @@ write down what you read, by symbol, for the PR:
 - that their annotations carry a title;
 - that the inner read goes through `server.read_resource`, so selenium-flow's `on_read_resource`
   middleware runs;
-- that `_resolved()` still lives at `kubed.mcp.delivery`;
-- DLV-7's refusal message.
+- DLV-7's refusal message;
+- (A) that `_resolved()` still lives at `kubed.mcp.delivery`;
+- (B) `mcp.instructions`' signature, and the name of the attribute that holds `resources`;
+- (B) DLV-15's VS Code row: that it matches by prefix, on `initialize`'s `clientInfo` and on the
+  `_meta` key `io.modelcontextprotocol/clientInfo`, and that it gives `resources` off.
 
-If any of them differs from DLV-6 or DLV-7 as quoted in this plan, stop and report it on the PR.
+If any of them differs from the DLV rows as quoted in this plan, or as #22 ships them, stop and
+report it on the PR.
 
 - [ ] **Step 3: Write the failing tests in `tests/test_resources.py`**
 
@@ -275,9 +300,25 @@ through `test_the_old_per_resource_tools_are_gone`). Every test there goes throu
 ```python
 VS_CODE = ["Visual Studio Code", "Visual Studio Code - Insiders"]
 
+# (A): named difference 1.
 @pytest.mark.parametrize("name", VS_CODE)
-async def test_vs_code_with_no_header_is_resources_on(reader, name):  # named difference 1
+async def test_vs_code_with_no_header_is_resources_on(reader, name):
     async with over_http(reader, client_info=Implementation(name=name, version="1")) as c:
+        assert not RESOURCE_TOOLS & await listed(c)
+        assert c.instructions == instructions.instructions(True)
+
+# (B), in place of the test above: DLV-15 gives today's delivery, in both modes.
+@pytest.mark.parametrize("mode", ["auto", "legacy"])
+@pytest.mark.parametrize("name", VS_CODE)
+async def test_vs_code_with_no_header_gets_todays_delivery(reader, name, mode):
+    async with over_http(reader, mode=mode, client_info=Implementation(name=name, version="1")) as c:
+        assert RESOURCE_TOOLS <= await listed(c)
+        assert c.instructions == instructions.instructions(False)
+
+# (B): another client, and one that cannot be told, are on.
+@pytest.mark.parametrize("info", [Implementation(name="a spec-complete client", version="1"), None])
+async def test_any_other_client_with_no_header_is_on(reader, info):
+    async with over_http(reader, client_info=info) as c:
         assert not RESOURCE_TOOLS & await listed(c)
         assert c.instructions == instructions.instructions(True)
 
@@ -320,9 +361,13 @@ async def test_the_instructions_agree_with_the_listing(reader, given):  # Review
         tools_shown = "read_resource" in await listed(c)
         assert ("read_resource(uri)" in c.instructions) is tools_shown
 
-def test_kubed_mcp_resolves_where_the_instructions_read_it():  # the private API's guard
+# (A) only: the guard on the private API. (B) has no private read to guard.
+def test_kubed_mcp_resolves_where_the_instructions_read_it():
     assert clients_module.resources_off() is False  # off a request: the default, on
 ```
+
+Under (B), the header test also sends `X-MCP-Resources: on` as VS Code, and asserts that the tools
+are not listed: the request's value beats DLV-15's table (DLV-3).
 
 Keep `test_the_old_per_resource_tools_are_gone`, with the header sent through `over_http`. In the
 rest of the file:
@@ -377,22 +422,33 @@ construction under rc2 (DLV-7), naming the tool.
 
 - [ ] **Step 6: Drop the sniffing; instructions from kubed-mcp's resolution**
 
-- `clients.py`: delete `_OFF`, `NO_RESOURCES`, `reads_resources` and `named_in`. Add
-  `resources_off() -> bool`, which returns `_resolved().resources == "off"`. Its docstring names
-  DLV-3, and says it is private until #22's DLV-11.
-- The module docstring becomes: "Who is calling: the workspace, the session it pins, the client's
-  name and the bearer; and the middleware that carries a caller to a task and refuses a refused
-  workspace." `X-MCP-Resources` is kubed-mcp's (DLV-2).
-- `instructions.py`:
-  - `InstructionsFor._text(self, context)` returns
-    `instructions(not clients.resources_off())`;
-  - `first_instructions()` returns `instructions()`;
-  - the module docstring says the text follows the request's resolved `X-MCP-Resources`.
+Both options:
+- `clients.py`: delete `_OFF`, `NO_RESOURCES`, `reads_resources` and `named_in`. The module
+  docstring becomes: "Who is calling: the workspace, the session it pins, the client's name and the
+  bearer; and the middleware that carries a caller to a task and refuses a refused workspace."
+  `X-MCP-Resources` is kubed-mcp's (DLV-2).
 - `workspaces.py`: delete `FLAGS`, its unions in `CLIENT_PARAMS` and `CLIENT_HEADERS`, the `flags`
   loop in `from_request`, and `Caller.flags`. Update the `Caller` docstring, and the positional
   `cls(...)` call.
+- The module docstring of `instructions.py` says the text follows the request's resolved
+  `X-MCP-Resources`.
+
+(A):
+- add `clients.resources_off() -> bool`, which returns `_resolved().resources == "off"`. Its
+  docstring names DLV-3, and says it is private until #22's DLV-11;
+- `InstructionsFor._text(self, context)` returns `instructions(not clients.resources_off())`;
+- `first_instructions()` returns `instructions()`;
 - `CONTRIBUTING.md`, "Private APIs we lean on": add the row
   `| \`clients.resources_off\` reads kubed-mcp's private \`kubed.mcp.delivery._resolved\` until DLV-11 makes it public | \`tests/test_resources.py\` |`.
+
+(B):
+- add `instructions.for_delivery(delivery) -> str`, which returns
+  `instructions(delivery.resources != "off")`;
+- delete `InstructionsFor` and `first_instructions`;
+- in `server.py`, `QuickMCP(..., instructions=instructions.instructions())`. Replace the
+  `add_middleware(instructions.InstructionsFor())` line with
+  `self.mcp.instructions(instructions.for_delivery)`;
+- register no `delivery_default`.
 
 - [ ] **Step 7: Rewire the other tests**
 
@@ -433,11 +489,12 @@ deselected tests on their own. Expected: they fail only on the named keys. Task 
 - [ ] **Step 10: Commit**
 
 ```bash
-git add pyproject.toml CONTRIBUTING.md kubed tests/conftest.py tests/test_resources.py \
+git add pyproject.toml kubed tests/conftest.py tests/test_resources.py \
   tests/test_scrub_coverage.py tests/test_surfaces.py tests/test_skill.py tests/test_oidc_http.py \
   tests/test_session_pointers.py tests/test_workspaces.py
+git add CONTRIBUTING.md   # (A) only
 git rm kubed/selenium_flow/mcp/mirror.py
-git commit -m "kubed-mcp 0.2.0rc2: its list_resources and read_resource replace the mirror (#190)"
+git commit -m "kubed-mcp <version>: its list_resources and read_resource replace the mirror (#190)"
 ```
 
 ### Task 3: The named golden cells, on their own
@@ -519,11 +576,15 @@ git commit -m "Golden: kubed-mcp's list_resources and read_resource in the off c
 
 - **SURF-8**, the `X-MCP-Resources` row's "Read for" becomes: "Whether the caller reads resources,
   read by kubed-mcp (SURF-13)".
-- **SURF-13:** "`X-MCP-Resources` and `?resources=` are kubed-mcp's input
+- **SURF-13 (A):** "`X-MCP-Resources` and `?resources=` are kubed-mcp's input
   ([quick-mcp DLV-2][delivery] to DLV-5): the header, then the query, then `on`. A value it does
   not take is ignored with one warning. With `off`, kubed-mcp's `list_resources` and
   `read_resource` are listed (DLV-6). The server reads no client's name to decide it and sets no
   default of its own, so a client that sends neither is on."
+- **SURF-13 (B):** the same, except that with neither sent, kubed-mcp's table of known clients
+  answers ([quick-mcp DLV-15][delivery]). It makes a client whose `clientInfo.name` starts with
+  "Visual Studio Code" off, and every other client on. The server sets no `delivery_default` of
+  its own.
 - **SURF-15:** the tool list names "kubed-mcp's `list_resources` and `read_resource`". The two ways
   the list varies become: those two are listed only to a request resolved off (SURF-13), and
   `show`, in `apps.HideApps`, only to a client that declares MCP Apps…
@@ -540,20 +601,29 @@ git commit -m "Golden: kubed-mcp's list_resources and read_resource in the off c
 
 - [ ] **Step 2: `protocol.md`**
 
-- **PROT-41:** `kubed-mcp[tasks]==0.2.0rc2`.
+- **PROT-41:** `kubed-mcp[tasks]==<the pinned version>`.
 - **PROT-16:** drop `list_resources` and `read_resource` from the async tools: they are
   kubed-mcp's.
 - **PROT-23:** the read-only list says "kubed-mcp's `list_resources` and `read_resource`".
 - **PROT-26:** "Every tool is, except kubed-mcp's two resource tools, which DLV-6 annotates
   closed-world."
 - **PROT-29:** "A request resolved `X-MCP-Resources` off (SURF-13) gets…"
-- **PROT-30:** "`InstructionsFor` chooses the text for each `initialize` and `server/discover` from
-  the request's `X-MCP-Resources` as kubed-mcp resolved it (`clients.resources_off`), so the
-  instructions and the listing agree. The object itself starts with the text for on."
+- **PROT-30 (A):** "`InstructionsFor` chooses the text for each `initialize` and
+  `server/discover` from the request's `X-MCP-Resources` as kubed-mcp resolved it
+  (`clients.resources_off`), so the instructions and the listing agree. The object itself starts
+  with the text for on."
+- **PROT-30 (B):** "`instructions.for_delivery`, registered with `mcp.instructions`
+  ([quick-mcp DLV-11][delivery]), chooses the text for each `initialize` and `server/discover` from
+  the request's resolved `resources`, so the instructions and the listing agree. The server is
+  built with the text for on." PROT-9's first row drops "Instructions per client" from what the
+  middleware hooks are used for.
 - **PROT-36**, the first row: "Whether the request resolves `X-MCP-Resources` off (SURF-13) |
   kubed-mcp's two resource tools in the listing, and the instructions' paragraph | Yes".
-- **PROT-37:** "The server keeps no list of clients. A client whose model cannot read resources
-  says so with `X-MCP-Resources: off`."
+- **PROT-37 (A):** "The server keeps no list of clients. A client whose model cannot read
+  resources says so with `X-MCP-Resources: off`."
+- **PROT-37 (B):** "The server keeps no list of clients: kubed-mcp's (DLV-15) names only clients
+  known not to reach a resource. Every other client is assumed complete, and one that is not says
+  so with `X-MCP-Resources: off`."
 
 - [ ] **Step 3: The other area files**
 
@@ -568,7 +638,7 @@ git commit -m "Golden: kubed-mcp's list_resources and read_resource in the off c
   - Every other "the mirror's `read_resource`" or "the two mirror tools" becomes "kubed-mcp's
     `read_resource`" or "kubed-mcp's two resource tools" (`grep -n mirror`).
 - **`runtime.md`:** drop "mirror tools" from the list at the boot sequence and from the async row's
-  tool list. The dependency line says `kubed-mcp` 0.2.0rc2.
+  tool list. The dependency line names the pinned version.
 - **`Specification.md`:** the glossary's "Mirror." entry becomes "Resource tools. kubed-mcp's
   `list_resources` and `read_resource`, listed to a client that cannot read resources (SURF-15)".
   The `mcp/` row of the architecture table drops "the mirror".
@@ -576,19 +646,23 @@ git commit -m "Golden: kubed-mcp's list_resources and read_resource in the off c
 
 - [ ] **Step 4: The how-to pages**
 
-- **`docs/Installing.md`:**
+- **`docs/Installing.md` (A):**
   - the `?resources=` row ends "Unset, every client is on";
   - the VS Code JSON example sends `"X-MCP-Resources": "off"` beside `Authorization`;
   - the paragraph under it says: "VS Code's model cannot read MCP resources, so send
     `X-MCP-Resources: off` (or add `?resources=off`): the server then gives it `list_resources` and
     `read_resource(uri)`."
-- **`CONFIGURATION.md`, lines 80 to 83:** the same, with no VS Code default.
+- **`docs/Installing.md` (B):** the VS Code paragraph and the row stay as they read. VS Code is
+  still recognised; kubed-mcp does it now.
+- **`CONFIGURATION.md`, lines 80 to 83:** under (A), the same as `Installing.md`, with no VS Code
+  default. Under (B), "With neither sent, Visual Studio Code is off" stays.
 
 - [ ] **Step 5: The changelog**
 
 Under `[Unreleased]`'s `### Changed`, replace `- The server needs kubed-mcp 0.2.0rc1 (#201).` with
-`- The server needs kubed-mcp 0.2.0rc2 (#201, #190).`. Above the `### Changed` heading, at the end
-of the flat list, add:
+`- The server needs kubed-mcp <the pinned version> (#201, #190).`. Above the `### Changed` heading,
+at the end of the flat list, add the second line below under both options, and the first under (A)
+only:
 
 ```markdown
 - **BREAKING:** VS Code is no longer given `list_resources` and `read_resource` unasked: send `X-MCP-Resources: off` (#190).
@@ -605,7 +679,7 @@ why.
 
 Add a `**Shipped.**` paragraph to this plan's header:
 - the commits;
-- the rc2 version installed;
+- which option Dr K chose, and the version installed;
 - what Task 2, step 2 read;
 - the requirement ids that hold the change now: SURF-13, SURF-15, SURF-17, SURF-18, PROT-29,
   PROT-30, PROT-36, PROT-37, PROT-41, PLG-55, PLG-59 and PLG-69.
@@ -630,7 +704,14 @@ The PR body carries:
 - the moved golden keys;
 - what Task 2, steps 2 and 8, read.
 
-Dr K's parity QA in the pod compares rc1 with the mirror against rc2 without it. Everything outside
-the named cells must match. The next bump, to the rc that carries #22, replaces `InstructionsFor`
-with `mcp.instructions(fn)` (DLV-11). It checks that DLV-15 gives VS Code today's delivery back, and
-removes the BREAKING line's workaround from the docs.
+Dr K's parity QA in the pod compares rc1 with the mirror against the new pin without it.
+Everything outside the named cells must match.
+
+Under (A), the next bump, to the rc that carries #22, does three things: it replaces
+`InstructionsFor` and `resources_off` with Task 2 step 6's (B) form, it checks that DLV-15 gives
+VS Code today's delivery back, and it removes the BREAKING line's workaround from the docs.
+
+Under (B), #22's other rows ride on the same bump: `X-MCP-Via` (DLV-9, DLV-10) and the
+`_meta["io.kubed/delivery"]` self-description (DLV-12). With no header, `via` is `mcp`, which lists
+as today. The golden's `initialize` cell records only the extensions and the instructions. So no
+cell outside the named ones should move. If one does, it is a finding (Global Constraints).
