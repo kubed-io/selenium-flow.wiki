@@ -57,6 +57,28 @@
 > - DLV-7's refusal: "the server has its own tool {name}, but a server with a plugin serves {name}
 >   itself, over every resource, the plugins' and its own (DLV-6): remove the server's {name}
 >   (DLV-7)".
+>
+> **Shipped.** On `kubed-mcp[tasks]==0.2.0rc3`, as installed, in four commits:
+> - 8766728, Task 1: the goldens and the annotation tests choose resources by a real
+>   `X-MCP-Resources` header over HTTP. No golden moved.
+> - 8ad5d3b, Task 2: the pin, `mcp/mirror.py` deleted, `apps.HideApps`, `resources.where_linked`
+>   as the binary pointer, and `instructions.for_delivery` on `mcp.instructions`.
+>   `Explained.on_call_tool` raises `read_resource`'s cause-less `ToolError` again through
+>   `nameless` and `without_userinfo`, because the message quotes the URI as sent (Review Focus 1).
+>   `test_scrub_coverage` reads through the tool every URI the client reads, templates filled,
+>   since the tool's listing has none (DLV-6).
+> - 0c3cc5b, Task 3: the six named cells, and no other.
+> - This commit, Task 4: the spec, the docs and the changelog.
+>
+> Task 2, step 2 found the installed rc3 as recorded above, with one addition: `_read` also turns
+> any other `FastMCPError` into a cause-less `ToolError(str(exc))`. Step 8 found no selenium-flow
+> code that writes an `x-mcp-*` header: the only hits are the OpenAPI extension keys `x-mcp-tool`
+> and `x-mcp-resource` in `spec/builder.py`. The change is held by SURF-13, SURF-15, SURF-17,
+> SURF-18, PROT-9, PROT-29, PROT-30, PROT-36, PROT-37, PROT-41, PLG-55, PLG-59 and PLG-69, and
+> beyond the plan by SURF-16 (`X-MCP-Listed` and `X-MCP-Via`, which ride on the bump), PLG-57 and
+> SURF-16 (the prompt and agent files read as `prompts://` and `agents://` resources, which ride on
+> it too), PLG-74 (`list_resources` writes the gateway prefix into its rows, DLV-6) and ERR-13 (the
+> tool's failure is the read's own message).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

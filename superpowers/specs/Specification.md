@@ -127,8 +127,8 @@ Each word below means one thing, here and in the code. The area named at a term 
   `driving-a-browser`, prompts a person picks, and agent definitions through the agents extension ([plugin.md](plugin.md)).
 - MCP App, `show`. `show(uri)` draws one resource inside a client that can show UI, using the app
   shell built from `ui/` ([protocol.md](protocol.md)).
-- Mirror. `list_resources` and `read_resource`, two tools that read resources for a client that
-  cannot.
+- Resource tools. kubed-mcp's `list_resources` and `read_resource`, listed to a client that cannot
+  read resources (SURF-15).
 - Reap, reopen. The Grid ends a browser idle for its node's session timeout. The next call reopens
   one with the stored settings at the last page, restores site data, and says so in the result's
   `reopened` (WS-19 to WS-22).
@@ -166,7 +166,7 @@ threads (RUN-12 to RUN-15), and where every piece of data lives (RUN-16 to RUN-1
 | `server.py`, `main.py`, `config.py` | Loading the settings and wiring every part below into one `QuickMCP`: `create_app(settings)` builds it, `run()` serves it |
 | `core/` | The browser actions (`actions.py`), the recipe, the Grid client (`browser.py`), the capability table, element probes, the pointer, keys and the page JavaScript in `js/` |
 | `workspace/` | Which browser a caller means (`workspaces.py`), the record store, session settings, the per-session turn, the call bracket (`calls.py`), the current origin and the secret scrub |
-| `mcp/` | The MCP surface: tools, resources, the mirror, where the plugin folder sits (`skill.py`), `show`, completions, progress and long waits, and the middleware for failures, control notices and scrubbed resources |
+| `mcp/` | The MCP surface: tools, resources, where the plugin folder sits (`skill.py`), `show`, completions, progress and long waits, and the middleware for failures, control notices and scrubbed resources |
 | `http/` | The HTTP surface's shared parts: auth and doors, the one request answer, files and signed links; `http/admin/` is the admin UI's page and API |
 | `routes.py`, `spec/` | The HTTP routes for every capability and the OpenAPI document built from the same table |
 | `flows/` | Flow documents, their store (which also holds the workspace's files), places, parameters, the run and its step loop, and the run's redaction |

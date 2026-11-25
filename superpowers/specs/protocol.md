@@ -36,14 +36,11 @@ client said in the transport session. A client of the `2026-07-28` generation op
 `server/discover`, has no handshake, and puts its identity in the `_meta` of every request. The
 server does not pick a mode: it reads the places each generation uses.
 
-**PROT-3.** A client's name is its `clientInfo.name`. It is read first from the request's `_meta`
-key `io.modelcontextprotocol/clientInfo`, and when that is absent from the `initialize` record the
-transport session holds. It is the empty string when neither says, and the lookup never raises: a
-client that cannot be named is in no table.
+**PROT-3.** How a client's name, its `clientInfo.name`, is read from either generation:
+[quick-mcp DLV-14][delivery]. This server does not read it.
 
-**PROT-4.** The two handshake messages, `initialize` and `server/discover`, are answered before a
-session can hold a name. The name for those two is read from the message itself: `params.clientInfo`
-for `initialize`, `_meta` for `server/discover`.
+**PROT-4.** Where kubed-mcp reads a client's `clientInfo` for its table of known clients, on
+`initialize`, on `server/discover` and on every other request: [quick-mcp DLV-14][delivery], DLV-15.
 
 **PROT-5.** The extensions in play, each named by its identifier:
 
@@ -78,21 +75,22 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]==0.2.0rc1`, pinned exactly because it is a release
-candidate. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14). It
-owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package
-imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every FastMCP and
-MCP SDK name comes through the `kubed.mcp` facade (quick-mcp FAC-2), and `tests/test_boundaries.py`
-reads every module's imports to hold it. What `QuickMCP` does not pass through, the completion
-handler and `http_app`, is reached on FastMCP's own server, `mcp.server`, by its public methods
-only: nothing touches a private FastMCP name.
+**PROT-41.** The dependency is `kubed-mcp[tasks]==0.2.0rc3`, pinned exactly because it is a release
+candidate. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
+its resource tools, `mcp.binary_pointer` and `mcp.instructions` ([quick-mcp DLV-6][delivery],
+DLV-11). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The
+package imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every
+FastMCP and MCP SDK name comes through the `kubed.mcp` facade (quick-mcp FAC-2), and
+`tests/test_boundaries.py` reads every module's imports to hold it. What `QuickMCP` does not pass
+through, the completion handler and `http_app`, is reached on FastMCP's own server, `mcp.server`, by
+its public methods only: nothing touches a private FastMCP name.
 
 **PROT-9.** The bounds are held because the server rests on behaviour the libraries do not
 document. What it takes from FastMCP:
 
 | It relies on | Used for |
 |---|---|
-| Middleware hooks for a tool call, a resource read, a tool listing, `initialize` and `server/discover` | Instructions per client, the workspace carried to a task, control notices, failure wording, the scrub of reads, the hidden tools |
+| Middleware hooks for a tool call, a resource read and a tool listing | The workspace carried to a task, control notices, failure wording, the scrub of reads, the hidden tools |
 | Extensions registered on the server | Skills, agents and tasks |
 | A tool's `annotations`, `app` and `task` options | PROT-21 to PROT-27, PROT-32, PROT-11 |
 | A context that says whether the client supports an extension, whether the call is a background task, and reports progress | PROT-33, PROT-13, PROT-15 |
@@ -128,8 +126,8 @@ and a notification that fails to send is logged at DEBUG and does not fail the c
 
 **PROT-16.** A tool that may run as a task is declared `async`, because FastMCP refuses a task on a
 sync function when the tool is registered. The browser actions, `open_session`, `end_browser`,
-`keep_file` and `delete_flow` are sync. `save_flow`, `run_flow`, `show`, `list_resources`,
-`read_resource` and `await_control` are async.
+`keep_file` and `delete_flow` are sync. `save_flow`, `run_flow`, `show` and `await_control` are
+async.
 
 **PROT-17.** A task's worker has no request, only a snapshot of the submission's headers, so
 `?workspace=` and `?session=` never reach it. The `Carry` middleware writes the caller's workspace
@@ -163,9 +161,9 @@ because the switch changes the list.
 **PROT-22.** The hints are advisory: a client uses them to decide how to present a tool and whether
 to ask its user. They are never a security boundary, and each is declared honestly.
 
-**PROT-23.** A tool is read-only only when it changes nothing and hands the page no instruction.
-The tools are `extract`, `outline`, `network_body`, `await_control`, `list_resources`,
-`read_resource` and `show`. `screenshot` and `print` are not, because each writes a file into the
+**PROT-23.** A tool is read-only only when it changes nothing and hands the page no instruction. The
+tools are `extract`, `outline`, `network_body`, `await_control`, kubed-mcp's `list_resources` and
+`read_resource`, and `show`. `screenshot` and `print` are not, because each writes a file into the
 workspace. A tool cannot be read-only only sometimes.
 
 **PROT-24.** A tool is destructive wherever it hands the page an instruction the page is free to
@@ -179,7 +177,7 @@ and `delete_flow`. `run_flow` is destructive because its steps are.
 tools above, and no other.
 
 **PROT-26.** A tool is open-world when it reaches a browser or the Grid. Every tool is, except
-`list_resources`, which answers from the server's own registry.
+kubed-mcp's two resource tools, which [quick-mcp DLV-6][delivery] annotates closed-world.
 
 **PROT-27.** The exact hints of every tool are in
 [tests/golden/tools-on.json](https://github.com/kubed-io/selenium-flow/blob/main/tests/golden/tools-on.json) and `tools-off.json`. A capability
@@ -201,16 +199,16 @@ The server builds it from a fixed text and up to two further paragraphs. The fix
 - that `url` is optional on most actions and navigates first when the browser is elsewhere;
 - to prefer `extract` to read a page and use `execute_script` for what the tools do not cover.
 
-**PROT-29.** A client whose model cannot read resources (SURF-13) gets a paragraph saying that
+**PROT-29.** A request resolved `X-MCP-Resources` off (SURF-13) gets a paragraph saying that
 everything the server has to read is a URI, how `read_resource(uri)` reads one and that
 `list_resources` lists them. A last paragraph points at
 `skill://selenium-flow/driving-a-browser/SKILL.md` and asks the client to read it before its first
 call, "with `read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
 
-**PROT-30.** The `InstructionsFor` middleware in `mcp/instructions.py` chooses the text for each
-`initialize` and each `server/discover`, from the client that message names (PROT-4), because one
-server object serves every client. The object itself starts with the text for a client it cannot
-tell, which is the text for a client that reads resources.
+**PROT-30.** `instructions.for_delivery`, registered with `mcp.instructions`
+([quick-mcp DLV-11][delivery]), chooses the text for each `initialize` and `server/discover` from
+the request's resolved `resources`, so the instructions and the listing agree. The server is built
+with the text for on, which DLV-11 falls back to.
 
 **PROT-31.** The skill's pointer is always given, since the plugin is always served (PLG-16). The
 instructions do not mention the prompts, the agents or an extension, and they name the workspace
@@ -242,13 +240,14 @@ gets the assumption in the last column:
 
 | It asks | The answer decides | Assumed when it cannot tell |
 |---|---|---|
-| Whether the model reads resources (SURF-13) | The mirror tools in the listing and the instructions' paragraph | Yes |
+| Whether the model reads resources, as the request resolves `X-MCP-Resources` (SURF-13) | kubed-mcp's two resource tools in the listing, and the instructions' paragraph | Yes |
 | Whether the client declares `io.modelcontextprotocol/ui` | `show` in the listing | No |
 | Whether the call asked to be a task | A task or the blocking call | The blocking call |
 | Whether the call carries a `progressToken` | Progress notifications | None sent |
 
-**PROT-37.** The short list names only clients known not to reach a resource. Every other client
-is assumed complete, and one that is not says so.
+**PROT-37.** The server keeps no list of clients. kubed-mcp's ([quick-mcp DLV-15][delivery]) names
+only clients known not to reach a resource. Every other client is assumed complete, and one that is
+not says so with `X-MCP-Resources: off`.
 
 **PROT-38.** None of these checks fails a call. A check that cannot run leaves the client with the
 data and costs it at most a plainer rendering.
@@ -261,3 +260,5 @@ is right for every client at once. A tool left out of a listing stays callable.
 **PROT-40.** A failed `tools/call` is a tool error result carrying one sentence, and a failed
 `resources/read` is the MCP error of ERR-13. `skills/get` answers `-32602` for a URI it does not
 serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).
+
+[delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery

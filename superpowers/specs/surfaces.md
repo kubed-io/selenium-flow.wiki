@@ -67,12 +67,13 @@ the browser is a 404, not a "no session" 400.
 | `Sf-Browser`, `Sf-Version` | `browser`, `version` | Default browser and version |
 | `Sf-Window-Width`, `Sf-Window-Height` | `width`, `height` | Default window |
 | `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` | `page_load_timeout`, `script_timeout` | Default timeouts |
-| `X-MCP-Resources` | `resources` | Whether the caller reads resources (SURF-13) |
+| `X-MCP-Resources` | `resources` | Whether the caller reads resources, read by kubed-mcp (SURF-13) |
 | `Authorization` | | The credential ([auth-and-roles.md](auth-and-roles.md)) |
 | `Content-Type`, `Content-Length` | | Reading a body (SURF-35) |
 
-A header name is matched in any case, a query name exactly. `Caller.from_request` reads them once
-at the edge.
+A header name is matched in any case, a query name exactly. `Caller.from_request` reads the
+workspace, session and default rows once at the edge, and kubed-mcp reads `X-MCP-Resources`
+(SURF-13).
 
 **SURF-9.** `X-Workspace` is an alias of `Sf-Workspace`, kept because some clients cannot send
 the `Sf-` name. WS-1 and WS-2 say how it is read.
@@ -92,12 +93,14 @@ raised when something asks for the name, as WS-2 says. A pin's refusals (`Sf-Ses
 and a value that cannot be used is ignored with a log warning, never refused. What a default does
 at an open is in [session-settings.md](session-settings.md).
 
-**SURF-13.** The header `X-MCP-Resources` (or `?resources=` when the header is absent or empty)
-says whether the caller reads resources: off for a value (trimmed, any case) of `off`, `false`,
-`0`, `no` or `none`, on for any other (`clients.reads_resources`). With neither sent, a client whose
-`clientInfo.name` starts with "Visual Studio Code" is off and every other client, including one
-that cannot be identified, is on. The name comes from `initialize`, or from the request's `_meta`
-key `io.modelcontextprotocol/clientInfo`.
+**SURF-13.** `X-MCP-Resources` and `?resources=` are kubed-mcp's input
+([quick-mcp DLV-2][delivery] to DLV-5): the header, then the query. A value it does not take is
+ignored with one warning, and the next source answers. With neither, a client whose
+`clientInfo.name` starts with "Visual Studio Code" is off, by kubed-mcp's table of known clients
+(DLV-15), and every other client, including one that cannot be identified, is on. The name comes
+from `initialize`, or from the request's `_meta` key `io.modelcontextprotocol/clientInfo`
+(DLV-14). The server sets no `delivery_default` of its own. With `off`, kubed-mcp's
+`list_resources` and `read_resource` are listed (DLV-6).
 
 **SURF-14.** Every sentence the server writes that names a workspace header names `Sf-Workspace`
 (`UNNAMED`, `BOTH`, the instructions, the OpenAPI parameter). That parameter and `workspace` are on
@@ -107,32 +110,38 @@ every operation but the probes; `X-Workspace` appears only in `Sf-Workspace`'s d
 
 **SURF-15.** MCP is served at `{prefix}/mcp` over HTTP and over stdio, where the caller is named
 `stdio`. The tools are the twenty rows of SURF-3 plus `keep_file`, `save_flow`, `run_flow`,
-`delete_flow`, `show`, `list_resources` and `read_resource`. The list varies by caller in two
-ways, in `mirror.HideMirrors`: the last two are listed only to a client that does not read
-resources (SURF-13), and `show` only to a client that declares the MCP Apps extension when
-`mcp.apps` is on and the shell is built. A hidden tool stays callable.
+`delete_flow`, `show`, and kubed-mcp's `list_resources` and `read_resource`. The list varies by
+caller in two ways:
 
-**SURF-16.** Resources, templates and prompts are listed the same to every caller. A section
-that is switched off still lists its resources and answers a read with the reason. The schemes:
-`workspace://` (`current`, `site-data` and its `{site}`, `console`, `network` and its `{id}` with
-the `?level`, `?filter` and `?pages` forms, `files` with its folders and items), `session://`
-(`downloads` and its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data`
-and its `{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
-`skill://selenium-flow/<skill>/...`, of which only each skill's `SKILL.md` is listed (PLG-14), and
-`ui://selenium-flow/component`, which is listed only when apps are on. Each is specified in the
-area that owns its data.
+- those two are listed only to a request resolved off (SURF-13);
+- `show`, in `apps.HideApps`, is listed only to a client that declares the MCP Apps extension when
+  `mcp.apps` is on and the shell is built.
 
-**SURF-17.** `list_resources` returns a row per resource (`uri`, `name`, `description`,
-`mime_type`) and per template (`uri_template`, `name`, `description`), without `ui://`.
-`read_resource(uri)` refuses a moved URI with its new spelling and refuses `ui://`; for a folder URI
-it names the folder's index (PLG-69), and for any other URI with no resource it names every
-template. It reads through `FastMCP.read_resource`, so the scrub applies
-as it does to a client's own reads.
+A hidden tool stays callable.
 
-**SURF-18.** `read_resource` returns text as text, and a binary body as text when its type is
-`text/*` or SVG and it decodes as UTF-8. PNG, JPEG, GIF and WebP come back as an image block. Any
-other binary is described as `{uri, mime_type, bytes, binary: true, read}`, where `read` points at
-the folder listing that holds the file's link.
+**SURF-16.** Resources, templates and prompts are listed the same to every caller, except where
+kubed-mcp's `X-MCP-Listed` and `X-MCP-Via` choose which of the plugin's rows a listing shows
+([quick-mcp DLV-8][delivery] to DLV-10). A section that is switched off still lists its resources
+and answers a read with the reason. The schemes: `workspace://` (`current`, `site-data` and its
+`{site}`, `console`, `network` and its `{id}` with the `?level`, `?filter` and `?pages` forms,
+`files` with its folders and items), `session://` (`downloads` and its `{file}`, and `{name}` with
+`/console`, `/network` and its `{id}`, `/site-data` and its `{site}`, `/downloads` and its `{file}`;
+WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
+`skill://selenium-flow/<skill>/...`, of which only each skill's `SKILL.md` is listed (PLG-14),
+`prompts://selenium-flow/...` and `agents://selenium-flow/...`, the plugin's prompt and agent files,
+listed only when `X-MCP-Listed` names their kind (PLG-57), and `ui://selenium-flow/component`, which
+is listed only when apps are on. Each is specified in the area that owns its data.
+
+**SURF-17.** `list_resources` and `read_resource` are kubed-mcp's ([quick-mcp DLV-6][delivery]).
+The server defines neither, and a tool of its own by either name stops it at boot (DLV-7).
+`read_resource` reads through `resources/read`, so the scrub, `clients.Refused` and ERR-13's read
+failures apply as they do to a client's own read, a moved URI's new spelling included.
+
+**SURF-18.** Binary content: [quick-mcp DLV-6][delivery]. The server's pointer
+(`mcp.binary_pointer`) is `resources.where_linked`. For `workspace://files/…`,
+`session://downloads/…` and `session://<name>/downloads/<file>`, it names `workspace://files`,
+`session://downloads` and `session://<name>/downloads` respectively: "Read <listing> for this file's
+link, which any HTTP client can download." For any other URI it gives none.
 
 **SURF-19.** The handshake's instructions are fitted to the client and described in PROT-28 to
 PROT-31.
@@ -151,10 +160,9 @@ a read and what is logged are ERR-13, ERR-14 and ERR-31.
 screenshot's response declares beside the capture (`file`, `file_error`, `site_data`, `reopened`,
 `page`, `flows_here`), each only when present. Over HTTP the capture is base64 in `image`.
 
-**SURF-23.** The middleware runs outermost first: `HideMirrors`, `InstructionsFor`
-(`mcp/instructions.py`), `Carry`, `control.Notices`, `failures.Explained`, the resource scrub. A
-control notice follows the sentence `Explained` wrote, and a scrub failure's fixed sentence passes
-through `Explained` unchanged.
+**SURF-23.** The middleware runs outermost first: `apps.HideApps`, `clients.Refused`, `Carry`,
+`control.Notices`, `failures.Explained`, the resource scrub. A control notice follows the sentence
+`Explained` wrote, and a scrub failure's fixed sentence passes through `Explained` unchanged.
 
 **SURF-24.** `run_flow` sends `notifications/progress` to a client that put a `progressToken` on the
 call, so a long run stays alive: when the step changes (looked at every 0.5 s) and every 15 s
@@ -277,9 +285,9 @@ The statuses, the causes and the order are ERR-2, ERR-3, ERR-5 and ERR-7.
 at which status is ERR-31.
 
 **SURF-43.** The surfaces differ in these ways only: the screenshot's result (SURF-22); an HTTP
-body drops unknown fields where a tool refuses them (SURF-33); `show`, the mirror tools, the
-instructions, progress and completions exist over MCP only; the probes, the OpenAPI document and
-the admin API exist over HTTP only.
+body drops unknown fields where a tool refuses them (SURF-33); `show`, kubed-mcp's resource
+tools, the instructions, progress and completions exist over MCP only; the probes, the OpenAPI
+document and the admin API exist over HTTP only.
 
 **SURF-44.** `test_surfaces` holds that every row is a tool and a route, `test_openapi` and
 `test_routes` that the document describes the routes served, `test_show_inventory` that every
@@ -306,3 +314,5 @@ Not built. The reasoning, and the questions still open, are in
 **SURF-47.** *(proposed)* `tools/list` leaves out every tool the caller's roles do not allow
 (AUTH-54), and such a tool is refused when called. Replaces, when built, SURF-15's "The list varies
 by caller in two ways" and, for a tool left out by role, "A hidden tool stays callable".
+
+[delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery

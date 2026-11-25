@@ -109,6 +109,8 @@ shareable. See AUTH-28.
 failed with a 404 cause is the MCP error `-32002`, any other 4xx `-32602`, and the rest an internal
 error (SURF-21). A call refused for its arguments is answered `<tool> refused its arguments:
 <problem>` without the prefix, and a failure FastMCP raised itself passes through unchanged.
+kubed-mcp's `read_resource` fails with the read's own message, also without the prefix (SURF-17),
+and `Explained` takes a sub-session's name and a URI's userinfo out of it.
 
 ## How a failure is worded
 
@@ -253,7 +255,7 @@ the access line.
 | A cookie's value, a BiDi frame, a command body | ERR-28, SITE-9 |
 | A tool's arguments: script text, typed text, an upload's content | ERR-27 |
 | A token, or a JWT claim other than `sub` | AUTH-49 |
-| A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-49 (3), WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `answer.as_response` and `refused`, the flow engine's step line |
+| A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-49 (3), WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `Explained`, `answer.as_response` and `refused`, the flow engine's step line |
 | A URL's userinfo, the Grid's included | ERR-32, ERR-33 |
 | A Grid session id, from the monitor, the call bracket and the workspaces | WS-33 |
 | A query string, a workspace name in a path or a link's signature, in the access log | ERR-29 |

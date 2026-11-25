@@ -82,8 +82,10 @@ and shared by every request that names it (GW-6). The prefix is written into the
 agent's instructions (GW-5, GW-7). A structured address stays plain: the `uri` fields of
 `resources/list`, `skills/list`, `skills/get` and `resources/directory/read`, and the skills in the
 agent's `_meta` (GW-8). kubed-mcp takes the prefix off an address a client sends (GW-4), so the
-plain and the prefixed address both read, through `resources/read` and through the mirror's
-`read_resource`. The server's own text does not carry the prefix (GW-10): the instructions and the
+plain and the prefixed address both read, through `resources/read` and through kubed-mcp's
+`read_resource`. How kubed-mcp's `list_resources` writes the prefix into its rows:
+[quick-mcp DLV-6][delivery]. The instructions are written with the prefix, as served text is
+([quick-mcp DLV-11][delivery]). The rest of the server's own text does not carry it (GW-10): the
 hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a prefixed address
 (`show.row_for`).
 
@@ -122,9 +124,9 @@ and is 10 to 40 lines long, frontmatter included (the entry point, with its tool
 
 **PLG-11.** The skills stay in step with the code through tests, each of which fails when they part:
 
-- `driving-a-browser/SKILL.md` has a table row for every tool the server lists (the two mirror tools
-  excepted), and its `RESOURCES.md` one for every resource and template (`ui://` and `skill://`
-  excepted);
+- `driving-a-browser/SKILL.md` has a table row for every tool the server lists (kubed-mcp's two
+  resource tools excepted), and its `RESOURCES.md` one for every resource and template (`ui://` and
+  `skill://` excepted);
 - every `selector=` and `to=` literal in the skills' pages, README.md and AGENTS.md is one that
   `core.browser.locator` accepts;
 - the control-notice phrases `CONTROL.md` quotes, two of them whole, are the sentences in
@@ -194,7 +196,7 @@ caching: [quick-mcp SKL-23][skills].
 **PLG-65.** `resources/directory/read` and a folder's children: [quick-mcp SKL-12][skills], SKL-14.
 
 **PLG-66.** Its refusals, and its exact match where a read normalises: [quick-mcp SKL-14][skills],
-SKL-16. A `resources/read` of a `skill://` address, the mirror's `read_resource` included, drops its
+SKL-16. A `resources/read` of a `skill://` address, kubed-mcp's `read_resource` included, drops its
 empty and `.` segments and resolves `..` against the segment before it; a `..` with none before it
 reads nothing, and a trailing `/` is kept, so it misses. An address holding `%2F`, in either case,
 reads nothing, through `resources/read`, `skills/get` and `resources/directory/read` alike
@@ -204,8 +206,9 @@ reads nothing, through `resources/read`, `skills/get` and `resources/directory/r
 
 **PLG-68.** A file's description: [quick-mcp SKL-10][skills].
 
-**PLG-69.** A folder serves no content: [quick-mcp SKL-18][skills]. `read_resource` (SURF-17) and
-`show` answer a folder URI with `FolderNotFound`'s `miss`, the hint that names the folder's index.
+**PLG-69.** A folder serves no content: [quick-mcp SKL-18][skills]. `show` answers a folder URI with
+`FolderNotFound`'s `miss`, the hint that names the folder's index. kubed-mcp's `read_resource`
+answers it as `resources/read` does (SURF-17), which names the index too.
 
 **PLG-70.** `_manifest` beside the indexes: [quick-mcp SKL-17][skills].
 
@@ -213,8 +216,8 @@ reads nothing, through `resources/read`, `skills/get` and `resources/directory/r
 
 **PLG-23.** Every `plugin/commands/*.md` file is served as an MCP prompt named by its file name
 without `.md` ([quick-mcp PLUG-21][plugins], PLUG-22), unprefixed, as the plugin is the server's own
-(PLUG-17): `build_flow` and `repair_flow` are shipped. Prompts are listed the same to every caller
-([surfaces.md](surfaces.md), SURF-16).
+(PLUG-17): `build_flow` and `repair_flow` are shipped. Prompts are listed as
+[surfaces.md](surfaces.md) says (SURF-16).
 
 **PLG-24.** A prompt file's format: [quick-mcp PLUG-23][plugins].
 
@@ -335,17 +338,22 @@ resource or template. A test holds both.
 ## A client that does not know the extensions
 
 **PLG-54.** Every client reads the skills as resources, with no extension in play: each `SKILL.md`
-from `resources/list`, and its other files by the URIs `SKILL.md` names,
-`skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and `_index.json`
-name (PLG-14; [quick-mcp SKL-9][skills], SKL-15).
+from `resources/list`, as it lists them for the request (SURF-16), and its other files by the URIs
+`SKILL.md` names, `skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and
+`_index.json` name (PLG-14; [quick-mcp SKL-9][skills], SKL-15).
 
-**PLG-55.** A client whose model cannot read resources gets `list_resources` and `read_resource`, which
-list the same five `skill://` rows and read every `skill://` URI (SURF-15).
+**PLG-55.** A request resolved `X-MCP-Resources` off gets kubed-mcp's `list_resources` and
+`read_resource` ([quick-mcp DLV-6][delivery]). They list the five `skill://` rows among the
+server's, as `resources/list` lists them for the request (SURF-16), and read every `skill://` URI
+(SURF-15).
 
 **PLG-56.** A client lists the prompts with `prompts/list` and renders one with `prompts/get`.
 
-**PLG-57.** The agents are reachable only through `agents/list` and `agents/get`. A client that does
-not call them never sees an agent.
+**PLG-57.** The agents are served through `agents/list` and `agents/get`. Each prompt's and
+agent's file is also a resource: `prompts://selenium-flow/build_flow.md`,
+`prompts://selenium-flow/repair_flow.md` and `agents://selenium-flow/explorer.md`, which
+`resources/read` and kubed-mcp's `read_resource` read. How they and their folders are served and
+listed: [quick-mcp PLUG-66][plugins] to PLUG-68 and [quick-mcp DLV-8][delivery].
 
 ## What the instructions say
 
@@ -353,8 +361,8 @@ not call them never sees an agent.
 point, `skill://selenium-flow/driving-a-browser/SKILL.md`, and to no other skill: the listing
 carries each one's description. They mention nothing else from this area.
 
-**PLG-59.** See PROT-29 and PROT-30: the pointer's wording depends on whether the client can read
-resources, and the text is chosen on each handshake.
+**PLG-59.** See PROT-29 and PROT-30: the pointer's wording follows the request's resolved
+`X-MCP-Resources`, chosen on each handshake.
 
 **PLG-60.** `workspace://current` carries a `guidance` URI for `driving-a-browser`'s `WORKSPACES.md`
 reference page. A refused `open_session` names its `TROUBLESHOOTING.md`.
@@ -378,6 +386,7 @@ TROUBLESHOOTING.
 [plugins]: https://github.com/kubed-io/quick-mcp/wiki/plugins
 [gateway]: https://github.com/kubed-io/quick-mcp/wiki/gateway
 [skills]: https://github.com/kubed-io/quick-mcp/wiki/skills
+[delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
 
 ## Admin work
 

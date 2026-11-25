@@ -306,7 +306,10 @@ with the fixed sentence, and a refused read has its error scrubbed in place and 
 
 **SEC-57.** JSON text is scrubbed value by value as well as a text, and rewritten and scanned
 again when a value changed. A byte content whose media type is JSON, XML, YAML, JavaScript, SVG or
-any `text/*` is scrubbed as UTF-8, with bytes that are not UTF-8 carried through. Other bytes pass.
+any `text/*` is scrubbed as UTF-8, with bytes that are not UTF-8 carried through. A byte content of
+any other type is scrubbed as text when it decodes as strict UTF-8, since `read_resource` types a
+blob by kubed-mcp's own extension table and hands it over as text when its bytes are UTF-8. Other
+bytes pass.
 
 **SEC-58.** The REST trees for flows and files scrub their answers as a resource is, and so do `delete_flow`
 and `keep_file`. A value in a file's name is masked in its listing, signed link

@@ -17,8 +17,8 @@ how a recording is made and filed, and how a name from outside is made safe.
 **FILE-1.** The workspace record and its expiry are in
 [workspaces-and-sessions.md](workspaces-and-sessions.md). A signed link's signature, expiry and
 refusal are in [auth-and-roles.md](auth-and-roles.md) (AUTH-23 to AUTH-29), and so is the Admin
-door that guards the admin routes below. The tool and resource surfaces, the mirror tools and
-`show` are in [surfaces.md](surfaces.md). The scrub is in
+door that guards the admin routes below. The tool and resource surfaces, kubed-mcp's resource
+tools and `show` are in [surfaces.md](surfaces.md). The scrub is in
 [secrets-and-scope.md](secrets-and-scope.md). `record` as an `open_session` option is in
 [session-settings.md](session-settings.md). How the Files tab draws is in
 [admin-ui.md](admin-ui.md); this file holds the routes behind it.
