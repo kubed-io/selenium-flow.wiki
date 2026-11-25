@@ -30,6 +30,7 @@ is generated into the wiki's [Configuration](../../Configuration.md) page from t
 | `data.dir`, `recording.*`, `public_base_url`, `link_ttl` | [workspace-files.md](workspace-files.md) |
 | `security.frame_ancestors`, `grid.console_url`, the Settings tab's drawing | [admin-ui.md](admin-ui.md) |
 | `mcp.apps` | [surfaces.md](surfaces.md) |
+| `telemetry.*` | [runtime.md](runtime.md) |
 | `transport`, `host`, `port`, `log_level`, `route_prefix`, `config_file` | this file |
 
 ## One setting, three spellings
@@ -54,8 +55,9 @@ structure, and only the config file can set it.
 path separator (`:`) for `secrets.dirs`. Each part is trimmed and a blank part is dropped. In the
 file the same fields are YAML lists, and a string there is split the same way.
 
-**CFG-7.** `session.capabilities` is a JSON object. In the environment and on the command line it
-is a JSON string, and a string that is not a JSON object is refused as `must be a JSON object`.
+**CFG-7.** `session.capabilities` and `telemetry.tags` are JSON objects. In the environment and on
+the command line each is a JSON string, and a string that is not a JSON object is refused as
+`must be a JSON object`.
 
 ## Where a value comes from
 
@@ -252,9 +254,10 @@ section), `description`, `value` and `source`.
 **CFG-50.** A sensitive setting has `value: null`, `sensitive: true` and `set`, true only when it
 holds a non-empty value. No other fact about it is published.
 
-**CFG-51.** `grid.url`, `grid.console_url`, `public_base_url`, `oidc.issuer` and `oidc.jwks_uri` are shown
-with any userinfo removed. Their path is kept: the default `grid.console_url` of `/` is shown as
-`/`, and `grid.url` defaults to `http://localhost:4444` (GRID-3).
+**CFG-51.** `grid.url`, `grid.console_url`, `public_base_url`, `oidc.issuer`, `oidc.jwks_uri` and
+`telemetry.profiles` are shown with any userinfo removed. Their path is kept: the default
+`grid.console_url` of `/` is shown as `/`, and `grid.url` defaults to `http://localhost:4444`
+(GRID-3).
 
 **CFG-52.** The payload has no `secrets.entries` and no env name, flag or default. The `config`
 source carries no path; the path is the value of the `config_file` row.

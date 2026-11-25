@@ -212,11 +212,12 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 `selenium-flow`, `kubed.selenium_flow.main:main`. It listens on `0.0.0.0:8000` over `http` unless
 configured (CFG-37).
 
-**RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`), `build`
-and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.3 with its
-tasks extra, the shared platform that brings FastMCP 4 (PROT-41), Selenium 4, `websockets`,
-`watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`, `pyyaml`,
-`python-multipart`, `sse-starlette`, `pydantic-settings` and `requests`.
+**RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),
+`telemetry` (kubed-mcp's telemetry packages, needed only for a signal `telemetry` switches on;
+RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.3
+with its tasks extra, the shared platform that brings FastMCP 4 (PROT-41), Selenium 4,
+`websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`,
+`pyyaml`, `python-multipart`, `sse-starlette`, `pydantic-settings` and `requests`.
 
 **RUN-22.** The wheel holds the `kubed.selenium_flow` packages and three trees that are not Python:
 the page JavaScript, `js/*.js` in the checkout, installed as `kubed/selenium_flow/core/js` and read
@@ -228,11 +229,13 @@ without it installs and runs, and the UI's URL answers a placeholder.
 **RUN-23.** The image has three stages:
 
 1. A Node stage builds the UI once on the build host.
-2. A Python 3.14 stage installs the runtime dependencies and the `redis` extra into a virtualenv
-   at `/opt/venv`, installs the project, copies the UI into the package and removes `pip`.
+2. A Python 3.14 stage installs the runtime dependencies and the `redis` and `telemetry` extras
+   into a virtualenv at `/opt/venv`, installs the project, copies the UI into the package and
+   removes `pip`.
 3. The runtime stage is Python 3.14 slim. It copies `/opt/venv` to the same path, checks at build
-   that the server imports, and sets `EXPOSE 8000`, `USER 65534` (numeric, so a kubelet can verify
-   non-root) and `ENTRYPOINT ["selenium-flow"]`, with no `CMD`.
+   that the server, `pyroscope` and the OpenTelemetry SDK import, and sets `EXPOSE 8000`,
+   `USER 65534` (numeric, so a kubelet can verify non-root) and `ENTRYPOINT ["selenium-flow"]`,
+   with no `CMD`.
 
 No transport, host or port is baked into the environment, so a config file's value is not
 shadowed by an env var. The image holds no browser and is built for `linux/amd64` and
@@ -324,3 +327,27 @@ deployment choice. It reads the workspace from `Sf-Workspace`, `X-Workspace` or 
 whoever set them (WS-1), verifies a JWT a gateway forwards (AUTH-11), reads no `X-Forwarded-*`
 header, builds links from `public_base_url` and `route_prefix`, and registers no
 protected-resource metadata route, which is the gateway's or the issuer's to serve.
+
+## Telemetry
+
+**RUN-28.** The `telemetry` section is kubed-mcp's `TelemetrySettings` ([quick-mcp
+TEL-3][telemetry]) as a config section, so its keys have environment names and flags (CFG-3) and
+an unknown key stops the boot. `QuickMCP` reads it off the settings the server passes (TEL-2).
+`telemetry.tags` is a JSON object (CFG-7).
+
+**RUN-29.** With no `telemetry` setting every signal is off. `telemetry.profiles` pushes CPU and
+allocation profiles to that Pyroscope address under the service name `selenium-flow`, or
+`OTEL_SERVICE_NAME` when it is set (TEL-7, TEL-8). `telemetry.otel` runs OpenTelemetry,
+configured by the standard `OTEL_*` variables (TEL-11, TEL-12). The signals start before the
+server serves and stop after its lifespan ends (TEL-5).
+
+**RUN-30.** The packages are the `telemetry` extra, which the image installs and a plain install
+does not. A signal switched on without its package logs one warning naming the extra, and the
+server serves without it; telemetry never stops the server (TEL-4, TEL-6).
+
+**RUN-31.** Profiles carry `namespace` and `pod` labels when `POD_NAMESPACE` and `POD_NAME` are
+set, which a deployment sets from the downward API, and each `telemetry.tags` key, which wins
+over them (TEL-9). kubed-mcp reads these variables and `OTEL_*`; the server's config reads none
+of them (CFG-14).
+
+[telemetry]: https://github.com/kubed-io/quick-mcp/wiki/telemetry
