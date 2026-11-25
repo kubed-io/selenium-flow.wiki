@@ -75,8 +75,8 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]==0.2.0rc3`, pinned exactly because it is a release
-candidate. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.3.0,<0.4`, held within one minor because a 0.x minor
+may break. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
 its resource tools, `mcp.binary_pointer` and `mcp.instructions` ([quick-mcp DLV-6][delivery],
 DLV-11). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The
 package imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every
