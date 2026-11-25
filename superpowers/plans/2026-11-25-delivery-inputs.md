@@ -23,6 +23,34 @@
 >   with `_where_to_read`'s logic.
 > - These are named in the PR, not kept: the template rows, and a miss that names every template.
 > - `plan approved` comes when rc3 is on PyPI. Dr K posts the version on #190.
+>
+> **rc3 is published** (2026-11-25 05:19; tag `v0.2.0-rc.3`, pip `0.2.0rc3`). Read at the tag, in
+> `kubed/mcp/_tools.py`, `delivery.py` and `app.py`:
+> - The tools are `_ResourceTools`, a provider. `_list_tools` lists them only when
+>   `_resolved().resources == "off"`, and `_get_tool` always answers. Both are annotated with a
+>   title ("List resources", "Read a resource"), read-only, not destructive, idempotent and
+>   closed-world.
+> - `_read` reads through `get_context().read_resource(uri)`, so the server's middleware runs.
+>   - An `MCPError` becomes `ToolError(exc.message)`;
+>   - a `NotFoundError` becomes `ToolError(f"Resource not found: {uri!r}")`, with no cause.
+>
+>   `_list` takes `get_context().list_resources()` through the middleware, drops `ui://`, and
+>   returns `{"resources": rows}`.
+> - `mcp.binary_pointer(fn: BinaryPointer)`, `mcp.instructions(fn: Instructions)` and
+>   `mcp.delivery_default(fn)` each return `fn`.
+>   - `Instructions = Callable[[Resolved], str | None]`. It is called per `initialize` and
+>     `server/discover`, its string written with the gateway prefix. None, a raise or a non-string
+>     gives the built `instructions`.
+>   - `Resolved` is public in `kubed.mcp.delivery`, with `resources`, `listed`, `via`, `prefix` and
+>     `extensions`.
+> - DLV-15 is `_KNOWN_CLIENTS = {"Visual Studio Code": resources="off"}`, matched by the longest
+>   prefix of `clientInfo.name`. The name is read from `initialize`'s params, otherwise from
+>   `_meta["io.modelcontextprotocol/clientInfo"]`, then from the session's `initialize`. The
+>   levels run: the server header, `X-MCP-*`, the query, `delivery_default`, the config, the known
+>   clients, the built-in.
+> - DLV-7's refusal: "the server has its own tool {name}, but a server with a plugin serves {name}
+>   itself, over every resource, the plugins' and its own (DLV-6): remove the server's {name}
+>   (DLV-7)".
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
@@ -76,8 +104,8 @@ upstream rows are quick-mcp's `delivery.md`: DLV-2 to DLV-8, DLV-11 and DLV-15.
   It returns `f"Read {listing} for this file's link, which any HTTP client can download."` and
   None otherwise. kubed-mcp prefixes `Not returned: binary content is not text.` and a space, so
   the `read` string is byte-identical to today's.
-- **`instructions.for_delivery(delivery) -> str`:** returns
-  `instructions(delivery.resources != "off")`. It is registered with
+- **`instructions.for_delivery(delivery: Resolved) -> str`** (`Resolved` from
+  `kubed.mcp.delivery`): returns `instructions(delivery.resources != "off")`. It is registered with
   `self.mcp.instructions(instructions.for_delivery)` (DLV-11), which calls it on every `initialize`
   and `server/discover` with that request's resolution. `QuickMCP(..., instructions=instructions.instructions())`
   keeps the built text, the one DLV-11 falls back to. Nothing reads a private kubed-mcp name.
@@ -100,12 +128,17 @@ upstream rows are quick-mcp's `delivery.md`: DLV-2 to DLV-8, DLV-11 and DLV-15.
    `resources/list`'s rows as sent, without `ui://`. It has no template rows and no output schema.
    Before, it returned structured `ResourceRow`s and `TemplateRow`s.
 3. `read_resource`:
-   - a miss is `resources/read`'s message, with no template list;
+   - a miss is `resources/read`'s message: `Resource not found: '<uri>'` for a URI nothing serves,
+     or the resource's own refusal, such as `no flow called 'nope'`. No template list;
    - a folder is `resources/read`'s answer for a folder, not `FolderNotFound.miss` (the 20 folder
      texts in the `-off` plugin goldens);
    - `ui://` is refused as `<uri> is an app for a host to draw, not to read.`;
    - it is annotated closed-world (DLV-6). Before, it was open-world.
 4. Both tools' names, descriptions and annotations are kubed-mcp's (`tools-off.json`).
+5. Behind a gateway prefix (`X-MCP-Resource-Prefix`), the instructions are written with the prefix,
+   as served text is (DLV-11). Their `skill://` pointer then reads `<prefix>skill://…`. Before, the
+   instructions were the server's own text and stayed plain (GW-10). No golden sets a prefix, so
+   none shows it.
 
 VS Code's delivery is not a difference: DLV-15's table answers as `NO_RESOURCES` did.
 
@@ -142,15 +175,19 @@ VS Code's delivery is not a difference: DLV-15's table answers as `NO_RESOURCES`
 
 ## Review Focus
 
-1. **A retired URI through `read_resource`** (`session://current`). Today the mirror calls
-   `names.retired_uri` itself. On rc3 the hint survives only if kubed-mcp's tool reads through the
-   middleware chain, where `Explained.on_read_resource` names the new URI. This is pinned by
-   `test_read_resource_refuses_an_old_uri_naming_the_new_one` (Task 2). If it fails, stop and
-   report it: it is an upstream finding.
-2. **The scrub and `Refused` applying exactly once through the tool** (#21's re-entry hazard). The
-   tool call passes `Refused.on_call_tool`, and its inner read may pass `on_read_resource` again.
-   This is pinned by `test_a_refused_workspace_is_refused_once_through_read_resource` and by
-   `test_scrub_coverage`'s existing read-through-the-tool cases (Task 2).
+1. **A sub-session's name in a `read_resource` error.** Today the mirror's failure is a cause, so
+   `Explained.on_call_tool` passes it through `nameless`. rc3's `_read` raises `ToolError(...)`
+   from None, and `Explained` passes a cause-less `ToolError` through as written. This is pinned by
+   `test_session_pointers`' existing `"7f3a" not in str(refused.value)` loop (Task 2). If it fails,
+   Task 2 step 7's fix applies.
+2. **The reads through the middleware** (#21's re-entry hazard). rc3's `_read` reads through
+   `get_context().read_resource`, so selenium-flow's `on_read_resource` hooks run once, inside the
+   tool call. For a retired URI (`session://current`), `Explained.on_read_resource` raises an
+   `MCPError` naming the new URI, and `_read` turns it into a `ToolError` with that message.
+   `Refused.on_call_tool` refuses before the tool runs. This is pinned by
+   `test_read_resource_refuses_an_old_uri_naming_the_new_one`,
+   `test_a_refused_workspace_is_refused_once_through_read_resource` and `test_scrub_coverage`'s
+   read-through-the-tool cases (Task 2).
 3. **VS Code identified on only one path.** DLV-15 must match `initialize`'s `clientInfo` (legacy)
    and the `_meta` key `io.modelcontextprotocol/clientInfo` (2026-07-28), by prefix, so that
    "Visual Studio Code - Insiders" counts. This is pinned by
@@ -162,8 +199,11 @@ VS Code's delivery is not a difference: DLV-15's table answers as `NO_RESOURCES`
    the three prefixes. This is pinned by exact-string assertions in `test_resources.py` and
    `test_session_pointers.py` (Task 2).
 
-Task 1's own risk, the HTTP harness moving a golden by itself, is held by running it on rc1, where
-no golden may move.
+Two more risks are held outside the Review Focus tests:
+- **The HTTP harness moving a golden by itself** (Task 1). It is held by running Task 1 on rc1,
+  where no golden may move.
+- **Instructions behind a gateway prefix** (named difference 5). These are pinned by
+  `test_the_instructions_carry_the_gateway_prefix` (Task 2).
 
 ---
 
@@ -240,43 +280,31 @@ git commit -m "Tests: the goldens choose resources by a real X-MCP-Resources hea
   `tests/test_oidc_http.py`, `tests/test_session_pointers.py`, `tests/test_workspaces.py`
 
 **Interfaces:**
-- Consumes: `over_http` (Task 1). From kubed-mcp rc3: `mcp.binary_pointer(fn)` (DLV-6) and
-  `mcp.instructions(fn)` (DLV-11). The `delivery` that `fn` is called with has `.resources`,
-  `"on"` or `"off"`.
+- Consumes: `over_http` (Task 1). From kubed-mcp rc3:
+  - `mcp.binary_pointer(fn: BinaryPointer)` (DLV-6), where `BinaryPointer = Callable[[str], str | None]`;
+  - `mcp.instructions(fn: Instructions)` (DLV-11), where
+    `Instructions = Callable[[Resolved], str | None]`;
+  - `kubed.mcp.delivery.Resolved`, whose `.resources` is `"on"` or `"off"`.
 - Produces:
   - `RESOURCE_TOOLS = frozenset({"list_resources", "read_resource"})` in `tests/conftest.py`;
   - `apps.HideApps(app_tools=(), apps_enabled: bool = True)`, a `Middleware` with
     `on_list_tools`;
   - `resources.where_linked(uri: str) -> str | None`;
-  - `instructions.for_delivery(delivery) -> str`.
+  - `instructions.for_delivery(delivery: Resolved) -> str`.
 
 - [ ] **Step 1: Move the pin and reinstall**
 
-`"kubed-mcp[tasks]==0.2.0rc1"` becomes `"kubed-mcp[tasks]==0.2.0rc3"`, or the version Dr K
-posted.
+`"kubed-mcp[tasks]==0.2.0rc1"` becomes `"kubed-mcp[tasks]==0.2.0rc3"`.
 Run: `pip install -e ".[test]"`, then `python -c "import kubed.mcp; print(kubed.mcp.__version__)"`
-Expected: that version.
+Expected: `0.2.0rc3`.
 
-- [ ] **Step 2: Read rc3 for what this task relies on**
+- [ ] **Step 2: Check the installed rc3 against the History header**
 
-In the installed `kubed/mcp/` (`delivery.py`, `plugins.py`, `app.py`) and quick-mcp's `delivery.md`
-at the tag, confirm each item below. Write down what you read, by symbol, for the PR:
-- `binary_pointer`'s name and signature, and the exact `read` sentence;
-- how the two tools are hidden when on, and that they stay callable;
-- that the tools' annotations carry a title;
-- that the inner read goes through `server.read_resource`, so selenium-flow's `on_read_resource`
-  middleware runs;
-- DLV-7's refusal message;
-- `mcp.instructions`' signature, the attribute that holds `resources` on what `fn` receives, and
-  that it is called for both `initialize` and `server/discover`;
-- DLV-15's VS Code row:
-  - it matches by prefix;
-  - it reads both `initialize`'s `clientInfo` and the `_meta` key
-    `io.modelcontextprotocol/clientInfo`;
-  - it gives `resources` off;
-  - it sits after the request's inputs and the config's default (DLV-3).
-
-If any of these differs from the DLV rows as quoted here, stop and report it on the PR.
+The header records what the plan agent read at the tag. Open the installed copies of
+`kubed/mcp/_tools.py` (`_ResourceTools`, `_read`, `_contents`, `NOT_TEXT`), `kubed/mcp/delivery.py`
+(`Resolved`, `_KNOWN_CLIENTS`, `_Resolver.__init__`'s levels) and `kubed/mcp/app.py`
+(`QuickMCP.instructions`, `QuickMCP.binary_pointer`). Check that each matches the header. If one
+does not, stop and report it on the PR.
 
 - [ ] **Step 3: Write the failing tests in `tests/test_resources.py`**
 
@@ -340,6 +368,12 @@ async def test_the_instructions_agree_with_the_listing(reader, given):  # Review
     async with over_http(reader, **given) as c:
         tools_shown = "read_resource" in await listed(c)
         assert ("read_resource(uri)" in c.instructions) is tools_shown
+
+async def test_the_instructions_carry_the_gateway_prefix(reader):  # named difference 5
+    async with over_http(reader, {"X-MCP-Resource-Prefix": "sf+"}) as c:
+        assert "sf+skill://selenium-flow/driving-a-browser/SKILL.md" in c.instructions
+    async with over_http(reader) as c:
+        assert c.instructions == instructions.instructions(True)
 ```
 
 Keep `test_the_old_per_resource_tools_are_gone`, with the header sent through `over_http`. In the
@@ -404,7 +438,8 @@ server at construction (DLV-7), naming the tool.
   - the docstring also says that `X-MCP-Resources` is kubed-mcp's (DLV-2), and that so is VS
     Code's default (DLV-15).
 - `instructions.py`:
-  - add `for_delivery(delivery) -> str`, which returns `instructions(delivery.resources != "off")`;
+  - add `for_delivery(delivery: Resolved) -> str`, which returns
+    `instructions(delivery.resources != "off")`, importing `Resolved` from `kubed.mcp.delivery`;
   - delete `InstructionsFor` and `first_instructions`;
   - the module docstring says that kubed-mcp calls `for_delivery` on each handshake, with the
     request's resolved inputs (DLV-11).
@@ -439,6 +474,12 @@ Then fix the docstrings and comments that name the mirror:
 
 Run: `grep -rn "mirror\|reads_resources\|NO_RESOURCES\|MIRROR_TOOLS\|InstructionsFor\|first_instructions" kubed tests`
 Expected: only the unrelated hits (`browser.py`, `test_openapi.py`, `test_actions_contract.py`).
+
+Run: `pytest tests/test_session_pointers.py -p no:randomly`
+Expected: PASS, the `"7f3a" not in` loop included (Review Focus 1). If that loop fails, rc3's
+cause-less `ToolError` named the sub-session. Fix the code, not the assertion: in
+`Explained.on_call_tool`, a `ToolError` with no cause from `read_resource` is raised again as
+`ToolError(nameless(str(exc)))`. Anything else passes as it does now. Then run the file again.
 
 - [ ] **Step 8: Confirm no route injects a delivery header**
 
@@ -596,6 +637,11 @@ git commit -m "Golden: kubed-mcp's list_resources and read_resource in the off c
     `read_resource` answers it as `resources/read` does (SURF-17)."
   - Every other "the mirror's `read_resource`" or "the two mirror tools" becomes "kubed-mcp's
     `read_resource`" or "kubed-mcp's two resource tools" (`grep -n mirror`).
+  - The gateway paragraph's "The server's own text does not carry the prefix (GW-10): the
+    instructions and the hints (`core/guidance.py`) name plain `skill://` addresses" becomes:
+    "The instructions are written with the prefix, as served text is
+    ([quick-mcp DLV-11][delivery]). The rest of the server's own text does not carry it (GW-10):
+    the hints (`core/guidance.py`) name plain `skill://` addresses."
 - **`runtime.md`:** drop "mirror tools" from the boot sequence's list and from the async row's tool
   list. The dependency line says `kubed-mcp` 0.2.0rc3.
 - **`Specification.md`:** the glossary's "Mirror." entry becomes "Resource tools. kubed-mcp's
@@ -615,6 +661,7 @@ of the flat list, add:
 
 ```markdown
 - `list_resources` and `read_resource` are kubed-mcp's: the listing has no templates, a miss no longer lists them, and an `X-MCP-Resources` value other than on or off is ignored with a warning (#190).
+- Behind a gateway prefix, the instructions name the skill with the prefix (#190).
 ```
 
 - [ ] **Step 5: Check the docs**
