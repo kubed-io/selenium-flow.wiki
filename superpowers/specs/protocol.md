@@ -150,9 +150,13 @@ because the worker could not say why.
 `FASTMCP_DOCKET_URL` cannot move it. A task lives in process memory and is lost with the process.
 Docket's worker polls for new tasks every second, pinned in code as the URL is (FastMCP's default
 is 50 ms). A submitted task starts at once, because the worker's blocking read wakes on the write;
-the interval bounds only how often an idle worker turns. Docket's own scheduler (every 0.25 s) and
-cancellation listener (every 0.1 s) are fixed in Docket and cannot be set through FastMCP; with the
-poll they set the idle server's floor.
+the interval bounds only how often an idle worker turns. Docket's scheduler, which moves a task
+scheduled for later onto the queue, ticks at the same second (Docket's default is 0.25 s). FastMCP
+does not pass that setting through, so the tasks extension sets it on the running worker as the
+server starts; without a worker or the setting, the server logs a warning and keeps Docket's
+default. A task scheduled for later therefore starts at most a second late. Only Docket's
+cancellation listener (every 0.1 s) is fixed in Docket; with the poll and the scheduler it sets the
+idle server's floor.
 
 **PROT-20.** Docket's worker waits for the tasks it runs when it stops. A waiter nobody releases
 would hold that stop for ever. FastMCP enters the server's lifespan first and the extensions'
