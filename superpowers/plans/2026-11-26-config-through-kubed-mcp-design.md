@@ -29,7 +29,9 @@
 >
 > The boot line writes `session.capabilities` in full, which no line did before. The branch's
 > review found that a SOCKS password, which Selenium's `Proxy` sends in a key of its own,
-> reached it in plain text. The tab and the filter now write it as `***` (CFG-59, ERR-36).
+> reached it in plain text. The tab and the filter now write it as `***` (CFG-59, ERR-36). The
+> filter masks the proxy entries before it cuts URLs: the other way round, a URL earlier in the
+> line could run on to an `@` in the password and leave the rest of it in the log (ERR-36).
 
 ## Brief
 

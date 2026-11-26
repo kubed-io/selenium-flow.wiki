@@ -268,5 +268,7 @@ the access line.
 setting not at its default with its value and source, a sensitive one as `***`. `SeleniumMCP` adds
 `server.BOOT_LINE_FILTER` to that logger, once however many servers are built, and it rewrites the
 line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
-`config.without_config_userinfo`: every URL's, and a proxy key's `user:pass@` in
-`session.capabilities`, whose `socksPassword` it writes as `***` (CFG-59). It changes no other record and never raises.
+`config.without_config_userinfo`: a proxy key's `user:pass@` in `session.capabilities`, whose
+`socksPassword` it writes as `***` (CFG-59), and then every URL's. The proxy entries go first: a
+URL's userinfo pattern runs across the JSON's quotes, and from a `scheme://` to an `@` in a password
+it would take the password's key and leave the rest. It changes no other record and never raises.
