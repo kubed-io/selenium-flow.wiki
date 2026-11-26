@@ -24,24 +24,26 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 
 ## Starting
 
-**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) loads the configuration, configures
-logging, builds the server with `create_app(settings)`, logs one `config=` line and its warnings
-(CFG-35, CFG-36), and serves with the server's `run()`, which hands the settings' transport, host and
-port to `QuickMCP.run` (PROT-8). Logging is configured after a good load and before the build, so a
-build failure is logged.
+**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) answers `-h` and `--help` itself
+(CFG-13). Otherwise it builds the server with `create_app(argv=…, on_loaded=…)`, whose
+`SeleniumMCP` loads the config (CFG-8), logs one `config=` line and its warnings (CFG-35,
+CFG-36), and serves with the server's `run()`, where `QuickMCP.run` reads `serving.transport`,
+`serving.host` and `serving.port` (PROT-8). Logging is configured in `on_loaded`, after a good
+load and before the rest is built, so a build failure is logged (ERR-24).
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
-1. the Grid client (no request is sent);
-2. the workspace store (Redis is pinged here), then the pointer store on the same backend, and the
+1. the MCP app, `QuickMCP(SERVER_NAME, sections=SECTIONS, ...)` with its lifespan, which loads
+   the config (CFG-8), then `on_loaded`, then the OIDC and recording checks (CFG-29);
+2. the Grid client (no request is sent);
+3. the workspace store (Redis is pinged here), then the pointer store on the same backend, and the
    `Actions`;
-3. the flow and file store over `data.dir`;
-4. the event bus, capture, the live view's page follower and the session monitor;
-5. control and the tunnels, the BiDi channels and the recording collector;
-6. the secrets catalogue and the workspaces object;
-7. the auth doors;
-8. the MCP app, `QuickMCP("selenium-flow", config=settings, ...)` with its lifespan, the `Actions`
-   as its singleton, and the Tasks extension;
+4. the flow and file store over `data.dir`;
+5. the event bus, capture, the live view's page follower and the session monitor;
+6. control and the tunnels, the BiDi channels and the recording collector;
+7. the secrets catalogue and the workspaces object;
+8. the auth doors, whose MCP door is set as `mcp.auth`, then the `Actions` as the app's singleton
+   and the Tasks extension;
 9. the tools, the plugin (`add_plugin`: the skills, the prompts and the agents; PLG-13), resources,
    `show`, files tools, flow tools and secret routes;
 10. the middleware;
@@ -215,10 +217,10 @@ configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),
 `telemetry` (kubed-mcp's telemetry packages, needed only for a signal `telemetry` switches on;
-RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.3
-with its tasks extra, the shared platform that brings FastMCP 4 (PROT-41), Selenium 4,
-`websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES), `cachetools`,
-`pyyaml`, `python-multipart`, `sse-starlette`, `pydantic-settings` and `requests`.
+RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.4
+with its tasks extra, the shared platform that brings FastMCP 4 and loads the config (PROT-41),
+Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES),
+`cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
 
 **RUN-22.** The wheel holds the `kubed.selenium_flow` packages and three trees that are not Python:
 the page JavaScript, `js/*.js` in the checkout, installed as `kubed/selenium_flow/core/js` and read
@@ -332,10 +334,11 @@ protected-resource metadata route, which is the gateway's or the issuer's to ser
 
 ## Telemetry
 
-**RUN-28.** The `telemetry` section is kubed-mcp's `TelemetrySettings` ([quick-mcp
-TEL-3][telemetry]) as a config section, so its keys have environment names and flags (CFG-3) and
-an unknown key stops the boot. `QuickMCP` reads it off the settings the server passes (TEL-2).
-`telemetry.tags` is a JSON object (CFG-7).
+**RUN-28.** The `telemetry` section is kubed-mcp's built-in `TelemetrySettings` ([quick-mcp
+TEL-2][telemetry], TEL-3), loaded and read by kubed-mcp, with no subclass here. Its environment
+names and flags are kubed-mcp's, `TELEMETRY_*` and `--telemetry-*`, and follow CFG-3, and an
+unknown key stops the boot. `telemetry.tags` is a JSON object (CFG-7), and `telemetry.profiles` is
+sensitive (CFG-40).
 
 **RUN-29.** With no `telemetry` setting every signal is off. `telemetry.profiles` pushes CPU and
 allocation profiles to that Pyroscope address under the service name `selenium-flow`, or

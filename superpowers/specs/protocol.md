@@ -62,12 +62,14 @@ the methods exist. The methods of each answer any caller.
 ## The stack
 
 **PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
-which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app(settings)` in
-`server.py` builds it as `QuickMCP(SERVER_NAME, config=settings, header_prefix="Sf", ...)`, `SERVER_NAME` being
-`selenium-flow` (`names.py`, the one spelling of the namespace) and `header_prefix` the server's
-spelling of kubed-mcp's delivery headers (SURF-13), with the instructions,
-the auth and the lifespan passed through to FastMCP, and `main` serves it with its `run()`, which
-reads the transport, host and port off the settings (quick-mcp APP-7, APP-8). The browser actions'
+which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app` in
+`server.py` builds a `SeleniumMCP`, which builds it first, as
+`QuickMCP(SERVER_NAME, sections=SECTIONS, header_prefix="Sf", ...)`, loading the config (CFG-8,
+CFG-15). `SERVER_NAME` is `selenium-flow` (`names.py`, the one spelling of the namespace) and
+`header_prefix` the server's spelling of kubed-mcp's delivery headers (SURF-13). The instructions
+and the lifespan are passed through to FastMCP, and no `auth=`: the auth is set once the doors are
+built, as `mcp.auth = self.doors.mcp`. `main` serves it with its `run()`, and `QuickMCP.run` reads
+the transport, host and port off the config's `serving` (quick-mcp APP-7, APP-8). The browser actions'
 `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
@@ -76,8 +78,8 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.3.0,<0.4`, held within one minor because a 0.x minor
-may break. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
+**PROT-41.** The dependency is `kubed-mcp[tasks]==0.4.0rc2`, exact while kubed-mcp 0.4 is a release
+candidate. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
 its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery], DLV-11,
 DLV-16). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The
 package imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every
