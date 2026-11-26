@@ -10,7 +10,7 @@ the loggers held at a level on purpose, and the one list of what is never logged
 - A model reads `the host nonexistent.invalid, or a host it redirected to, did not resolve: check
   the URL`, corrects the URL and goes on.
 - A workflow with retry-on-failure replays a 503 and stops at a 400.
-- An operator sets `log_level` to `DEBUG` and no secret, cookie or typed text appears.
+- An operator sets `serving.log_level` to `DEBUG` and no secret, cookie or typed text appears.
 
 ## Neighbours
 
@@ -186,10 +186,11 @@ behind in the notes of ERR-16.
 
 ## Logging
 
-**ERR-24.** Logging is configured once, by `main`, after the settings load and before the server is
-built, so an error while building is logged. The root level is `log_level` (`DEBUG`, `INFO`,
-`WARNING`, `ERROR` or `CRITICAL`, default `INFO`, case-insensitive). Nothing is configured when the
-settings fail to load (CFG-32).
+**ERR-24.** Logging is configured once, by `main`, in the `on_loaded` that `SeleniumMCP` calls after
+the config loads and before the rest of the server is built, so the build's own lines and an error
+while building are logged. The root level is `serving.log_level` (`DEBUG`, `INFO`, `WARNING`,
+`ERROR` or `CRITICAL`, default `INFO`, case-insensitive). Nothing is configured when the config
+fails to load (CFG-32).
 
 **ERR-25.** The format is the standard library's default for a root handler: `LEVEL:logger:message`,
 to stderr, with no timestamp and no colour. The log collector adds the time. The server's own
@@ -205,7 +206,7 @@ list lines.
 without a terminal. `QuickMCP.run()` removes them and lets the logger propagate to the root, on
 either transport (quick-mcp APP-9); the server sets only its level. Its level is
 the higher of `INFO` and the root's, because at `DEBUG` FastMCP logs every tool's arguments: script
-text, typed text and uploaded content. `log_level: WARNING` still quiets it.
+text, typed text and uploaded content. `serving.log_level` at `WARNING` still quiets it.
 
 **ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers are held at the higher
 of `INFO` and the root's level, because they log every BiDi frame and command body at `DEBUG`, and
@@ -257,8 +258,17 @@ the access line.
 | A tool's arguments: script text, typed text, an upload's content | ERR-27 |
 | A token, or a JWT claim other than `sub` | AUTH-49 |
 | A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-49 (3), WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `Explained`, `answer.as_response` and `refused`, the flow engine's step line |
-| A URL's userinfo, the Grid's included | ERR-32, ERR-33 |
+| A URL's userinfo, the Grid's included | ERR-32, ERR-33, ERR-36 |
 | A Grid session id, from the monitor, the call bracket and the workspaces | WS-33 |
 | On a span, a sub-session's name, a Grid id, an argument, a URL, a query or an exception's text; on a metric, a workspace or a session key | RUN-32, RUN-34, RUN-35 |
 | A query string, a workspace name in a path or a link's signature, in the access log | ERR-29 |
 | The VNC password, a keystroke, a frame, pasted text (a count is logged), a page's URL or title | LIVE-39, LIVE-40 |
+
+**ERR-36.** kubed-mcp logs a `config:` line on `kubed.mcp.config` as the lifespan enters, each
+setting not at its default with its value and source, a sensitive one as `***`. `SeleniumMCP` adds
+`server.BOOT_LINE_FILTER` to that logger, once however many servers are built, and it rewrites the
+line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
+`config.without_config_userinfo`: a proxy key's `user:pass@` in `session.capabilities`, whose
+`socksPassword` it writes as `***` (CFG-59), and then every URL's. The proxy entries go first: a
+URL's userinfo pattern runs across the JSON's quotes, and from a `scheme://` to an `@` in a password
+it would take the password's key and leave the rest. It changes no other record and never raises.

@@ -346,10 +346,7 @@ followed by `/` or `?`, answers:
 
 ## Retired names
 
-**WS-46.** The old session names are refused at boot. `SESSION_STORE` or `SESSION_TTL` set
-non-blank in the environment stops it, naming `WORKSPACE_STORE` and `WORKSPACE_TTL`, and
-`session.store` or `session.ttl` in the config file stops it with `config.RETIRED_SESSION_KEYS`.
-Before anything reads the data directory, `DATA_DIR/sessions/` is renamed to
+**WS-46.** Before anything reads the data directory, `DATA_DIR/sessions/` is renamed to
 `DATA_DIR/workspaces/` when only the first exists. Both present, or a rename that fails, stops the
 boot. A `sessions` folder in the flat layout (flows, files or screenshots directly in it) is a
 workspace and is left alone.

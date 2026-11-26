@@ -297,7 +297,8 @@ signs in with the issuer /mcp trusts`).
 
 **AUTH-48.** `oidc.roles` and `oidc.admin_roles` are lists, and an environment value is split on
 commas with each part trimmed and blanks dropped. `oidc.roles_claim` defaults to `roles`. The
-same checks run in `auth.doors` for a `Settings` built in code, as the same `ConfigError`.
+rules between settings are checked by `oidc_problem` while the server is built, before anything
+but the config (CFG-29), as a `ConfigError`.
 
 ## What is logged
 

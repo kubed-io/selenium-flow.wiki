@@ -15,6 +15,8 @@
 > - Help text names the file path as `config:`, not `file:` (the generated flag help).
 > - The settings table grew: `live.*`, `recording.*`, `capture.ttl`, `oidc.*`, `mcp.*`,
 >   `security.frame_ancestors` and others, each owned by its area (CFG-1).
+> - Its loader is replaced by kubed-mcp's config, and the design is
+>   [2026-11-26-config-through-kubed-mcp-design.md](2026-11-26-config-through-kubed-mcp-design.md).
 > - *Not in this repository*: "The cluster install".
 
 Design record for the configuration file. Written 2026-09-26, before any code

@@ -101,12 +101,14 @@ DLV-16). Each is read from the `Sf-` header, then the `X-MCP-` header, then the 
 name wins when both are sent. A query has one spelling. `via` resolves first, and its answer sets
 `listed`'s default (DLV-9), and a `listed` from a later source than the one that answered `via` is
 not heard ([quick-mcp DLV-9][delivery]). A value an input does not take is
-ignored with one warning, and the next source answers. With no `resources` sent, a client whose
+ignored with one warning, and the next source answers. The server sets no `delivery_default` in
+code. An operator may set `delivery.resources`, `delivery.listed` and `delivery.via`
+(`DELIVERY_*`, `--delivery-*`), each its input's default when a request sends none ([quick-mcp
+DLV-4][delivery]). With no `resources` sent and no `delivery.resources` set, a client whose
 `clientInfo.name` starts with "Visual Studio Code" is off, by kubed-mcp's table of known clients
 (DLV-15), and every other client, including one that cannot be identified, is on. The name comes
 from `initialize`, or from the request's `_meta` key `io.modelcontextprotocol/clientInfo`
-(DLV-14). The server sets no `delivery_default` and no `delivery` config. With `off`, kubed-mcp's
-`list_resources` and `read_resource` are listed (DLV-6).
+(DLV-14). With `off`, kubed-mcp's `list_resources` and `read_resource` are listed (DLV-6).
 
 **SURF-48.** `initialize` and `server/discover` carry `_meta["io.kubed/delivery"]`, kubed-mcp's
 report of what the request resolved ([quick-mcp DLV-12][delivery]). It holds `resources` (`on` or

@@ -320,9 +320,9 @@ mounts the Grid. The inbox is the operator's: the server files from it and never
 - the inbox does not exist or is not readable, writable and searchable by the process;
 - the inbox is, holds or lies in `<data>/workspaces`.
 
-It also does not boot with the old `FLOW_DATA_DIR`, or when a workspace folder is still at the top
-of `data.dir` instead of under `workspaces/`. It renames an old `sessions/` folder to `workspaces/`
-once; a flat workspace named `sessions` stays.
+It also does not boot when a workspace folder is still at the top of `data.dir` instead of under
+`workspaces/`. It renames an old `sessions/` folder to `workspaces/` once; a flat workspace named
+`sessions` stays.
 
 **FILE-52.** `watch=auto` polls when the inbox's mount is `nfs`, `nfs4`, `cifs`, `smb3`, `smbfs`,
 `9p`, `ceph`, `glusterfs` or a `fuse*` type (read from `/proc/self/mountinfo`), and uses events
