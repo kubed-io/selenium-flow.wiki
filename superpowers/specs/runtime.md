@@ -369,7 +369,9 @@ begun and is not recorded.
 **RUN-33.** With `telemetry.otel` on, a gauge reports the Grid: `selenium_flow.grid.slots` by
 `selenium_flow.browser` and `selenium_flow.slot.state`. A slot is `busy` while it holds a session,
 and `free` while it holds none on a node that is up and below its `maxSessions` (GRID-12), no more
-of them than the node has room for; other slots are not counted. One collection reads
+of them than the node has room for; other slots are not counted. After a successful
+read, both states are reported for each browser this server opens (`BROWSERS`) and each browser
+a slot names, 0 included, so a missing series means the Grid was not read. One collection reads
 `GET /status` once, briefly and without a retry (GRID-2), on the metric reader's thread, and a
 collection on the event loop reads nothing. Once the server stops, a collection reads nothing. A
 read that fails observes nothing, is logged by type once a streak, and never raises. Every replica reports the
