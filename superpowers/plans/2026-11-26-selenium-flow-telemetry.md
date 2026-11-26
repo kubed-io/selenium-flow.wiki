@@ -13,6 +13,10 @@
 > At plan approval Dr K dropped `selenium_flow.grid.sessions`: on a Grid 4 it always equals
 > `selenium_flow.grid.slots{state="busy"}`, so it only adds a series. One gauge is left, so
 > nothing shares a read and `REUSE` and the `clock` went with it; the tasks below read so.
+>
+> Task 3's review added two rules the route span keeps: a request that raised is ERROR whatever
+> status it had sent, and a method outside the nine HTTP defines is `_OTHER`, since the method
+> is the caller's text.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
@@ -776,8 +780,9 @@ Expected: PASS.
   that fails is logged by type and never fails the call.
 - **RUN-35.** With `telemetry.otel` on, every HTTP request is one server span named
   `<method> <route template>` (ERR-29), with `http.request.method`, `http.route` and
-  `http.response.status_code` and nothing else of the request. A path no route serves is named
-  by its method alone, without `http.route`. The span continues the trace the request's
+  `http.response.status_code` and nothing else of the request. A method outside the nine HTTP
+  defines is `_OTHER`. A path no route serves is named by its method alone, without
+  `http.route`. The span continues the trace the request's
   `traceparent` names, and a 5xx, or a request that raised, has status ERROR. `/mcp`, the four
   probes, at the root and under `route_prefix`, and WebSockets have none.
 - **RUN-36.** The instruments and spans are the scope `kubed.selenium_flow` with the package's
