@@ -44,6 +44,19 @@
 >   None, a raise or a non-string falls back to the built text.
 > - `_header_prefix` takes `[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*` and refuses `X-MCP` in any case, so
 >   `"Sf"` is valid.
+>
+> **Shipped.** In c10205b (the plugin goldens record `_meta`), cc4cef0 (the `Sf-` inputs and the
+> instructions per Via), eef295f (the Via goldens), and this spec and docs commit, with main merged
+> in at 0ec35db. It runs on the installed kubed-mcp 0.3.0 (FastMCP 4.2.6). `delivery_meta`
+> (`tests/conftest.py`) reads the handshake result the client keeps, with no extra request:
+> `client.initialize_result.meta` in legacy and `client.session.discover_result.meta` in auto. Task
+> 2, step 7, found the delivery names in `kubed/` only in a comment in `server.py` and in the
+> `clients.py` docstring, besides the unrelated OpenAPI `x-mcp-tool` and `x-mcp-resource` keys in
+> `spec/builder.py`: selenium-flow reads no delivery input itself. One deviation: the test
+> assertion `" with read_resource" not in off` could not hold, because `READING_POINTER` contains
+> "Read one with read_resource(uri)", so it is `"Read it with read_resource" not in off`. The ids
+> that hold the change are SURF-8, SURF-10, SURF-13, SURF-16, SURF-48, PROT-8, PROT-29, PROT-30,
+> PROT-36, PROT-37, PROT-41, PLG-14, PLG-55, PLG-58, PLG-59 and PLG-74.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

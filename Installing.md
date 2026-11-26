@@ -12,12 +12,13 @@ https://selenium.example.com/mcp
 ```
 
 Name your workspace on it with `?workspace=<name>`, or with an `Sf-Workspace` header when one
-credential should always mean one browser; see [Workspaces](Workspaces). Two more parameters:
+credential should always mean one browser; see [Workspaces](Workspaces). Three more parameters:
 
 | Parameter | Header | Does |
 |---|---|---|
 | `?browser=` | `Sf-Browser` | Which browser new sessions open: `chrome` or `firefox` |
-| `?resources=off` or `on` | `X-MCP-Resources` | Whether your client reads MCP resources. With `off` the server gives you the `list_resources` and `read_resource` tools instead. Unset, VS Code is off and every other client is on |
+| `?resources=off` or `on` | `Sf-Resources` (or `X-MCP-Resources`) | Whether your client reads MCP resources. With `off` the server gives you the `list_resources` and `read_resource` tools instead. Unset, VS Code is off and every other client is on |
+| `?via=extension` or `local` | `Sf-Via` (or `X-MCP-Via`) | How your client already has the plugin's skills, prompts and agent. `extension`: a client extension that carries this server's plugin gives it the skills and the agent; the listings leave out the prompts and the skill rows. `local`: the plugin is installed on it; the listings leave out all of its skills, prompts and agent. The instructions name the skill it has. Unset, it is `mcp`: everything comes from this server |
 
 The window size, the page-load and script timeouts and the browser version have query and header
 forms too, and the header wins when both arrive. The full list is in

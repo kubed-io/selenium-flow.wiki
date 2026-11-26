@@ -67,18 +67,21 @@ the browser is a 404, not a "no session" 400.
 | `Sf-Browser`, `Sf-Version` | `browser`, `version` | Default browser and version |
 | `Sf-Window-Width`, `Sf-Window-Height` | `width`, `height` | Default window |
 | `Sf-Page-Load-Timeout`, `Sf-Script-Timeout` | `page_load_timeout`, `script_timeout` | Default timeouts |
-| `X-MCP-Resources` | `resources` | Whether the caller reads resources, read by kubed-mcp (SURF-13) |
+| `Sf-Resources`, `X-MCP-Resources` | `resources` | Whether the caller reads resources (SURF-13) |
+| `Sf-Listed`, `X-MCP-Listed` | `listed` | Which kinds of plugin file `resources/list` shows (SURF-16) |
+| `Sf-Via`, `X-MCP-Via` | `via` | How the client gets the plugin's material (SURF-16) |
+| `Sf-Resource-Prefix`, `X-MCP-Resource-Prefix` | `prefix` | A gateway's prefix (PLG-74) |
 | `Authorization` | | The credential ([auth-and-roles.md](auth-and-roles.md)) |
 | `Content-Type`, `Content-Length` | | Reading a body (SURF-35) |
 
 A header name is matched in any case, a query name exactly. `Caller.from_request` reads the
-workspace, session and default rows once at the edge, and kubed-mcp reads `X-MCP-Resources`
+workspace, session and default rows once at the edge, and kubed-mcp reads the four delivery rows
 (SURF-13).
 
 **SURF-9.** `X-Workspace` is an alias of `Sf-Workspace`, kept because some clients cannot send
 the `Sf-` name. WS-1 and WS-2 say how it is read.
 
-**SURF-10.** No other `X-` name is an alias. Six `X-` names are retired: `X-Browser`,
+**SURF-10.** No other `X-` name is an alias, except kubed-mcp's four `X-MCP-` names (SURF-13). Six `X-` names are retired: `X-Browser`,
 `X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout` and `X-Script-Timeout`. A
 request carrying one with a non-blank value is refused, even beside the new name, and the refusal
 replaces the workspace name. It reads "`X-Browser` is now `Sf-Browser`: rename the header", one
@@ -93,14 +96,23 @@ raised when something asks for the name, as WS-2 says. A pin's refusals (`Sf-Ses
 and a value that cannot be used is ignored with a log warning, never refused. What a default does
 at an open is in [session-settings.md](session-settings.md).
 
-**SURF-13.** `X-MCP-Resources` and `?resources=` are kubed-mcp's input
-([quick-mcp DLV-2][delivery] to DLV-5): the header, then the query. A value it does not take is
-ignored with one warning, and the next source answers. With neither, a client whose
+**SURF-13.** The four delivery inputs are kubed-mcp's ([quick-mcp DLV-2][delivery] to DLV-5,
+DLV-16). Each is read from the `Sf-` header, then the `X-MCP-` header, then the query, so the `Sf-`
+name wins when both are sent. A query has one spelling. `via` resolves first, and its answer sets
+`listed`'s default (DLV-9), and a `listed` from a later source than the one that answered `via` is
+not heard ([quick-mcp DLV-9][delivery]). A value an input does not take is
+ignored with one warning, and the next source answers. With no `resources` sent, a client whose
 `clientInfo.name` starts with "Visual Studio Code" is off, by kubed-mcp's table of known clients
 (DLV-15), and every other client, including one that cannot be identified, is on. The name comes
 from `initialize`, or from the request's `_meta` key `io.modelcontextprotocol/clientInfo`
-(DLV-14). The server sets no `delivery_default` of its own. With `off`, kubed-mcp's
+(DLV-14). The server sets no `delivery_default` and no `delivery` config. With `off`, kubed-mcp's
 `list_resources` and `read_resource` are listed (DLV-6).
+
+**SURF-48.** `initialize` and `server/discover` carry `_meta["io.kubed/delivery"]`, kubed-mcp's
+report of what the request resolved ([quick-mcp DLV-12][delivery]). It holds `resources` (`on` or
+`off`), `listed` (the kinds, in the order skills, prompts, agents), `via`, and `prefix` (the gateway
+prefix, or null). With no input it is
+`{"resources": "on", "listed": ["skills"], "via": "mcp", "prefix": null}`.
 
 **SURF-14.** Every sentence the server writes that names a workspace header names `Sf-Workspace`
 (`UNNAMED`, `BOTH`, the instructions, the OpenAPI parameter). That parameter and `workspace` are on
@@ -120,8 +132,11 @@ caller in two ways:
 A hidden tool stays callable.
 
 **SURF-16.** Resources, templates and prompts are listed the same to every caller, except where
-kubed-mcp's `X-MCP-Listed` and `X-MCP-Via` choose which of the plugin's rows a listing shows
-([quick-mcp DLV-8][delivery] to DLV-10). A section that is switched off still lists its resources
+`Listed` and `Via` (SURF-13) choose the plugin's rows ([quick-mcp DLV-8][delivery] to DLV-10).
+`Listed` defaults to `skills` under `mcp` and to none under `extension` and `local`, so those two
+list no `skill://` row. Under `extension`, `prompts/list` lists none of the plugin's prompts. Under
+`local`, `prompts/list`, `skills/list` and `agents/list` list none of the plugin's entries. What is
+not listed still reads and gets. A section that is switched off still lists its resources
 and answers a read with the reason. The schemes: `workspace://` (`current`, `site-data` and its
 `{site}`, `console`, `network` and its `{id}` with the `?level`, `?filter` and `?pages` forms,
 `files` with its folders and items), `session://` (`downloads` and its `{file}`, and `{name}` with
@@ -129,7 +144,7 @@ and answers a read with the reason. The schemes: `workspace://` (`current`, `sit
 WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
 `skill://selenium-flow/<skill>/...`, of which only each skill's `SKILL.md` is listed (PLG-14),
 `prompts://selenium-flow/...` and `agents://selenium-flow/...`, the plugin's prompt and agent files,
-listed only when `X-MCP-Listed` names their kind (PLG-75), and `ui://selenium-flow/component`, which
+listed only when `Listed` names their kind (PLG-75), and `ui://selenium-flow/component`, which
 is listed only when apps are on. Each is specified in the area that owns its data.
 
 **SURF-17.** `list_resources` and `read_resource` are kubed-mcp's ([quick-mcp DLV-6][delivery]).

@@ -75,7 +75,7 @@ is missing is refused by kubed-mcp with a `PluginError` ([quick-mcp PLUG-8][plug
 the boot stops with `selenium-flow: <message>` (RUN-5).
 
 **PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
-`X-MCP-Resource-Prefix` header or `?prefix=`) is served the plugin from a build made once per prefix
+`Sf-Resource-Prefix` or `X-MCP-Resource-Prefix` header, or `?prefix=`) is served the plugin from a build made once per prefix
 and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
 `prompts://` and `agents://` addresses of the texts served: each skill file, each prompt and agent
 file read as a resource (PLG-75), each folder's `_index.md` and `_index.json`, a prompt as rendered,
@@ -85,7 +85,8 @@ stays plain: the `uri` fields of `resources/list`, `skills/list`, `skills/get` a
 off an address a client sends (GW-4), so the plain and the prefixed address both read, through
 `resources/read` and through kubed-mcp's `read_resource`. How kubed-mcp's `list_resources` writes
 the prefix into its rows: [quick-mcp DLV-6][delivery]. The instructions are written with the prefix,
-as served text is ([quick-mcp DLV-11][delivery]). The rest of the server's own text does not carry
+as served text is ([quick-mcp DLV-11][delivery]); the `extension` and `local` paragraphs name no
+address for it to reach. The rest of the server's own text does not carry
 it (GW-10): the hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a
 prefixed address (`show.row_for`).
 
@@ -149,7 +150,7 @@ PLUG-16), so every address of a skill starts `skill://selenium-flow/<skill>`. Th
 agent are under the same namespace, at `prompts://selenium-flow/…` and `agents://selenium-flow/…`
 (PLG-75). A skill's addresses are:
 
-- `skill://selenium-flow/<skill>/SKILL.md`, the skill's one listed row, five in all;
+- `skill://selenium-flow/<skill>/SKILL.md`, the skill's one listed row, five in all (listed as SURF-16 says);
 - one URI per file under the folder, such as
   `skill://selenium-flow/building-flows/references/FLOWS.md`;
 - `skill://selenium-flow/<skill>/_manifest`;
@@ -361,7 +362,7 @@ from `resources/list`, as it lists them for the request (SURF-16), and its other
 same way, at their `prompts://` and `agents://` addresses or from their folders' `_index.md` and
 `_index.json` (PLG-75).
 
-**PLG-55.** A request resolved `X-MCP-Resources` off gets kubed-mcp's `list_resources` and
+**PLG-55.** A request resolved resources off (SURF-13) gets kubed-mcp's `list_resources` and
 `read_resource` ([quick-mcp DLV-6][delivery]). They list the five `skill://` rows among the
 server's, as `resources/list` lists them for the request (SURF-16), and read every `skill://` URI,
 and the prompt and agent files (PLG-75) (SURF-15).
@@ -376,11 +377,12 @@ client that does neither never sees an agent ([quick-mcp PLUG-71][plugins]).
 ## What the instructions say
 
 **PLG-58.** See PROT-28 and PROT-31: the server's instructions end with a pointer to the entry
-point, `skill://selenium-flow/driving-a-browser/SKILL.md`, and to no other skill: the listing
-carries each one's description. They mention nothing else from this area.
+point, `driving-a-browser`, and to no other skill: by its URI,
+`skill://selenium-flow/driving-a-browser/SKILL.md`, under `mcp`, and by name under `extension` and
+`local` (PROT-29). The listing carries each one's description. They mention nothing else from this area.
 
 **PLG-59.** See PROT-29 and PROT-30: the pointer's wording follows the request's resolved
-`X-MCP-Resources`, chosen on each handshake.
+resources and Via, chosen on each handshake.
 
 **PLG-60.** `workspace://current` carries a `guidance` URI for `driving-a-browser`'s `WORKSPACES.md`
 reference page. A refused `open_session` names its `TROUBLESHOOTING.md`.

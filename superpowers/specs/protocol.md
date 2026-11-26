@@ -63,8 +63,9 @@ the methods exist. The methods of each answer any caller.
 
 **PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
 which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app(settings)` in
-`server.py` builds it as `QuickMCP(SERVER_NAME, config=settings, ...)`, `SERVER_NAME` being
-`selenium-flow` (`names.py`, the one spelling of the namespace), with the instructions,
+`server.py` builds it as `QuickMCP(SERVER_NAME, config=settings, header_prefix="Sf", ...)`, `SERVER_NAME` being
+`selenium-flow` (`names.py`, the one spelling of the namespace) and `header_prefix` the server's
+spelling of kubed-mcp's delivery headers (SURF-13), with the instructions,
 the auth and the lifespan passed through to FastMCP, and `main` serves it with its `run()`, which
 reads the transport, host and port off the settings (quick-mcp APP-7, APP-8). The browser actions'
 `Actions` is built in `server.py` and registered as the container's singleton,
@@ -77,8 +78,8 @@ the workspaces and the admin hold the same instance, handed to them at build, so
 
 **PROT-41.** The dependency is `kubed-mcp[tasks]>=0.3.0,<0.4`, held within one minor because a 0.x minor
 may break. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
-its resource tools, `mcp.binary_pointer` and `mcp.instructions` ([quick-mcp DLV-6][delivery],
-DLV-11). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The
+its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery], DLV-11,
+DLV-16). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The
 package imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every
 FastMCP and MCP SDK name comes through the `kubed.mcp` facade (quick-mcp FAC-2), and
 `tests/test_boundaries.py` reads every module's imports to hold it. What `QuickMCP` does not pass
@@ -199,15 +200,22 @@ The server builds it from a fixed text and up to two further paragraphs. The fix
 - that `url` is optional on most actions and navigates first when the browser is elsewhere;
 - to prefer `extract` to read a page and use `execute_script` for what the tools do not cover.
 
-**PROT-29.** A request resolved `X-MCP-Resources` off (SURF-13) gets a paragraph saying that
+**PROT-29.** A request resolved resources off (SURF-13) gets a paragraph saying that
 everything the server has to read is a URI, how `read_resource(uri)` reads one and that
-`list_resources` lists them. A last paragraph points at
-`skill://selenium-flow/driving-a-browser/SKILL.md` and asks the client to read it before its first
-call, "with `read_resource`" for the client that cannot read resources (PLG-58, PLG-59).
+`list_resources` lists them. A last paragraph names the entry skill, worded by the request's Via:
+
+- `mcp`: it points at `skill://selenium-flow/driving-a-browser/SKILL.md`, asks the client to read it
+  before its first call ("with `read_resource`" when off), and says that it ships with this server;
+- `extension`: it names the `driving-a-browser` skill as one the client already has from this
+  server, and says that it describes this version;
+- `local`: it names `selenium-flow:driving-a-browser`, installed with the server's plugin, and makes
+  no claim about the version.
+
+The last two name no URI (PLG-58, PLG-59).
 
 **PROT-30.** `instructions.for_delivery`, registered with `mcp.instructions`
 ([quick-mcp DLV-11][delivery]), chooses the text for each `initialize` and `server/discover` from
-the request's resolved `resources`, so the instructions and the listing agree. The server is built
+the request's resolved `resources` and `via`, so the instructions and the listings agree. The server is built
 with the text for on, which DLV-11 falls back to.
 
 **PROT-31.** The skill's pointer is always given, since the plugin is always served (PLG-16). The
@@ -235,19 +243,20 @@ shell's policy allows for resources, connections and frames (SURF-26).
 
 ## What the server asks of a client
 
-**PROT-36.** The server changes its answer for a client in four ways, and in each an unknown client
+**PROT-36.** The server changes its answer for a client in five ways, and in each an unknown client
 gets the assumption in the last column:
 
 | It asks | The answer decides | Assumed when it cannot tell |
 |---|---|---|
-| Whether the model reads resources, as the request resolves `X-MCP-Resources` (SURF-13) | kubed-mcp's two resource tools in the listing, and the instructions' paragraph | Yes |
+| Whether the model reads resources, as the request resolves resources (SURF-13) | kubed-mcp's two resource tools in the listing, and the instructions' paragraph | Yes |
+| How the client gets the plugin's material, as the request resolves Via (SURF-13, SURF-16) | The instructions' last paragraph, and which of the plugin's entries the listings show | `mcp` |
 | Whether the client declares `io.modelcontextprotocol/ui` | `show` in the listing | No |
 | Whether the call asked to be a task | A task or the blocking call | The blocking call |
 | Whether the call carries a `progressToken` | Progress notifications | None sent |
 
 **PROT-37.** The server keeps no list of clients. kubed-mcp's ([quick-mcp DLV-15][delivery]) names
 only clients known not to reach a resource. Every other client is assumed complete, and one that is
-not says so with `X-MCP-Resources: off`.
+not says so with `Sf-Resources: off` (or `X-MCP-Resources: off`).
 
 **PROT-38.** None of these checks fails a call. A check that cannot run leaves the client with the
 data and costs it at most a plainer rendering.
