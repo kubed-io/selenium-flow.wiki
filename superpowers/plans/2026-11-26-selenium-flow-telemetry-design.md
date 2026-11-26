@@ -9,6 +9,8 @@
 > ([errors-and-logging.md](../specs/errors-and-logging.md)). At plan approval Dr K dropped
 > `selenium_flow.grid.sessions` ("Found at plan time", 12), took the test dependency as planned
 > (9) and approved the free-slot rule with GRID-12's new fields (10).
+> "Found at plan time" item 3 was wrong about the thread: the last collection runs on the reader's
+> thread, so the gauge stops reading when the server stops (RUN-33).
 
 ## Brief
 

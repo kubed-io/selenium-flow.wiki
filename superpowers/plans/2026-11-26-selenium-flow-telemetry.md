@@ -812,7 +812,7 @@ RUN-32, RUN-34, RUN-35 |`.
 - [ ] **Step 7: Add the changelog line** at the top of `[Unreleased]`
 
 ```markdown
-- **Browser metrics and traces:** with `TELEMETRY_OTEL=true`, each call's time by tool, surface, outcome and browser, the Grid's sessions and slots, and a span for every call, naming its workspace, and every HTTP request (#65).
+- **Browser metrics and traces:** with `TELEMETRY_OTEL=true`, each call's time by tool, surface, outcome and browser, the Grid's busy and free slots, and a span for every call, naming its workspace, and every HTTP request (#65).
 ```
 
 - [ ] **Step 8: Run the checks**

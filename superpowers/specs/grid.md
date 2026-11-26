@@ -40,7 +40,7 @@ Grid's session id.
 | `POST /session` (Selenium's remote driver) | Creating a browser (GRID-7) | none of the server's own | no |
 | `GET /session/{id}/url` | The liveness probe and the keep-alive ping (GRID-10, GRID-11) | 30 s probe, 5 s ping | yes |
 | `DELETE /session/{id}` | Ending a browser; a 404 is done | 30 s | yes |
-| `GET /status` | The listing, the idle timeout, readiness and the admin's browser list (GRID-12) | 30 s; 5 s for the idle timeout | yes; no for the idle timeout |
+| `GET /status` | The listing, the idle timeout, readiness, the admin's browser list (GRID-12) and the telemetry gauge (RUN-33) | 30 s; 5 s for the idle timeout and the gauge | yes; no for the idle timeout and the gauge |
 | `POST /graphql`, query `{ grid { sessionCount } }` | The `browsers` count of `/ready` | 30 s | yes |
 | `GET /session/{id}/se/files` | Listing a browser's downloads (GRID-18) | 30 s | yes |
 | `POST /session/{id}/se/files`, body `{"name": <file>}` | Reading one download | 30 s | yes |
@@ -121,7 +121,9 @@ node's timeout in whole seconds, or `None` when the node gives none, a non-numbe
 second. It touches no browser, which matters: a command sent to a session would count as activity
 and keep it alive. The admin's browser list reads the same payload for each session's `start`,
 `capabilities.browserName`, `capabilities.browserVersion`, `capabilities["se:containerName"]`
-(else the node's `id`) and `capabilities["se:vnc"]`.
+(else the node's `id`) and `capabilities["se:vnc"]`. The gauge (RUN-33) also reads each node's
+`availability` and `maxSessions` and each slot's `stereotype.browserName`; a node without
+`availability` counts as up, and one without `maxSessions` has no cap.
 
 **GRID-13.** `/ready` (SURF-34) is `value.ready` from `GET /status` and `sessionCount` from
 `POST /graphql`. A Grid that is reachable and not ready answers 503 `degraded`.

@@ -202,7 +202,8 @@ published at most once per `session_id`, remembered for the last 4,096 ids.
 
 **WS-28.** `session.opened` is published for every open and reopen, after the bind, for the browser
 the workspace kept. `call.finished` is published once per call by `Calls.end`, `outcome` being `ok`,
-`4xx` or `5xx` by the error's status. Nothing subscribes to it.
+`4xx` or `5xx` by the error's status. The `metrics` subscriber hears it when
+`telemetry.otel` is on (RUN-32).
 
 **WS-29.** Publishing never blocks. From a worker thread an event is handed to the loop. On the
 loop the handler runs after `publish` returns. Before `start` an event is delivered inline, and
@@ -210,7 +211,8 @@ after `stop` it is dropped. Each subscriber has a queue of 1,000, and an event t
 is dropped, counted and logged once a streak. A handler that raises is logged by type once a
 streak, and the others still hear. `subscribe` refuses an unknown kind. `session.ended` is heard
 by the recordings collector, the live view's tunnels, the secret scrub (`Workspaces.browser_ended`)
-and the admin page. `session.opened` is heard by the admin page.
+and the admin page. `session.opened` is heard by the admin page. `call.finished`
+is heard by the `metrics` subscriber when `telemetry.otel` is on.
 
 **WS-30.** A session is watched while something is owed on it: `recording`, `capture`, `control` or
 `keepalive`. A watch for an id already ended is ignored. A watch owing nothing is dropped and its

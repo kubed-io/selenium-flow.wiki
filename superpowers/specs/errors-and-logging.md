@@ -221,7 +221,7 @@ and status stay.
 | Level | What |
 |---|---|
 | `ERROR` | A failure the server does not recognise (a 500) with a traceback; a call FastMCP failed with a cause that is not a caller's mistake, with a traceback; a print that could not be kept |
-| `WARNING` | A 503 over HTTP with its message; a caller's mistake over MCP as one line; the two boot warnings (OIDC with no roles, a reachable server with no token); a refused secret binding, a secret that cannot be read or checked, by type; flows, prompts, agents and skills that are skipped; recording and capture trouble by type; a refused live view |
+| `WARNING` | A 503 over HTTP with its message; a caller's mistake over MCP as one line; the two boot warnings (OIDC with no roles, a reachable server with no token); a refused secret binding, a secret that cannot be read or checked, by type; flows, prompts, agents and skills that are skipped; recording and capture trouble by type; a refused live view; a Grid read for the gauge or a span that failed, by type |
 | `INFO` | The `config=` line and one line for each part that starts (the store, flows, secrets, recordings); a refused HTTP request (4xx) as `<what> refused (<status>): <text>`; a refused JWT; a bound secret by name, key, origin and tool; a saved flow, a failed step, a kept file; a browser ended; the live view's audit lines |
 | `DEBUG` | Detail nobody needs in the field: a recalled browser, a pointer that could not be read, a progress notification that was not sent |
 
@@ -259,5 +259,6 @@ the access line.
 | A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-49 (3), WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `Explained`, `answer.as_response` and `refused`, the flow engine's step line |
 | A URL's userinfo, the Grid's included | ERR-32, ERR-33 |
 | A Grid session id, from the monitor, the call bracket and the workspaces | WS-33 |
+| On a span, a sub-session's name, a Grid id, an argument, a URL, a query or an exception's text; on a metric, a workspace or a session key | RUN-32, RUN-34, RUN-35 |
 | A query string, a workspace name in a path or a link's signature, in the access log | ERR-29 |
 | The VNC password, a keystroke, a frame, pasted text (a count is logged), a page's URL or title | LIVE-39, LIVE-40 |
