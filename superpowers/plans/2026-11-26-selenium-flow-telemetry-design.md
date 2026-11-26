@@ -11,6 +11,8 @@
 > (9) and approved the free-slot rule with GRID-12's new fields (10).
 > "Found at plan time" item 3 was wrong about the thread: the last collection runs on the reader's
 > thread, so the gauge stops reading when the server stops (RUN-33).
+> #221 seeds the gauge at 0 for each browser and state, so a Grid with no free slot or no node
+> reports zeros, not no series (RUN-33).
 
 ## Brief
 
