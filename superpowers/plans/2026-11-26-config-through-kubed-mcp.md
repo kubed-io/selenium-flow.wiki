@@ -18,6 +18,9 @@
 > - an autouse guard keeps the runner's environment out of every test (Task 2);
 > - `derive_store` treats a blank `url` or `host` as unset and adds no unknown key (Task 1);
 > - the changelog lines carry the error differences and two more **BREAKING** marks (Task 4).
+>
+> Built on rc.2, it shipped on the kubed-mcp 0.4.0 final, pinned `>=0.4.0,<0.5`. The final changes
+> nothing in kubed-mcp's config code.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

@@ -20,6 +20,10 @@
 > - `derive_store` treats a blank `url` or `host` as unset and adds no unknown key (§2);
 > - named changes 4 to 6 carry the file differences and are BREAKING where a deployment loads
 >   differently.
+>
+> It shipped on the kubed-mcp 0.4.0 final, pinned `>=0.4.0,<0.5` (PROT-41), not on the exact rc
+> this file names. The final's config code is rc.2's, unchanged, so its boot line still prints a
+> URL's userinfo, and `server.BOOT_LINE_FILTER` stays until kubed-mcp masks it.
 
 ## Brief
 
