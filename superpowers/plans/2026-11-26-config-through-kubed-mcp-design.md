@@ -26,6 +26,10 @@
 > URL's userinfo, and `server.BOOT_LINE_FILTER` stays until kubed-mcp masks it. The floor then
 > moved to 0.4.1 (`>=0.4.1,<0.5`), whose `resources/directory/read` resolves dot segments as a read
 > does (PLG-66).
+>
+> The boot line writes `session.capabilities` in full, which no line did before. The branch's
+> review found that a SOCKS password, which Selenium's `Proxy` sends in a key of its own,
+> reached it in plain text. The tab and the filter now write it as `***` (CFG-59, ERR-36).
 
 ## Brief
 

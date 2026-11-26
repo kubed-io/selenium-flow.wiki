@@ -340,6 +340,8 @@ collide (CFG-4).
 **CFG-59.** A URL setting shown on the Settings tab that may carry userinfo is added to
 `URL_LEAVES`. `session.capabilities` is shown with the userinfo of every URL in it stripped, and with
 `user:pass@` stripped from the W3C proxy keys `httpProxy`, `sslProxy`, `socksProxy` and `ftpProxy`.
+A non-empty `socksPassword`, which Selenium's `Proxy` sends apart from `socksProxy`, is shown as
+`***` (`PROXY_SECRETS`).
 
 **CFG-60.** A rule over two or more settings is a function called while the server is built by the
 object that depends on it (CFG-29), not a field or root validator. The consumer takes the config,

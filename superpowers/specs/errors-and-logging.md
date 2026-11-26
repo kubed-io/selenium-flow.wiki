@@ -269,4 +269,4 @@ setting not at its default with its value and source, a sensitive one as `***`. 
 `server.BOOT_LINE_FILTER` to that logger, once however many servers are built, and it rewrites the
 line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
 `config.without_config_userinfo`: every URL's, and a proxy key's `user:pass@` in
-`session.capabilities`. It changes no other record and never raises.
+`session.capabilities`, whose `socksPassword` it writes as `***` (CFG-59). It changes no other record and never raises.
