@@ -5,20 +5,24 @@
 > [2026-11-26-selenium-flow-telemetry-design.md](2026-11-26-selenium-flow-telemetry-design.md):
 > its "Found at plan time" list is what this plan adds to the approved draft, and its *(call)*
 > marks are the calls Dr K approved. In short: with `telemetry.otel` on, a `metrics` bus
-> subscriber records every call on `selenium_flow.call.duration`; two observable gauges report the
-> Grid's sessions and slots; `Calls.begin`/`end` bracket each call with a `call <tool>` span; an
+> subscriber records every call on `selenium_flow.call.duration`; an observable gauge reports the
+> Grid's slots; `Calls.begin`/`end` bracket each call with a `call <tool>` span; an
 > ASGI middleware gives each HTTP request one span named by its route template. All of it rides
 > kubed-mcp's OpenTelemetry. The requirements land as RUN-32 to RUN-36.
+>
+> At plan approval Dr K dropped `selenium_flow.grid.sessions`: on a Grid 4 it always equals
+> `selenium_flow.grid.slots{state="busy"}`, so it only adds a series. One gauge is left, so
+> nothing shares a read and `REUSE` and the `clock` went with it; the tasks below read so.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
 > task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** with `TELEMETRY_OTEL=true`, selenium-flow's own call histogram, Grid gauges, call spans
+**Goal:** with `TELEMETRY_OTEL=true`, selenium-flow's own call histogram, Grid gauge, call spans
 and HTTP route spans go out through kubed-mcp's OpenTelemetry, and with it off nothing changes.
 
 **Architecture:** one plain module, `kubed/selenium_flow/telemetry.py`, holds a `Telemetry` (the
-tracer, the meter, the histogram, the gauges and the span helpers) on injectable providers.
+tracer, the meter, the histogram, the gauge and the span helpers) on injectable providers.
 `workspace/calls.py` asks it for a span in `begin` and ends it in `end`; `http/tracing.py` is the
 route-span middleware over the access log's `RouteTemplates`; `server.py` builds and wires it when
 `settings.telemetry.otel` is on, or uses the one it is handed.
@@ -35,9 +39,9 @@ TEL-17.
 ## Global Constraints
 
 - **The switch is `telemetry.otel`.** No new config key. Off, and with no injected `Telemetry`:
-  no subscriber, no gauges, no middleware, no span.
+  no subscriber, no gauge, no middleware, no span.
 - **Names, exactly:** scope `kubed.selenium_flow`; `selenium_flow.call.duration` (unit `s`);
-  `selenium_flow.grid.sessions`; `selenium_flow.grid.slots`; attributes `selenium_flow.tool`,
+  `selenium_flow.grid.slots`; attributes `selenium_flow.tool`,
   `selenium_flow.surface`, `selenium_flow.outcome`, `selenium_flow.browser`,
   `selenium_flow.slot.state`, `selenium_flow.workspace`, `selenium_flow.sub_session`,
   `error.type`, `http.request.method`, `http.route`, `http.response.status_code`; span names
@@ -67,14 +71,14 @@ TEL-17.
 
 1. **Instruments made before the SDK is set.** The server builds `Telemetry()` at build, and
    kubed-mcp sets the global providers later, in the lifespan (RUN-29). The API's proxies must
-   carry the histogram, the gauges and the tracer over. Pinned in Task 1 by
+   carry the histogram, the gauge and the tracer over. Pinned in Task 1 by
    `test_instruments_made_before_the_sdk_is_set_still_record`, in a fresh interpreter.
 2. **The last collection at shutdown runs on the loop.** kubed-mcp shuts the meter provider down
    at the lifespan's exit, which collects once more on the event loop's thread; a `GET /status`
    there would block the loop for up to 5 s. Pinned in Task 1 by
    `test_a_collection_on_the_event_loop_reads_nothing`.
 3. **A Grid that hangs or refuses** (`grid.example.com` down, credentials in its URL): one
-   collection costs one bounded read, not one per gauge; nothing is observed; one WARNING line a
+   collection costs one bounded read; nothing is observed; one WARNING line a
    streak, by type, without the userinfo. Pinned in Task 1 by
    `test_one_collection_reads_the_grid_once` and
    `test_a_failed_read_observes_nothing_and_logs_its_type_once_a_streak`.
@@ -88,7 +92,7 @@ TEL-17.
 
 ---
 
-### Task 1: `telemetry.py`: the histogram, the gauges and the span helpers
+### Task 1: `telemetry.py`: the histogram, the Grid gauge and the span helpers
 
 **Files:**
 - Create: `kubed/selenium_flow/telemetry.py`
@@ -101,20 +105,18 @@ TEL-17.
 **Interfaces:**
 - Consumes: `monitor.events.CallFinished`.
 - Produces, in `kubed/selenium_flow/telemetry.py`:
-  - constants `SCOPE = "kubed.selenium_flow"`, `CALL_DURATION`, `GRID_SESSIONS`, `GRID_SLOTS`
-    (the names above), `BUCKETS: tuple[float, ...]`, `REUSE = 1.0` (seconds one Grid read serves
-    both gauges);
-  - `grid_counts(status: dict) -> tuple[dict[str, int], dict[tuple[str, str], int]]`: sessions
-    by browser, and slots by `(browser, state)`;
+  - constants `SCOPE = "kubed.selenium_flow"`, `CALL_DURATION`, `GRID_SLOTS`
+    (the names above), `BUCKETS: tuple[float, ...]`;
+  - `grid_counts(status: dict) -> dict[tuple[str, str], int]`: slots by `(browser, state)`;
   - `class Telemetry`:
-    - `__init__(self, *, tracer_provider=None, meter_provider=None, clock: Callable[[], float] = time.monotonic)`;
+    - `__init__(self, *, tracer_provider=None, meter_provider=None)`;
     - `tracer: opentelemetry.trace.Tracer`, `meter: opentelemetry.metrics.Meter`;
     - `call_finished(self, event: CallFinished) -> None`, the bus handler;
-    - `grid_gauges(self, read: Callable[[], dict]) -> None`, registering both gauges;
+    - `grid_gauge(self, read: Callable[[], dict]) -> None`, registering the slots gauge;
     - `start_call(self, workspace: str, *, sub_session: bool, tool: str, browser: str) -> Span | None`;
     - `end_call(self, span: Span | None, *, surface: str, outcome: str, error: BaseException | None = None) -> None`.
 - Produces, in `tests/fakes.py`: `Recorded(NamedTuple)` with `telemetry`, `spans`
-  (`InMemorySpanExporter`), `metrics` (`InMemoryMetricReader`); `recorded(clock=None) -> Recorded`;
+  (`InMemorySpanExporter`), `metrics` (`InMemoryMetricReader`); `recorded() -> Recorded`;
   `points(reader, name) -> list[tuple[dict, object]]`, each data point of the metric `name` as
   `(dict(point.attributes), point)` from one `get_metrics_data()`.
 
@@ -138,8 +140,7 @@ error:
 - [ ] **Step 2: Write the test doubles** in `tests/fakes.py`
 
 `recorded()` builds a `TracerProvider` with a `SimpleSpanProcessor(InMemorySpanExporter())` and a
-`MeterProvider(metric_readers=[InMemoryMetricReader()])`, and a `Telemetry` on both (and on
-`clock` when given). No global is set. `conftest.py` re-exports `recorded`, `points`.
+`MeterProvider(metric_readers=[InMemoryMetricReader()])`, and a `Telemetry` on both. No global is set. `conftest.py` re-exports `recorded`, `points`.
 
 - [ ] **Step 3: Write the failing tests** in `tests/test_telemetry.py`
 
@@ -185,32 +186,27 @@ def test_an_empty_browser_is_recorded_as_given():
 
 
 def test_the_grid_counts_only_slots_that_can_take_a_session():
-    sessions, slots = grid_counts(STATUS)
-    assert sessions == {"chrome": 2, "firefox": 1}
-    assert slots == {("chrome", "busy"): 2, ("chrome", "free"): 2, ("firefox", "busy"): 1}
+    assert grid_counts(STATUS) == {("chrome", "busy"): 2, ("chrome", "free"): 2, ("firefox", "busy"): 1}
 
 
-def test_the_gauges_report_the_grid_by_browser_and_state():
+def test_the_gauge_reports_the_grid_by_browser_and_state():
     rec = recorded()
-    rec.telemetry.grid_gauges(lambda: STATUS)
-    sessions = {a["selenium_flow.browser"]: p.value for a, p in points(rec.metrics, GRID_SESSIONS)}
+    rec.telemetry.grid_gauge(lambda: STATUS)
     slots = {(a["selenium_flow.browser"], a["selenium_flow.slot.state"]): p.value
              for a, p in points(rec.metrics, GRID_SLOTS)}
-    assert sessions == {"chrome": 2, "firefox": 1}
     assert slots == {("chrome", "busy"): 2, ("chrome", "free"): 2, ("firefox", "busy"): 1}
 
 
 def test_one_collection_reads_the_grid_once():
     reads = []
     rec = recorded()
-    rec.telemetry.grid_gauges(lambda: reads.append(1) or STATUS)
+    rec.telemetry.grid_gauge(lambda: reads.append(1) or STATUS)
     rec.metrics.get_metrics_data()
     assert len(reads) == 1
 
 
 def test_a_failed_read_observes_nothing_and_logs_its_type_once_a_streak(caplog):
-    now = [0.0]
-    rec = recorded(clock=lambda: now[0])
+    rec = recorded()
     answers = [ConnectionError("http://u:hunter2@grid.example.com:4444"),
                ConnectionError("again"), STATUS, ConnectionError("later")]
 
@@ -220,12 +216,11 @@ def test_a_failed_read_observes_nothing_and_logs_its_type_once_a_streak(caplog):
             raise answer
         return answer
 
-    rec.telemetry.grid_gauges(read)
+    rec.telemetry.grid_gauge(read)
     rounds = []
     with caplog.at_level(logging.WARNING, logger="kubed.selenium_flow.telemetry"):
-        for _ in range(4):  # each `points` is one collection: both gauges, one read
+        for _ in range(4):  # each `points` is one collection, one read
             rounds.append(points(rec.metrics, GRID_SLOTS))
-            now[0] += REUSE + 1
     assert [bool(s) for s in rounds] == [False, False, True, False]
     assert caplog.text.count("ConnectionError") == 2
     assert "hunter2" not in caplog.text and "grid.example.com" not in caplog.text
@@ -234,7 +229,7 @@ def test_a_failed_read_observes_nothing_and_logs_its_type_once_a_streak(caplog):
 async def test_a_collection_on_the_event_loop_reads_nothing():
     reads = []
     rec = recorded()
-    rec.telemetry.grid_gauges(lambda: reads.append(1) or STATUS)
+    rec.telemetry.grid_gauge(lambda: reads.append(1) or STATUS)
     assert points(rec.metrics, GRID_SLOTS) == []  # collected on this test's running loop
     assert reads == []
 
@@ -287,12 +282,12 @@ def test_the_scope_is_kubed_selenium_flow_with_the_package_version():
 
 def test_instruments_made_before_the_sdk_is_set_still_record():
     # In a fresh interpreter (`subprocess.run([sys.executable, "-c", SCRIPT], ...)`, as
-    # test_boundaries does): `Telemetry()` with no providers, gauges on `lambda: STATUS`; then
+    # test_boundaries does): `Telemetry()` with no providers, the gauge on `lambda: STATUS`; then
     # set the global MeterProvider (an InMemoryMetricReader) and TracerProvider (an in-memory
     # exporter); record FINISHED and one start_call/end_call; print the metric and span names as
     # JSON.
     ...
-    assert {CALL_DURATION, GRID_SESSIONS, GRID_SLOTS} <= set(found["metrics"])
+    assert {CALL_DURATION, GRID_SLOTS} <= set(found["metrics"])
     assert found["spans"] == ["call navigate"]
 ```
 
@@ -315,11 +310,11 @@ Expected: FAIL, `ModuleNotFoundError: No module named 'kubed.selenium_flow.telem
   are those with a truthy `session`; free slots count only when `availability` is `UP` or absent
   and busy is below `maxSessions` (no cap when absent), and at most `maxSessions - busy` of them;
   the browser is `slot["stereotype"].get("browserName", "")`. Missing keys read as empty.
-- `grid_gauges`: two `create_observable_gauge` calls whose callbacks share `_counts()`.
+- `grid_gauge`: one `create_observable_gauge` whose callback calls `_counts()`.
   `_counts()` returns `None` without reading when `asyncio.get_running_loop()` succeeds (the
-  loop's thread); else reuses the last outcome if it is younger than `REUSE` by `clock`; else
+  loop's thread); else
   calls `read()` and `grid_counts`, storing the counts or `None` on any `Exception`. A failure
-  logs `log.warning("telemetry: the Grid was not read for its gauges (%s)", type(exc).__name__)`
+  logs `log.warning("telemetry: the Grid was not read for its gauge (%s)", type(exc).__name__)`
   only when the last read succeeded (or none was made); a success ends the streak. A callback
   with `None` yields no observation.
 - `start_call`: `tracer.start_span(f"call {tool}", kind=SpanKind.INTERNAL, attributes=...)`
@@ -348,7 +343,7 @@ Expected: both clean.
 git add kubed/selenium_flow/telemetry.py tests/test_telemetry.py tests/fakes.py tests/conftest.py \
   tests/test_boundaries.py
 # and, if Step 1 changed them: pyproject.toml tests/test_packaging.py
-git commit -m "Telemetry: the call histogram, the Grid gauges and the call span helpers (#65)"
+git commit -m "Telemetry: the call histogram, the Grid gauge and the call span helpers (#65)"
 ```
 
 ### Task 2: The call span in `Calls.begin` and `Calls.end`
@@ -674,7 +669,7 @@ def test_an_injected_telemetry_hears_every_finished_call():
     assert attributes["selenium_flow.surface"] == "mcp" and point.sum == 1.5
 
 
-def test_the_gauges_read_the_grid_briefly_and_once(monkeypatch):
+def test_the_gauge_reads_the_grid_briefly_and_once(monkeypatch):
     rec = recorded()
     server = create_app(Settings(grid=GRID), telemetry=rec.telemetry)
     asked = []
@@ -731,14 +726,14 @@ Run: `pytest tests/test_telemetry_wiring.py tests/test_construction.py tests/tes
 Expected: FAIL, `SeleniumMCP` has no `telemetry` / unexpected keyword `telemetry`.
 
 - [ ] **Step 3: Give `Grid.status` its two keywords**, passed to `_json`; the docstring says the
-  gauges ask it briefly and once (RUN-33). Every existing caller keeps the defaults.
+  gauge asks it briefly and once (RUN-33). Every existing caller keeps the defaults.
 
 - [ ] **Step 4: Wire it in `server.py`**
 
 - After the workspaces are built: `self.telemetry = telemetry`, or `Telemetry()` when it is
   `None` and `settings.telemetry.otel` is on, else `None`. With one: set
   `self.workspaces.calls.telemetry`; `self.bus.subscribe("call.finished",
-  self.telemetry.call_finished, name="metrics")`; `self.telemetry.grid_gauges(lambda:
+  self.telemetry.call_finished, name="metrics")`; `self.telemetry.grid_gauge(lambda:
   grid.status(timeout=SHOWN_TIMEOUT, retry=False))`. A comment says an injected one is used
   whatever `otel` says, so the tests record without kubed-mcp starting an SDK.
 - `run()`: over HTTP, `templates = access_log.quiet(self.mcp.server.http_app(path=self.mcp_path))`
@@ -764,14 +759,13 @@ Expected: PASS.
   `mcp.server.operation.duration`: 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120 and
   300 s. Its count is the call count. A call refused because a person holds the browser is never
   begun and is not recorded.
-- **RUN-33.** With `telemetry.otel` on, two gauges report the Grid: `selenium_flow.grid.sessions`
-  by `selenium_flow.browser`, and `selenium_flow.grid.slots` by `selenium_flow.browser` and
-  `selenium_flow.slot.state`. A slot is `busy` while it holds a session, and `free` while it holds
+- **RUN-33.** With `telemetry.otel` on, a gauge reports the Grid: `selenium_flow.grid.slots` by
+  `selenium_flow.browser` and `selenium_flow.slot.state`. A slot is `busy` while it holds a session, and `free` while it holds
   none on a node that is up and below its `maxSessions` (GRID-12); other slots are not counted.
   One collection reads `GET /status` once, briefly and without a retry (GRID-2), on the
   metric reader's thread, and a collection on the event loop reads nothing. A read that fails
   observes nothing, is logged by type once a streak, and never raises. Every replica reports the
-  same Grid, so a dashboard takes the `max` of these, never the `sum`.
+  same Grid, so a dashboard takes the `max` of it, never the `sum`.
 - **RUN-34.** With `telemetry.otel` on, every begun call is a span, `call <tool>`, from
   `Calls.begin` to `Calls.end`, a child of the context current at `begin`: FastMCP's `tools/call`
   span over MCP, the route span (RUN-35) over HTTP, and the run's context for a flow step. It is never
@@ -791,21 +785,21 @@ Expected: PASS.
   `OTEL_METRICS_EXPORTER=prometheus` and `OTEL_EXPORTER_PROMETHEUS_HOST=0.0.0.0`, scraped from
   the exporter's own port, 9464, not the server's. With `telemetry.otel` off none is made.
 
-Also in `runtime.md`: a RUN-12 row `| The Grid gauges' read (RUN-33) | the metric reader's
-thread, or the scrape's; never the loop |`; a RUN-25 row `| Grid gauge read; one read serves
-both gauges for | 5 s, no retry; 1 s | none | RUN-33 |`.
+Also in `runtime.md`: a RUN-12 row `| The Grid gauge's read (RUN-33) | the metric reader's
+thread, or the scrape's; never the loop |`; a RUN-25 row `| Grid gauge read | 5 s, no retry | none |
+RUN-33 |`.
 
 `workspaces-and-sessions.md`: **WS-28** "Nothing subscribes to it." becomes "The `metrics`
 subscriber hears it when `telemetry.otel` is on (RUN-32)." **WS-29** ends with "`call.finished`
 is heard by the metrics subscriber when `telemetry.otel` is on."
 
-`grid.md`: **GRID-2**'s `GET /status` row: its use gains "the telemetry gauges (RUN-33)", its timeout "5 s
-for the idle timeout and the gauges", its retry "no for the idle timeout and the gauges".
-**GRID-12** gains: "The gauges (RUN-33) also read each node's `availability` and `maxSessions`
+`grid.md`: **GRID-2**'s `GET /status` row: its use gains "the telemetry gauge (RUN-33)", its timeout "5 s
+for the idle timeout and the gauge", its retry "no for the idle timeout and the gauge".
+**GRID-12** gains: "The gauge (RUN-33) also read each node's `availability` and `maxSessions`
 and each slot's `stereotype.browserName`; a node without `availability` counts as up, and one
 without `maxSessions` has no cap."
 
-`errors-and-logging.md`: **ERR-30**'s `WARNING` row gains "a Grid read for the gauges or a span
+`errors-and-logging.md`: **ERR-30**'s `WARNING` row gains "a Grid read for the gauge or a span
 that failed, by type". **ERR-35** gains the row `| On a span, a sub-session's name, a Grid id, an
 argument, a URL, a query or an exception's text; on a metric, a workspace or a session key |
 RUN-32, RUN-34, RUN-35 |`.
@@ -836,6 +830,6 @@ git commit -m "Server: selenium-flow's telemetry behind telemetry.otel (#65)"
 - In the PR: whether Task 1 Step 1 added `opentelemetry-sdk` to `test` and narrowed #199's
   packaging assertion.
 - Dr K checks in the cluster, which the runners can't reach: with `TELEMETRY_OTEL=true`,
-  `selenium_flow_call_duration_seconds` and the Grid gauges appear in the metrics backend, and a
+  `selenium_flow_call_duration_seconds` and the Grid gauge appear in the metrics backend, and a
   `navigate` call's trace shows `call navigate` under FastMCP's `tools/call navigate` with
   `selenium_flow.workspace` set.

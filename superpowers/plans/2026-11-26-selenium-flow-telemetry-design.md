@@ -6,7 +6,9 @@
 > changed. Its requirements are RUN-32 to RUN-36 in [runtime.md](../specs/runtime.md), with edits
 > to WS-28 and WS-29 ([workspaces-and-sessions.md](../specs/workspaces-and-sessions.md)), GRID-12
 > and the request table ([grid.md](../specs/grid.md)), and ERR-30 and ERR-35
-> ([errors-and-logging.md](../specs/errors-and-logging.md)).
+> ([errors-and-logging.md](../specs/errors-and-logging.md)). At plan approval Dr K dropped
+> `selenium_flow.grid.sessions` ("Found at plan time", 12), took the test dependency as planned
+> (9) and approved the free-slot rule with GRID-12's new fields (10).
 
 ## Brief
 
@@ -62,11 +64,10 @@ overtaken.
 - Attribute keys are namespaced `selenium_flow.*` *(call)*; Prometheus spells them
   `selenium_flow_tool` and so on.
 
-### 2. The Grid gauges (RUN-33) *(call: the Grid's numbers, not a count of this server's workspaces)*
+### 2. The Grid gauge (RUN-33) *(call: the Grid's numbers, not a count of this server's workspaces)*
 
-- Observable gauges `selenium_flow.grid.sessions` by `selenium_flow.browser`, and
-  `selenium_flow.grid.slots` by `selenium_flow.browser` and `selenium_flow.slot.state`
-  (`free|busy`).
+- An observable gauge, `selenium_flow.grid.slots`, by `selenium_flow.browser` and
+  `selenium_flow.slot.state` (`free|busy`).
 - Why the Grid's numbers: they survive a restart, and the monitor's own listing runs only while
   a watch exists (WS-31). Every replica reports the same Grid, so a dashboard takes `max`, never
   `sum`.
@@ -116,7 +117,7 @@ overtaken.
 - One tracer and one meter, named `kubed.selenium_flow`, with the package's version. Their
   providers can be injected and default to the global ones, so the unit tests use in-memory
   providers without setting globals *(call)*.
-- `kubed/selenium_flow/telemetry.py` holds the subscriber, the gauges, the tracer and meter, and
+- `kubed/selenium_flow/telemetry.py` holds the subscriber, the gauge, the tracer and meter, and
   the span helpers. It imports only the OpenTelemetry API and kernel modules, so
   `workspace/calls.py` can import it; it joins `NO_PROTOCOL` in `tests/test_boundaries.py`
   *(call)*. The middleware is `http/tracing.py`, beside `RouteTemplates`.
@@ -129,11 +130,12 @@ overtaken.
 
 What reading the code changed in the approved draft, each the conservative reading:
 
-1. **`Grid.status()` waits 30 s and retries** (`_json("get", "/status")`). The gauges' read is
+1. **`Grid.status()` waits 30 s and retries** (`_json("get", "/status")`). The gauge's read is
    `Grid.status(timeout=SHOWN_TIMEOUT, retry=False)`, two keywords whose defaults keep every
    other caller as it is.
-2. **Two gauges are two callbacks per collection.** The read is shared: one read serves both for
-   1 s, a failed read included, so a Grid that hangs costs one 5 s wait a collection, not two.
+2. **Two gauges are two callbacks per collection.** The read was to be shared, one read serving
+   both for 1 s. With the sessions gauge dropped (12) one callback is left, so a collection reads
+   once and nothing is shared.
 3. **kubed-mcp shuts the meter provider down at the lifespan's exit, on the loop,** and a
    shutdown runs a last collection. A collection on the event loop's thread reads nothing and
    observes nothing, so the loop never waits on the Grid.
@@ -167,7 +169,8 @@ What reading the code changed in the approved draft, each the conservative readi
 11. **`telemetry.py` takes the workspace and the sub-session flag as arguments** (`calls.py`
     splits the key), so it imports nothing of `workspace/` and no import cycle forms.
 12. **`selenium_flow.grid.sessions` equals `selenium_flow.grid.slots{state="busy"}`** on a
-    Grid 4, where a slot holds at most one session. Kept, as approved; Dr K may drop it.
+    Grid 4, where a slot holds at most one session. Dr K dropped it at plan approval: it only
+    adds a series.
 
 ## Not now
 
