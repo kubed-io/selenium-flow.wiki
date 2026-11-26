@@ -12,6 +12,12 @@
 > - `SeleniumMCP` builds `QuickMCP` first and builds the rest from `mcp.config`;
 > - the loader, `parser` and the retired-name checks go;
 > - `main` handles `--help` and configures logging between the load and the build.
+>
+> The epic reviewed the plan on 2026-11-26, and its four changes are in the tasks below:
+> - `leaves()` reads `kubed.mcp.config_schema()` (Task 1);
+> - an autouse guard keeps the runner's environment out of every test (Task 2);
+> - `derive_store` treats a blank `url` or `host` as unset and adds no unknown key (Task 1);
+> - the changelog lines carry the error differences and two more **BREAKING** marks (Task 4).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
@@ -81,7 +87,8 @@ Upstream: quick-mcp's CFG-1 to CFG-17 and CMP-1 to CMP-6.
    and Task 2 with `test_a_top_level_transport_stops_the_boot`.
 2. **`REDIS_HOST` alone in the environment** must still switch the store to Redis. Beside it,
    `WORKSPACE_STORE=memory` keeps memory, and a blank `REDIS_URL` doesn't count. The same must hold
-   when Redis is given in code as a section instance, without mutating it. Task 1 pins it with
+   when Redis is given in code as a mapping or a section instance, without mutating it. A blank
+   `url` or `host` in code doesn't count either, because kubed-mcp doesn't unblank code. Task 1 pins it with
    `test_naming_redis_asks_for_the_redis_store` and
    `test_the_store_derivation_copies_an_instance_and_is_idempotent`.
 3. **The build's own INFO lines** (`secrets: …`, `recordings: on, inbox …`) must still reach the
@@ -118,7 +125,8 @@ Upstream: quick-mcp's CFG-1 to CFG-17 and CMP-1 to CMP-6.
     `SECTION_ORDER: list[str]` and `SECTION_DESCRIPTIONS: dict[str, str]`;
   - `derive_store(data: Any) -> Any`;
   - `Leaf` (frozen dataclass: `path`, `env`, `flag`, `description`, `default`, `sensitive`, and
-    the `section` property) and `leaves() -> list[Leaf]`;
+    the `section` property) and `leaves() -> list[Leaf]`, read from
+    `kubed.mcp.config_schema(*SECTIONS)`, which is built once and cached;
   - `value_of(settings: Config, path: str) -> Any`;
   - `config_file(sources: Mapping[str, Source]) -> str | None`;
   - `describe(settings: Config, sources: Mapping[str, Source]) -> dict`;
@@ -241,6 +249,20 @@ def test_the_store_derivation_copies_an_instance_and_is_idempotent():
     assert set(once) == set(data)
     assert derive_store({"redis": {}}) == {"redis": {}}
     assert derive_store("not a mapping") == "not a mapping"
+
+
+def test_the_store_derivation_adds_only_the_workspace_key_and_its_result_validates():
+    derived = derive_store({"redis": {"url": "redis://r.example.com"}})
+    assert set(derived) == {"redis", "workspace"}
+    assert quick(config=derived).config.workspace.store == "redis"
+
+
+@pytest.mark.parametrize("redis", [
+    {"url": " "}, {"host": "\t"}, {"url": None}, RedisSettings(host=" "),
+    RedisSettings(url=" "),
+])
+def test_a_blank_redis_address_in_code_is_unset(redis):
+    assert configured(redis=redis).workspace.store == "memory"
 ```
 
 Adapt `tests/test_config_schema.py`:
@@ -273,8 +295,19 @@ def test_every_leaf_s_env_name_is_one_kubed_mcp_reads():
 
 
 def test_the_sensitive_settings_are_exactly_the_four():
+    # The schema's set (config_schema's `sensitive: true`): a drift in kubed-mcp shows here.
     assert {leaf.path for leaf in leaves() if leaf.sensitive} == {
         "auth.token", "redis.url", "redis.password", "telemetry.profiles"}
+
+
+def test_leaves_read_the_schema():
+    by_path = {leaf.path: leaf for leaf in leaves()}
+    assert (by_path["serving.port"].default, by_path["serving.transport"].default) == (8000, "http")
+    assert by_path["serving.port"].description  # the doc=, through the schema
+    assert by_path["session.capabilities"].default is None  # an object default the schema scrubs
+    assert by_path["telemetry.profiles"].default is None
+    assert "secrets.entries" not in by_path
+    assert list(by_path)[:4] == ["config_file", "route_prefix", "public_base_url", "link_ttl"]
 
 
 def test_the_tab_labels_kubed_mcp_s_sources(tmp_path):
@@ -407,10 +440,14 @@ Expected: FAIL. The collection fails on `ImportError: cannot import name 'Servin
 - `ServerSettings`'s `@model_validator(mode="before")` returns `derive_store(data)`.
 - The `ServingSettings` docstring says it keeps this server's defaults and offers only `http` and
   `stdio`.
-- `leaves()` builds the `config_file` leaf first ("The YAML file read at start."), then the
-  `ServerSettings` fields, then each `SECTION_CLASSES` class's fields with an `env` in
-  `json_schema_extra`. `sensitive` is `"SecretStr" in repr(annotation)`. `default` is
-  `info.get_default(call_default_factory=True)`.
+- `leaves()` reads `kubed.mcp.config_schema(*SECTIONS)` (design §6), cached in a
+  `functools.cache`d `_schema()`. It never reads `json_schema_extra` or an annotation.
+  - It builds the `config_file` leaf first ("The YAML file read at start.").
+  - Next come the top-level `properties` that aren't in `SECTION_CLASSES`, in schema order.
+  - Then each `SECTION_CLASSES` key's properties, found through `$ref` (direct, or the one
+    inside `allOf`) in `$defs`.
+  - A property with no `env` is skipped. `default` is `property.get("default")`, and
+    `sensitive` is `property.get("sensitive") is True`.
 - `SOURCE_LABELS = {"default": "default", "file": "config", "env": "env", "arg": "args",
   "code": "args", "hook": "args"}`.
 - `describe` keeps its body for every leaf but `config_file`, whose row is the design's §6. Its
@@ -449,6 +486,7 @@ git commit -m "Config: selenium-flow's sections registered with kubed-mcp 0.4.0r
   it shows a top-level serving key
 - Modify: every test that calls `Settings(`, `config.load`, `sources=` or a moved root key (the
   rewrite rules below)
+- Modify: `tests/conftest.py` (the autouse `_no_config_environment`)
 - Test: `tests/test_config_wiring.py`, `tests/test_main.py`, `tests/test_construction.py`
 
 **Interfaces:**
@@ -461,9 +499,29 @@ git commit -m "Config: selenium-flow's sections registered with kubed-mcp 0.4.0r
 
 - [ ] **Step 1: Write the failing tests**
 
+`tests/conftest.py` gains an autouse fixture (design, Found 11):
+
+```python
+@pytest.fixture(autouse=True)
+def _no_config_environment(request, monkeypatch):
+    """No test reads the runner's config: every setting's env name and CONFIG_FILE are
+    unset, as quick-mcp's conftest does. An integration test's GRID_URL is its input."""
+    if request.node.get_closest_marker("integration"):
+        return
+    for name in {leaf.env for leaf in config.leaves()}:
+        monkeypatch.delenv(name, raising=False)
+```
+
+`config.leaves()` includes `CONFIG_FILE` through its `config_file` leaf. The `listened` fixture's
+own `delenv` loop in `test_main.py` goes.
+
 `tests/test_config_wiring.py`:
 
 ```python
+def test_no_setting_of_the_runner_reaches_a_test():
+    assert not [leaf.env for leaf in config.leaves() if leaf.env in os.environ]
+
+
 def test_the_environment_is_read_in_one_module_only():
     ...  # the same scan as today
     assert set(readers) <= {"secrets.py"}
@@ -616,7 +674,10 @@ these rules say. If a test needs more than these rules, say which in the PR.
 and the `Settings` import goes.
 The intro's naming sentence gains: "The `serving` keys drop their section: `serving.port` is
 `PORT` and `--port`." Update `docs/notes/Configuration.notes.md` only if it shows a serving key at
-the top of a file. Run `python scripts/generate_wiki.py`.
+the top of a file. Run `python scripts/generate_wiki.py`. In the regenerated page, the Default
+cells of `session.capabilities` and `telemetry.tags` turn from `{}` to `—`, because the schema
+scrubs object defaults (design §6). Any other cell that moves, other than the `serving` table and
+the server table losing its four keys, goes in the PR.
 
 - [ ] **Step 7: Run the checks**
 
@@ -719,9 +780,9 @@ PROT-41, ERR-24, WS-46 and FILE-51 change as the table says.
 - **BREAKING:** Config loads through kubed-mcp 0.4: in the config file, `transport`, `host`, `port` and `log_level` move under `serving:`, and a file that still sets them at the top is refused. Their env names and flags are unchanged, and the Settings tab shows them as `serving.*` (#214).
 - **BREAKING:** The old names `FLOW_DATA_DIR`, `SESSION_STORE` and `SESSION_TTL` are ignored, and `flow:`, `session.store` and `session.ttl` in the file are refused as unknown keys (#214).
 - `DELIVERY_RESOURCES`, `DELIVERY_LISTED` and `DELIVERY_VIA` (`delivery:` in the file) set the delivery inputs' defaults (#214).
-- Config errors list one problem a line, each naming the setting and where it came from, such as `serving.port (env PORT)`; an unknown flag is one of them (#214).
-- An object from the environment or a flag, such as `SESSION_CAPABILITIES` or `TELEMETRY_TAGS`, merges into the file's instead of replacing it (#214).
-- Environment names match exactly, in upper case (#214).
+- Config errors list one problem a line, each naming the setting and where it came from, such as `serving.port (env PORT)`. An unknown flag is one of them and exits 1, not 2; a `config_file` key inside the file is refused as an unknown key; and a file that isn't a mapping says `must be a mapping, not a <type>` (#214).
+- **BREAKING:** An object from the environment or a flag, such as `SESSION_CAPABILITIES` or `TELEMETRY_TAGS`, merges into the file's instead of replacing it (#214).
+- **BREAKING:** Environment names match exactly, in upper case: `redis_host` no longer sets `redis.host` (#214).
 - The Settings tab shows `telemetry.profiles` only as set or not set, and a store derived from `REDIS_HOST` or `REDIS_URL` as a default (#214).
 ```
 

@@ -12,6 +12,14 @@
 > [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and FILE-51 in
 > [workspace-files.md](../specs/workspace-files.md). It replaces the loader that
 > [2026-09-26-configuration-design.md](2026-09-26-configuration-design.md) designed.
+>
+> The epic reviewed the plan on 2026-11-26 and asked for four changes, folded in here:
+> - `leaves()` reads names, docs, defaults and sensitivity from `kubed.mcp.config_schema()`
+>   (quick-mcp CFG-15), not from field internals (§6);
+> - no test reads the runner's environment (Found 11);
+> - `derive_store` treats a blank `url` or `host` as unset and adds no unknown key (§2);
+> - named changes 4 to 6 carry the file differences and are BREAKING where a deployment loads
+>   differently.
 
 ## Brief
 
@@ -119,6 +127,17 @@ planning runner, so the plan's Task 1 checks each claim against the install.
 - **Boot line.** On every lifespan entry, logger `kubed.mcp.config` logs `config: <path>=<json>
   (<source>), …` at INFO, or `config: all defaults`. The telemetry component's start line follows
   it.
+- **`config_schema(*sections, hooked=()) -> dict`** (quick-mcp CFG-15) composes the sections as
+  `QuickMCP` does, built-ins included. A subclass under a built-in's key replaces the built-in.
+  It returns the composed model's JSON Schema:
+  - The root's fields come first in the top-level `properties`, then serving, telemetry,
+    delivery and the given sections. Each keyed section is a `$ref` into `$defs`.
+  - Every property object, in `$defs` too, carries `description` (the `doc=`), `env` and `arg`
+    where declared, and `sensitive: true` for a field with a secret type in its own annotation.
+    A `dict[str, SecretEntry]` isn't marked.
+  - Defaults: scalar and `None` defaults are kept. A sensitive field's default is removed, and so
+    is a dict default or any default reaching a `$ref`. A `default_factory` writes none.
+  - Properties follow declaration order.
 - **Dependencies.** `fastmcp>=4.2,<5`, `pyyaml>=6,<7` and `pydantic>=2.12,<3`, with no
   pydantic-settings.
 
@@ -166,8 +185,13 @@ planning runner, so the plan's Task 1 checks each claim against the install.
 - When `data` is a mapping whose `workspace` doesn't set `store`, and whose `redis` holds `url` or
   `host`, it returns a copy with `workspace.store = "redis"`.
 - "Holds" and "sets" mean a key of a mapping, or a field in an instance's `model_fields_set`.
+- A `url` or `host` that is `None`, blank or whitespace is not held. A `SecretStr` is read through
+  `get_secret_value()`. kubed-mcp drops blanks from the file, env and flags, but not from values
+  given in `config=`, so the validator checks them itself.
 - An instance is replaced by `model_copy(update={"store": "redis"})` and is never mutated.
-- Anything else is returned as it came. The validator is idempotent and adds no key.
+- Anything else is returned as it came.
+- The validator is idempotent and adds no unknown key. It adds `workspace` when `data` has none,
+  and that's a section key. Its result validates.
 
 The default stays `memory`, and an explicit `memory` wins. The derived value's source is
 `default`, and `main`'s boot line shows the result as `workspaces=<kind>`.
@@ -221,12 +245,27 @@ follow at start, and `run()`'s `basicConfig` finds the root handler there and do
 
 - `Leaf` becomes a frozen dataclass of `path`, `env`, `flag`, `description`, `default` and
   `sensitive`, with the `section` property it has today.
-- `leaves()` lists:
+- `leaves()` reads `kubed.mcp.config_schema(*SECTIONS)`, kubed-mcp's public contract for every
+  field's names (quick-mcp CFG-15). It never reads `json_schema_extra` or annotations. It lists:
   1. a `config_file` leaf (`CONFIG_FILE`, `--config-file`, "The YAML file read at start.", no
-     default);
-  2. the root fields;
-  3. every section's fields in `SECTION_CLASSES` order, reading `env` and `arg` from each field's
-     `json_schema_extra`, and skipping a field with no `env`.
+     default), which is selenium-flow's own because kubed-mcp reserves those names;
+  2. the root fields: the top-level `properties` that aren't a section key;
+  3. every section's properties, in `SECTION_CLASSES` order, each found by resolving
+     `properties[<key>]`'s `$ref` (direct, or the one inside `allOf`) in `$defs`.
+
+  It skips a property with no `env`. For each leaf:
+  - `env` is the property's `env` and `flag` its `arg`;
+  - `description` is its `description`, or `""`;
+  - `default` is its `default`, or `None` when the schema has none;
+  - `sensitive` is `property.get("sensitive") is True`.
+
+  The schema is built once, at first use, and cached.
+- A default the schema scrubs reads as unset. In the wiki's Default column,
+  `session.capabilities` and `telemetry.tags` show `—` instead of `{}`, and `--help` says
+  `unset`.
+- The Settings tab's sensitive set is the schema's: `auth.token`, `redis.url`, `redis.password`
+  and `telemetry.profiles`. A test pins exactly those four, so drift in kubed-mcp shows.
+  `secrets.entries` has no row (CFG-52), so the schema not marking it changes nothing.
 - `describe(settings, sources)` labels each Source for the UI, which keeps its four labels:
 
   | kubed-mcp | Tab |
@@ -269,13 +308,14 @@ Each gets one changelog line.
    be set: they are kubed-mcp's defaults for the delivery inputs. SURF-13 changes.
 3. `telemetry.profiles` is a secret: the Settings tab shows only whether it's set.
 4. Config errors take kubed-mcp's form: one line per problem under `the config did not load:`,
-   each naming the path and its source (`file <path>`, `env <NAME>`, `arg <--flag>`). An unknown
-   flag exits 1 with that message, not argparse's exit 2. A `config_file` key in the file is
-   refused as an unknown key. A file whose top level isn't a mapping reads `must be a mapping, not
-   a <type>`.
-5. Mappings merge at every depth: `SESSION_CAPABILITIES` or `TELEMETRY_TAGS` from env or a flag
-   merges into the file's object instead of replacing it.
-6. Env names match exactly, in upper case. CFG-3's case-insensitive match goes.
+   each naming the path and its source (`file <path>`, `env <NAME>`, `arg <--flag>`). The
+   changelog line carries three differences:
+   - an unknown flag exits 1 with that message, not argparse's exit 2;
+   - a `config_file` key in the file is refused as an unknown key;
+   - a file whose top level isn't a mapping reads `must be a mapping, not a <type>`.
+5. **BREAKING:** Mappings merge at every depth: `SESSION_CAPABILITIES` or `TELEMETRY_TAGS` from
+   env or a flag merges into the file's object instead of replacing it.
+6. **BREAKING:** Env names match exactly, in upper case. CFG-3's case-insensitive match goes.
 7. The retired-name refusals go: `FLOW_DATA_DIR`, `SESSION_STORE` and `SESSION_TTL` are ignored,
    and a `flow:` section, `session.store` or `session.ttl` in the file is refused as an unknown
    key.
@@ -312,7 +352,7 @@ Each gets one changelog line.
 | CFG-40, CFG-57 | The sensitive set is four: `telemetry.profiles` joins |
 | CFG-45 | The schema is the registered sections. selenium-flow publishes no JSON Schema of the file, though kubed-mcp's `config_schema` exists |
 | CFG-46 | `SECTION_ORDER` is `server`, selenium-flow's sections, then `serving`, `telemetry` and `delivery` |
-| CFG-47 | `leaves()` reads the declared names |
+| CFG-47 | `leaves()` reads `kubed.mcp.config_schema()` (quick-mcp CFG-15): names, docs, defaults and sensitivity |
 | CFG-51 | `telemetry.profiles` leaves the list |
 | CFG-52 | The `config_file` row is §6's |
 | CFG-55, CFG-56, CFG-58 | A new key is a `kubed.mcp.Field` with `doc=`, `env=` and `arg=`. A list or mapping read as text needs kubed-mcp's `NoDecode`. A new section is a `@config("<key>")` `Section` in `SECTIONS`, `SECTION_CLASSES` and `SECTION_DESCRIPTIONS` |
@@ -365,6 +405,14 @@ What reading the code and rc.2 changed in the approved draft. Each is the conser
     kubed-mcp's text: an unknown flag exits 1, not 2; `config_file` in the file is an unknown key;
     and "must be a mapping of sections" loses "of sections". All three are folded into named
     change 4.
+11. **The `main` tests read the real `os.environ`.** `main` passes `argv` and lets kubed-mcp read
+    the process environment, so an ambient `PORT`, `CONFIG_FILE`, `TELEMETRY_*` or `DELIVERY_*`
+    on a runner would leak in. `tests/conftest.py` gains an autouse fixture,
+    `_no_config_environment`. It deletes every leaf's env name and `CONFIG_FILE` before each test,
+    as quick-mcp's own conftest does, and skips a test marked `integration`, whose `GRID_URL`,
+    `REDIS_URL` and `WORKSPACE_STORE` are its inputs. A test that wants a variable sets it with
+    `monkeypatch.setenv` after the fixture has run. Every other test passes a mapping, or `argv=`
+    with `environ=`. `main` takes no `environ`.
 
 ## Not now
 
