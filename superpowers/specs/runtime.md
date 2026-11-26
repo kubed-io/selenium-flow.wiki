@@ -289,6 +289,7 @@ owner.
 | `await_control` blocking cap | 90 s, at least 30 | `live.await_cap` | LIVE-28 |
 | Progress heartbeat | 15 s | none | LIVE-34 |
 | Control grant poll; pages followed for | 0.1 s; 15 s | none | LIVE-18 |
+| Task worker: poll; scheduler tick; cancellation listen | 1 s; 0.25 s; 0.1 s | none | PROT-19 |
 | File link lifetime; expiry step | 3600 s, at least 60; 600 s | `link_ttl` | AUTH-24 |
 | JWT `nbf` leeway; JWKS refetch floor | 60 s; 60 s | none | AUTH-11; AUTH-14 |
 | Admin list: recompute; fallback poll; stream keepalive | 2 s; 30 s; 20 s | none | UI-34, UI-35 |
