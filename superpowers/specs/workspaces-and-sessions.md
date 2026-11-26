@@ -201,9 +201,10 @@ three kinds (`monitor.events.EVENTS`), and every field is a `str`, `int`, `float
 published at most once per `session_id`, remembered for the last 4,096 ids.
 
 **WS-28.** `session.opened` is published for every open and reopen, after the bind, for the browser
-the workspace kept. `call.finished` is published once per call by `Calls.end`, `outcome` being `ok`,
-`4xx` or `5xx` by the error's status. The `metrics` subscriber hears it when
-`telemetry.otel` is on (RUN-32).
+the workspace kept. `call.finished` is published once per call by `Calls`: by `Calls.end` for a call
+that takes a turn, and by `Calls.timed` for one that takes none (WS-40), whose event carries
+`session_id` `""`. Every `call.finished` has `outcome` `ok`, `4xx` or `5xx` by the error's status.
+The `metrics` subscriber hears it when `telemetry.otel` is on (RUN-32).
 
 **WS-29.** Publishing never blocks. From a worker thread an event is handed to the loop. On the
 loop the handler runs after `publish` returns. Before `start` an event is delivered inline, and
@@ -250,9 +251,9 @@ the collector, the tunnels, the monitor (closing every connection), the bus and 
 by default, 0 to 3600, 0 for off ([config.md](config.md)). It is never an open's default.
 
 **WS-36.** With it on, the monitor owes `keepalive` on every session at its open and reopen
-(`Monitor.opened`) and at the start of every call (`Calls.begin`), so a session opened before a
-restart is kept from its next call. `keepalive` has no events, collector or sink and never holds a
-connection; the monitor refuses to be built with any of them for it.
+(`Monitor.opened`) and at the start of every call that takes a turn (`Calls.begin`), so a session
+opened before a restart is kept from its next call. `keepalive` has no events, collector or sink and
+never holds a connection; the monitor refuses to be built with any of them for it.
 
 **WS-37.** A kept session is pinged with `Grid.ping` (GRID-11) once
 `max(touched, pinged) + ping_interval(timeout)` has passed. For a node timeout `t` the interval is

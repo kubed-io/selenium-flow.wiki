@@ -11,6 +11,8 @@
 > (9) and approved the free-slot rule with GRID-12's new fields (10).
 > "Found at plan time" item 3 was wrong about the thread: the last collection runs on the reader's
 > thread, so the gauge stops reading when the server stops (RUN-33).
+> #220 timed every MCP tool, `open_session` and `end_browser` included, through `Calls.timed`,
+> without a turn, and RUN-32, RUN-34 and WS-28 say so.
 
 ## Brief
 

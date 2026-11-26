@@ -352,15 +352,24 @@ set, which a deployment sets from the downward API, and each `telemetry.tags` ke
 over them (TEL-9). kubed-mcp reads these variables and `OTEL_*`; the server's config reads none
 of them (CFG-14).
 
-**RUN-32.** With `telemetry.otel` on, every call `Calls.end` ends is recorded on
-`selenium_flow.call.duration`, a histogram in seconds of the call's own time inside its turn
-(WS-28's `duration`), by the `metrics` subscriber (WS-29). Its attributes are exactly
-`selenium_flow.tool`, `selenium_flow.surface` (`mcp`, `http` or `flow`),
-`selenium_flow.outcome` (`ok`, `4xx` or `5xx`) and `selenium_flow.browser`; never the
-workspace, the session key or a Grid id. Its buckets are those of
-`mcp.server.operation.duration`: 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120 and
-300 s. Its count is the call count. A call refused because a person holds the browser is never
-begun and is not recorded.
+**RUN-32.** With `telemetry.otel` on, calls are recorded on `selenium_flow.call.duration`, a
+histogram in seconds (WS-28's `duration`), by the `metrics` subscriber (WS-29). Every MCP tool is
+recorded and none is exempt; so is every flow step, and over HTTP every call that takes a turn (the
+commands `Workspaces.act` serves, the bound write `secrets.perform_write` and the admin's paste) and
+the browser's open and end. A call that takes a turn is recorded from its turn's start
+(`Calls.begin`) to `Calls.end`, and its duration is its own time inside that turn, so one that fails
+before it (no browser open, a session that cannot be resolved, a reopen that fails, arguments
+refused) is not recorded. A call that takes none (`open_session`, `end_browser`, `await_control`,
+`show`, `keep_file`, `save_flow`, `run_flow`, `delete_flow`) runs inside `Calls.timed` and is
+recorded from the start of its body, so arguments FastMCP refuses are not recorded either; its
+duration is the whole body, a Grid wait included. `run_flow` is one `mcp` call beside its steps'
+`flow` calls. The admin's End is not a call and is not recorded. Its attributes are exactly
+`selenium_flow.tool`, `selenium_flow.surface` (`mcp`, `http` or `flow`), `selenium_flow.outcome`
+(`ok`, `4xx` or `5xx`) and `selenium_flow.browser`; never the workspace, the session key or a Grid
+id. Its buckets are those of `mcp.server.operation.duration`: 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2,
+5, 10, 30, 60, 120 and 300 s. Its count is the call count. A call refused because a person holds the
+browser is not recorded, nor is a call cancelled before it ends; the steps a cancelled run already
+ran keep their `flow` points.
 
 **RUN-33.** With `telemetry.otel` on, a gauge reports the Grid: `selenium_flow.grid.slots` by
 `selenium_flow.browser` and `selenium_flow.slot.state`. A slot is `busy` while it holds a session,
@@ -371,14 +380,17 @@ collection on the event loop reads nothing. Once the server stops, a collection 
 read that fails observes nothing, is logged by type once a streak, and never raises. Every replica reports the
 same Grid, so a dashboard takes the `max` of it, never the `sum`.
 
-**RUN-34.** With `telemetry.otel` on, every begun call is a span, `call <tool>`, from
-`Calls.begin` to `Calls.end`, a child of the context current at `begin`: FastMCP's `tools/call`
-span over MCP, the route span (RUN-35) over HTTP, and the run's context for a flow step. It is never
-made current. It carries `selenium_flow.workspace`, the workspace and never a sub-session's
-name, `selenium_flow.sub_session`, `selenium_flow.tool`, `selenium_flow.browser`,
-`selenium_flow.surface` and `selenium_flow.outcome`. A failed call's span has status ERROR with
-no description and `error.type`, the exception's class name, and records no exception. A span
-that fails is logged by type and never fails the call.
+**RUN-34.** With `telemetry.otel` on, every call RUN-32 records is a span, `call <tool>`, from the
+call's start to its end, a child of the context current as it runs: FastMCP's `tools/call` span over
+MCP, the context current in Docket's worker for an `await_control` run as a background task, the
+route span (RUN-35) over HTTP, and the run's context for a flow step. A call that takes a turn
+starts its span at `Calls.begin` and ends it at `Calls.end`. A call that takes none has its span
+made when it ends, with its start time, so a refused one has none. It is never made current, so a
+run's steps are its siblings, not its children. It carries `selenium_flow.workspace`, the workspace
+and never a sub-session's name, `selenium_flow.sub_session`, `selenium_flow.tool`,
+`selenium_flow.browser`, `selenium_flow.surface` and `selenium_flow.outcome`. A failed call's span
+has status ERROR with no description and `error.type`, the exception's class name, and records no
+exception. A span that fails is logged by type and never fails the call.
 
 **RUN-35.** With `telemetry.otel` on, every HTTP request is one server span named
 `<method> <route template>` (ERR-29), with `http.request.method`, `http.route` and
