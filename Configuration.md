@@ -158,6 +158,18 @@ Who may frame the admin page.
 |---|---|---|---|---|
 | `security.frame_ancestors` | `SECURITY_FRAME_ANCESTORS` | `--security-frame-ancestors` | — | Origins allowed to frame the admin page, e.g. a Nextcloud or Grafana host; empty forbids framing. |
 
+## telemetry
+
+Profiles, traces and metrics, run by kubed-mcp; all off unless set.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `telemetry.profiles` | `TELEMETRY_PROFILES` | `--telemetry-profiles` | — | Pyroscope server address; setting it turns profiles on. |
+| `telemetry.profile_cpu` | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | `true` | Sample CPU while profiles are on. |
+| `telemetry.profile_memory` | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | `true` | Sample allocations while profiles are on. |
+| `telemetry.otel` | `TELEMETRY_OTEL` | `--telemetry-otel` | `false` | Run OpenTelemetry, configured by the standard OTEL_* variables. |
+| `telemetry.tags` | `TELEMETRY_TAGS` | `--telemetry-tags` | `{}` | Labels on every profile, and resource attributes on every trace and metric. |
+
 ---
 
 ## One value in each place
@@ -212,7 +224,9 @@ on the pod.
 ## Lists and booleans in env and flags
 
 `secrets.dirs` splits like `PATH`, on the OS path separator (`:`). A boolean setting accepts
-`true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`.
+`true`/`false`, `1`/`0`, `yes`/`no` and `on`/`off`. A mapping (`session.capabilities`,
+`telemetry.tags`) is a JSON object in env and flags, such as
+`TELEMETRY_TAGS='{"cluster": "example"}'`.
 
 ## Secrets
 

@@ -236,9 +236,10 @@ line, as over HTTP.
 URL's userinfo, because the frames quote the Grid URL. A debug line formats it lazily. No log call
 passes `exc_info`.
 
-**ERR-33.** The `config=` line names the file (or `none`), the Grid URL without userinfo, and `auth`,
-`oidc`, `workspaces`, `skill`, `flows`, `secrets` and `recordings` as on, off or a kind. It carries
-no token and no secret.
+**ERR-33.** The `config=` line names the file (or `none`), the Grid URL without userinfo, `auth`,
+`oidc`, `workspaces`, `skill`, `flows`, `secrets` and `recordings` as on, off or a kind, and
+`telemetry` as `off` or the signals on (`profiles`, `otel`; RUN-29), never the Pyroscope address.
+Profiles count as on only with an address and a sampler on. It carries no token and no secret.
 
 **ERR-34.** A refused caller is one line and no more. A JWT the verifier refuses is `JWT refused for
 sub <sub>: <reason>` at INFO (AUTH-49), and a live view socket refused is a WARNING (AUTH-32,
