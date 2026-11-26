@@ -4,21 +4,17 @@
 
 # Configuration
 
-Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < config < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`.
+Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < config < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`. The `serving` keys drop their section: `serving.port` is `PORT` and `--port`.
 
 The file is named by `--config-file` or `CONFIG_FILE`. There is no default location. A file with an unknown key stops the server with the reason.
 
 ## server
 
-Where it listens, and where it lives.
+Where it is mounted, and the file it read.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `config_file` | `CONFIG_FILE` | `--config-file` | — | The YAML file read at start. |
-| `transport` | `TRANSPORT` | `--transport` | `http` | http, or stdio for one local client. |
-| `host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
-| `port` | `PORT` | `--port` | `8000` | Port to listen on. |
-| `log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
 | `route_prefix` | `ROUTE_PREFIX` | `--route-prefix` | `/` | Path the whole server is mounted under. |
 | `public_base_url` | `PUBLIC_BASE_URL` | `--public-base-url` | — | Where browsers reach this server, for links. |
 | `link_ttl` | `LINK_TTL` | `--link-ttl` | `3600` | Seconds a file link opens for, at least 60. |
@@ -77,7 +73,7 @@ How a session opens a browser, and how long it is kept alive.
 | `session.keep_alive` | `SESSION_KEEP_ALIVE` | `--session-keep-alive` | `900` | Seconds a browser is kept alive after its last call, 0 for off; each holds a Grid slot. |
 | `session.sub_ttl` | `SESSION_SUB_TTL` | `--session-sub-ttl` | `3600` | Seconds a sub-session's record is kept after its last use. |
 | `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
-| `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | `{}` | W3C capabilities every new session sends, under the caller's, as a JSON object. |
+| `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | — | W3C capabilities every new session sends, under the caller's, as a JSON object. |
 
 ## redis
 
@@ -158,17 +154,38 @@ Who may frame the admin page.
 |---|---|---|---|---|
 | `security.frame_ancestors` | `SECURITY_FRAME_ANCESTORS` | `--security-frame-ancestors` | — | Origins allowed to frame the admin page, e.g. a Nextcloud or Grafana host; empty forbids framing. |
 
+## serving
+
+Where it listens, and what it logs.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `serving.transport` | `TRANSPORT` | `--transport` | `http` | http, or stdio for one local client. |
+| `serving.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
+| `serving.port` | `PORT` | `--port` | `8000` | Port to listen on. |
+| `serving.log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
+
 ## telemetry
 
 Profiles, traces and metrics, run by kubed-mcp; all off unless set.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `telemetry.profiles` | `TELEMETRY_PROFILES` | `--telemetry-profiles` | — | Pyroscope server address; setting it turns profiles on. |
+| `telemetry.profiles` | `TELEMETRY_PROFILES` | `--telemetry-profiles` | — | Pyroscope server address; setting it turns profiles on. **Sensitive.** |
 | `telemetry.profile_cpu` | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | `true` | Sample CPU while profiles are on. |
 | `telemetry.profile_memory` | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | `true` | Sample allocations while profiles are on. |
 | `telemetry.otel` | `TELEMETRY_OTEL` | `--telemetry-otel` | `false` | Run OpenTelemetry, configured by the standard OTEL_* variables. |
-| `telemetry.tags` | `TELEMETRY_TAGS` | `--telemetry-tags` | `{}` | Labels on every profile, and resource attributes on every trace and metric. |
+| `telemetry.tags` | `TELEMETRY_TAGS` | `--telemetry-tags` | — | Labels on every profile, and resource attributes on every trace and metric. |
+
+## delivery
+
+What a request gets when it sends no delivery header.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `delivery.resources` | `DELIVERY_RESOURCES` | `--delivery-resources` | — | Whether the client reads resources, on, or takes them as tools, off. |
+| `delivery.listed` | `DELIVERY_LISTED` | `--delivery-listed` | — | What resources/list shows, a comma string of skills, prompts and agents. |
+| `delivery.via` | `DELIVERY_VIA` | `--delivery-via` | — | How the client takes the plugins: mcp, extension or local. |
 
 ---
 
