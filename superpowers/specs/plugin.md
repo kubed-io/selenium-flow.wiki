@@ -198,12 +198,11 @@ caching: [quick-mcp SKL-23][skills].
 
 **PLG-65.** `resources/directory/read` and a folder's children: [quick-mcp SKL-12][skills], SKL-14.
 
-**PLG-66.** Its refusals, and its exact match where a read normalises: [quick-mcp SKL-14][skills],
-SKL-16. A `resources/read` of a `skill://` address, kubed-mcp's `read_resource` included, drops its
-empty and `.` segments and resolves `..` against the segment before it; a `..` with none before it
-reads nothing, and a trailing `/` is kept, so it misses. An address holding `%2F`, in either case,
-reads nothing, through `resources/read`, `skills/get` and `resources/directory/read` alike
-([quick-mcp GW-4][gateway]).
+**PLG-66.** Its refusals: [quick-mcp SKL-14][skills], SKL-16. A `skill://` address sent to
+`resources/read`, kubed-mcp's `read_resource`, `skills/get` or `resources/directory/read` has its
+empty and `.` segments dropped and each `..` resolved against the segment before it; a `..` with
+none before it reads nothing, and a trailing `/` is kept, so it misses. An address holding `%2F`,
+in either case, reads nothing, through all of them alike ([quick-mcp GW-4][gateway]).
 
 **PLG-67.** The index files and the reserved names: [quick-mcp SKL-15][skills], SKL-6, SKL-7.
 

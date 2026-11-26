@@ -20,7 +20,8 @@
 > - the changelog lines carry the error differences and two more **BREAKING** marks (Task 4).
 >
 > Built on rc.2, it shipped on the kubed-mcp 0.4.0 final, pinned `>=0.4.0,<0.5`. The final changes
-> nothing in kubed-mcp's config code.
+> nothing in kubed-mcp's config code. The floor then moved to 0.4.1, whose directory reads resolve
+> dot segments (PLG-66).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
