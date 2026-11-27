@@ -78,9 +78,11 @@ SURF-34). What each tracks:
 
 ## Stopping
 
-**RUN-8.** SIGTERM and SIGINT are uvicorn's, run by FastMCP. It stops accepting connections and
-runs the lifespan's exit after open connections have had a short grace (2 s in FastMCP's
-configuration). The admin event stream and the capture tail end themselves within 1 s of it.
+**RUN-8.** SIGTERM and SIGINT are uvicorn's, run by `QuickMCP.run`. When a stop starts, kubed-mcp
+ends every open `subscriptions/listen` stream, and uvicorn stops accepting connections and gives
+the calls in flight up to `serving.graceful_timeout` seconds, 15 by default (CFG-37), before the
+lifespan's exit runs ([quick-mcp APP-15][app]). The admin event stream and the capture tail end
+themselves within 1 s of it.
 
 **RUN-9.** The exit runs in this order:
 
@@ -99,7 +101,7 @@ configuration). The admin event stream and the capture tail end themselves withi
 - the closing handshake of each BiDi connection;
 - what the bus had queued.
 
-It does not wait for a call running on a worker thread beyond uvicorn's grace, a Grid command in
+It does not wait for a call running on a worker thread beyond `serving.graceful_timeout`, a Grid command in
 flight, or the live viewers. No browser is quit: every browser stays on the Grid until its caller,
 the admin or the Grid's reaper ends it. Nothing is flushed to the store, because every write is
 already durable.
@@ -217,7 +219,7 @@ configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),
 `telemetry` (kubed-mcp's telemetry packages, needed only for a signal `telemetry` switches on;
-RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.4
+RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.6
 with its tasks extra, the shared platform that brings FastMCP 4 and loads the config (PROT-41),
 Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES),
 `cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
@@ -412,3 +414,4 @@ version, and go where kubed-mcp's OpenTelemetry sends them (RUN-29): pushed over
 the exporter's own port, 9464, not the server's. With `telemetry.otel` off none is made.
 
 [telemetry]: https://github.com/kubed-io/quick-mcp/wiki/telemetry
+[app]: https://github.com/kubed-io/quick-mcp/wiki/app

@@ -108,6 +108,8 @@ Run the server beside the Grid, in a Deployment with one replica, and give it th
   they fail with *"No usable temporary directory"*.
 - `enableServiceLinks: false` on the pod, so a Service named `redis` cannot inject a `REDIS_PORT`
   that stops the boot ([Configuration](Configuration#the-environment-is-lenient-the-file-is-not)).
+- `terminationGracePeriodSeconds` above `GRACEFUL_TIMEOUT` (15 s by default) plus any preStop
+  sleep, so a rollout lets the calls in flight finish ([Configuration](Configuration#serving)).
 
 ### One host, two halves
 
