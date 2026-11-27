@@ -22,6 +22,11 @@
 > Built on rc.2, it shipped on the kubed-mcp 0.4.0 final, pinned `>=0.4.0,<0.5`. The final changes
 > nothing in kubed-mcp's config code. The floor then moved to 0.4.1, whose directory reads resolve
 > dot segments (PLG-66).
+>
+> **Superseded pin (2026-11-27, #237, PR #239).** The floor moved to kubed-mcp 0.6.0rc1,
+> `>=0.6.0rc1,<0.7`, whose stop ends open listen streams and adds `serving.graceful_timeout`.
+> It shipped on the kubed-mcp 0.6.0 final, pinned `>=0.6.0,<0.7`. PROT-41, RUN-8 and CFG-37 hold
+> it. See `2026-11-27-kubed-mcp-0.6.md`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

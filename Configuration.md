@@ -156,7 +156,7 @@ Who may frame the admin page.
 
 ## serving
 
-Where it listens, and what it logs.
+Where it listens, what it logs, and how long a stop waits.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
@@ -164,6 +164,7 @@ Where it listens, and what it logs.
 | `serving.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
 | `serving.port` | `PORT` | `--port` | `8000` | Port to listen on. |
 | `serving.log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
+| `serving.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds a stop gives the calls in flight; a signal ends listen streams at once. |
 
 ## telemetry
 
@@ -186,6 +187,7 @@ What a request gets when it sends no delivery header.
 | `delivery.resources` | `DELIVERY_RESOURCES` | `--delivery-resources` | — | Whether the client reads resources, on, or takes them as tools, off. |
 | `delivery.listed` | `DELIVERY_LISTED` | `--delivery-listed` | — | What resources/list shows, a comma string of skills, prompts and agents. |
 | `delivery.via` | `DELIVERY_VIA` | `--delivery-via` | — | How the client takes the plugins: mcp, extension or local. |
+| `delivery.max` | `DELIVERY_MAX` | `--delivery-max` | — | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
 
 ---
 
