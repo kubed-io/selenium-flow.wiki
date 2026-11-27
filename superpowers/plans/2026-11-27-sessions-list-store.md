@@ -3,7 +3,9 @@
 > **History.** Written 2026-11-27 for #246, part A of #245, from the draft spec in #246's notes and
 > the parent's three rulings, after checking it against the code. Not built yet. It builds WS-81 to
 > WS-84, WS-87, WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md).
-> WS-85, WS-86 and WS-89 are part B's.
+> WS-85, WS-86 and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift
+> check against the epic's design: the head's key slides on every session's call (3, Task 4), and
+> a JWT with no `sub` is never the subject `default` (4, Task 2). Task 1 built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -63,11 +65,22 @@ section.
    `sessions` the names that have no record left, as `_pruned` does today.
 
    Every session's call writes the workspace's record: `_touch` always goes through `_visit`,
-   with a page or without one. That keeps WS-87's last sentence true: the head never expires
-   while any session is in use.
+   with a page or without one. A key's expiry is set only when that key is written, so that
+   write alone would slide the workspace's key and leave the head's to lapse while another
+   session works. The list would then prune the head, and a sub-session would silently become
+   head. So a write of a workspace's key also re-applies the head's lifetime to the head's key,
+   in both stores, the way `retain` does for both. That keeps WS-87's last sentence true: the
+   head never expires while any session is in use.
 4. **Subjects and own names (WS-82).**
-   - `principal.subject_of(p)`: the token gives `admin`. A JWT gives its `sub`. No principal,
-     or a JWT with no `sub`, gives `default`. `http/auth.py` admits a JWT with no `sub`.
+   - `principal.subject_of(p)`: the token gives `admin`, and no principal (auth off, stdio)
+     gives `default`. A JWT gives its subject, and a JWT's subject is never `default`: two
+     people sharing one subject would each pass the holder check on the other's session.
+     - A JWT's subject is its `sub`.
+     - A JWT with no `sub` gets a subject made from its `preferred_username`, as
+       `preferred_username:<name>`. No real `sub` carries that prefix, so the two cannot
+       collide. Keycloak issues such tokens when a client lacks the `basic` scope.
+     - A JWT with neither is refused at the door with a 401 (`http/auth.py`, `verify_jwt`).
+     - An empty string counts as absent.
    - `sessions.own_name(p)`: the token gives `admin`, and no principal gives `default`. A JWT
      gives its `preferred_username` when `valid_session_name` accepts it, else its subject when
      that is accepted. When neither is accepted, the call is refused with a `ValueError` (400)
@@ -160,6 +173,10 @@ section.
   keeps WS-12, WS-18 and WS-43 as they are.
 - **The rest:** the empty-holder rule (5), the workspace write on every `_touch` (3), the links
   that always carry `session=` (6) and the telemetry attribute (6).
+- **Dr K's drift check.** Two changes from his drift check against the epic's design.
+  - **The head's key (3).** `_touch`'s write slides the workspace's key only, so a write of a
+    workspace's key now also slides its head's key.
+  - **A JWT with no `sub` (4).** It was `default`, and is now its prefixed username, or a 401.
 - **The WS-90 row** is rewritten to ruling 1 (Task 5). The proposed text holds an owner-less
   record by `default` whatever the auth.
 - **`flows/engine.py` is untouched.** Its `label` is a step's.
@@ -193,7 +210,8 @@ section.
   are part C's.
 - Values:
   - The 403's text: `that session is held by another caller`.
-  - Subjects: token `admin`; no principal, or a JWT with no `sub`, `default`.
+  - Subjects: token `admin`; no principal `default`; a JWT its `sub`, else
+    `preferred_username:<preferred_username>`, else refused with a 401.
   - Keys: `<workspace>/<name>`.
   - Lifetimes: the head gets `workspace.ttl` (default 86400 s, no expiry when kept), and every
     other session gets `session.sub_ttl` (default 3600 s).
@@ -219,6 +237,14 @@ section.
 5. **Two subjects open one new name at once.** Exactly one may hold it, and the other gets the
    403 with nothing made. Pinned by `test_two_subjects_racing_one_name_leave_one_holder`
    (Task 3).
+6. **The head lapsing under a working sub-session.** A non-kept workspace whose head sits idle
+   for `workspace.ttl` while a sub-session is in use must keep `ws/<head>`. Pinned by
+   `test_a_workspace_write_slides_its_heads_key` and
+   `test_the_heads_record_outlives_ttl_while_only_a_sub_session_is_used` (Task 4).
+7. **Two people behind one subject.** A JWT with no `sub` must never be `default`, and two
+   sub-less tokens with different usernames must be different subjects. Pinned by
+   `test_a_jwt_without_sub_is_its_prefixed_username` and
+   `test_a_jwt_without_sub_or_username_is_refused` (Task 2).
 
 ## File Structure
 
@@ -262,40 +288,50 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
 - `fakes.record_of(store, workspace: str, name: str = sessions.DEFAULT)`: the session's record.
 - `fakes.shared_of(store, workspace: str)`: the record that holds the workspace's history.
 
-- [ ] **Step 1: Write the test** `test_seated_is_read_back_by_record_of`. It seats
+- [x] **Step 1: Write the test** `test_seated_is_read_back_by_record_of`. It seats
   `("shop", "default", session_id="b-1", history=[…one entry…])` and `("shop", "tester",
   session_id="b-2")`. Assert:
   - `record_of(store, "shop").session_id == "b-1"`;
   - `record_of(store, "shop", "tester").session_id == "b-2"`;
   - `shared_of(store, "shop").page("default")` is the entry's URL.
-- [ ] **Step 2: Run it.** `pytest -q tests/test_sessions.py::test_seated_is_read_back_by_record_of`
+- [x] **Step 2: Run it.** `pytest -q tests/test_sessions.py::test_seated_is_read_back_by_record_of`
   fails: `seated` is not defined.
-- [ ] **Step 3: Implement the helpers** in `tests/fakes.py` and re-export them from `conftest.py`.
-- [ ] **Step 4: Move the tests to the helpers.**
+- [x] **Step 3: Implement the helpers** in `tests/fakes.py` and re-export them from `conftest.py`.
+- [x] **Step 4: Move the tests to the helpers.**
   - A test whose caller is the server token (an HTTP client with `AUTH` or a Bearer token, or
     `principal=ADMIN`) seats and reads `TOKEN_SESSION`.
   - A test whose caller has no principal (the in-memory MCP client, `Caller(...)` with no
     principal) uses `default`.
   - Leave alone the tests that treat records as data: `from_json`, the stores' own tests in
     `test_sessions.py` and `test_pointer.py`.
-- [ ] **Step 5: Run the suite.** `ruff check .` and `pytest -q` both pass, with the same number
+- [x] **Step 5: Run the suite.** `ruff check .` and `pytest -q` both pass, with the same number
   of tests as before.
-- [ ] **Step 6: Commit** `test: seat sessions through one helper`.
+- [x] **Step 6: Commit** `test: seat sessions through one helper`.
 
 ### Task 2: Subjects, own names and the 403
 
 **Files:**
-- Modify: `kubed/selenium_flow/principal.py`, `workspace/sessions.py`, `faults.py`, `errors.py`,
-  `spec/builder.py`
+- Modify: `kubed/selenium_flow/principal.py`, `http/auth.py`, `workspace/sessions.py`,
+  `faults.py`, `errors.py`, `spec/builder.py`
 - Modify: `tests/test_golden.py` (`raised()`), `tests/golden/errors.json`,
   `tests/golden/openapi.json`
-- Modify: `docs/superpowers/specs/errors-and-logging.md`
-- Test: `tests/test_principal.py`, `tests/test_sessions.py`
+- Modify: `docs/superpowers/specs/errors-and-logging.md`, `auth-and-roles.md`
+- Test: `tests/test_principal.py`, `tests/test_sessions.py`, `tests/test_auth.py`
 
 **Interfaces — Produces:**
-- `principal.ADMIN_SUBJECT = "admin"`, `principal.NO_SUBJECT = "default"`.
+- `principal.ADMIN_SUBJECT = "admin"`, `principal.NO_SUBJECT = "default"`,
+  `principal.FROM_USERNAME = "preferred_username:"`.
+- `Principal.from_claims`: `subject` is `sub` when it is a non-empty string. Otherwise it is
+  `FROM_USERNAME + preferred_username` when that is a non-empty string, and otherwise None.
+  `username` is unchanged.
+- `http/auth.py` `verify_jwt` refuses a JWT whose principal has no subject, that is one with
+  neither `sub` nor `preferred_username`. It logs `_log_refusal("no sub or preferred_username",
+  claims)` and returns None, which is the 401 at both doors.
 - `principal.subject_of(p: Principal | None) -> str`: `NO_SUBJECT` for None, `ADMIN_SUBJECT`
-  for `p.admin`, else `p.subject or NO_SUBJECT`.
+  for `p.admin`, else `p.subject`.
+  - The door admits no JWT without a subject, so `p.subject` is set there.
+  - A `Principal("oidc")` built with no subject, which only a test can make, raises
+    `ValueError`. It is never `NO_SUBJECT`.
 - `sessions.own_name(p: Principal | None) -> str`:
   - `"default"` for None, and `"admin"` for the token;
   - for a JWT, the first of `p.username` and `subject_of(p)` that `valid_session_name`
@@ -310,8 +346,17 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
   - `tests/test_principal.py`:
     - `test_the_token_is_the_subject_admin`: `subject_of(ADMIN) == "admin"`;
     - `test_no_principal_is_the_subject_default`;
-    - `test_a_jwt_without_sub_is_the_subject_default`: `Principal("oidc", username="sam")`;
-    - `test_a_jwt_is_its_sub`.
+    - `test_a_jwt_is_its_sub`: `from_claims({"sub": "3f2a-77", "preferred_username": "sam"})`
+      has the subject `"3f2a-77"`;
+    - `test_a_jwt_without_sub_is_its_prefixed_username`: `from_claims({"preferred_username":
+      "sam"})` has the subject `"preferred_username:sam"`, which `subject_of` gives. Two such
+      tokens, `sam` and `kim`, are two subjects, and neither is `"default"`. An empty `sub`
+      counts as absent;
+    - `test_a_jwt_without_sub_or_username_is_refused`: `from_claims({})` has no subject, and
+      `subject_of(Principal("oidc"))` raises `ValueError`.
+  - `tests/test_auth.py`: `test_a_token_with_neither_sub_nor_username_is_a_401`. The issuer
+    double in `tests/jwks.py` signs a token with neither claim, and `/mcp` answers 401. A token
+    with only `preferred_username` is admitted.
   - `tests/test_sessions.py`:
     - `test_own_name_is_the_username_when_valid`: `("oidc", subject="3f2a-77", username="sam")`
       gives `"sam"`;
@@ -331,6 +376,10 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
   - ERR-2's table gains `| 403 | The session named is another caller's | Name your own session, or none |`.
   - ERR-3's order starts with `Held` (403).
   - ERR-5 gains `| Held | The session named is held by another subject (WS-84) | 403 |`.
+
+  In `auth-and-roles.md`, the row that says what a JWT's claims give: a JWT with neither `sub` nor
+  `preferred_username` is refused (401), and one with no `sub` has the subject
+  `preferred_username:<name>`. Find the row with `grep -n "sub\b\|preferred_username"`.
 - [ ] **Step 5: Run the checks.** `ruff check .` and `pytest -q` pass, except
   `test_every_error_envelope_is_what_it_was` and the OpenAPI golden. Their diffs are only
   `Held` → 403 and the new `403` responses.
@@ -428,9 +477,12 @@ named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`
   They test rows this task removes. Every other test passes unchanged.
 - [ ] **Step 5: Update the docs.**
   - `workspaces-and-sessions.md`:
-    - Remove *(proposed)* from WS-82, WS-83 and WS-84. WS-82 gains "A JWT with no `sub` has the
-      subject `default`. An own name that is not valid either way is refused with a 400 asking
-      for `session` or a pin."
+    - Remove *(proposed)* from WS-82, WS-83 and WS-84. WS-82 gains:
+      - "A JWT's subject is its `sub`. A JWT with no `sub` has the subject
+        `preferred_username:<name>`, and one with neither is refused (401). Only auth off and
+        stdio are `default`."
+      - "An own name that is not valid either way is refused with a 400 asking for `session` or
+        a pin."
     - WS-83 gains "When that session has no record nothing is made: a call that needs a browser
       is refused as WS-12 says, and a read answers as WS-43 does."
     - WS-84 gains its text, `that session is held by another caller`, and "A record with no
@@ -443,8 +495,8 @@ named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`
     - Rewrite the citations in WS-4, WS-72 (`(WS-49, 3)` becomes `(WS-84)`), WS-73 (drop
       "claims no default (WS-50)"), WS-78 (drop its last sentence), WS-79 and WS-80.
   - `auth-and-roles.md`:
-    - AUTH-17 gains "The token is the subject `admin`; a caller with no principal, and a JWT
-      with no `sub`, are the subject `default` (WS-82)."
+    - AUTH-17 gains "The token is the subject `admin`, and a caller with no principal is the
+      subject `default`. A JWT is its `sub`, else `preferred_username:<name>` (WS-82)."
     - AUTH-21 reads "A principal decides nothing past a door but the caller's own session and
       who holds a session (WS-82, WS-84). Otherwise no tool, route or resource differs by
       principal, any admitted caller may use every tool and name any workspace, and a workspace
@@ -500,7 +552,14 @@ named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`
     writes `Session(holder=holder or name, **fields)`. `shared_of` gives `store.get(workspace)`.
 
 The lifetime is shared by both stores. `MemoryStore._deadline` gives `inf` for None, and
-`RedisStore._ex` passes it through:
+`RedisStore._ex` passes it through. A write of a workspace's key also re-applies the head's
+lifetime to the head's key, which is `_lifetime(key_of(ws, head))`.
+- `MemoryStore` moves the head's deadline under the same lock.
+- `RedisStore` sends `EXPIRE` (or `PERSIST` when kept) for the head's key in the same
+  `MULTI`.
+- When the head has no record, nothing is made.
+
+This is what slides the head while only a sub-session is in use (design 3):
 
 ```python
 def _lifetime(self, key: str) -> int | None:
@@ -552,6 +611,10 @@ and history:
     leaves `shop` and `shop/a` with no expiry and `shop/b` at 10. When it becomes false, both
     get 100.
   - `test_a_session_that_becomes_head_takes_its_lifetime_at_its_next_write`.
+  - `test_a_workspace_write_slides_its_heads_key`: with list `["a", "b"]`, write `shop/a` at
+    0 s, then write `shop` every 5 s up to 150 s. `shop/a` is still present at 150 s, with
+    `ttl` 100 under Redis, and `shop/b`, never written, is gone. A head with no record is not
+    made.
   - `test_records_lists_workspaces_only`, `test_owners_maps_every_sessions_browser_to_its_key`,
     and `test_forget_workspace_forgets_every_session`.
   - `test_a_workspace_record_without_sessions_is_the_old_shape`. Old JSON with `session_id`
@@ -570,6 +633,12 @@ and history:
   - `test_an_expired_session_leaves_the_list`.
   - `test_every_call_slides_the_workspace_record`: a call whose result has no page still moves
     the workspace's deadline forward.
+  - `test_the_heads_record_outlives_ttl_while_only_a_sub_session_is_used`. This is Dr K's case:
+    - setup: a non-kept workspace with head `first` (idle) and sub-session `second`, at
+      `ttl=100` and `sub_ttl=10`, on a fake clock;
+    - action: a call in `second` every 5 s for 150 s;
+    - assert: `record_of(store, ws, "first")` is still there, and the list still starts with
+      `first`. `test_every_call_slides_the_workspace_record` checks the workspace's key only.
   - `test_an_admin_route_with_no_session_acts_on_the_head`:
     `GET /admin/workspaces/shop/session` with head `first` answers `"session": "first"`.
 - [ ] **Step 2: Run them.** `pytest -q tests/test_sessions.py tests/test_session_holder.py`
@@ -582,7 +651,9 @@ and history:
   passes unchanged.
 - [ ] **Step 5: Update the docs.**
   - `workspaces-and-sessions.md`:
-    - Remove *(proposed)* from WS-81, WS-87 and WS-88.
+    - Remove *(proposed)* from WS-81, WS-87 and WS-88. WS-87's last sentence reads: "Every
+      session's call writes the workspace's record, and a write of the workspace's record also
+      slides its head's expiry, so the head never expires while any session is in use."
     - Remove WS-47, WS-60 and WS-77.
     - WS-7 reads: "The store keeps two kinds of record (`workspace.store`), never a browser. A
       workspace's record, under its name, holds `sessions` (WS-81) and `history`. A session's
