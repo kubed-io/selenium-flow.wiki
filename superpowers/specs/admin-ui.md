@@ -400,13 +400,18 @@ drawn on every read.
 **UI-62.** The design is the Penpot project *Selenium Flow*. Its **Library** file holds the tokens and
 every shared component, and each area has its own file linked to it: **Admin**, **Workspace**
 (Session, Config, Site data, History), **Live**, **Files**, **Flows**, **Capture** (Console,
-Network), **MCP App** (Show) and **Sub-sessions**. Each page is one view and its states.
+Network), **MCP App** (Show) and **Sessions** (was *Sub-sessions*, redrawn for UI-79 to UI-83).
+Each page is one view and its states.
 
 **UI-63.** *(proposed)* Where the drawing and the code differ, the code is the truth, and the drawing is
 redrawn in the round that notices. A change to a view edits the drawing, and a change to behaviour
 edits this file.
 
 ## Sub-sessions
+
+> *(proposed)* [Sessions as a list](#sessions-as-a-list-proposed) overtakes UI-64 and UI-65 once it
+> is built, and the browser mark, the `Sub-sessions` line and the state pill of UI-25, the mark and
+> `kept · config` of UI-26, the End button's place in UI-27 and UI-31's heading.
 
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
@@ -430,6 +435,34 @@ tester"), and End all ends every session's browser.
 
 **UI-78.** The MCP App's view shows the caller's session as `workspace://current`
 resolves it (WS-72), and names it, as a pill, when it is a sub-session.
+
+## Sessions as a list *(proposed)*
+
+The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md), and the
+drawing is the Penpot file *Sessions* (UI-62). Main is shown, never treated differently.
+
+**UI-79.** *(proposed)* The workspace's masthead holds its name, a divider, its session chips, and
+`never expires` at the end when the workspace is kept. Nothing on the page shows a browser mark:
+the browser is a session's, and each chip names its own. The session tabs follow directly below.
+
+**UI-80.** *(proposed)* The chips appear whenever the workspace's list holds a session, even
+only one, in list order (WS-81). Each shows the session's name, a dot filled while its browser is
+live, and its browser and `last_used` as an age (`firefox · 4 m`, `idle · 40 m`). Every chip looks
+the same; only the picked one stands out. There is no `Sub-sessions` label and no accent edge on
+the session area. Past five, the rest are in a `+N` menu. With an empty list the session tabs show
+`No sessions yet.`, and the workspace tabs work as ever.
+
+**UI-81.** *(proposed)* The Session tab's heading is `session · <name>` for the picked session,
+with a `main` pill when it heads the list. That pill is the only place the page says main. A
+session moved to the head (WS-86) shows only as the new order; the page adds no banner.
+
+**UI-82.** *(proposed)* `End <name>` ends the picked session's browser and sits in the toolbar,
+opposite `← Workspaces`. `End all` joins it once the list holds two sessions. An empty list hides
+both.
+
+**UI-83.** *(proposed)* A workspace's card in the list shows no browser mark, lists its sessions in
+list order (name, live dot, browser and age), counts live browsers in its state pill (`2 open`,
+`idle`), and reads `no sessions` when its list is empty.
 
 ## Flow tags and the workspace's config
 

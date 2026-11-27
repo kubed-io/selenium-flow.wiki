@@ -3,8 +3,9 @@
 A caller names a workspace, and the server hands it the browser that name holds. The workspace
 lasts: a record, a flow library and files, under one name. A session is a live browser open in it,
 held on the Grid: every workspace has its default session and may have sub-sessions beside it
-(WS-47). Its settings are in [session-settings.md](session-settings.md), and the headers that carry
-them in [surfaces.md](surfaces.md).
+(WS-47); *(proposed)* a workspace holds an ordered list of sessions, the first of them main (WS-81).
+Its settings are in [session-settings.md](session-settings.md), and the headers that carry them in
+[surfaces.md](surfaces.md).
 
 ## Use cases
 
@@ -354,6 +355,11 @@ workspace and is left alone.
 
 ## Sub-sessions
 
+> *(proposed)* [Sessions as a list](#sessions-as-a-list-proposed) overtakes this section once it is
+> built: WS-47, WS-48, WS-50, WS-53, WS-60, WS-72 and WS-77 whole, WS-49's steps 3 and 4, and the
+> session half of WS-56. WS-7's fields move to each session's record and WS-13's step 4 narrows
+> to WS-85. Until then this section is what the code does.
+
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
@@ -472,6 +478,69 @@ session with no browser, or a sub-session with no record, is refused with `fault
 saying `open_session` opens it, so a mistyped name never starts a browser. A token subject's
 sub-session (WS-49, 3) gets its record at that subject's first call, and its browser from that
 subject's `open_session`.
+
+## Sessions as a list *(proposed)*
+
+The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md). Main
+is a place in a list, never a kind of session: every session works the same way.
+
+**WS-81.** *(proposed)* A workspace holds an ordered list of sessions, empty until the first
+`open_session`. Every session is stored the same way, as its own record at `<workspace>/<name>`;
+the workspace's record keeps the list (`sessions`, the names in order), its history and nothing of
+a browser's. The session at the head of the list is the **main** session. Main is a label: no call
+is ever sent to a session because it is main, and a session alone in its workspace is main
+whatever its name. Every other session is a sub-session only because another heads the list.
+
+**WS-82.** *(proposed)* A session's name is, first match wins: the session pinned on the
+connection (`Sf-Session`, `?session=`), the call's `session` argument, and the caller's own name.
+The caller's own name is its token's `preferred_username` when that is a valid name (WS-3), else
+its subject. The server token is the subject `admin`, named `admin`. A server with auth off, and
+stdio, are one subject named `default`, because nothing names it. `default` means only that; it
+says nothing about a session's place in the list.
+
+**WS-83.** *(proposed)* A call that names no session acts in its caller's own session, the one
+WS-82 names for it. Two callers with different subjects that name nothing each reach their own,
+and whichever opened first is main.
+
+**WS-84.** *(proposed)* A session is held by the subject that opened it, kept on its record as
+`holder`. A call from another subject that names it, by argument or pin, is refused with a 403 that
+names neither subject, and nothing is opened or made. Callers with the same subject share the
+session and take turns (WS-39), whatever their connection. The server token and the no-auth
+subject follow the same rule as an OIDC subject. The admin UI's routes (view, live, End, End all)
+are the admin's and are not bound by it.
+
+**WS-85.** *(proposed)* `open_session` adds the session it names to the end of the list when the
+list does not hold it. On a session whose browser is live, held by the caller's subject, it joins:
+it answers that session as it is, with `joined: true`, and ends no browser, unless the call
+changes the browser or an option, or passes `fresh`, which replace the browser as WS-13 says.
+
+**WS-86.** *(proposed)* When `open_session` opens a browser in a session and the session at the
+head of the list is idle (it has no live browser), the opening session moves to the head and
+becomes main; the old head stays in the list behind it. A head with a live browser is never moved.
+Nothing else reorders the list. The workspace keeps the move as `main_moved`, `{from, to, at}`,
+and the first result of a call acting in `from` after the move carries it once, beside
+`main: false`.
+
+**WS-87.** *(proposed)* A session's record lasts by its place in the list. The head lasts as the
+workspace does: `workspace.ttl` after its last use, or for ever in a kept workspace (WS-9, WS-63).
+Every other session lasts `session.sub_ttl` after its own last use, and leaves the list when it
+expires. A session that moves takes the lifetime of its new place. Every session's call writes the
+workspace's history, which slides the workspace's expiry, so the head never expires while any
+session is in use.
+
+**WS-88.** *(proposed)* Every session has `last_used`, the latest of its `opened_at`, `called_at`
+and `pinged_at` (WS-70). A session is **active** while its browser is live and **idle** otherwise.
+
+**WS-89.** *(proposed)* `open_session` answers `session`, `main` and `others`, each other session
+as `{session, main, live, last_used, url}`. `workspace://current` carries `session` (the caller's
+own, WS-83), `main`, and `sessions` in list order, each `{name, main, live, last_used, url, uri,
+yours}`, `yours` saying whether the caller's subject holds it. Another holder's `url` is cut as
+WS-72 cuts it. No surface carries `default` or `label` as a key.
+
+**WS-90.** *(proposed)* A stored record that holds session fields inline (the shape before WS-81)
+is moved once, at its first read, into `<workspace>/default` at the head of a new list, held by
+the record's `owner`, or by the no-auth subject when it has none; `owner` is dropped. A
+sub-session's record keeps its place, held by its subject, or by the record's old `owner`.
 
 ## A config for each workspace
 
