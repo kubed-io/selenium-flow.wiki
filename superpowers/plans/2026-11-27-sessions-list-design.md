@@ -1,15 +1,19 @@
 # Sessions are a list: the first one is the main one
 
 > **History.** Drafted and settled 2026-11-27 with Dr K, from the admin UI and from what agents
-> did on `claudecode`. Not built yet. Its requirements are in the spec as *(proposed)*: WS-81 to
-> WS-90 in [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and UI-79 to UI-83 in
-> [admin-ui.md](../specs/admin-ui.md), each section naming what it overtakes. The drawing is the
+> did on `claudecode`. Part A is built, and parts B to D are not. Its requirements are in the
+> spec: WS-81 to WS-90 in [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and
+> UI-79 to UI-83 in [admin-ui.md](../specs/admin-ui.md), each section naming what it overtakes;
+> the rows not built yet are marked *(proposed)*. The drawing is the
 > Penpot file *Sessions* (was *Sub-sessions*). It overtakes rulings 21, 23, 24 and 38 of
 > [the multiplayer design](2026-11-13-multiplayer-sessions-design.md), that design's "After the
 > review" calls on keys and on the default's owner (WS-50, WS-77), and the default session's record
 > being the workspace's (WS-7, WS-47). It returns to that design's ruling 4: "there's no special
 > main session". The first draft routed an unnamed call to the main session and drew `default` as
 > main; Dr K corrected both the same day, and rulings 2 to 4, 12 and 13 are the corrected form.
+>
+> Part A, #246: WS-81 to WS-84, WS-87, WS-88 and WS-90 are built and hold it now; WS-85, WS-86,
+> WS-89 and UI-79 to UI-83 are still *(proposed)*.
 
 ## What went wrong
 

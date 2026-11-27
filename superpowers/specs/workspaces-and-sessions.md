@@ -78,7 +78,7 @@ retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key 
 (default `selenium-flow:workspace:`) plus the name. `records()` scans the prefix, reads with one
 `MGET` and skips the `pointer:` keys.
 
-**WS-11.** A stored record is read tolerantly (`Workspace.from_json`):
+**WS-11.** A stored record is read tolerantly (`Workspace.from_json`, `Session.from_json`):
 
 - anything but a JSON object is a miss;
 - a field of the wrong type reads as empty: `grid_timeout` is read only as a positive int and
@@ -358,7 +358,7 @@ workspace and is left alone.
 ## Sub-sessions
 
 > A session is one of a workspace's ordered list (WS-81): what it is, where its record is kept and
-> how long it lasts are [Sessions as a list](#sessions-as-a-list-proposed), and WS-82 to WS-84
+> how long it lasts are [Sessions as a list](#sessions-as-a-list), and WS-82 to WS-84
 > decide which session a call reaches and who may use it. *(proposed)* WS-85 narrows WS-13's step 4,
 > and WS-89 narrows WS-72.
 
@@ -437,7 +437,7 @@ session with no browser, or a session with no record, is refused with `faults.No
 saying `open_session` opens it, so a mistyped name never starts a browser; a call that names the
 caller's own session by its own name (WS-82) reaches it as WS-83 says.
 
-## Sessions as a list *(proposed)*
+## Sessions as a list
 
 The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md). Main
 is a place in a list, never a kind of session: every session works the same way.
@@ -453,10 +453,12 @@ The first session opened heads the list.
 **WS-82.** A session's name is, first match wins: the session pinned on the connection
 (`Sf-Session`, `?session=`), the call's `session` argument, and the caller's own name. The caller's
 own name is its token's `preferred_username` when that is a valid name (WS-3), else its subject.
-The server token is the subject `admin`, named `admin`. A server with auth off, and stdio, are one
-subject named `default`, because nothing names it. `default` means only that; it says nothing about
+A JWT's own name is never `admin` or `default`: a username or subject that is one of them is passed
+over. The server token is the subject `admin`, named `admin`. A server with auth off, and stdio,
+are one subject named `default`, because nothing names it. `default` means only that; it says nothing about
 a session's place in the list. A JWT's subject is its `sub`. A JWT with no `sub` has the subject
-`preferred_username:<name>`, and one with neither is refused (401). Only auth off and stdio are
+`preferred_username:<name>`, and one with neither is refused (401), as is one whose `sub` is
+`admin` or `default` or starts with `preferred_username:`. Only auth off and stdio are
 `default`. An own name that is not valid either way is refused with a 400 asking for `session` or a
 pin.
 
@@ -501,10 +503,17 @@ own, WS-83), `main`, and `sessions` in list order, each `{name, main, live, last
 yours}`, `yours` saying whether the caller's subject holds it. Another holder's `url` is cut as
 WS-72 cuts it. No surface carries `default` or `label` as a key.
 
-**WS-90.** *(proposed)* A stored record that holds session fields inline (the shape before WS-81)
-is moved once, at its first read, into `<workspace>/default` at the head of a new list, held by
-the record's `owner`, or by the no-auth subject when it has none; `owner` is dropped. A
-sub-session's record keeps its place, held by its subject, or by the record's old `owner`.
+**WS-90.** A workspace's record in the shape before WS-81 (one with no `sessions`) is moved
+once: at boot, and at the first read of one written in that shape since. Its browser's fields move
+into `<workspace>/default`, at the head of a new list, held by the record's `owner`, else by
+`admin` when `auth.token` is set over HTTP, else by `default`. `owner` and `subs` are dropped. Each
+of its sub-sessions keeps its record and its place behind `default`, held by its subject when its
+old `label` is set and differs from its name, else held by none, so the next subject that opens
+it holds it (WS-84), and every other session with a record follows them. `<workspace>/default` is written only when absent, and each sub-session's
+holder only when it has none, before the workspace's record changes shape in its compare-and-set:
+a browser opened on the old shape after the move is not carried over. A move cut short at any step
+is finished by the next read, and a second move changes nothing. Files, screenshots and recordings
+stay where they are: they are the workspace's (WS-54).
 
 ## A config for each workspace
 

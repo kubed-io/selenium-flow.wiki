@@ -308,7 +308,9 @@ but the config (CFG-29), as a `ConfigError`.
 
 **AUTH-49.** A refusal the verifier makes is one INFO line, `JWT refused for sub <sub>: <reason>`,
 with the reason one of `no numeric exp`, `nbf not numeric or in the future`,
-`no sub or preferred_username`, `no allowed role`, `not the admin UI's client` or `no admin role`.
+`no sub or preferred_username`, `sub is reserved` (a `sub` of `admin` or `default`, or one that
+starts with `preferred_username:`, WS-82), `no allowed role`, `not the admin UI's client` or
+`no admin role`.
 A refusal FastMCP makes (signature, `iss`, `aud`, `exp`) is logged by FastMCP. None of this area's
 lines carries a token or a claim other than `sub`.
 

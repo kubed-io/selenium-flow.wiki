@@ -5,12 +5,17 @@
 > WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md). WS-85, WS-86
 > and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift check against
 > the epic's design: the head's key slides on every session's call (3, Task 4), and a JWT with no
-> `sub` is never the subject `default` (4, Task 2). Tasks 1 to 4 are built. Task 3 also carries
+> `sub` is never the subject `default` (4, Task 2). All five tasks are built. Task 3 also carries
 > the principal to a background task's worker (`sf-carried-principal`), which the worker's
 > rebuilt token drops, so a task-mode `await_control` resolves as its caller. Task 4 also slides
 > the workspace's record after a ping, a failed call and an end, which write no call's `_touch`,
 > so a head in use never outlives its list. A named session with no record is `NoSession`,
-> `default` included, unless it is the caller's own name.
+> `default` included, unless it is the caller's own name. Task 5's move also lists every session
+> it finds a record for, in case a pod on the old shape rewrote the record during a rollout, and
+> every write of a workspace's record goes through `change_shared`, which moves an old one first.
+> Amended after the final review: the move leaves a sub-session whose old label is empty or its
+> name held by none (7, step 3), a JWT's own name skips `admin` and `default` (4), a JWT whose
+> `sub` is reserved is a 401 (4), and a `session://<name>/downloads` upload checks the holder.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -85,11 +90,15 @@ section.
        `preferred_username:<name>`. No real `sub` carries that prefix, so the two cannot
        collide. Keycloak issues such tokens when a client lacks the `basic` scope.
      - A JWT with neither is refused at the door with a 401 (`http/auth.py`, `verify_jwt`).
+     - So is a JWT whose `sub` is `admin` or `default`, or starts with `preferred_username:`:
+       it would share the token's, no principal's or a username's subject.
      - An empty string counts as absent.
    - `sessions.own_name(p)`: the token gives `admin`, and no principal gives `default`. A JWT
      gives its `preferred_username` when `valid_session_name` accepts it, else its subject when
-     that is accepted. When neither is accepted, the call is refused with a `ValueError` (400)
-     asking for `session` or a pin. `ADMIN` keeps `subject=None`, so `opened_by` and the
+     that is accepted. A candidate that is `admin` or `default` is skipped, so a JWT never
+     takes the token's or no principal's own session (Keycloak's default admin user is
+     `admin`). When none is accepted, the call is refused with a `ValueError` (400) asking for
+     `session` or a pin. `ADMIN` keeps `subject=None`, so `opened_by` and the
      principal's status do not change.
 5. **Resolution and the holder (WS-83, WS-84).** The name is the pin or the argument, with the
    check that refuses an argument that differs from the pin. Failing both, it is the caller's
@@ -109,8 +118,8 @@ section.
      `holder=subject`, and lists the name once more. A record found held by another subject
      inside the compare-and-set raises `Held`, so two subjects racing for one new name leave one
      holder.
-   - A record with an empty holder is adopted by the next subject that opens it. Only an old pod
-     writing during a rollout can leave one. `claim`, `_claimed` and `_own_name` go.
+   - A record with an empty holder is adopted by the next subject that opens it. An old pod
+     writing during a rollout can leave one, and so can the move (7, step 3). `claim`, `_claimed` and `_own_name` go.
    - Results keep `default`, now meaning "heads the list", and `label`, now the name, until WS-89
      (ruling 2).
 6. **Readers.** Everything that read the workspace's record as the default session now reads
@@ -132,7 +141,10 @@ section.
       head's lifetime.
    3. For each name in `old.subs`, set the holder of `ws/<name>` only when it has none. The
       holder is the name when `label_was` is set and differs from the name, because that record
-      was a subject's own. Otherwise it is held the way `default` is.
+      was a subject's own. Otherwise the holder stays empty and nothing is written: a label that
+      is empty or equal to the name (an agent's `session=`, or a JWT with no username, or one
+      whose username is the name) does not say whose the record was, and the next subject that
+      opens it adopts it (5).
    4. In one compare-and-set on `ws`, only while it is still in the old shape, write
       `Workspace(sessions=[default, *old.subs], history=old history)`.
 
@@ -216,7 +228,8 @@ section.
 - Values:
   - The 403's text: `that session is held by another caller`.
   - Subjects: token `admin`; no principal `default`; a JWT its `sub`, else
-    `preferred_username:<preferred_username>`, else refused with a 401.
+    `preferred_username:<preferred_username>`, else refused with a 401, as is a `sub` that is
+    `admin` or `default` or starts with `preferred_username:`.
   - Keys: `<workspace>/<name>`.
   - Lifetimes: the head gets `workspace.ttl` (default 86400 s, no expiry when kept), and every
     other session gets `session.sub_ttl` (default 3600 s).
@@ -713,7 +726,7 @@ and history:
     info, and a workspace that fails at warning, by type. A failure never stops the boot.
     `SeleniumMCP` calls it right after building `self.workspaces`.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_session_migration.py`. Use
+- [x] **Step 1: Write the failing tests** in `tests/test_session_migration.py`. Use
   `RedisStore(FakeRedis())` with raw old JSON at `prefix + "shop"`: `session_id` `"b-1"`,
   settings with `set_by`, `site_data`, history with and without `session` tags, `owner`
   `"sub-a"` and `subs` `["tester", "sub-b"]`. Add raw `shop/tester` (`label` `"tester"`) and
@@ -751,11 +764,11 @@ and history:
   - `test_the_token_names_default_to_reach_its_migrated_browser`: with auth on and no owner, the
     token's `navigate(session="default")` drives `b-1`, and its unnamed call resolves to
     `shop/admin`.
-- [ ] **Step 2: Run them.** `pytest -q tests/test_session_migration.py` fails.
-- [ ] **Step 3: Implement** `unnamed`, `migrated`, `migrate_all` and the call sites. Keep each
+- [x] **Step 2: Run them.** `pytest -q tests/test_session_migration.py` fails.
+- [x] **Step 3: Implement** `unnamed`, `migrated`, `migrate_all` and the call sites. Keep each
   step's function free of side effects, since it may run twice. Read `old.subs`' records before
   step 3's writes.
-- [ ] **Step 4: Update the docs.**
+- [x] **Step 4: Update the docs.**
   - WS-90 drops *(proposed)* and reads: "A workspace's record in the shape before WS-81 (one with
     no `sessions`) is moved once: at boot, and at the first read of one written in that shape
     since. Its browser's fields move into `<workspace>/default`, at the head of a new list, held
@@ -769,8 +782,8 @@ and history:
     workspace's (WS-54)."
   - The design's History header gains: "Part A, #246: WS-81 to WS-84, WS-87, WS-88 and WS-90 are
     built and hold it now; WS-85, WS-86, WS-89 and UI-79 to UI-83 are still *(proposed)*."
-- [ ] **Step 5: Run the checks.** `ruff check .` and `pytest -q` pass.
-- [ ] **Step 6: Commit** `feat: move an old workspace record into its default session once`.
+- [x] **Step 5: Run the checks.** `ruff check .` and `pytest -q` pass.
+- [x] **Step 6: Commit** `feat: move an old workspace record into its default session once`.
 
 **Done when:** the rows are built and their tests pass. The live check comes after deploy, on a
 server with OIDC:

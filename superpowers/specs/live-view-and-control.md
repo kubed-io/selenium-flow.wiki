@@ -335,6 +335,7 @@ The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-ses
 session has its own (WS-51). While a person holds it, that session's acting calls are refused as
 LIVE-15 says, and other sessions keep working. Agents never contend for control with each other:
 callers in one session are one caller (WS-84).
-The live view's mint, socket and paste take the session as `?session=` (the default when absent),
-the link is signed for that session only, and `await_control` takes `session` and waits for that
-session's episode, the default's when it names none.
+The live view's mint, socket and paste take the session as `?session=` (when absent, the head of
+the workspace's list, or `default` when the list is empty), the link is signed for that session
+only, and `await_control` takes `session` and waits for that session's episode, the caller's own
+session's (WS-83) when it names none.

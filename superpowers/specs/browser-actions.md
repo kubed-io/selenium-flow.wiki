@@ -316,7 +316,8 @@ literal.
 
 **ACT-40.** `upload_file` takes exactly one source: `text`, `content` (base64) or `file`, a
 `workspace://files`, `session://downloads` or `session://{name}/downloads` address (FILE-25); a
-named session's download is read from that session, whichever session the call acts in. FILE-20 and FILE-21 say how the source is
+named session's download is read from that session, whichever session the call acts in, and a
+session another subject holds is refused with WS-84's 403. FILE-20 and FILE-21 say how the source is
 checked and how the bytes reach the browser, and FILE-12 to FILE-14 how the name the page sees is
 made.
 
