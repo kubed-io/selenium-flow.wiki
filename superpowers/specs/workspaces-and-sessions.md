@@ -38,7 +38,7 @@ rewritten.
 workspace. The flow library is the exception: an unnamed caller reads the shared `global` library,
 which nobody may write (`Caller.library`). `X-Session-Key` names nothing: alone it leaves the
 request unnamed, and beside a name it is ignored. `?session=` names no workspace: alone it leaves the
-request unnamed, and beside a name it pins a session (WS-49). A retired `X-` setting header is
+request unnamed, and beside a name it pins a session (WS-82). A retired `X-` setting header is
 refused in place of the name (SURF-10).
 
 **WS-5.** A background task's worker is named and pinned only by the private headers `Carry` wrote
@@ -53,7 +53,8 @@ HTTP routes and the UI, never a tool or a resource: there is no `grid://sessions
 `browser_sessions` tool.
 
 **WS-56.** A workspace name is an address, not a credential. A caller holding the token, or a valid
-JWT, who knows a name drives that workspace's browser. Sharing a browser is by name only.
+JWT, who knows a name reaches that workspace; a session in it is reached only by its holder's subject
+(WS-84).
 
 ## The record and its store
 
@@ -356,9 +357,9 @@ workspace and is left alone.
 ## Sub-sessions
 
 > *(proposed)* [Sessions as a list](#sessions-as-a-list-proposed) overtakes this section once it is
-> built: WS-47, WS-48, WS-50, WS-53, WS-60, WS-72 and WS-77 whole, WS-49's steps 3 and 4, and the
-> session half of WS-56. WS-7's fields move to each session's record and WS-13's step 4 narrows
-> to WS-85. Until then this section is what the code does.
+> built: WS-47, WS-48, WS-60, WS-72 and WS-77 whole. WS-7's fields move to each session's record
+> and WS-13's step 4 narrows to WS-85. Until then this section is what the code does, with WS-82 to
+> WS-84 deciding which session a call reaches and who may use it.
 
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
@@ -376,30 +377,9 @@ session, and any other name
 follows WS-3's rule. `open_session` answers `session`, the name, and `default`, true for the
 default session.
 
-**WS-49.** A call reaches, first match wins:
-1. the session pinned on its connection, by the `Sf-Session` header or the `?session=` parameter;
-   no call on that connection reaches another session;
-2. the session its `session` argument names;
-3. when its token has a subject and the default session's owner (WS-50) is another subject, that
-   subject's sub-session, made by its first call;
-4. the default session.
-
-A call whose `session` argument differs from its pinned session is refused with a 400 that names
-neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address names one
-session and whose `session` argument names another (FILE-25).
-
-**WS-50.** The default session's owner is the first token subject that reaches it,
-kept on its record as `owner` and never rewritten: a later `open_session`, even one naming
-`default`, leaves it, and ending the browser keeps it. A record with no owner, because only
-callers with no subject have reached it or it was written before sub-sessions, is claimed by the
-next subject that reaches it. A new record starts with none, and the first subject to open a new
-workspace owns it. A caller with no subject never owns the default and always reaches it. A subject
-that is not the owner and cannot name a session (it breaks WS-3's rule, is reserved, or is
-`default`) is refused with a 400 asking for a `session` argument or a pin.
-
-A sub-session made for a token's subject (WS-49, 3) is named by the subject and shown by the
-token's `preferred_username` as its `label`; the server compares the name. Every other session's
-label is its name.
+**WS-49.** A call whose `session` argument differs from its pinned session is refused with a 400
+that names neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address
+names one session and whose `session` argument names another (FILE-25).
 
 **WS-51.** Each session is its own Grid browser. One placement layer gives a session its
 browser, and no tool or route knows how. Opening a sub-session never ends another session: WS-13's
@@ -409,9 +389,6 @@ are not built.
 **WS-52.** Each session has its own cookies, storage, downloads, capture, current frame,
 current origin and window, since each has its own browser. A sub-session starts empty: nothing is
 seeded from another session.
-
-**WS-53.** Callers that name the same session share it, whatever their token, and their
-calls take turns (WS-39). The server does not tell them apart.
 
 **WS-54.** A workspace's files, flows, config and history are the workspace's, shared by every
 session. History is written to the workspace's record from every session, through its
@@ -430,12 +407,12 @@ record lasts `session.sub_ttl` (default 3600 s) after its last use, in a kept wo
 that the sub-session is gone: a call that names it is refused as a session never opened is
 (`faults.NoSession`), and `open_session` starts it afresh.
 
-**WS-72.** `workspace://current` carries `session`, the caller's session as WS-49
+**WS-72.** `workspace://current` carries `session`, the caller's session as WS-82
 resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
 `url`, and its `uri`, `session://<name>`, the default first. `open_session`'s result carries `others`, the same entries for every
 session but the caller's. Only the caller's own entry has its whole `url`; every other session's is
 its origin, path and hash route, without the query or fragment, which can carry OAuth codes and
-reset tokens and may be another token subject's (WS-49, 3).
+reset tokens and may be another subject's (WS-84).
 
 **WS-73.** A session's data is read by its name: `session://{name}` is its context;
 `session://{name}/console`, `/network` and `/network/{id}` its capture; `/site-data` and
@@ -443,8 +420,8 @@ reset tokens and may be another token subject's (WS-49, 3).
 answers as its caller's-own twin does: `workspace://current`, `workspace://console`,
 `workspace://network`, `workspace://network/{id}`, `workspace://site-data`,
 `workspace://site-data/{site}`, `session://downloads` and `session://downloads/{file}`, which
-answer for the caller's own session as a call that names none reaches it (WS-49). A name with no
-session is not found. Reading, by either form, makes no record and claims no default (WS-50).
+answer for the caller's own session as a call that names none reaches it (WS-83). A name with no
+session is not found. Reading, by either form, makes no record.
 
 **WS-79.** A URI a result hands back reads the session the call acted in. It is the
 `workspace://` or `session://downloads` form when that session is the caller's own (WS-73), so a
@@ -453,11 +430,11 @@ otherwise it is the `session://<name>/…` form, `default` included. This holds 
 `page.see` (CAP-53), `save_site_data`'s and a restore report's `uri` (SITE-16), `network_body`'s
 `uri`, a downloads listing's `uri` and its entries' `uri` and `keep_with` (FILE-25), `keep_file`'s
 `from`, and the `site_data` of a session's context. An error's text never names a sub-session
-(WS-49, 3), since error texts are logged: where one points at a session's data, it gives the
+(WS-82), since error texts are logged: where one points at a session's data, it gives the
 `workspace://` form and the `session://{name}/…` form with `{name}` written as is.
 
 **WS-80.** A blank `session` argument counts as not given, as every blank optional argument does
-(SURF-25): the call reaches what WS-49 reaches without it.
+(SURF-25): the call reaches what WS-82 reaches without it.
 
 **WS-74.** `end_browser` ends the caller's session's browser and keeps its record. The
 admin ends any session's browser (`DELETE /admin/workspaces/{key}/session?session=`), or every
@@ -475,9 +452,7 @@ sub-sessions.
 
 **WS-78.** Only `open_session` opens a browser, for any session. A call that names a
 session with no browser, or a sub-session with no record, is refused with `faults.NoSession`,
-saying `open_session` opens it, so a mistyped name never starts a browser. A token subject's
-sub-session (WS-49, 3) gets its record at that subject's first call, and its browser from that
-subject's `open_session`.
+saying `open_session` opens it, so a mistyped name never starts a browser.
 
 ## Sessions as a list *(proposed)*
 
@@ -490,24 +465,30 @@ the workspace's record keeps the list (`sessions`, the names in order), its hist
 a browser's. The session at the head of the list is the **main** session. Main is a label: no call
 is ever sent to a session because it is main, and a session alone in its workspace is main
 whatever its name. Every other session is a sub-session only because another heads the list.
+The first session opened heads the list.
 
-**WS-82.** *(proposed)* A session's name is, first match wins: the session pinned on the
-connection (`Sf-Session`, `?session=`), the call's `session` argument, and the caller's own name.
-The caller's own name is its token's `preferred_username` when that is a valid name (WS-3), else
-its subject. The server token is the subject `admin`, named `admin`. A server with auth off, and
-stdio, are one subject named `default`, because nothing names it. `default` means only that; it
-says nothing about a session's place in the list.
+**WS-82.** A session's name is, first match wins: the session pinned on the connection
+(`Sf-Session`, `?session=`), the call's `session` argument, and the caller's own name. The caller's
+own name is its token's `preferred_username` when that is a valid name (WS-3), else its subject.
+The server token is the subject `admin`, named `admin`. A server with auth off, and stdio, are one
+subject named `default`, because nothing names it. `default` means only that; it says nothing about
+a session's place in the list. A JWT's subject is its `sub`. A JWT with no `sub` has the subject
+`preferred_username:<name>`, and one with neither is refused (401). Only auth off and stdio are
+`default`. An own name that is not valid either way is refused with a 400 asking for `session` or a
+pin.
 
-**WS-83.** *(proposed)* A call that names no session acts in its caller's own session, the one
-WS-82 names for it. Two callers with different subjects that name nothing each reach their own,
-and whichever opened first is main.
+**WS-83.** A call that names no session acts in its caller's own session, the one WS-82 names for
+it. Two callers with different subjects that name nothing each reach their own. When that session
+has no record nothing is made: a call that needs a browser is refused as WS-12 says, and a read
+answers as WS-43 does.
 
-**WS-84.** *(proposed)* A session is held by the subject that opened it, kept on its record as
-`holder`. A call from another subject that names it, by argument or pin, is refused with a 403 that
-names neither subject, and nothing is opened or made. Callers with the same subject share the
-session and take turns (WS-39), whatever their connection. The server token and the no-auth
-subject follow the same rule as an OIDC subject. The admin UI's routes (view, live, End, End all)
-are the admin's and are not bound by it.
+**WS-84.** A session is held by the subject that opened it, kept on its record as `holder`. A call
+from another subject that names it, by argument or pin, is refused with a 403 that names neither
+subject, `that session is held by another caller`, and nothing is opened or made. Callers with the
+same subject share the session and take turns (WS-39), whatever their connection. The server token
+and the no-auth subject follow the same rule as an OIDC subject. The admin UI's routes (view, live,
+End, End all) are the admin's and are not bound by it. A record with no holder is held by the next
+subject that opens it.
 
 **WS-85.** *(proposed)* `open_session` adds the session it names to the end of the list when the
 list does not hold it. On a session whose browser is live, held by the caller's subject, it joins:

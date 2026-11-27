@@ -327,7 +327,7 @@ boolean, so the string `"false"` is false.
 
 The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**FLOW-50.** One run of a flow is one session. `run_flow` takes `session` (WS-49), as does
+**FLOW-50.** One run of a flow is one session. `run_flow` takes `session` (WS-82), as does
 `POST /flows/{name}/runs` in its body, and every step runs in that session: its browser, its turn,
 its origins and frame, and its record.
 

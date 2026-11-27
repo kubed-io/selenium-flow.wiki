@@ -171,7 +171,7 @@ cannot watch a video, and a resource would carry it as base64. The `url` in the 
 **FILE-30.** The same operations are HTTP routes on the caller's workspace (named by header or
 `?workspace=`): `GET /files`, `GET /files/screenshots`, `GET /files/recordings`,
 `GET /browser/downloads` and `PUT /files/{folder}/{name}/kept`. Downloads are the caller's session's
-(WS-49), by its pin; the keep's body may name one as `session`.
+(WS-82), by its pin; the keep's body may name one as `session`.
 
 **FILE-31.** A listing or a read never opens a browser. Downloads belong to one session's browser
 (WS-52): `session://downloads` and a download's read answer the caller's own session,

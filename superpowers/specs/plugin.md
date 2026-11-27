@@ -353,7 +353,7 @@ call, `FLOWS.md` in the `building-flows` skill before its first `save_flow`, and
 `signing-in` skill only when the hand-off names a sign-in, each named so (PLG-76), following the
 body where they differ; never to open the admin page; to work in the session the hand-off names, or
 `explorer` when it names none, opening it with `open_session(session=…)` and passing that `session`
-on every call, since a subagent that leaves it out acts in the main agent's session (WS-49); to read
+on every call, since a subagent that leaves it out acts in the main agent's session (WS-83); to read
 that session's state at `session://<name>/…`, never `workspace://…`, which is the main agent's; to
 sign in through flows, since a sub-session starts with no site data; to call `await_control` once on
 a refusal that names it and stop if a person still holds the browser; on a connection pinned to one

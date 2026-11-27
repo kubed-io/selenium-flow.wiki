@@ -136,13 +136,17 @@ sync function when the tool is registered. The browser actions, `open_session`, 
 async.
 
 **PROT-17.** A task's worker has no request, only a snapshot of the submission's headers, so
-`?workspace=` and `?session=` never reach it. The `Carry` middleware writes the caller's workspace
-into the private header `sf-carried-workspace`, and the session it pins into
-`sf-carried-session`, as the call is submitted, for a tool whose own task config allows tasks. The
-worker names the workspace and its pin from those headers alone.
+`?workspace=` and `?session=` never reach it, and its access token comes back without the caller's
+principal. The `Carry` middleware writes the caller's workspace into the private header
+`sf-carried-workspace`, the session it pins into `sf-carried-session`, and its principal's `kind`,
+`subject` and `username` as JSON into `sf-carried-principal`, as the call is submitted, for a tool
+whose own task config allows tasks. The worker names the workspace and its pin from those headers
+alone, and takes its principal from the last, so its own session and subject are the caller's
+(WS-82, WS-84).
 
-**PROT-18.** On every HTTP call, a `sf-carried-workspace` or `sf-carried-session` header the client
-sent is removed. A task's worker ignores the snapshot's `Sf-Workspace`, `X-Workspace` and
+**PROT-18.** On every HTTP call, a `sf-carried-workspace`, `sf-carried-session` or
+`sf-carried-principal` header the client sent is removed, and a call on a live request never reads
+`sf-carried-principal`. A task's worker ignores the snapshot's `Sf-Workspace`, `X-Workspace` and
 `Sf-Session`. A request that names no workspace, or names it or its pin twice or in a malformed way,
 is refused at submission in the words the tool would use (`Error calling tool '<name>': <message>`),
 because the worker could not say why.

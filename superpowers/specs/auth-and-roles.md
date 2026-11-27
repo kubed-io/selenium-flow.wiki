@@ -129,11 +129,13 @@ another client of the issuer, even one holding an admin role, is a 401 on the ad
 holds `subject` (the string `sub` when it is not empty, else `preferred_username:<name>` from a
 non-empty string `preferred_username`), `username` (the string `preferred_username`, else none) and
 `roles`. A JWT with neither `sub` nor `preferred_username` is refused (401), so a JWT principal
-always has a subject. A JWT is an `oidc` principal whatever its roles.
+always has a subject. A JWT is an `oidc` principal whatever its roles. The token is the subject
+`admin`, and a caller with no principal is the subject `default` (WS-82).
 
 **AUTH-18.** The verifiers attach the principal to the access token they return. On `/mcp`,
-`clients.caller()` copies it onto the `Caller`. A stdio caller and a caller of an open server have
-none. A Token-door request has the `admin` principal when a token is set.
+`clients.caller()` copies it onto the `Caller`; a task's worker gets it carried (PROT-17). A stdio
+caller and a caller of an open server have none. A Token-door request has the `admin` principal
+when a token is set.
 
 **AUTH-19.** `workspace://current` and `GET /browser` carry `principal`: `{"kind": "admin"}`,
 `{"kind": "oidc", "subject": ..., "username": ...}`, or `null` when the caller has none. Roles are
@@ -145,9 +147,9 @@ value of any other shape reads as none. The admin API returns it per workspace, 
 meta line ends with `by token`, `by <username>` or `by OIDC` (an `oidc` principal with no
 username). It is shown and never consulted.
 
-**AUTH-21.** A principal decides nothing past a door. No tool, route or resource differs by
-principal, any admitted caller may use every tool and name any workspace, and a workspace has no
-owner.
+**AUTH-21.** A principal decides nothing past a door but the caller's own session and who holds a
+session (WS-82, WS-84). Otherwise no tool, route or resource differs by principal, any admitted
+caller may use every tool and name any workspace, and a workspace has no owner.
 
 **AUTH-22.** A person watching the live view is identified as `open` with no principal,
 `admin` for the token, else `oidc:<username>`, else `oidc:<subject>`, else `oidc`, with control characters

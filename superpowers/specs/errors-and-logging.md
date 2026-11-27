@@ -259,7 +259,7 @@ the access line.
 | A cookie's value, a BiDi frame, a command body | ERR-28, SITE-9 |
 | A tool's arguments: script text, typed text, an upload's content | ERR-27 |
 | A token, or a JWT claim other than `sub` | AUTH-49 |
-| A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-49 (3), WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `Explained`, `answer.as_response` and `refused`, the flow engine's step line |
+| A sub-session's name, in a line, an error's text or a failed read's URI (it may be a subject) | WS-82, WS-79, `sessions.logged`, `failures.nameless`: `QuietCallerMistakes`, `Explained`, `answer.as_response` and `refused`, the flow engine's step line |
 | A URL's userinfo, the Grid's included | ERR-32, ERR-33, ERR-36 |
 | A Grid session id, from the monitor, the call bracket and the workspaces | WS-33 |
 | On a span, a sub-session's name, a Grid id, an argument, a URL, a query or an exception's text; on a metric, a workspace or a session key | RUN-32, RUN-34, RUN-35 |

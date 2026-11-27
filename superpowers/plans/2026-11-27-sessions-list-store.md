@@ -5,8 +5,9 @@
 > WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md). WS-85, WS-86
 > and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift check against
 > the epic's design: the head's key slides on every session's call (3, Task 4), and a JWT with no
-> `sub` is never the subject `default` (4, Task 2). Tasks 1 and 2 are built; Task 2's goldens
-> follow in a commit of their own.
+> `sub` is never the subject `default` (4, Task 2). Tasks 1 to 3 are built. Task 3 also carries
+> the principal to a background task's worker (`sf-carried-principal`), which the worker's
+> rebuilt token drops, so a task-mode `await_control` resolves as its caller.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -385,7 +386,7 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
   `test_every_error_envelope_is_what_it_was` and the OpenAPI golden. Their diffs are only
   `Held` → 403 and the new `403` responses.
 - [x] **Step 6: Commit** the code and the docs: `feat: a 403 for a session another caller holds`.
-- [ ] **Step 7: Regenerate the goldens.** Run `GOLDEN_UPDATE=1 pytest -q tests/test_golden.py`,
+- [x] **Step 7: Regenerate the goldens.** Run `GOLDEN_UPDATE=1 pytest -q tests/test_golden.py`,
   read the diff, then run `pytest -q`, which passes. Commit `errors.json` and `openapi.json`
   alone: `test: goldens for the 403`.
 
@@ -444,7 +445,7 @@ and `_resolve_open` on `planned` before `session_of(opening=True)`. Today it doe
 named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`, `_claimed`,
 `_own_name`, `_sub` and `SUBJECT_UNNAMED` go. The listings show `label` as the name.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_session_holder.py`, with
+- [x] **Step 1: Write the failing tests** in `tests/test_session_holder.py`, with
   `FIRST = Principal("oidc", subject="sub-a", username="first")` and
   `SECOND = Principal("oidc", subject="sub-b", username="second")`:
   - `test_an_unnamed_call_acts_in_the_callers_own_session`: FIRST, ADMIN and no principal resolve
@@ -470,13 +471,13 @@ named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`
     raises `Held` and the holder is `sub-a`.
   - `test_the_token_reaches_admin_over_http`: `POST /browser` with `AUTH` answers
     `"session": "admin"`.
-- [ ] **Step 2: Run them.** `pytest -q tests/test_session_holder.py` fails.
-- [ ] **Step 3: Implement** the interfaces above.
-- [ ] **Step 4: Clean up the tests.** Set `TOKEN_SESSION = "admin"` and give `seated` its
+- [x] **Step 2: Run them.** `pytest -q tests/test_session_holder.py` fails.
+- [x] **Step 3: Implement** the interfaces above.
+- [x] **Step 4: Clean up the tests.** Set `TOKEN_SESSION = "admin"` and give `seated` its
   holder. Delete the tests of WS-49's step 3 and WS-50: the claim, the owner and the subject's
   own labelled sub-session. Find them with `grep -n "owner\|claim\|label" tests/test_sub_sessions*.py`.
   They test rows this task removes. Every other test passes unchanged.
-- [ ] **Step 5: Update the docs.**
+- [x] **Step 5: Update the docs.**
   - `workspaces-and-sessions.md`:
     - Remove *(proposed)* from WS-82, WS-83 and WS-84. WS-82 gains:
       - "A JWT's subject is its `sub`. A JWT with no `sub` has the subject
@@ -504,12 +505,12 @@ named sub-session. `end_browser(admin=True)` resolves with `admin=True`. `claim`
       has no owner."
   - Every other area's citation of WS-49, WS-50 or WS-53: run `grep -rn "WS-49\|WS-50\|WS-53"
     docs/superpowers/specs` and cite WS-82 or WS-84 instead.
-- [ ] **Step 6: Add the changelog line** under `[Unreleased]` → `Changed`: "A call that names no
+- [x] **Step 6: Add the changelog line** under `[Unreleased]` → `Changed`: "A call that names no
   session acts in your own session, named after your token's username (`admin` for the server
   token, `default` with auth off); another subject's session answers 403."
-- [ ] **Step 7: Run the checks.** `ruff check .` and `pytest -q` pass, `test_wiki` included. No
+- [x] **Step 7: Run the checks.** `ruff check .` and `pytest -q` pass, `test_wiki` included. No
   golden changes. If one does, regenerate it in its own commit and say why.
-- [ ] **Step 8: Commit** `feat: every caller acts in its own session, held by its subject`.
+- [x] **Step 8: Commit** `feat: every caller acts in its own session, held by its subject`.
 
 ### Task 4: The store split and lifetimes by position
 

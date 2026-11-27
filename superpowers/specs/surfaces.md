@@ -319,12 +319,12 @@ endpoint answer alike. A golden changes only with the contract.
 The reasoning, and the questions still open, are in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**SURF-45.** `Sf-Session` and `?session=` (SURF-8) pin a connection to a session (WS-49). A
+**SURF-45.** `Sf-Session` and `?session=` (SURF-8) pin a connection to a session (WS-82). A
 claude.ai connector, which sends only allowlisted headers, pins with `?session=`.
 
 **SURF-46.** Every tool and route that acts on a session takes an optional `session`
-(WS-49): a request carries nothing else that tells two callers on one connection apart. A caller
-that never names one reaches the default session, as today.
+(WS-82): a request carries nothing else that tells two callers on one connection apart. A caller
+that never names one reaches its own session (WS-83).
 
 ## Proposed: ownership and roles
 
