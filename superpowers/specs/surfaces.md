@@ -71,17 +71,18 @@ the browser is a 404, not a "no session" 400.
 | `Sf-Listed`, `X-MCP-Listed` | `listed` | Which kinds of plugin file `resources/list` shows (SURF-16) |
 | `Sf-Via`, `X-MCP-Via` | `via` | How the client gets the plugin's material (SURF-16) |
 | `Sf-Resource-Prefix`, `X-MCP-Resource-Prefix` | `prefix` | A gateway's prefix (PLG-74) |
+| `Sf-Max`, `X-MCP-Max` | `max` | How many skills a listing shows (SURF-13) |
 | `Authorization` | | The credential ([auth-and-roles.md](auth-and-roles.md)) |
 | `Content-Type`, `Content-Length` | | Reading a body (SURF-35) |
 
 A header name is matched in any case, a query name exactly. `Caller.from_request` reads the
-workspace, session and default rows once at the edge, and kubed-mcp reads the four delivery rows
+workspace, session and default rows once at the edge, and kubed-mcp reads the five delivery rows
 (SURF-13).
 
 **SURF-9.** `X-Workspace` is an alias of `Sf-Workspace`, kept because some clients cannot send
 the `Sf-` name. WS-1 and WS-2 say how it is read.
 
-**SURF-10.** No other `X-` name is an alias, except kubed-mcp's four `X-MCP-` names (SURF-13). Six `X-` names are retired: `X-Browser`,
+**SURF-10.** No other `X-` name is an alias, except kubed-mcp's five `X-MCP-` names (SURF-13). Six `X-` names are retired: `X-Browser`,
 `X-Version`, `X-Window-Width`, `X-Window-Height`, `X-Page-Load-Timeout` and `X-Script-Timeout`. A
 request carrying one with a non-blank value is refused, even beside the new name, and the refusal
 replaces the workspace name. It reads "`X-Browser` is now `Sf-Browser`: rename the header", one
@@ -96,25 +97,27 @@ raised when something asks for the name, as WS-2 says. A pin's refusals (`Sf-Ses
 and a value that cannot be used is ignored with a log warning, never refused. What a default does
 at an open is in [session-settings.md](session-settings.md).
 
-**SURF-13.** The four delivery inputs are kubed-mcp's ([quick-mcp DLV-2][delivery] to DLV-5,
-DLV-16). Each is read from the `Sf-` header, then the `X-MCP-` header, then the query, so the `Sf-`
-name wins when both are sent. A query has one spelling. `via` resolves first, and its answer sets
+**SURF-13.** The five delivery inputs are kubed-mcp's ([quick-mcp DLV-2][delivery] to DLV-5,
+DLV-16, DLV-17). Each is read from the `Sf-` header, then the `X-MCP-` header, then the query, so
+the `Sf-` name wins when both are sent. A query has one spelling. `via` resolves first, and its answer sets
 `listed`'s default (DLV-9), and a `listed` from a later source than the one that answered `via` is
 not heard ([quick-mcp DLV-9][delivery]). A value an input does not take is
 ignored with one warning, and the next source answers. The server sets no `delivery_default` in
-code. An operator may set `delivery.resources`, `delivery.listed` and `delivery.via`
-(`DELIVERY_*`, `--delivery-*`), each its input's default when a request sends none ([quick-mcp
-DLV-4][delivery]). With no `resources` sent and no `delivery.resources` set, a client whose
+code. An operator may set `delivery.resources`, `delivery.listed`, `delivery.via` and
+`delivery.max` (`DELIVERY_*`, `--delivery-*`), each its input's default when a request sends none
+([quick-mcp DLV-4][delivery]). With no `resources` sent and no `delivery.resources` set, a client whose
 `clientInfo.name` starts with "Visual Studio Code" is off, by kubed-mcp's table of known clients
 (DLV-15), and every other client, including one that cannot be identified, is on. The name comes
 from `initialize`, or from the request's `_meta` key `io.modelcontextprotocol/clientInfo`
-(DLV-14). With `off`, kubed-mcp's `list_resources` and `read_resource` are listed (DLV-6).
+(DLV-14). With `off`, kubed-mcp's `list_resources` and `read_resource` are listed (DLV-6). `max`
+caps the skills a listing shows, 100 by default and `all` for none; the server's five skills are
+under it, and a skill it cuts still reads ([quick-mcp DLV-17][delivery]).
 
 **SURF-48.** `initialize` and `server/discover` carry `_meta["io.kubed/delivery"]`, kubed-mcp's
 report of what the request resolved ([quick-mcp DLV-12][delivery]). It holds `resources` (`on` or
-`off`), `listed` (the kinds, in the order skills, prompts, agents), `via`, and `prefix` (the gateway
-prefix, or null). With no input it is
-`{"resources": "on", "listed": ["skills"], "via": "mcp", "prefix": null}`.
+`off`), `listed` (the kinds, in the order skills, prompts, agents), `via`, `prefix` (the gateway
+prefix, or null), and `max` (the cap, or `"all"`). With no input it is
+`{"resources": "on", "listed": ["skills"], "via": "mcp", "prefix": null, "max": 100}`.
 
 **SURF-14.** Every sentence the server writes that names a workspace header names `Sf-Workspace`
 (`UNNAMED`, `BOTH`, the instructions, the OpenAPI parameter). That parameter and `workspace` are on

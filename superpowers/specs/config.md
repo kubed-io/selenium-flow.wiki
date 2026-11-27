@@ -236,9 +236,10 @@ is set on a server whose `serving.transport` is `http` and whose `serving.host` 
 this server's defaults ([quick-mcp CFG-3][config]). `serving.transport` is `http` or `stdio`,
 defaulting to `http`; kubed-mcp's `sse` and `streamable-http` are not offered. `serving.host` and
 `serving.port`, defaulting to `0.0.0.0` and `8000`, are where `http` listens, and `stdio` ignores
-them. `serving.port` is 1 to 65535, refused at load. `serving.graceful_timeout` is kubed-mcp's own leaf,
-inherited: how long a stop waits for calls in flight, 15 seconds by default and never negative, as
-`GRACEFUL_TIMEOUT` and `--graceful-timeout` (RUN-8, [quick-mcp APP-15][app]). `stdio` ignores it.
+them. `serving.port` is 1 to 65535, refused at load. `serving.graceful_timeout` is kubed-mcp's own
+leaf, redeclared with its default and bound: how long a stop waits for calls in flight, 15 seconds
+by default and never negative, as `GRACEFUL_TIMEOUT` and `--graceful-timeout` (RUN-8, [quick-mcp
+APP-15][app]). `stdio` ignores it.
 `QuickMCP.run` reads them all.
 
 **CFG-38.** `route_prefix` mounts every route, `/mcp` and `/admin` included, under one path. `/`
