@@ -78,7 +78,7 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.6.0rc3,<0.7`, held within one minor because a 0.x
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.6.0rc4,<0.7`, held within one minor because a 0.x
 minor may break. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
 its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery], DLV-11,
 DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the server spans (quick-mcp TEL-22) and names
