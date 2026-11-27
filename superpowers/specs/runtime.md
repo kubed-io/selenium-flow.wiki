@@ -292,7 +292,7 @@ owner.
 | Task worker: poll; scheduler tick; cancellation listen | 1 s; 0.25 s; 0.1 s | none | PROT-19 |
 | File link lifetime; expiry step | 3600 s, at least 60; 600 s | `link_ttl` | AUTH-24 |
 | JWT `nbf` leeway; JWKS refetch floor | 60 s; 60 s | none | AUTH-11; AUTH-14 |
-| Admin list: recompute; fallback poll; stream keepalive | 2 s; 30 s; 20 s | none | UI-34, UI-35 |
+| Admin list: tick; refresh bound; fallback poll; stream beat | 2 s; 30 s; 30 s; 20 s | none | UI-34, UI-35 |
 | File name | 1 to 255 characters | none | FILE-10 |
 | Flow document; flow name; run; flows named in a result | 1 MiB; 64 characters; 120 s; 10 | none | FLOW-4; FLOW-4; FLOW-33; FLOW-25 |
 | Parsed-flow cache | 4 MiB of YAML | none | FLOW-54 |

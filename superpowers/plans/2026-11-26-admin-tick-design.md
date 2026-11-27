@@ -6,6 +6,12 @@
 > "Found at plan time" lists what that changed. Its requirements are UI-34 and UI-35 in
 > [admin-ui.md](../specs/admin-ui.md), and the admin list row of
 > [runtime.md](../specs/runtime.md)'s limits table.
+>
+> PR #231 built it. Its final review added to the design. UI-34 as shipped says "within 30
+> seconds plus a tick" and states the joiner rule. A partial build (the Grid or the store
+> unreadable) is delivered but built again on the next tick. The REST flow and keep writes have no
+> signal, so they fall under the bound. One test margin departed from the plan:
+> `test_many_finished_calls_are_one_computation` polls at 0.4 s, not the plan's 0.2 s.
 
 ## Brief
 

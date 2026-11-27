@@ -238,15 +238,24 @@ hosts by that session's own pages, and the History rows carry `session`, that of
 session's browser in the workspace, keeps every record, and answers `{success, key, ended}`, the
 number of browsers it ended.
 
-**UI-34.** One server task computes the list every 2 seconds for all connected pages, and only
-while a page is connected. A page receives a message when the payload differs from its last. A
-keepalive comment goes out after 20 seconds of no change. A route that changes what the list shows
-(End, Forget, Clear, Keep, Delete, and a flow's save, move or delete) discards the last computation so
-the next one is fresh.
+**UI-34.** One server task, running only while a page is connected, wakes every 2 seconds and
+computes the list only when a change was marked since its last computation started, or that
+computation is 30 seconds old or could not read the Grid or the workspace store, or there is none. A
+computation that could not read one of them is still sent. A call finishing on this server, on any
+surface, marks a change. A session opening or ending and a recording filed discard the last
+computation and wake the task at once. A route that changes what the list shows (End, Forget, Clear,
+Keep, Delete, and a flow's save, move or delete) discards the last computation so the next one is
+fresh. A change with no signal (a record expiring, the Grid reaping a browser nothing watches, a
+file edited on disk, a flow saved or deleted, or a file kept, through the REST API) shows within 30
+seconds plus a tick. A page that joins is sent the last computation at once when it is under a
+second old, or nothing has marked it since and it is whole and under 30 seconds old, and otherwise
+wakes the task. A page receives a message when the payload differs from its last. The stream sends a
+`beat` event, with empty data, every 20 seconds from when it opens, whatever else it sends.
 
-**UI-35.** A fallback runs every 30 seconds. When nothing has arrived for 45 seconds the indicator
-reads `polling`, the page refetches `GET /admin/workspaces`, applies it, and reopens the stream on
-the freshly signed `events_url`, because the signed URL expires.
+**UI-35.** A fallback runs every 30 seconds. A `beat`, like a message, counts as hearing from the
+stream. When nothing has arrived for 45 seconds the indicator reads `polling`, the page refetches
+`GET /admin/workspaces`, applies it, and reopens the stream on the freshly signed `events_url`,
+because the signed URL expires.
 
 **UI-37.** A pushed row carries revisions: `files_rev`, `flows_rev`, `site_data_rev` and `history_rev`. An
 open workspace reloads a tab's data only when that tab's revision moved, so a push that changed
