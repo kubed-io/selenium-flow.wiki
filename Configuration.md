@@ -156,7 +156,7 @@ Who may frame the admin page.
 
 ## serving
 
-Where it listens, and what it logs.
+Where it listens, what it logs, and how long a stop waits.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
