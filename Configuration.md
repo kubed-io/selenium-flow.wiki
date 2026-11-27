@@ -164,6 +164,7 @@ Where it listens, and what it logs.
 | `serving.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
 | `serving.port` | `PORT` | `--port` | `8000` | Port to listen on. |
 | `serving.log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
+| `serving.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds in-flight HTTP requests get to finish when the server stops; stdio doesn't read it. |
 
 ## telemetry
 
