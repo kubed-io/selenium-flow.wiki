@@ -395,7 +395,8 @@ route span (RUN-35) over HTTP, and the run's context for a flow step. A call tha
 starts its span at `Calls.begin` and ends it at `Calls.end`. A call that takes none has its span
 made when it ends, with its start time, so a refused one has none. It is never made current, so a
 run's steps are its siblings, not its children. It carries `selenium_flow.workspace`, the workspace
-and never a sub-session's name, `selenium_flow.sub_session`, `selenium_flow.tool`,
+and never a session's name, `selenium_flow.sub_session`, whether the session is not first in its
+workspace's list, `selenium_flow.tool`,
 `selenium_flow.browser`, `selenium_flow.surface` and `selenium_flow.outcome`. A failed call's span
 has status ERROR with no description and `error.type`, the exception's class name, and records no
 exception. A span that fails is logged by type and never fails the call.

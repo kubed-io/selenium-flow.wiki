@@ -339,8 +339,8 @@ cut.
 - `POST /network/{id}/body` answers the body of CAP-67;
 - `GET /tail?kind=console|network` streams the live tail.
 
-Each takes `?session=`, a sub-session's name, the default when absent (UI-33): capture is one
-session's (CAP-81). The tail link is signed over the session's own key, so it opens no other
+Each takes `?session=`, a session's name, the head of the list when absent (UI-33): capture is
+one session's (CAP-81). The tail link is signed over the session's own key, so it opens no other
 session's tail.
 
 **CAP-76.** The console and network views carry `tail_url`, a signed link to the tail minted only for a
@@ -370,5 +370,5 @@ browser's masker and cut to 100,000 bytes, and it does not pass the workspace sc
 The reasoning is in [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
 **CAP-81.** What a session's pages logged and requested is that session's: capture is
-kept per session, and a reader sees one session's rows (WS-73). A sub-session's capture
-lasts as long as its record (WS-60).
+kept per session, and a reader sees one session's rows (WS-73). A session's capture
+lasts as long as its record (WS-87).

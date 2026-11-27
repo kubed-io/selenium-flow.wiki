@@ -2,8 +2,7 @@
 
 A caller names a workspace, and the server hands it the browser that name holds. The workspace
 lasts: a record, a flow library and files, under one name. A session is a live browser open in it,
-held on the Grid: every workspace has its default session and may have sub-sessions beside it
-(WS-47); *(proposed)* a workspace holds an ordered list of sessions, the first of them main (WS-81).
+held on the Grid: a workspace holds an ordered list of sessions, the first of them main (WS-81).
 Its settings are in [session-settings.md](session-settings.md), and the headers that carry them in
 [surfaces.md](surfaces.md).
 
@@ -58,17 +57,18 @@ JWT, who knows a name reaches that workspace; a session in it is reached only by
 
 ## The record and its store
 
-**WS-7.** The store maps a name to one record (`workspace.store.Workspace`), never a browser.
-A record holds `session_id` ("" when no session is open), `opened_at`, `settings`, `set_by`,
-`history`, `site_data`, `reopened`, `called_at`, `opened_by`, `grid_timeout`, `window_seen`,
-`sent`, `ran` and `ended`. Its page, `url`, is the default session's top entry in `history`
-([site-data.md](site-data.md)).
+**WS-7.** The store keeps two kinds of record (`workspace.store`), never a browser. A
+workspace's record, under its name, holds `sessions` (WS-81) and `history`. A session's record,
+under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` ("" when no browser is open),
+`opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`, `pinged_at`,
+`opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and `ended`. A session's page, `url`, is
+its top entry in the workspace's `history`.
 
 **WS-8.** The backend is `memory` or `redis` (`workspace.store`). Redis asked for and unreachable,
 or its package missing, stops the boot (`StoreUnavailable`); it never falls back to memory.
 
-**WS-9.** Every write sets the record's expiry to now plus `workspace.ttl` (default 86400 s), except a
-kept workspace's (WS-63).
+**WS-9.** Every write of a workspace's record sets its expiry to now plus `workspace.ttl` (default
+86400 s), except a kept workspace's (WS-63); a session's record lasts as WS-87 says.
 A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries whenever
 `records()` runs, and Redis expires them with `EX`. Nothing deletes a workspace: one that is not kept expires, and
 the next call that names it starts a new record.
@@ -84,7 +84,8 @@ retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key 
 - a field of the wrong type reads as empty: `grid_timeout` is read only as a positive int and
   `called_at` and `opened_at` only as a finite non-negative number that is not a bool;
 - a record whose `set_by` does not name a known source for exactly its settings' keys keeps no
-  settings and no `session_id`.
+  settings and no `session_id`;
+- a workspace's record with no `sessions` key is the shape before WS-81, moved as WS-90 says.
 
 ## Opening a session
 
@@ -356,60 +357,47 @@ workspace and is left alone.
 
 ## Sub-sessions
 
-> *(proposed)* [Sessions as a list](#sessions-as-a-list-proposed) overtakes this section once it is
-> built: WS-47, WS-48, WS-60, WS-72 and WS-77 whole. WS-7's fields move to each session's record
-> and WS-13's step 4 narrows to WS-85. Until then this section is what the code does, with WS-82 to
-> WS-84 deciding which session a call reaches and who may use it.
+> A session is one of a workspace's ordered list (WS-81): what it is, where its record is kept and
+> how long it lasts are [Sessions as a list](#sessions-as-a-list-proposed), and WS-82 to WS-84
+> decide which session a call reaches and who may use it. *(proposed)* WS-85 narrows WS-13's step 4,
+> and WS-89 narrows WS-72.
 
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
-**WS-47.** A workspace has one default session and may have sub-sessions beside it.
-The default session is the workspace's session as it is today: its record is the workspace's record
-(WS-7 to WS-9), and a workspace whose only session is the default behaves exactly as before. Every
-other session is a sub-session. What a workspace is, how it is named (WS-1 to WS-4) and the
-`global` library do not change.
-
-**WS-48.** A session has a name. The default session is always `default`; any other
-name, given on a call or pinned, is a sub-session's, so which session is the workspace's never
-depends on who opened first. `current`, `downloads`, `console`, `network`, `files` and `site-data` cannot name a
-session, and any other name
-follows WS-3's rule. `open_session` answers `session`, the name, and `default`, true for the
-default session.
+**WS-48.** A session's name follows WS-3's rule, and `current`, `downloads`, `console`, `network`,
+`files` and `site-data` cannot name one. `open_session` answers `session`, its name, and
+`default`, true when it heads its workspace's list.
 
 **WS-49.** A call whose `session` argument differs from its pinned session is refused with a 400
 that names neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address
 names one session and whose `session` argument names another (FILE-25).
 
 **WS-51.** Each session is its own Grid browser. One placement layer gives a session its
-browser, and no tool or route knows how. Opening a sub-session never ends another session: WS-13's
+browser, and no tool or route knows how. Opening a session never ends another session: WS-13's
 step that ends the held browser applies only to the same session. Several sessions in one browser
 are not built.
 
 **WS-52.** Each session has its own cookies, storage, downloads, capture, current frame,
-current origin and window, since each has its own browser. A sub-session starts empty: nothing is
+current origin and window, since each has its own browser. A new session starts empty: nothing is
 seeded from another session.
 
 **WS-54.** A workspace's files, flows, config and history are the workspace's, shared by every
 session. History is written to the workspace's record from every session, through its
 compare-and-set, so two sessions writing at once lose no entry, and each entry names the session it
-happened in (`session`: `default` or the sub-session's name). A session's page is its own newest
-entry, and a save reads only its own session's sites (SITE-11).
+happened in (`session`: the session's name). A session's page is its own newest entry, and a save
+reads only its own session's sites (SITE-11).
 
 **WS-59.** A session's record holds its settings and saved site data; its last page is its
-newest entry in the workspace's history (WS-54). None of it is written to `workspace.yaml`. Settings are each session's own: a sub-session opens from
+newest entry in the workspace's history (WS-54). None of it is written to `workspace.yaml`. Settings are each session's own: a session opens from
 the server's config, the headers and its call, never from another session's settings.
 `save_site_data` saves into the calling session's record, and a session reopened after a reap
 restores its own (SITE-37).
 
-**WS-60.** The default session's record lasts as WS-9 and WS-63 say. A sub-session's
-record lasts `session.sub_ttl` (default 3600 s) after its last use, in a kept workspace too. After
-that the sub-session is gone: a call that names it is refused as a session never opened is
-(`faults.NoSession`), and `open_session` starts it afresh.
-
 **WS-72.** `workspace://current` carries `session`, the caller's session as WS-82
-resolves it, `default`, and `sessions`: each session's `name`, `label`, `default`, `live` and
-`url`, and its `uri`, `session://<name>`, the default first. `open_session`'s result carries `others`, the same entries for every
+resolves it, `default`, whether it heads the list, and `sessions`: each session's `name`, `label`
+(its name), `default`, `live` and `url`, and its `uri`, `session://<name>`, in list order.
+`open_session`'s result carries `others`, the same entries for every
 session but the caller's. Only the caller's own entry has its whole `url`; every other session's is
 its origin, path and hash route, without the query or fragment, which can carry OAuth codes and
 reset tokens and may be another subject's (WS-84).
@@ -444,22 +432,17 @@ keeps every record, and ending one session leaves the others' browsers open.
 **WS-75.** Nothing caps a workspace's sessions. An open that finds no free browser
 waits and fails as the Grid says, as any open does today.
 
-**WS-77.** A sub-session's record is kept under `<workspace>/<name>`, beside its
-workspace's record, which cannot collide since a name holds no `/` (WS-3). One index on the
-workspace's record lists its sub-sessions, and whatever lists workspaces (the admin, the monitor's
-owner lookup, the live tunnels) reads workspaces only. Forgetting a workspace forgets its
-sub-sessions.
-
 **WS-78.** Only `open_session` opens a browser, for any session. A call that names a
-session with no browser, or a sub-session with no record, is refused with `faults.NoSession`,
-saying `open_session` opens it, so a mistyped name never starts a browser.
+session with no browser, or a session with no record, is refused with `faults.NoSession`,
+saying `open_session` opens it, so a mistyped name never starts a browser; a call that names the
+caller's own session by its own name (WS-82) reaches it as WS-83 says.
 
 ## Sessions as a list *(proposed)*
 
 The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md). Main
 is a place in a list, never a kind of session: every session works the same way.
 
-**WS-81.** *(proposed)* A workspace holds an ordered list of sessions, empty until the first
+**WS-81.** A workspace holds an ordered list of sessions, empty until the first
 `open_session`. Every session is stored the same way, as its own record at `<workspace>/<name>`;
 the workspace's record keeps the list (`sessions`, the names in order), its history and nothing of
 a browser's. The session at the head of the list is the **main** session. Main is a label: no call
@@ -502,14 +485,14 @@ Nothing else reorders the list. The workspace keeps the move as `main_moved`, `{
 and the first result of a call acting in `from` after the move carries it once, beside
 `main: false`.
 
-**WS-87.** *(proposed)* A session's record lasts by its place in the list. The head lasts as the
+**WS-87.** A session's record lasts by its place in the list. The head lasts as the
 workspace does: `workspace.ttl` after its last use, or for ever in a kept workspace (WS-9, WS-63).
 Every other session lasts `session.sub_ttl` after its own last use, and leaves the list when it
 expires. A session that moves takes the lifetime of its new place. Every session's call writes the
-workspace's history, which slides the workspace's expiry, so the head never expires while any
-session is in use.
+workspace's record, and a write of the workspace's record also slides its head's expiry, so the
+head never expires while any session is in use.
 
-**WS-88.** *(proposed)* Every session has `last_used`, the latest of its `opened_at`, `called_at`
+**WS-88.** Every session has `last_used`, the latest of its `opened_at`, `called_at`
 and `pinged_at` (WS-70). A session is **active** while its browser is live and **idle** otherwise.
 
 **WS-89.** *(proposed)* `open_session` answers `session`, `main` and `others`, each other session
@@ -539,8 +522,8 @@ the file's revision (inode, size and modification time) that holds the parsed re
 so a warm read is one `stat` and an edit on disk is seen at the next read. The server's own config
 stays as it was read at start ([config.md](config.md)).
 
-**WS-63.** A workspace whose folder holds `workspace.yaml` is kept: its record is written
-with no expiry while the file exists. Saving the file drops the expiry of a record that has one,
+**WS-63.** A workspace whose folder holds `workspace.yaml` is kept: its record, and its head
+session's (WS-87), are written with no expiry while the file exists. Saving the file drops the expiry of a record that has one,
 and removing the file sets it again (WS-9), both at once, not at the record's next write. The
 admin's list of workspaces shows a kept workspace even when it has no record.
 

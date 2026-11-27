@@ -5,9 +5,12 @@
 > WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md). WS-85, WS-86
 > and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift check against
 > the epic's design: the head's key slides on every session's call (3, Task 4), and a JWT with no
-> `sub` is never the subject `default` (4, Task 2). Tasks 1 to 3 are built. Task 3 also carries
+> `sub` is never the subject `default` (4, Task 2). Tasks 1 to 4 are built. Task 3 also carries
 > the principal to a background task's worker (`sf-carried-principal`), which the worker's
-> rebuilt token drops, so a task-mode `await_control` resolves as its caller.
+> rebuilt token drops, so a task-mode `await_control` resolves as its caller. Task 4 also slides
+> the workspace's record after a ping, a failed call and an end, which write no call's `_touch`,
+> so a head in use never outlives its list. A named session with no record is `NoSession`,
+> `default` included, unless it is the caller's own name.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -601,7 +604,7 @@ and history:
   `key_of(workspace, "default")`.
 - `Calls._span` passes `sub_session=not self.is_head(key)`.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_sessions.py`. Run each store test on
+- [x] **Step 1: Write the failing tests** in `tests/test_sessions.py`. Run each store test on
   `MemoryStore(clock=FakeClock)` and on `RedisStore(FakeRedis())`, with `ttl=100` and
   `sub_ttl=10`:
   - `test_every_session_key_holds_both_names`: `key_of("shop", "default") == "shop/default"`,
@@ -643,15 +646,15 @@ and history:
       `first`. `test_every_call_slides_the_workspace_record` checks the workspace's key only.
   - `test_an_admin_route_with_no_session_acts_on_the_head`:
     `GET /admin/workspaces/shop/session` with head `first` answers `"session": "first"`.
-- [ ] **Step 2: Run them.** `pytest -q tests/test_sessions.py tests/test_session_holder.py`
+- [x] **Step 2: Run them.** `pytest -q tests/test_sessions.py tests/test_session_holder.py`
   fails.
-- [ ] **Step 3: Implement** the store, the keys and the readers above. Afterwards `grep -rn "is_sub\|sub_records\|sub_sessions\|\.subs\b" kubed/`
+- [x] **Step 3: Implement** the store, the keys and the readers above. Afterwards `grep -rn "is_sub\|sub_records\|sub_sessions\|\.subs\b" kubed/`
   finds only `Old.subs`, and every `sessions.DEFAULT` left in `kubed/` is used as a name, never as "the
   head".
-- [ ] **Step 4: Update the helpers and store-level tests.** Change `fakes.seated` and
+- [x] **Step 4: Update the helpers and store-level tests.** Change `fakes.seated` and
   `shared_of`, and move the store-level tests to `Workspace` and `Session`. Every other test
   passes unchanged.
-- [ ] **Step 5: Update the docs.**
+- [x] **Step 5: Update the docs.**
   - `workspaces-and-sessions.md`:
     - Remove *(proposed)* from WS-81, WS-87 and WS-88. WS-87's last sentence reads: "Every
       session's call writes the workspace's record, and a write of the workspace's record also
@@ -686,9 +689,9 @@ and history:
   - Other areas' citations of WS-47, WS-48, WS-60 and WS-77 become citations of WS-81 and WS-87.
   - `config.py`: `sub_ttl`'s doc is the text in Global Constraints. Then run
     `python scripts/generate_wiki.py`.
-- [ ] **Step 6: Run the checks.** `ruff check .` and `pytest -q` pass, `test_wiki` included. No
+- [x] **Step 6: Run the checks.** `ruff check .` and `pytest -q` pass, `test_wiki` included. No
   golden changes. If one does, regenerate it in its own commit and say why.
-- [ ] **Step 7: Commit** `feat: every session is its own record, in an ordered list`.
+- [x] **Step 7: Commit** `feat: every session is its own record, in an ordered list`.
 
 ### Task 5: The migration
 

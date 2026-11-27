@@ -328,7 +328,7 @@ address (PLG-40, PLG-76).
 ## The explorer agent
 
 **PLG-44.** `plugin/agents/explorer.md` is the one shipped agent. It explores a website for a main
-agent, in that agent's workspace and in a sub-session of its own (WS-48), and hands back a short
+agent, in that agent's workspace and in a sub-session of its own (WS-81), and hands back a short
 report. The main agent keeps its own browser meanwhile. Its habit is to try a
 saved flow before driving by hand, and to save a flow for what will recur.
 

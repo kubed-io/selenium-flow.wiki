@@ -214,9 +214,9 @@ report shows and then the run's own URL, in order, except the run's URL when red
 A failed step records nothing.
 
 **SITE-43.** Writing prunes. Every entry older than `workspace.ttl` goes, except a session's top
-entry while the session can reopen: the default's always, a sub-session's until it is older than
+entry while the session can reopen: the head's always, another session's until it is older than
 `session.sub_ttl`, after which it is an entry like any other. At most 100 entries stay, the oldest
-dropped first, and the default's top entry is never the one dropped.
+dropped first, and the head's top entry is never the one dropped.
 
 **SITE-44.** Only a top entry SITE-43 keeps keeps its whole URL. Every other URL is its origin, path
 and hash route, never the route's query. A route containing `=` is dropped as an anchor is.
@@ -285,15 +285,15 @@ nowhere and is not listed.
 **SITE-55.** `clears` is the origin of every history entry SITE-56 would take, so a second port of
 the current host, which is no row of its own, still says there is something to clear.
 
-**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only the top entry of the default and
-of each sub-session that still has a record, and answers `{cleared}`: the hosts it no longer holds.
+**SITE-56.** `DELETE /admin/workspaces/{key}/history` keeps only the top entry of the head and
+of each session that still has a record, and answers `{cleared}`: the hosts it no longer holds.
 Site data and the live browser are untouched.
 
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.
-It holds no secrets. It takes `?session=`, the default when absent, and puts first the hosts that
-session's own pages went to, since another session's visits are its own tab's (UI-65). The
-snapshot is that session's own (WS-59). A sub-session with no record is a 404.
+It holds no secrets. It takes `?session=`, the head of the list when absent, and puts first the
+hosts that session's own pages went to, since another session's visits are its own tab's (UI-65).
+The snapshot is that session's own (WS-59). A session named with no record is a 404.
 
 **SITE-58.** `DELETE /admin/workspaces/{key}/site-data` empties the snapshot and answers
 `{cleared}`, the hosts it listed. It takes `?session=` like SITE-57 and empties that session's
