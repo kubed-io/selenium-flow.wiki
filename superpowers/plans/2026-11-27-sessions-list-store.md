@@ -1,11 +1,12 @@
 # Sessions as a list, part A: the store, name resolution and the holder — Implementation Plan
 
 > **History.** Written 2026-11-27 for #246, part A of #245, from the draft spec in #246's notes and
-> the parent's three rulings, after checking it against the code. Not built yet. It builds WS-81 to
-> WS-84, WS-87, WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md).
-> WS-85, WS-86 and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift
-> check against the epic's design: the head's key slides on every session's call (3, Task 4), and
-> a JWT with no `sub` is never the subject `default` (4, Task 2). Task 1 built.
+> the parent's three rulings, after checking it against the code. It builds WS-81 to WS-84, WS-87,
+> WS-88 and WS-90 of [the sessions-list design](2026-11-27-sessions-list-design.md). WS-85, WS-86
+> and WS-89 are part B's. Amended the same day for two must-fixes from Dr K's drift check against
+> the epic's design: the head's key slides on every session's call (3, Task 4), and a JWT with no
+> `sub` is never the subject `default` (4, Task 2). Tasks 1 and 2 are built; Task 2's goldens
+> follow in a commit of their own.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -342,7 +343,7 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
   message `HELD` by default. It is not a `ValueError` or an `OSError`.
 - `errors.status_for`: `Held` is 403, tested first.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `tests/test_principal.py`:
     - `test_the_token_is_the_subject_admin`: `subject_of(ADMIN) == "admin"`;
     - `test_no_principal_is_the_subject_default`;
@@ -365,14 +366,14 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
     - `test_an_own_name_nothing_valid_names_is_refused`: subject `"auth0|1"` with no username
       raises `ValueError` whose text is `OWN_UNNAMED`;
     - `test_the_token_and_no_principal_are_admin_and_default`.
-- [ ] **Step 2: Run them.** `pytest -q tests/test_principal.py tests/test_sessions.py` fails
+- [x] **Step 2: Run them.** `pytest -q tests/test_principal.py tests/test_sessions.py` fails
   with names that are not defined.
-- [ ] **Step 3: Implement** the interfaces above.
+- [x] **Step 3: Implement** the interfaces above.
   - `spec/builder.py` adds `"403": _error(HELD_DOC)` to every operation whose parameters include
     `WORKSPACE_PARAMETERS`. `HELD_DOC`: "The session this call names is held by another caller.
     Name your own session, or leave `session` out."
   - `raised()` in `tests/test_golden.py` adds `out["Held"] = faults.Held()`.
-- [ ] **Step 4: Update the docs.** In `errors-and-logging.md`:
+- [x] **Step 4: Update the docs.** In `errors-and-logging.md`:
   - ERR-2's table gains `| 403 | The session named is another caller's | Name your own session, or none |`.
   - ERR-3's order starts with `Held` (403).
   - ERR-5 gains `| Held | The session named is held by another subject (WS-84) | 403 |`.
@@ -380,10 +381,10 @@ key moves to helpers, so that Tasks 3 and 4 change the helpers and not 35 files.
   In `auth-and-roles.md`, the row that says what a JWT's claims give: a JWT with neither `sub` nor
   `preferred_username` is refused (401), and one with no `sub` has the subject
   `preferred_username:<name>`. Find the row with `grep -n "sub\b\|preferred_username"`.
-- [ ] **Step 5: Run the checks.** `ruff check .` and `pytest -q` pass, except
+- [x] **Step 5: Run the checks.** `ruff check .` and `pytest -q` pass, except
   `test_every_error_envelope_is_what_it_was` and the OpenAPI golden. Their diffs are only
   `Held` → 403 and the new `403` responses.
-- [ ] **Step 6: Commit** the code and the docs: `feat: a 403 for a session another caller holds`.
+- [x] **Step 6: Commit** the code and the docs: `feat: a 403 for a session another caller holds`.
 - [ ] **Step 7: Regenerate the goldens.** Run `GOLDEN_UPDATE=1 pytest -q tests/test_golden.py`,
   read the diff, then run `pytest -q`, which passes. Commit `errors.json` and `openapi.json`
   alone: `test: goldens for the 403`.

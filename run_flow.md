@@ -45,6 +45,7 @@ Every step, in order, server-side, against this workspace's browser. Stops at th
 |---|---|
 | `400` | The request cannot succeed as sent — an unusable name, a flow that does not exist, a document that would not run, or a write aimed at the read-only shared library. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 

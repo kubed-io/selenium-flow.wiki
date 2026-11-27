@@ -32,6 +32,7 @@ _This action takes no parameters._
 |---|---|
 | `400` | No workspace named, two names given, or no saved data for that site. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `500` | Something failed that this server did not expect. |
 
 Over MCP the same failures arrive as a tool error.

@@ -26,18 +26,19 @@ one entry per cause, with its status and body.
 
 ## What a failure means
 
-**ERR-2.** A failure means one of five things to a caller, and the status carries it:
+**ERR-2.** A failure means one of six things to a caller, and the status carries it:
 
 | Class | Meaning | A client should |
 |---|---|---|
 | 4xx | The request is wrong and the same request fails again | Stop, and change the request |
+| 403 | The session named is another caller's | Name your own session, or none |
 | 404 | The browser or thing named is gone | Call `open_session`, or stop naming it |
 | 409 | A person holds the browser | Call `await_control`, then send the same request |
 | 503 | The Grid cannot serve it now | Retry after a wait |
 | 500 | The server does not recognise it | Report it |
 
-**ERR-3.** `errors.status_for` decides every status, for both surfaces. Its order is: `Controlled`
-(409), the gone causes and `NotFound` (404), `TooLarge` (413), `NodeRefused`, a Grid HTTP error, the
+**ERR-3.** `errors.status_for` decides every status, for both surfaces. Its order is: `Held` (403),
+`Controlled` (409), the gone causes and `NotFound` (404), `TooLarge` (413), `NodeRefused`, a Grid HTTP error, the
 unavailable causes (503), the caller's causes (400), any `ValueError` or `TypeError` (400), and
 anything else 500. `TooLarge` is a `ValueError` and is tested before that catch-all, so it is a 413
 and not a 400. `NoSession` is a `ValueError` and is a 400.
@@ -51,6 +52,7 @@ stop a client from retrying something that may be the server's.
 |---|---|---|
 | `AssertionFailed` | An `assert` step's script came back false. Carries the author's message | 400 |
 | `NotFound` | The thing named is not there (a `LookupError`) | 404 |
+| `Held` | The session named is held by another subject (WS-84) | 403 |
 | `Controlled` | A person holds this browser (ERR-15) | 409 |
 | `NoSession` | The workspace has no browser open (a `ValueError`) | 400 |
 | `TooLarge` | A body or document over its cap (a `ValueError`) | 413 |

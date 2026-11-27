@@ -36,6 +36,7 @@ _This action takes no parameters._
 |---|---|
 | `400` | No workspace named, two names given, or a server started with no secrets.dirs and no secrets.entries, so there are no secrets to list. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `500` | Something failed that this server did not expect. |
 
 Over MCP the same failures arrive as a tool error.

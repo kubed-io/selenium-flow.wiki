@@ -31,6 +31,7 @@ _This action takes no parameters._
 |---|---|
 | `400` | The request cannot succeed as sent — an unusable name, or a server with no DATA_DIR to keep files in. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `404` | No such browser session, or no such file in it. It ended, the Grid reaped it, or the id was never real. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or failing. Worth retrying after a wait. |

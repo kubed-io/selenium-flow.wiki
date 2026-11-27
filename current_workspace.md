@@ -65,6 +65,7 @@ _This action takes no parameters._
 |---|---|
 | `400` | No workspace named, or two names given. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 
 Over MCP the same failures arrive as a tool error.
 

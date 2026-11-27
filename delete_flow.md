@@ -32,6 +32,7 @@ Deleting one that is not there is not an error. A flow in the shared `global` li
 |---|---|
 | `400` | The request cannot succeed as sent — an unusable name, a flow that does not exist, a document that would not run, or a write aimed at the read-only shared library. Do not retry it unchanged. |
 | `401` | Missing or wrong bearer token. |
+| `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `500` | Something failed that this server did not expect. |
 
 Over MCP the same failures arrive as a tool error.

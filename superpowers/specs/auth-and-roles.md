@@ -126,8 +126,10 @@ another client of the issuer, even one holding an admin role, is a 401 on the ad
 ## The principal
 
 **AUTH-17.** A principal is `admin` (the token) or `oidc` (a verified JWT). An `oidc` principal
-holds `subject` (the string `sub`, else none), `username` (the string `preferred_username`, else
-none) and `roles`. A JWT is an `oidc` principal whatever its roles.
+holds `subject` (the string `sub` when it is not empty, else `preferred_username:<name>` from a
+non-empty string `preferred_username`), `username` (the string `preferred_username`, else none) and
+`roles`. A JWT with neither `sub` nor `preferred_username` is refused (401), so a JWT principal
+always has a subject. A JWT is an `oidc` principal whatever its roles.
 
 **AUTH-18.** The verifiers attach the principal to the access token they return. On `/mcp`,
 `clients.caller()` copies it onto the `Caller`. A stdio caller and a caller of an open server have
@@ -303,9 +305,10 @@ but the config (CFG-29), as a `ConfigError`.
 ## What is logged
 
 **AUTH-49.** A refusal the verifier makes is one INFO line, `JWT refused for sub <sub>: <reason>`,
-with the reason one of `no numeric exp`, `nbf not numeric or in the future`, `no allowed role`,
-`not the admin UI's client` or `no admin role`. A refusal FastMCP makes (signature, `iss`, `aud`,
-`exp`) is logged by FastMCP. None of this area's lines carries a token or a claim other than `sub`.
+with the reason one of `no numeric exp`, `nbf not numeric or in the future`,
+`no sub or preferred_username`, `no allowed role`, `not the admin UI's client` or `no admin role`.
+A refusal FastMCP makes (signature, `iss`, `aud`, `exp`) is logged by FastMCP. None of this area's
+lines carries a token or a claim other than `sub`.
 
 ## Proposed: ownership and roles
 
