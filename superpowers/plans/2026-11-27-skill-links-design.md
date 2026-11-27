@@ -17,6 +17,11 @@
 > so their prompt text did not move. PLG-58 as shipped says the pointer sends a reader to no other
 > skill, rather than that it names none, since its worked example names `FLOWS.md` in
 > `building-flows` to show the pattern.
+>
+> PR #242 tightened the rule tests: a quoted row is whole phrases of a cell, a section an italic
+> rather than part of a bold, a heading a whole `## ` line, and a file the explorer or a prompt
+> names is named with its skill. PLG-76 says so, and PLG-14 writes the address as
+> `skill://selenium-flow/<name>`.
 
 ## Brief
 

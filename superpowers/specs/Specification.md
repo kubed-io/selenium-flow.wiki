@@ -123,7 +123,7 @@ Each word below means one thing, here and in the code. The area named at a term 
   While it is held, calls that would change the browser are refused, and `await_control` waits for
   the hand-back ([live-view-and-control.md](live-view-and-control.md)).
 - Skill, prompt, agent. What `plugin/` ships and the server serves with kubed-mcp's
-  `add_plugin`: five skills at `skill://selenium-flow/<skill>/SKILL.md`, the entry point
+  `add_plugin`: five skills at `skill://selenium-flow/<name>/SKILL.md`, the entry point
   `driving-a-browser`, prompts a person picks, and agent definitions through the agents extension ([plugin.md](plugin.md)).
 - MCP App, `show`. `show(uri)` draws one resource inside a client that can show UI, using the app
   shell built from `ui/` ([protocol.md](protocol.md)).

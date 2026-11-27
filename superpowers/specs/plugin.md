@@ -138,9 +138,10 @@ resolves against its root, and every skill it names is one of the five.
   files and the plugin's fenced examples, and every path a skill names, resolved against its root;
 - PLG-76 holds: no skill, agent or prompt file has `skill://` outside fenced code; every file name
   in a skill is `SKILL.md` or one of its `references/`; every skill a cross-reference names is one
-  of the five, and every row or section it quotes is in that skill's `SKILL.md`; every file the
-  explorer or a prompt names in another skill is there, with the section it names as a heading of
-  that file; every skill an agent's body names is in its `skills:`.
+  of the five, and every row it quotes is whole phrases of a first-column cell, and every section an
+  italic, in that skill's `SKILL.md`; every file the explorer or a prompt names is named with its
+  skill and is there, with the section it names as a `## ` heading of that file; every skill an
+  agent's body names is in its `skills:`.
 
 **PLG-76.** The plugin's files name a skill or a skill's file by name or path, never by
 `skill://` address:
@@ -151,13 +152,15 @@ resolves against its root, and every skill it names is one of the five.
   own folder; the one exception is the name `SKILL.md` alone.
 - A skill names another skill by name only, in one of three forms: ``the `signing-in` skill``,
   which may end `'s`; ``the `signing-in` skill, row "Staying signed in across browsers"``, whose
-  quoted words are in a first-column cell of a table in that skill's `SKILL.md`; and
-  ``the `deploying-the-server` skill, *Secrets on the server*``, whose italic section is in that
-  skill's `SKILL.md`. A fact one skill needs from another is restated briefly where it is needed,
-  or moved.
-- The explorer and the prompts name a skill the same way. They may also name a file in it, as
-  `` `FLOWS.md` in the `building-flows` skill ``, optionally after a section that is a heading of
-  that file: `` *When a flow fails* in `FLOWS.md` in the `building-flows` skill ``.
+  quoted words are one or more whole phrases of a first-column cell of a table in that skill's
+  `SKILL.md`: from the cell's start or after a comma or semicolon, to its end or before a comma, a
+  semicolon or a parenthesis; and ``the `deploying-the-server` skill, *Secrets on the server*``,
+  whose italic section is in that skill's `SKILL.md`. A fact one skill needs from another is
+  restated briefly where it is needed, or moved.
+- The explorer and the prompts name a skill the same way. They name a file in another skill only
+  together with that skill, as `` `FLOWS.md` in the `building-flows` skill ``, optionally after a
+  section that is a `## ` heading of that file:
+  `` *When a flow fails* in `FLOWS.md` in the `building-flows` skill ``.
 - No skill, agent or prompt file has `skill://` outside a fenced code block. A fence quotes text as
   the server sends it, such as the failed run's hint in `FLOWS.md`, whose `read` is absolute
   because `guidance.pointer` makes it so.
@@ -178,21 +181,21 @@ Loading, validating and serving the skills is kubed-mcp's ([quick-mcp PLUG-19][p
 [quick-mcp SKL-5][skills]).
 
 **PLG-14.** The namespace is the server's name, `selenium-flow` ([quick-mcp PLUG-15][plugins],
-PLUG-16), so every address of a skill starts `skill://selenium-flow/<skill>`. The prompts and the
+PLUG-16), so every address of a skill starts `skill://selenium-flow/<name>`. The prompts and the
 agent are under the same namespace, at `prompts://selenium-flow/…` and `agents://selenium-flow/…`
 (PLG-75). A skill's addresses are:
 
-- `skill://selenium-flow/<skill>/SKILL.md`, the skill's one listed row, five in all (listed as SURF-16 says);
+- `skill://selenium-flow/<name>/SKILL.md`, the skill's one listed row, five in all (listed as SURF-16 says);
 - one URI per file under the folder, such as
   `skill://selenium-flow/building-flows/references/FLOWS.md`;
-- `skill://selenium-flow/<skill>/_manifest`;
-- the folders, `skill://selenium-flow/<skill>` and `skill://selenium-flow/<skill>/references`, with
+- `skill://selenium-flow/<name>/_manifest`;
+- the folders, `skill://selenium-flow/<name>` and `skill://selenium-flow/<name>/references`, with
   an `_index.md` and an `_index.json` beside each.
 
 `skill://selenium-flow` alone is no folder. The single skill's old addresses,
 `skill://selenium-flow/selenium-flow/…`, read nothing: nothing redirects them. What is listed and
 what only reads is [quick-mcp SKL-8][skills] to SKL-11. A skill names its own files by their path
-from its root (PLG-76), which the client resolves against `skill://selenium-flow/<skill>`. The
+from its root (PLG-76), which the client resolves against `skill://selenium-flow/<name>`. The
 server serves each file as written, so any change to a file's text belongs in the skill before it
 is served, never in the read.
 
@@ -390,7 +393,7 @@ its `skills:`. Tests hold all three.
 **PLG-54.** Every client reads the skills as resources, with no extension in play: each `SKILL.md`
 from `resources/list`, as it lists them for the request (SURF-16), and its other files by the
 paths `SKILL.md` names, resolved against the skill's root (PLG-76), those
-`skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and `_index.json` name
+`skill://selenium-flow/<name>/_manifest` lists or a folder's `_index.md` and `_index.json` name
 (PLG-14; [quick-mcp SKL-9][skills], SKL-15). The prompts and the agent read the same way, at their
 `prompts://` and `agents://` addresses or from their folders' `_index.md` and `_index.json`
 (PLG-75).

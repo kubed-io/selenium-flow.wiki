@@ -144,7 +144,7 @@ and answers a read with the reason. The schemes: `workspace://` (`current`, `sit
 `files` with its folders and items), `session://` (`downloads` and its `{file}`, and `{name}` with
 `/console`, `/network` and its `{id}`, `/site-data` and its `{site}`, `/downloads` and its `{file}`;
 WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
-`skill://selenium-flow/<skill>/...`, of which only each skill's `SKILL.md` is listed (PLG-14),
+`skill://selenium-flow/<name>/...`, of which only each skill's `SKILL.md` is listed (PLG-14),
 `prompts://selenium-flow/...` and `agents://selenium-flow/...`, the plugin's prompt and agent files,
 listed only when `Listed` names their kind (PLG-75), and `ui://selenium-flow/component`, which
 is listed only when apps are on. Each is specified in the area that owns its data.
