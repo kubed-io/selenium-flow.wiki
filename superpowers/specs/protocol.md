@@ -218,7 +218,11 @@ everything the server has to read is a URI, how `read_resource(uri)` reads one a
 `list_resources` lists them. A last paragraph names the entry skill, worded by the request's Via:
 
 - `mcp`: it points at `skill://selenium-flow/driving-a-browser/SKILL.md`, asks the client to read it
-  before its first call ("with `read_resource`" when off), and says that it ships with this server;
+  before its first call ("with `read_resource`" when off), says that it ships with this server,
+  and gives `skill://selenium-flow/<name>/SKILL.md` as where each of the server's skills reads,
+  with a path a skill names read from that folder, with `FLOWS.md` in `building-flows` as the
+  example. Under a gateway prefix the entry point, the pattern and the example all carry it
+  (PLG-74);
 - `extension`: it names the `driving-a-browser` skill as one the client already has from this
   server, and says that it describes this version;
 - `local`: it names `selenium-flow:driving-a-browser`, installed with the server's plugin, and makes

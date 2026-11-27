@@ -112,16 +112,16 @@ A reference's file name is unique across the five, so a page's name says which s
 them. They teach what the tool list does not: when to extract and when to screenshot, how to name
 a workspace, what a timeout on a good selector means, how to write a flow, how a secret is typed,
 what the admin page does. Each `SKILL.md` is short and tabular: one line on what the skill covers, a
-table of when to read which reference by its exact `skill://` URI, and a line naming a sibling skill
-where a task crosses over. The references hold the substance, and a fact lives in one of them.
-`driving-a-browser`'s `SKILL.md` also holds the rules and the tool table (PLG-11) and names the four
-other skills.
+table of when to read which reference by its path from the skill's root (`references/FLOWS.md`),
+and a line naming a sibling skill by name (PLG-76) where a task crosses over. The references hold
+the substance, and a fact lives in one of them. `driving-a-browser`'s `SKILL.md` also holds the
+rules and the tool table (PLG-11) and names the four other skills.
 
 **PLG-10.** Each `SKILL.md` has a `name` of 1 to 64 lowercase letters, digits and hyphens, a
 `description` of 1 to 1024 characters that opens `Use when` and says only when to use the skill,
 and is 10 to 40 lines long, frontmatter included (the entry point, with its tool table, up to
-100). Every
-`references/*.md` file is linked from its own `SKILL.md`, and every link resolves.
+100). Every `references/*.md` file is linked from its own `SKILL.md`, every path a skill names
+resolves against its root, and every skill it names is one of the five.
 
 **PLG-11.** The skills stay in step with the code through tests, each of which fails when they part:
 
@@ -133,9 +133,41 @@ and is 10 to 40 lines long, frontmatter included (the entry point, with its tool
 - the control-notice phrases `CONTROL.md` quotes, two of them whole, are the sentences in
   `live.control`;
 - every page and anchor a failed run's hint can name is a shipped page and a heading in it;
-- every `skill://selenium-flow/…` address the server computes (the entry point, and every page a
-  pointer can name) and every one named literally in the plugin, README.md, AGENTS.md,
-  CONTRIBUTING.md and the golden files reads.
+- every `skill://selenium-flow/…` address reads: those the server computes (the entry point, and
+  every page a pointer can name), those named in README.md, AGENTS.md, CONTRIBUTING.md, the golden
+  files and the plugin's fenced examples, and every path a skill names, resolved against its root;
+- PLG-76 holds: no skill, agent or prompt file has `skill://` outside fenced code; every file name
+  in a skill is `SKILL.md` or one of its `references/`; every skill a cross-reference names is one
+  of the five, and every row or section it quotes is in that skill's `SKILL.md`; every file the
+  explorer or a prompt names in another skill is there, with the section it names as a heading of
+  that file; every skill an agent's body names is in its `skills:`.
+
+**PLG-76.** The plugin's files name a skill or a skill's file by name or path, never by
+`skill://` address:
+
+- Inside a skill, every file, `SKILL.md` included, names the skill's other files by their path from
+  the skill's root, in backticks: `references/SECRETS.md`, from `SKILL.md` and from
+  `references/SITE_DATA.md` alike. No file gives a bare file name (`SECRETS.md`) or a path from its
+  own folder; the one exception is the name `SKILL.md` alone.
+- A skill names another skill by name only, in one of three forms: ``the `signing-in` skill``,
+  which may end `'s`; ``the `signing-in` skill, row "Staying signed in across browsers"``, whose
+  quoted words are in a first-column cell of a table in that skill's `SKILL.md`; and
+  ``the `deploying-the-server` skill, *Secrets on the server*``, whose italic section is in that
+  skill's `SKILL.md`. A fact one skill needs from another is restated briefly where it is needed,
+  or moved.
+- The explorer and the prompts name a skill the same way. They may also name a file in it, as
+  `` `FLOWS.md` in the `building-flows` skill ``, optionally after a section that is a heading of
+  that file: `` *When a flow fails* in `FLOWS.md` in the `building-flows` skill ``.
+- No skill, agent or prompt file has `skill://` outside a fenced code block. A fence quotes text as
+  the server sends it, such as the failed run's hint in `FLOWS.md`, whose `read` is absolute
+  because `guidance.pointer` makes it so.
+- Every skill an agent's body names is in its `skills:`, so `agents/get` resolves its address
+  (PLG-40).
+
+Where a skill lives is the client's to know (PLG-58), and for an agent `_meta` carries it
+(PLG-40). PLG-11's tests hold the rules on names and addresses: every file name in a skill is a
+path from its root, every file, row and section a form names is there, no `skill://` is outside a
+fence, and every skill an agent's body names is in its `skills:`.
 
 ## The skill as resources
 
@@ -159,9 +191,10 @@ agent are under the same namespace, at `prompts://selenium-flow/…` and `agents
 
 `skill://selenium-flow` alone is no folder. The single skill's old addresses,
 `skill://selenium-flow/selenium-flow/…`, read nothing: nothing redirects them. What is listed and
-what only reads is [quick-mcp SKL-8][skills] to SKL-11. A `SKILL.md` names its files as `skill://`
-URIs, and that form is kept: the server serves each file as written, so any change to a file's text belongs in the skill
-before it is served, never in the read.
+what only reads is [quick-mcp SKL-8][skills] to SKL-11. A skill names its own files by their path
+from its root (PLG-76), which the client resolves against `skill://selenium-flow/<skill>`. The
+server serves each file as written, so any change to a file's text belongs in the skill before it
+is served, never in the read.
 
 **PLG-15.** How a file is served: [quick-mcp SKL-9][skills].
 
@@ -284,7 +317,8 @@ PLUG-29.
 **PLG-40.** `_meta["io.kubed/agent"]` and its `skills`: [quick-mcp PLUG-33][plugins].
 
 **PLG-41.** An agent's instructions are its body as written ([quick-mcp PLUG-34][plugins]). A
-shipped agent names each skill by its full `skill://` URI, which a client reads as any resource.
+shipped agent names each skill by its name and lists it in its `skills:`, so `_meta` carries the
+address (PLG-40, PLG-76).
 
 **PLG-42.** Paging, an unknown name and the result envelope: [quick-mcp PLUG-30][plugins], PLUG-31.
 
@@ -300,9 +334,8 @@ saying that the explorer works in a session of its own, which the hand-off may n
 agent keeps using its own browser; that it starts with no sign-ins of its own; that it needs the
 question, the start URL and the values a flow needs, and that it changes nothing on a site unless
 the hand-off names the exact step; `model: sonnet`, which routes as `medium`; `maxTurns: 40`;
-`skills: [driving-a-browser, building-flows]`, which `agents/get` resolves to
-`skill://selenium-flow/driving-a-browser/SKILL.md` and `skill://selenium-flow/building-flows/SKILL.md`
-(PLG-40); and a `tools` list.
+`skills: [driving-a-browser, building-flows, signing-in]`, which `agents/get` resolves to the three
+`skill://selenium-flow/<name>/SKILL.md` addresses (PLG-40); and a `tools` list.
 
 **PLG-46.** The `tools` list names fifteen registered tools: `open_session`, `navigate`, `extract`,
 `outline`, `screenshot`, `interact`, `write`, `press_key`, `frame`, `dialog`, `await_control`,
@@ -312,18 +345,18 @@ reads no resource, `skill://` included. It uses no host-qualified name (`mcp__�
 `delete_flow`, `resize`, `save_site_data`, `upload_file`, `drag`, `print`, `keep_file`, `show`,
 `assert` and `network_body`.
 
-**PLG-47.** The body tells the explorer to read `skill://selenium-flow/driving-a-browser/SKILL.md`
-before any browser call, `building-flows`' `FLOWS.md` before its first `save_flow`, and
-`signing-in`'s `SECRETS.md` only when the hand-off names a sign-in, following the body where they
-differ; never to open the admin page; to work in the session the hand-off names, or `explorer` when it names none, opening it with
-`open_session(session=…)` and passing that `session` on every call, since a subagent that leaves it
-out acts in the main agent's session (WS-49); to read that session's state at `session://<name>/…`,
-never `workspace://…`, which is the main agent's; to sign in through flows, since a sub-session
-starts with no site data; to call `await_control` once on a refusal that names it and stop if a
-person still holds the browser; on a connection pinned to one session, to stop at the first refusal
-saying the connection is pinned to another session and report under *Couldn't* that it cannot work
-in a session of its own, never dropping `session`, which would drive the main agent's browser; and
-to end its session's browser when it reports.
+**PLG-47.** The body tells the explorer to read the `driving-a-browser` skill before any browser
+call, `FLOWS.md` in the `building-flows` skill before its first `save_flow`, and `SECRETS.md` in the
+`signing-in` skill only when the hand-off names a sign-in, each named so (PLG-76), following the
+body where they differ; never to open the admin page; to work in the session the hand-off names, or
+`explorer` when it names none, opening it with `open_session(session=…)` and passing that `session`
+on every call, since a subagent that leaves it out acts in the main agent's session (WS-49); to read
+that session's state at `session://<name>/…`, never `workspace://…`, which is the main agent's; to
+sign in through flows, since a sub-session starts with no site data; to call `await_control` once on
+a refusal that names it and stop if a person still holds the browser; on a connection pinned to one
+session, to stop at the first refusal saying the connection is pinned to another session and report
+under *Couldn't* that it cannot work in a session of its own, never dropping `session`, which would
+drive the main agent's browser; and to end its session's browser when it reports.
 
 **PLG-48.** Where a result or its session's context (`session://<name>`) carries `flows_here`, the explorer applies the
 skill's rule to the step in hand before driving by hand. It runs a flow only with values the main agent
@@ -348,18 +381,19 @@ after one `await_control`, or at 40 turns. By about turn 35 it writes its report
 used, Flows saved, Couldn't and Browser. Browser is an origin, a path and a hash route, with no query
 string. The report holds no page text beyond the answer and no inline screenshot.
 
-**PLG-53.** Every tool name the explorer's text quotes and the server lists is in its `tools`, and
-every URI its body names is served: a `skill://` file exists in the folder, any other is a listed
-resource or template. A test holds both.
+**PLG-53.** Every tool name the explorer's text quotes and the server lists is in its `tools`;
+every URI its body names is a listed resource or template; every skill it names is shipped and in
+its `skills:`. Tests hold all three.
 
 ## A client that does not know the extensions
 
 **PLG-54.** Every client reads the skills as resources, with no extension in play: each `SKILL.md`
-from `resources/list`, as it lists them for the request (SURF-16), and its other files by the URIs
-`SKILL.md` names, `skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and
-`_index.json` name (PLG-14; [quick-mcp SKL-9][skills], SKL-15). The prompts and the agent read the
-same way, at their `prompts://` and `agents://` addresses or from their folders' `_index.md` and
-`_index.json` (PLG-75).
+from `resources/list`, as it lists them for the request (SURF-16), and its other files by the
+paths `SKILL.md` names, resolved against the skill's root (PLG-76), those
+`skill://selenium-flow/<skill>/_manifest` lists or a folder's `_index.md` and `_index.json` name
+(PLG-14; [quick-mcp SKL-9][skills], SKL-15). The prompts and the agent read the same way, at their
+`prompts://` and `agents://` addresses or from their folders' `_index.md` and `_index.json`
+(PLG-75).
 
 **PLG-55.** A request resolved resources off (SURF-13) gets kubed-mcp's `list_resources` and
 `read_resource` ([quick-mcp DLV-6][delivery]). They list the five `skill://` rows among the
@@ -376,9 +410,12 @@ client that does neither never sees an agent ([quick-mcp PLUG-71][plugins]).
 ## What the instructions say
 
 **PLG-58.** See PROT-28 and PROT-31: the server's instructions end with a pointer to the entry
-point, `driving-a-browser`, and to no other skill: by its URI,
-`skill://selenium-flow/driving-a-browser/SKILL.md`, under `mcp`, and by name under `extension` and
-`local` (PROT-29). The listing carries each one's description. They mention nothing else from this area.
+point, `driving-a-browser`. Under `mcp` the pointer names the entry point by its URI,
+`skill://selenium-flow/driving-a-browser/SKILL.md`, gives `skill://selenium-flow/<name>/SKILL.md` as
+where every skill reads, and says that a skill's paths are from that folder, with `FLOWS.md` in
+`building-flows` as its one example. Under `extension` and `local` it names the entry point by name
+(PROT-29). It sends a reader to no other skill. The listing carries each one's description. They
+mention nothing else from this area.
 
 **PLG-59.** See PROT-29 and PROT-30: the pointer's wording follows the request's resolved
 resources and Via, chosen on each handshake.
@@ -396,8 +433,8 @@ an agent never can. It gives three ways to guide the person, in this order:
 - driving the admin UI with selenium-flow itself, signed in with the admin token held as a secret.
 
 Each way comes with the new YAML in a block that is ready to paste. An invalid config refuses every
-call an agent makes, so `driving-a-browser` routes that refusal there, from its table and from
-TROUBLESHOOTING.
+call an agent makes, so `driving-a-browser` routes that refusal to the `using-the-admin-ui` skill's
+"an invalid config" row, from its table and from `references/TROUBLESHOOTING.md`.
 
 **PLG-63.** `building-flows`' `FLOWS.md` says to tag a flow with tags already in use, read from
 `workspace://current/tags`, and to make up a new tag only when none fits.
@@ -413,7 +450,8 @@ TROUBLESHOOTING.
 to do admin work. Its pages say what the page's tabs and confirms do, its hash routes and the admin
 HTTP routes for a person holding the token, how a person signs in with the token or OIDC, a
 workspace's config, and the person's side of the live view. Moving a flow into or out of the shared
-library is its `ADMIN_UI.md`; `FLOWS.md` links there.
+library is its `ADMIN_UI.md`, and `FLOWS.md` sends a reader there through the `using-the-admin-ui`
+skill's row for it.
 
 **PLG-72.** An agent does admin work only through its own browser, in a sub-session of its own,
 signed in with the server's token held as a secret, or with an issuer account holding an admin
@@ -425,6 +463,7 @@ It says what nobody can do from the page: change a secret or a server setting, o
 page over stdio. Storing the token as a secret and the OIDC settings are `deploying-the-server`'s
 `CONFIGURATION.md`.
 
-**PLG-73.** `build_flow` names `skill://selenium-flow/building-flows/SKILL.md` and, at its secret
-step, `signing-in`'s `SECRETS.md`; `repair_flow` names `FLOWS.md`'s *When a flow fails* and
-`TROUBLESHOOTING.md` for an error that is not about a locator.
+**PLG-73.** `build_flow` names the `building-flows` skill, and `SECRETS.md` in the `signing-in`
+skill at its secret step. `repair_flow` names *When a flow fails* in `FLOWS.md` in the
+`building-flows` skill, and `TROUBLESHOOTING.md` in the `driving-a-browser` skill for an error that
+is not about a locator (PLG-76).

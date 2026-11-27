@@ -6,6 +6,17 @@
 > code. "Found at plan time" lists what that check changed. Its requirements are the new PLG-76 and
 > edits to PLG-9, -10, -11, -14, -41, -45, -47, -53, -54, -58, -62, -71 and -73 in
 > [plugin.md](../specs/plugin.md), and PROT-29 in [protocol.md](../specs/protocol.md).
+>
+> PR #236 built it. The plan's check that `<name>` is absent from the `extension` and `local`
+> instructions could not hold, since the fixed text already says `?workspace=<name>` and
+> `session://<name>/`; the test asserts instead that the pattern
+> `skill://selenium-flow/<name>/SKILL.md` is absent. "Found at plan time" 8 is settled: kubed-mcp's
+> prefix rewrite reaches the pattern and the worked example, so under `Sf-Resource-Prefix` or
+> `X-MCP-Resource-Prefix` both carry the prefix (PROT-29). The goldens moved on exactly the fields
+> "Found at plan time" 4 names. The `extension` and `local` goldens record an empty `prompts/get`,
+> so their prompt text did not move. PLG-58 as shipped says the pointer sends a reader to no other
+> skill, rather than that it names none, since its worked example names `FLOWS.md` in
+> `building-flows` to show the pattern.
 
 ## Brief
 
