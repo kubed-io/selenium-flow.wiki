@@ -3,7 +3,11 @@
 > **History.** Drafted 2026-11-27 for #243 (PR #244), part of epic #234, from #243's notes, which
 > the parent approved. It follows #233 (PR #238), which took eight of the dashboard's nine `ui/`
 > minors and held svelte for the size budgets. It has no design of its own, and no draft spec was on
-> the branch: the design is below, under "Design". No requirement id moves.
+> the branch: the design is below, under "Design". No requirement id moves. It shipped in PR #244:
+> jest-dom 8.0.0, svelte 5.59.2 and vitest 5.1.2, with the admin and app budgets raised to 70 and
+> 120 KB from the measured 64.1 and 114.0 KB gzipped, above the 65 and 115 the plan expected. It also
+> added a jsdom `Element.prototype.animate` stub in `ui/src/test/setup.ts`, because svelte 5.59.2
+> calls it for a zero-length css outro, and a root `renovate.json` holding typescript below 7.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
