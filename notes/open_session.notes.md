@@ -11,7 +11,7 @@ Reach for Firefox when the task is about Firefox: a rendering difference, or a s
 two differently.
 
 - Opening the other browser ends the one you hold in that session; to compare the two side by side,
-  open a sub-session with `session="tester"`. `workspace://current` reports which
+  open a second session with `session="tester"`. `workspace://current` reports which
   browser you hold.
 - The Grid has to offer it. With no Firefox node registered, a Firefox request waits in the Grid's
   session queue until the Grid gives up, then fails with a 503 saying no node took it and what was
@@ -23,6 +23,17 @@ two differently.
 An explicit `browser` is checked strictly: `"chrom"` is an error, never Chrome. The server's default
 (`session.browser` / `SESSION_BROWSER`) and the client's (`?browser=` / `Sf-Browser`) are lenient
 like every other setting, so a typo in a deployment's environment cannot stop a browser opening.
+
+## Joining, and a clean start
+
+While your session's browser is live, `open_session` joins it. The result says `joined: true`,
+nothing ends, opens or is restored, and a `url` navigates.
+
+A `browser` or other option you pass that differs from the live browser's, or `fresh=true`, ends it
+and opens a new one.
+
+`fresh=true` starts on about:blank with your saved site data restored. With
+`restore_site_data=false` as well, it starts as a new user.
 
 ## A version, or a capability no option covers
 
