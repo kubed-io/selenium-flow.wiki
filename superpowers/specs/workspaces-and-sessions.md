@@ -314,7 +314,7 @@ capabilities (GRID-5).
 `tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57), `guidance`
 (PLG-60) and `config` (WS-66), and `flows_here`, `captured`, `site_data` and `config_url` when they
 apply, and
-`session`, `default` and `sessions` (WS-72). Its parts are
+`session`, `main` and `sessions` (WS-89). Its parts are
 served one at a time (WS-64). A workspace with no record answers `live` false and empty values.
 
 - It is scrubbed as a resource is ([secrets-and-scope.md](secrets-and-scope.md)).
@@ -360,14 +360,14 @@ workspace and is left alone.
 > A session is one of a workspace's ordered list (WS-81): what it is, where its record is kept and
 > how long it lasts are [Sessions as a list](#sessions-as-a-list), and WS-82 to WS-84
 > decide which session a call reaches and who may use it. *(proposed)* WS-85 narrows WS-13's step 4,
-> and WS-89 narrows WS-72.
+> and WS-89 overtakes WS-72.
 
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md), rulings 21 to 36.
 
 **WS-48.** A session's name follows WS-3's rule, and `current`, `downloads`, `console`, `network`,
-`files` and `site-data` cannot name one. `open_session` answers `session`, its name, and
-`default`, true when it heads its workspace's list.
+`files` and `site-data` cannot name one. `open_session` answers `session`, its name, and `main`,
+true when it heads its workspace's list (WS-89).
 
 **WS-49.** A call whose `session` argument differs from its pinned session is refused with a 400
 that names neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address
@@ -393,14 +393,6 @@ newest entry in the workspace's history (WS-54). None of it is written to `works
 the server's config, the headers and its call, never from another session's settings.
 `save_site_data` saves into the calling session's record, and a session reopened after a reap
 restores its own (SITE-37).
-
-**WS-72.** `workspace://current` carries `session`, the caller's session as WS-82
-resolves it, `default`, whether it heads the list, and `sessions`: each session's `name`, `label`
-(its name), `default`, `live` and `url`, and its `uri`, `session://<name>`, in list order.
-`open_session`'s result carries `others`, the same entries for every
-session but the caller's. Only the caller's own entry has its whole `url`; every other session's is
-its origin, path and hash route, without the query or fragment, which can carry OAuth codes and
-reset tokens and may be another subject's (WS-84).
 
 **WS-73.** A session's data is read by its name: `session://{name}` is its context;
 `session://{name}/console`, `/network` and `/network/{id}` its capture; `/site-data` and
@@ -497,11 +489,19 @@ head never expires while any session is in use.
 **WS-88.** Every session has `last_used`, the latest of its `opened_at`, `called_at`
 and `pinged_at` (WS-70). A session is **active** while its browser is live and **idle** otherwise.
 
-**WS-89.** *(proposed)* `open_session` answers `session`, `main` and `others`, each other session
-as `{session, main, live, last_used, url}`. `workspace://current` carries `session` (the caller's
-own, WS-83), `main`, and `sessions` in list order, each `{name, main, live, last_used, url, uri,
-yours}`, `yours` saying whether the caller's subject holds it. Another holder's `url` is cut as
-WS-72 cuts it. No surface carries `default` or `label` as a key.
+**WS-89.** `open_session` answers `session`, `main` and `others`, every other session in list
+order, present when there are some. `workspace://current` and `session://{name}` carry `session`,
+the session they describe, `main`, and `sessions` in list order. Each entry, in `others` and
+`sessions` alike, is `{name, main, live, last_used, url, uri, yours}`:
+
+- `uri` is `session://<name>`;
+- `last_used` is in epoch seconds, null for a session that never opened a browser;
+- `yours` says whether the caller's subject holds it.
+
+Only the reader's own entry has its whole `url`. Every other session's is its origin, path and hash
+route, without the query or fragment, which can carry OAuth codes and reset tokens and may be
+another subject's (WS-84). A workspace with no record lists no sessions. No surface but the admin
+API carries `default` or `label` as a key.
 
 **WS-90.** A workspace's record in the shape before WS-81 (one with no `sessions`) is moved
 once: at boot, and at the first read of one written in that shape since. Its browser's fields move

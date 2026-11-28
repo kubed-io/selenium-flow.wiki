@@ -434,7 +434,7 @@ button that ends a browser names the picked session ("End
 tester"), and End all ends every session's browser.
 
 **UI-78.** The MCP App's view shows the caller's session as `workspace://current`
-resolves it (WS-72), and names it, as a pill, when it is a sub-session.
+resolves it (WS-82), and names it, as a pill, when it is a sub-session.
 
 ## Sessions as a list *(proposed)*
 

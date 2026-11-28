@@ -34,8 +34,8 @@ _This action takes no parameters._
 |---|---|---|
 | `workspace` | string | The name you called with. |
 | `session` | string | The session this describes: yours, by its name. |
-| `default` | boolean | Whether that is the workspace's default session. |
-| `sessions` | array | Every session of the workspace, the default first. |
+| `main` | boolean | Whether this session heads the workspace's list, which makes it main: only its place in the list. |
+| `sessions` | array | Every session of the workspace, in list order: the first is main. |
 | `named_by` | string | Which mechanism supplied the name. |
 | `principal` | object | Who the credential says you are: kind admin or oidc, with subject and username for oidc. Null on an open server. |
 | `browser` | string |  |
