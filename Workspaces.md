@@ -21,7 +21,7 @@ you the browser that name is holding.
 |---|---|---|
 | a URL parameter | `…/mcp?workspace=research-bot` | the usual case: one credential, each caller named in its own URL |
 | a header | `Sf-Workspace: research-bot` | an operator pins one workspace to one credential |
-| a Claude.ai connector | a static request header `X-Workspace: research-bot` | the connector can send only allowlisted header names. Everyone in the organisation shares that one workspace and browser |
+| a Claude.ai connector | a static request header `X-Workspace: research-bot` | the connector can send only allowlisted header names. Everyone in the organisation shares that one workspace, and a browser only when they share a subject |
 | stdio | nothing to do | one process serves one client, named `stdio` |
 
 Sending a header and `?workspace=` together is a 400, and so is sending neither to anything that
