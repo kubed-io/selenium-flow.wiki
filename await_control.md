@@ -41,6 +41,8 @@ A person's control covers one session: pass the session a refused call named (or
 | `page_error` | string | Present instead of page and outline when they could not be read. |
 | `site_data` | object | Present only when site data was restored, skipped or forgotten in this call. |
 | `reopened` | object | Present only on the first result after this workspace's browser was replaced by a new one. What lived only in the old page is gone. Said once. |
+| `main` | boolean | False, beside main_moved: your session no longer heads the workspace's list. Present only with main_moved. |
+| `main_moved` | object | Present only on the first result after another session took the head of this workspace's list from yours: from is yours, to heads it now, at is when, in epoch seconds. Said once. |
 | `message` | string | What happened, in a sentence. |
 
 ## Errors

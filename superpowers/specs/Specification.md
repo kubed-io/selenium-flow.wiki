@@ -71,8 +71,9 @@ Each word below means one thing, here and in the code. The area named at a term 
   reaches (WS-82), never a place in the list. It is the Grid's WebDriver session, whose id is `session_id`.
   An idle session has no browser. Where the Grid's own session or the MCP transport session is
   meant, the text says so.
-- Record. What the store keeps: a workspace's, its list of sessions and its history; a session's,
-  the `session_id` when a browser is open, the browser asked for and the settings a caller passed.
+- Record. What the store keeps: a workspace's, its list of sessions, its history and the pending
+  notices of sessions moved off the head (WS-86); a session's, the `session_id` when a browser is
+  open, the browser asked for and the settings a caller passed.
   A session's page is its top entry in the workspace's history. Neither holds a browser (WS-7).
 - Grid, node. Selenium Grid owns every browser. A node runs browsers, films them and serves their
   VNC ([grid.md](grid.md)).

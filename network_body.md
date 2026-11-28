@@ -31,6 +31,8 @@ workspace://network, or from session://<name>/network with that same session (an
 | `text` | string | The text, up to 100 000 bytes; null for a binary body. |
 | `truncated` | boolean | True when the text was cut at 100 000 bytes. |
 | `page` | object | Present only when this browser was opened with capture=true and the page reported a failure while the call ran: what it caused, and where to read it. |
+| `main` | boolean | False, beside main_moved: your session no longer heads the workspace's list. Present only with main_moved. |
+| `main_moved` | object | Present only on the first result after another session took the head of this workspace's list from yours: from is yours, to heads it now, at is when, in epoch seconds. Said once. |
 
 ## Errors
 

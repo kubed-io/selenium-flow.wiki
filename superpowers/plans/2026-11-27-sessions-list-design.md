@@ -1,7 +1,7 @@
 # Sessions are a list: the first one is the main one
 
 > **History.** Drafted and settled 2026-11-27 with Dr K, from the admin UI and from what agents
-> did on `claudecode`. Part A is built, and parts B to D are not. Its requirements are in the
+> did on `claudecode`. Parts A and B are built, and parts C and D are not. Its requirements are in the
 > spec: WS-81 to WS-90 in [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and
 > UI-79 to UI-83 in [admin-ui.md](../specs/admin-ui.md), each section naming what it overtakes;
 > the rows not built yet are marked *(proposed)*. The drawing is the
@@ -14,6 +14,10 @@
 >
 > Part A, #246: WS-81 to WS-84, WS-87, WS-88 and WS-90 are built and hold it now; WS-85, WS-86,
 > WS-89 and UI-79 to UI-83 are still *(proposed)*.
+>
+> Part B, #247: WS-85, WS-86 and WS-89 are built and hold it now, and WS-72 is removed. The
+> `open_session` example's entries keyed by `session` are overtaken by WS-89's one shape,
+> `{name, main, live, last_used, url, uri, yours}`. UI-79 to UI-83 are still *(proposed)*.
 
 ## What went wrong
 

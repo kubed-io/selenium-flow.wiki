@@ -4,7 +4,13 @@
 > by the parent the same day), after checking it against the code on `issue-245`. It builds WS-85,
 > WS-86 and WS-89 of [the sessions-list design](2026-11-27-sessions-list-design.md), and fixes
 > `own_name`'s trim order, a finding from part A's review. Part A's plan is
-> [2026-11-27-sessions-list-store.md](2026-11-27-sessions-list-store.md). Nothing is built yet.
+> [2026-11-27-sessions-list-store.md](2026-11-27-sessions-list-store.md). All five tasks are built,
+> and WS-85, WS-86 and WS-89 hold it. It differs from the body in these ways: `current_workspace`'s
+> schema and the OpenAPI golden moved in Task 2, and each golden landed with its code, one commit
+> per run; `_joined` takes `own`; WS-24, WS-40, SET-22, LIVE-23, WS-7 and WS-81 were made true as
+> well; `Workspace.told` drops a notice untold when its session heads the list again or is no
+> longer listed; the public `touch()` never tells a move; the old head's top history entry takes
+> the move's time; and `_restamp` is best-effort.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

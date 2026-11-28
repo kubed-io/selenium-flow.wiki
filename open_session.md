@@ -43,8 +43,10 @@ capabilities is the last resort, only for something no option above covers: extr
 | Field | Type | Notes |
 |---|---|---|
 | `workspace` | string | The workspace this browser belongs to — the name you called with. There is no browser id to keep. |
-| `session` | string | The session this browser is: default, or a sub-session's name. |
-| `default` | boolean | Whether it is the workspace's default session. |
+| `session` | string | The session this browser is, by its name. |
+| `main` | boolean | Whether this session heads the workspace's list, which makes it main: only its place in the list. |
+| `joined` | boolean | True when this call joined the session's live browser: nothing ended or opened. Present only then. |
+| `main_moved` | object | Present only on the first result after another session took the head of this workspace's list from yours: from is yours, to heads it now, at is when, in epoch seconds. Said once. |
 | `others` | array | Every other session of this workspace. Present only when there are some. |
 | `browser` | string | The browser this session is running. |
 | `version` | string | The browser version the Grid started. |
