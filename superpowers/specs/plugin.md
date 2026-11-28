@@ -456,9 +456,9 @@ workspace's config, and the person's side of the live view. Moving a flow into o
 library is its `ADMIN_UI.md`, and `FLOWS.md` sends a reader there through the `using-the-admin-ui`
 skill's row for it.
 
-**PLG-72.** An agent does admin work only through its own browser, in a sub-session of its own,
-signed in with the server's token held as a secret, or with an issuer account holding an admin
-role. `AGENT_AS_ADMIN.md` states the rules: ask the person first and show them the change; never
+**PLG-72.** An agent does admin work only through its own browser, in a session of its own, `admin-ui`, never `admin`, which is the server token's own session name
+(WS-82), signed in with the server's token held as a secret, or with an issuer account holding an
+admin role. `AGENT_AS_ADMIN.md` states the rules: ask the person first and show them the change; never
 `save_site_data` on the admin page, which would keep the token; never `execute_script` there; never
 take control in Live; a destructive action only on a target the person named, with its confirm
 clicked; stay out of other workspaces' site data and network detail, which the page does not scrub.
