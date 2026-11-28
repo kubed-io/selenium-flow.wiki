@@ -10,11 +10,11 @@
 | **MCP tool** | `open_session` |
 | **HTTP** | `POST /browser` |
 
-Start a session in this workspace, or come back to the one it had. Call it before anything else: nothing opens a browser for you.
+Opens your own session, or joins it when its browser is live; that ends nothing. session="x" opens or joins x instead. The first session in the workspace's list is its main one; that is only its place in the list. Call it before anything else: nothing opens a browser for you.
 
-With no arguments it opens a browser from the server's and your connection's defaults, plus the options you passed before, and goes back to the page you were on: the right call after a browser was reaped or ended. Calling it while you hold a browser ends that one first, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it.
+With no arguments it opens a browser from the server's and your connection's defaults, plus the options you passed before, and goes back to the page you were on: the right call after a browser was reaped or ended. While your browser is live it joins it instead and answers joined: true; a url then navigates there. Only an option you pass that differs from the live browser's, or fresh=true, ends it and opens a new one, which is how you switch: open_session(browser="firefox"). Files that browser had and you did not keep go with it. When another session has taken the head of the list from yours, your next result says so once, in main_moved beside main: false; carry on in your own session.
 
-The options: - browser is chrome (default) or firefox. version="152" asks the Grid for that version, and the result's version says which one ran; version="latest" forgets a remembered one, and switching browser forgets it too. - width and height set the window when layout matters; the default window is narrow. page_load_timeout bounds a navigation that hangs, script_timeout a script. insecure=true accepts a self-signed certificate; use it only for a site you know has one, and an insecure browser gets no saved site data. Everything above is remembered when you pass it; one you leave out comes from the server's and your connection's defaults, read at each open. - headless=true opens a browser that draws nothing on the node's screen, which is quicker. It cannot be recorded and nobody can watch it live, and sites' bot checks spot it more easily, so leave it off for real sites. Remembered like the options above until you pass headless=false. - record=true films this browser's whole life as a video; it appears under workspace://files/recordings shortly after it ends. A person watches it, so only when one will — it costs the Grid. capture=true keeps what the page logs and fetches — workspace://console and workspace://network, session://<name>/console and /network for a named session — and a call that caused a page error says so in its result. An open without capture=true forgets what was captured, so read those first when you are debugging. Neither is kept: ask again for the next browser. - fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. - session="tester" opens a sub-session: a browser of its own beside the workspace's default, starting empty, that another call reaches with the same session; its state is session://tester/…. It never ends another session's browser; others lists them.
+The options: - browser is chrome (default) or firefox. version="152" asks the Grid for that version, and the result's version says which one ran; version="latest" forgets a remembered one, and switching browser forgets it too. - width and height set the window when layout matters; the default window is narrow. page_load_timeout bounds a navigation that hangs, script_timeout a script. insecure=true accepts a self-signed certificate; use it only for a site you know has one, and an insecure browser gets no saved site data. Everything above is remembered when you pass it; one you leave out comes from the server's and your connection's defaults, read at each open. - headless=true opens a browser that draws nothing on the node's screen, which is quicker. It cannot be recorded and nobody can watch it live, and sites' bot checks spot it more easily, so leave it off for real sites. Remembered like the options above until you pass headless=false. - record=true films this browser's whole life as a video; it appears under workspace://files/recordings shortly after it ends. A person watches it, so only when one will — it costs the Grid. capture=true keeps what the page logs and fetches — workspace://console and workspace://network, session://<name>/console and /network for a named session — and a call that caused a page error says so in its result. A new browser opened without capture=true forgets what was captured, so read those first when you are debugging; a join keeps it. Neither is kept: ask again for the next browser. - fresh=true starts on about:blank. Saved site data comes back by default; restore_site_data=false opens without it and deletes it, which is how you start as a new user. On a live session, fresh=true is how you get a clean browser or your saved site data back: a join ignores restore_site_data. - session="tester" opens a session of its own, starting empty, that another call reaches with the same session; its state is session://tester/…. It never ends another session's browser; others lists them.
 
 capabilities is the last resort, only for something no option above covers: extra W3C capabilities sent to the Grid as given, best effort, and remembered whole; {} forgets them. A key an option controls is refused with the option to use. Inside goog:chromeOptions or moz:firefoxOptions your args and prefs are added to selenium-flow's, and the result's ignored lists any of yours that lost.
 
@@ -36,7 +36,7 @@ capabilities is the last resort, only for something no option above covers: extr
 | `capabilities` | object | no | — |  |
 | `fresh` | boolean | no | `false` |  |
 | `restore_site_data` | boolean | no | `true` |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
+| `session` | string | no | — | Which session to act in, by name. Leave it out to act in your own, named after you. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 
@@ -105,7 +105,7 @@ Reach for Firefox when the task is about Firefox: a rendering difference, or a s
 two differently.
 
 - Opening the other browser ends the one you hold in that session; to compare the two side by side,
-  open a sub-session with `session="tester"`. `workspace://current` reports which
+  open a second session with `session="tester"`. `workspace://current` reports which
   browser you hold.
 - The Grid has to offer it. With no Firefox node registered, a Firefox request waits in the Grid's
   session queue until the Grid gives up, then fails with a 503 saying no node took it and what was
@@ -117,6 +117,17 @@ two differently.
 An explicit `browser` is checked strictly: `"chrom"` is an error, never Chrome. The server's default
 (`session.browser` / `SESSION_BROWSER`) and the client's (`?browser=` / `Sf-Browser`) are lenient
 like every other setting, so a typo in a deployment's environment cannot stop a browser opening.
+
+## Joining, and a clean start
+
+While your session's browser is live, `open_session` joins it. The result says `joined: true`,
+nothing ends, opens or is restored, and a `url` navigates.
+
+A `browser` or other option you pass that differs from the live browser's, or `fresh=true`, ends it
+and opens a new one.
+
+`fresh=true` starts on about:blank with your saved site data restored. With
+`restore_site_data=false` as well, it starts as a new user.
 
 ## A version, or a capability no option covers
 

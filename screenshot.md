@@ -30,7 +30,7 @@ save=false stores nothing; file_error says why a save failed, and the image stil
 | `wait_timeout` | integer | no | `30` |  |
 | `save` | boolean | no | `true` |  |
 | `filename` | string | no | — |  |
-| `session` | string | no | — | Which session of this workspace to act in: a sub-session's name, or default. Leave it out, or blank, to act in your own. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
+| `session` | string | no | — | Which session to act in, by name. Leave it out to act in your own, named after you. Only open_session opens one. A named session's state is session://<name>/…; workspace:// is your own. |
 
 ## Returns
 
