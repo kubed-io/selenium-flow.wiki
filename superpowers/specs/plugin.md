@@ -328,7 +328,7 @@ address (PLG-40, PLG-76).
 ## The explorer agent
 
 **PLG-44.** `plugin/agents/explorer.md` is the one shipped agent. It explores a website for a main
-agent, in that agent's workspace and in a sub-session of its own (WS-81), and hands back a short
+agent, in that agent's workspace and in a session of its own (WS-82), and hands back a short
 report. The main agent keeps its own browser meanwhile. Its habit is to try a
 saved flow before driving by hand, and to save a flow for what will recur.
 
@@ -353,13 +353,16 @@ call, `FLOWS.md` in the `building-flows` skill before its first `save_flow`, and
 `signing-in` skill only when the hand-off names a sign-in, each named so (PLG-76), following the
 body where they differ; never to open the admin page; to work in the session the hand-off names, or
 `explorer` when it names none, opening it with `open_session(session=…)` and passing that `session`
-on every call, since a subagent that leaves it out acts in the main agent's session (WS-83); to read
-that session's state at `session://<name>/…`, never `workspace://…`, which is the main agent's; to
-sign in through flows, since a sub-session starts with no site data; to call `await_control` once on
+on every call, since a subagent that leaves it out acts in the main agent's session (WS-83); when
+the hand-off says to share the main agent's session, to work in it, opening it with no other option
+so that it joins (WS-85), and never to end its browser; on `that session is held by another caller`
+(WS-84), to try once more with `-2` added to the name, report the name it used, and stop if that is
+refused too; to read that session's state at `session://<name>/…`, never `workspace://…`, which is
+the main agent's; to sign in through flows, since a new session starts with no site data; to call `await_control` once on
 a refusal that names it and stop if a person still holds the browser; on a connection pinned to one
 session, to stop at the first refusal saying the connection is pinned to another session and report
 under *Couldn't* that it cannot work in a session of its own, never dropping `session`, which would
-drive the main agent's browser; and to end its session's browser when it reports.
+drive the main agent's browser; and to end its own session's browser when it reports.
 
 **PLG-48.** Where a result or its session's context (`session://<name>`) carries `flows_here`, the explorer applies the
 skill's rule to the step in hand before driving by hand. It runs a flow only with values the main agent
