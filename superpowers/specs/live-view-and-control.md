@@ -188,9 +188,11 @@ bound `write` and each browser-driving step of a flow all check.
   already on is not a navigation.
 
 **LIVE-23.** `open_session` and `end_browser` take no turn, so they are checked directly, and only
-when a browser is open. The admin's End is exempt: ending the session releases control. The person's
-paste (LIVE-36) is exempt by its tool name. A flow step refused for control stops the run with the
-refusal, whatever its `onError` says. A flow cannot call `await_control`.
+when a browser is open. An `open_session` that joins its session's browser (WS-85) is not checked,
+unless it navigates: that is refused as a `navigate` is. The admin's End is exempt: ending the
+session releases control. The person's paste (LIVE-36) is exempt by its tool name. A flow step
+refused for control stops the run with the refusal, whatever its `onError` says. A flow cannot call
+`await_control`.
 
 **LIVE-24.** The refusal names who and since when. `<who>` is the viewers now requesting or holding,
 joined with `and`, where `admin`, `open` and a nameless OIDC viewer read `a person` and any other

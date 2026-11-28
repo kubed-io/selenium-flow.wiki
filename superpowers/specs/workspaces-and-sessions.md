@@ -96,10 +96,11 @@ call `open_session`. A detached record reads the same as none.
 **WS-13.** An open runs in this order:
 
 1. It is refused with `faults.Controlled` (409) while a person holds the held browser
-   ([live-view-and-control.md](live-view-and-control.md)).
+   ([live-view-and-control.md](live-view-and-control.md)), unless the open joins (WS-85).
 2. Settings are resolved and checked ([session-settings.md](session-settings.md)).
 3. An explicit `url` is checked by `allowed_navigation`.
-4. The browser this session holds is ended (WS-18); no other session's is (WS-51).
+4. The browser this session holds is ended (WS-18), unless the open joins it (WS-85); no other
+   session's is (WS-51).
 5. The new browser opens at `url`, else at the remembered page unless `fresh`.
 6. The record is bound.
 
@@ -176,7 +177,8 @@ the notice back, and its error carries it. `Workspaces.failed` never raises.
 
 **WS-24.** A paste and a flow run's flush before a save step leave the notice held; a run says it on
 its own result or error. `await_control`'s hand-back carries `reopened`. `open_session` never
-carries it, and an explicit open drops a held notice (WS-14).
+carries it. An open that replaces the browser drops a held notice (WS-14), and a join leaves it
+held for the next action (WS-85).
 
 ## After a call
 
@@ -287,11 +289,12 @@ with no timeout of its own. The holders are `act`, the bound write, each flow st
 reentrant and fair (each wait takes a ticket), lives only while held, waited for or under a flow
 run, and is process-local.
 
-**WS-40.** `open_session`, `end_browser` and reads of the record take no turn. `end_browser` sets
-the hold's ending flag: a running `assert` raises `cancel.Ended` at its next poll, a driver failure
-under an ending is answered as the ending, and a call queued before the end raises it at its turn
-without touching the browser. `Ended` is a 404. `locks.behind` marks a queue without holding a
-thread ([live-view-and-control.md](live-view-and-control.md)).
+**WS-40.** `open_session`, `end_browser` and reads of the record take no turn, except a join with a
+`url`: its navigate takes the session's turn (WS-85). `end_browser` sets the hold's ending flag: a
+running `assert` raises `cancel.Ended` at its next poll, a driver failure under an ending is
+answered as the ending, and a call queued before the end raises it at its turn without touching
+the browser. `Ended` is a 404. `locks.behind` marks a queue without holding a thread
+([live-view-and-control.md](live-view-and-control.md)).
 
 **WS-58.** A waiting call holds one of the 40 worker threads that FastMCP's sync tools and
 Starlette's routes share (anyio's default limiter), and it does not notice its client giving up.
@@ -359,7 +362,7 @@ workspace and is left alone.
 
 > A session is one of a workspace's ordered list (WS-81): what it is, where its record is kept and
 > how long it lasts are [Sessions as a list](#sessions-as-a-list), and WS-82 to WS-84
-> decide which session a call reaches and who may use it. *(proposed)* WS-85 narrows WS-13's step 4,
+> decide which session a call reaches and who may use it. WS-85 narrows WS-13's steps 1 and 4,
 > and WS-89 overtakes WS-72.
 
 The reasoning is in
@@ -467,10 +470,17 @@ and the no-auth subject follow the same rule as an OIDC subject. The admin UI's 
 End, End all) are the admin's and are not bound by it. A record with no holder is held by the next
 subject that opens it.
 
-**WS-85.** *(proposed)* `open_session` adds the session it names to the end of the list when the
-list does not hold it. On a session whose browser is live, held by the caller's subject, it joins:
-it answers that session as it is, with `joined: true`, and ends no browser, unless the call
-changes the browser or an option, or passes `fresh`, which replace the browser as WS-13 says.
+**WS-85.** `open_session` adds the session it names to the end of the list when the list does not
+hold it. On a session whose browser is live and held by the caller's subject, it joins:
+
+- it answers that session as it is, with `joined: true`;
+- it ends, opens and restores nothing;
+- `opened_by`, capture and recording stay as they are.
+
+A join with a `url` navigates there, as a call that is refused while a person holds the browser.
+Otherwise a join is not refused for control. The call replaces the browser as WS-13 says when it
+passes `fresh`, or when a setting it passes resolves to a value other than the live browser's
+(`settings.changed`). Header defaults and the config are never compared.
 
 **WS-86.** *(proposed)* When `open_session` opens a browser in a session and the session at the
 head of the list is idle (it has no live browser), the opening session moves to the head and

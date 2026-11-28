@@ -151,11 +151,12 @@ cascade, and an explicit `url` is never overridden by it.
 ## Checks before a browser opens
 
 **SET-22.** `open_session` validates before it ends the browser the workspace holds, so a rejected
-argument costs nothing. In order, it refuses: a person controlling the held browser (409); an
-explicit bad `browser` (SET-5) or a `capabilities` that is not an object, reading
-`capabilities must be an object` (400); `record` on a server with recording off (400); `record`
-with `headless` (SET-23); `capture` on a server with capture off (400); an owned key or malformed
-vendor block in `capabilities` (SET-28 to SET-30); a `url` that is not allowed (400).
+argument costs nothing. In order, it refuses: an explicit bad `browser` (SET-5) or a
+`capabilities` that is not an object, reading `capabilities must be an object` (400); `record` on
+a server with recording off (400); `record` with `headless` (SET-23); `capture` on a server with
+capture off (400); an owned key or malformed vendor block in `capabilities` (SET-28 to SET-30); a
+`url` that is not allowed (400); then a person controlling the held browser (409). A join without
+a `url` is not refused for control, and a join with one is refused as its navigate (WS-85).
 
 **SET-23.** A headless browser cannot be recorded. `record=true` with `headless` in effect is a 400
 that says where headless came from. Passed in this call: `a headless browser draws nothing to film:
