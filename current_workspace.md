@@ -16,7 +16,7 @@ Returns the workspace name, which browser it is, the page it is on, the window s
 
 grid_timeout is how many seconds the Grid lets a session in this workspace sit idle before it ends it; every call starts that clock again.
 
-capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation. What was captured is the workspace's, not the browser's: it stays readable after the session ends, until capture.ttl passes with nothing new or open_session is called without capture.
+capture says whether this workspace's browsers capture their console and network (open_session(capture=true)); capturing is whether that is happening right now — false while it is paused, until the next call; captured counts what was kept since the last navigation. What was captured is the workspace's, not the browser's: it stays readable after the session ends, until capture.ttl passes with nothing new or a new browser opens without capture; an open_session that joins keeps it.
 
 config is this workspace's own settings, each with its value and its source (default or workspace). Only an admin changes them, at config_url when the server has one.
 

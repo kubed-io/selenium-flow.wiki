@@ -81,7 +81,7 @@ last, so a save after signing out saves you signed out.
 
 ## What restore does
 
-Every browser opened in the workspace has it all back before `open_session` returns, including the
+Every browser your session opens has it all back before `open_session` returns, including the
 one that replaces a reaped browser: cookies first, then each site's storage, then the page's
 sessionStorage, then the first page. `open_session` names the sites in `site_data`; after a reopen,
 the first result carries that report once, beside `reopened`.

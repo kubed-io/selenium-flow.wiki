@@ -10,7 +10,7 @@
 | **MCP tool** | `end_browser` |
 | **HTTP** | `DELETE /browser` |
 
-Quit this workspace's browser and free its Grid slot.
+Quit your session's browser, or the one session names, and free its Grid slot.
 
 Call it when finished, and on failure paths too: browsers are scarce, and an abandoned one holds its slot until the Grid reaps it. The workspace survives, so a later open_session() comes back to the same page. Files the browser had and you did not keep go with it.
 
