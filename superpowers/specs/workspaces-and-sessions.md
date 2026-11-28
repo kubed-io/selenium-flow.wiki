@@ -57,10 +57,10 @@ JWT, who knows a name reaches that workspace; a session in it is reached only by
 
 ## The record and its store
 
-**WS-7.** The store keeps two kinds of record (`workspace.store`), never a browser. A
-workspace's record, under its name, holds `sessions` (WS-81) and `history`. A session's record,
-under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` ("" when no browser is open),
-`opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`, `pinged_at`,
+**WS-7.** The store keeps two kinds of record (`workspace.store`), never a browser. A workspace's
+record, under its name, holds `sessions` (WS-81), `history` and `main_moved` (WS-86). A session's
+record, under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` ("" when no browser is
+open), `opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`, `pinged_at`,
 `opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and `ended`. A session's page, `url`, is
 its top entry in the workspace's `history`.
 
@@ -443,7 +443,7 @@ the workspace's record keeps the list (`sessions`, the names in order), its hist
 a browser's. The session at the head of the list is the **main** session. Main is a label: no call
 is ever sent to a session because it is main, and a session alone in its workspace is main
 whatever its name. Every other session is a sub-session only because another heads the list.
-The first session opened heads the list.
+The first session opened heads the list, until an open moves another to the head (WS-86).
 
 **WS-82.** A session's name is, first match wins: the session pinned on the connection
 (`Sf-Session`, `?session=`), the call's `session` argument, and the caller's own name. The caller's
@@ -482,12 +482,17 @@ Otherwise a join is not refused for control. The call replaces the browser as WS
 passes `fresh`, or when a setting it passes resolves to a value other than the live browser's
 (`settings.changed`). Header defaults and the config are never compared.
 
-**WS-86.** *(proposed)* When `open_session` opens a browser in a session and the session at the
-head of the list is idle (it has no live browser), the opening session moves to the head and
-becomes main; the old head stays in the list behind it. A head with a live browser is never moved.
-Nothing else reorders the list. The workspace keeps the move as `main_moved`, `{from, to, at}`,
-and the first result of a call acting in `from` after the move carries it once, beside
-`main: false`.
+**WS-86.** When `open_session` opens a browser in a session and the session at the head of the list
+is idle (one `Grid.is_alive` finds no live browser), the opening session moves to the head and
+becomes main. The old head stays right behind it, and the rest keep their order. A head with a live
+browser is never moved, joining moves nothing, and nothing else reorders the list. The move is made
+in the workspace write that follows the bind. It keeps one pending notice for the old head in
+`main_moved`, `from → {to, at}`, and writes the old head's record so that it takes its new place's
+lifetime (WS-87). The first result of a call or an `open_session` acting in `from` carries the
+notice once, as `main_moved: {from, to, at}` beside `main: false`, with `to` the head at that
+moment. Only the write that removes the notice tells it. A resource read never does, and a call that
+fails leaves it for the next one. A notice is dropped when `from` leaves the list or moves to the
+head.
 
 **WS-87.** A session's record lasts by its place in the list. The head lasts as the
 workspace does: `workspace.ttl` after its last use, or for ever in a kept workspace (WS-9, WS-63).
