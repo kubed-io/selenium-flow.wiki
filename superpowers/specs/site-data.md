@@ -201,11 +201,14 @@ run, never on a step.
 
 **SITE-39.** `history` is a list of `{origin, url, at, session}`, one per origin and session,
 newest first. It is on the workspace's record for every session, `session` naming the one the entry
-happened in (WS-54).
+happened in (WS-54). Newest first is the order the pages were landed on. An entry's `at` is when its
+session landed on the page (SITE-40), except as WS-86 restamps it.
 
 **SITE-40.** A call that leaves the browser on a page with an origin moves its session's entry for that
 origin to the top with the URL and the time; another session's entry for the origin stays. A URL that is withheld, and a page with no origin, record nothing, though the
-call still slides the record's expiry. A browser's open records the page it landed on.
+call still slides the record's expiry. A browser's open records the page it landed on. When an open takes the head from an idle session
+(WS-86), that session's newest entry takes the time of the move and keeps its place. No other entry
+changes.
 
 **SITE-41.** A result from a browser the record does not name records no page.
 
@@ -270,10 +273,10 @@ the admin's workspace list.
 host and session the workspace landed on, the most recent first, each `{site, url, at, session, saved,
 secrets}`, so a host two sessions visited is two rows:
 
-- that session's latest URL on the host and its time;
+- that session's latest URL on the host, and that entry's `at` (SITE-39);
 - `session`, the session that went there;
 - `saved`, the `{cookies, local, session}` counts of that session's own snapshot for the host (WS-59),
-  or null, as it is once a sub-session's record is gone;
+  or null, as it is once that session's record is gone;
 - `secrets`, those allowed there, as `{name, description, keys}`.
 
 With no record all lists are empty.

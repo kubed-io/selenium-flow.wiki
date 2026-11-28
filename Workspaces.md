@@ -6,9 +6,11 @@ Name your workspace, and the browser that belongs to that name is yours. The exa
 - A workspace is what you name, and it lasts. It holds your flows, your files, your saved site data,
   where you have been, and the settings your browser opens with. It is never deleted, only
   forgotten after `WORKSPACE_TTL` of disuse.
-- A session is a live browser open in a workspace. Every workspace has a default session and may
-  have sub-sessions beside it, each its own browser with its own sign-ins. [`open_session`](open_session) starts one. [`end_browser`](end_browser), the admin's End browser, or the
-  Grid reaping an idle browser ends it. A workspace with no session open is an ordinary state.
+- A session is a live browser open in a workspace. A workspace holds a list of them: yours is named
+  after you, and the first is its main one, which is only its place in the list.
+  [`open_session`](open_session) starts or joins yours. [`end_browser`](end_browser), the admin's
+  End browser, or the Grid reaping an idle browser ends it. A workspace with no session open is an
+  ordinary state.
 
 ## Name it
 
@@ -32,27 +34,32 @@ n8n opens a new MCP transport for every tool call, so name the workspace in the 
 [Installing](Installing#n8n).
 
 A workspace name is an address, not a secret. The bearer token, or a JWT from your identity provider,
-is the credential, and anyone holding one who knows your workspace's name can drive your browser.
+is the credential. Anyone with your subject who knows your workspace's name can drive your browser,
+and every holder of the server's bearer token has the same one, `admin`. A caller with another
+subject gets a 403 on your session: it can open its own beside yours, and shares the workspace's
+files, flows and history.
 
 `workspace://current` lists the session's `tabs`, each with its id, URL and title; a popup a page opens
 becomes the current tab by itself.
 
-## Sub-sessions
+## More than one session
 
 Pass `session="tester"` to `open_session` and the workspace gets a second browser, empty, with its own
-sign-ins, beside its default. Every call that acts on it passes the same `session`, or a connection pins
-it with `?session=tester` or an `Sf-Session` header. A sub-session ends like any session and is
-forgotten `session.sub_ttl` (an hour) after its last use. The workspace's files, flows, config and
-history are shared by every session.
+sign-ins. Every call that acts on it passes the same `session`, or a connection pins it with
+`?session=tester` or an `Sf-Session` header. A call that names no session acts in your own. Any
+session but the first is forgotten `session.sub_ttl` (an hour) after its last use. The workspace's
+files, flows, config and history are shared by every session.
 
-A main agent that runs subagents gives each its own session name: the server cannot tell callers on one
-connection apart, and callers that name the same session take turns.
+A session another subject opened answers 403, "that session is held by another caller". A subagent
+on its main agent's connection shares the main agent's session or names its own. Callers with the
+same subject share a session and take turns.
 
 ## `open_session` comes first
 
 No call opens a first browser for you, because `open_session` is the only place to choose the window
-size and the timeouts. Call it again later with the same name, after a reconnect, a client restart
-or a week, and you are back on the same browser at the same page.
+size and the timeouts. Call it again later with the same name, after a reconnect or a client
+restart, and you are back on the same browser at the same page. Calling it while your browser is live
+joins it and ends nothing; `fresh=true` starts a clean one.
 
 ## Where am I?
 

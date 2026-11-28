@@ -1,7 +1,7 @@
 # Sessions are a list: the first one is the main one
 
 > **History.** Drafted and settled 2026-11-27 with Dr K, from the admin UI and from what agents
-> did on `claudecode`. Parts A and B are built, and parts C and D are not. Its requirements are in the
+> did on `claudecode`. Parts A to C are built, and part D is not. Its requirements are in the
 > spec: WS-81 to WS-90 in [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and
 > UI-79 to UI-83 in [admin-ui.md](../specs/admin-ui.md), each section naming what it overtakes;
 > the rows not built yet are marked *(proposed)*. The drawing is the
@@ -18,6 +18,12 @@
 > Part B, #247: WS-85, WS-86 and WS-89 are built and hold it now, and WS-72 is removed. The
 > `open_session` example's entries keyed by `session` are overtaken by WS-89's one shape,
 > `{name, main, live, last_used, url, uri, yours}`. UI-79 to UI-83 are still *(proposed)*.
+>
+> Part C, #248: the descriptions, the `driving-a-browser`, `signing-in`, `deploying-the-server` and
+> `using-the-admin-ui` skills (but `ADMIN_UI.md` and `LIVE_VIEW.md`, which are D's), the explorer
+> (PLG-44, PLG-47) and the wiki's Workspaces page state the list model. *Surfaces*' two sentences
+> hold in `mcp/tools.py`. AGENT_AS_ADMIN's session is `admin-ui` (PLG-72), and SITE-39, SITE-40 and
+> SITE-53 say what B's code writes.
 
 ## What went wrong
 
