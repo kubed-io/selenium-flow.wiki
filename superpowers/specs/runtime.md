@@ -219,7 +219,7 @@ configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),
 `telemetry` (kubed-mcp's telemetry packages, needed only for a signal `telemetry` switches on;
-RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.6
+RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.8
 with its tasks extra, the shared platform that brings FastMCP 4 and loads the config (PROT-41),
 Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES),
 `cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
@@ -238,7 +238,9 @@ without it installs and runs, and the UI's URL answers a placeholder.
    into a virtualenv at `/opt/venv`, installs the project, copies the UI into the package and
    removes `pip`.
 3. The runtime stage is Python 3.14 slim. It copies `/opt/venv` to the same path, checks at build
-   that the server, `pyroscope` and the OpenTelemetry SDK import, and sets `EXPOSE 8000`,
+   that the server, `pyroscope` and the OpenTelemetry SDK import, sets `SERVICE_REPOSITORY` to
+   `https://github.com/kubed-io/selenium-flow` and `SERVICE_GIT_REF` to the `GIT_SHA` build
+   argument, which build-image sets and a local build leaves empty, and sets `EXPOSE 8000`,
    `USER 65534` (numeric, so a kubelet can verify non-root) and `ENTRYPOINT ["selenium-flow"]`,
    with no `CMD`.
 
@@ -355,8 +357,10 @@ server serves without it; telemetry never stops the server (TEL-4, TEL-6).
 
 **RUN-31.** Profiles carry `namespace` and `pod` labels when `POD_NAMESPACE` and `POD_NAME` are
 set, which a deployment sets from the downward API, and each `telemetry.tags` key, which wins
-over them (TEL-9). kubed-mcp reads these variables and `OTEL_*`; the server's config reads none
-of them (CFG-14).
+over them (TEL-9). They carry `service_repository` and `service_git_ref` from
+`SERVICE_REPOSITORY` and `SERVICE_GIT_REF`, which the image sets (RUN-23); an empty one is left
+out, and a `telemetry.tags` key of the same name wins (TEL-25). kubed-mcp reads these variables and
+`OTEL_*`; the server's config reads none of them (CFG-14).
 
 **RUN-32.** With `telemetry.otel` on, calls are recorded on `selenium_flow.call.duration`, a
 histogram in seconds (WS-28's `duration`), by the `metrics` subscriber (WS-29). Every MCP tool is
@@ -412,6 +416,15 @@ probes, at the root and under `route_prefix`, and WebSockets have none.
 version, and go where kubed-mcp's OpenTelemetry sends them (RUN-29): pushed over OTLP, or, with
 `OTEL_METRICS_EXPORTER=prometheus` and `OTEL_EXPORTER_PROMETHEUS_HOST=0.0.0.0`, scraped from
 the exporter's own port, 9464, not the server's. With `telemetry.otel` off none is made.
+
+**RUN-37.** `.pyroscope.yaml` at the repository root maps a profiled frame to its source:
+`kubed/selenium_flow` to this repository's paths, and kubed-mcp, fastmcp-slim and the standard
+library to their own repositories at the versions the image installs. It is written by
+`python -m kubed.mcp.pyroscope --write kubed-selenium-flow` run in the image, and `--check`
+compares a file with what the image writes (TEL-26, TEL-27). A new base image, kubed-mcp or
+fastmcp-slim release can leave it stale; it is regenerated and committed then. It is never in
+`.dockerignore`: a tracked file left out of the build context makes `setuptools_scm` version the
+image as a dirty tree (RUN-20).
 
 [telemetry]: https://github.com/kubed-io/quick-mcp/wiki/telemetry
 [app]: https://github.com/kubed-io/quick-mcp/wiki/app

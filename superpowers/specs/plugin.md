@@ -221,8 +221,9 @@ breaks it fails CI.
 
 **PLG-21.** `skills/list` and `skills/get`: [quick-mcp SKL-23][skills].
 
-**PLG-22.** The server sets no list page size, so the five entries come in one page. Paging and
-caching: [quick-mcp SKL-23][skills].
+**PLG-22.** The server sets no list page size, so under `extension` the five entries come in one
+page; under `mcp` and `local`, `skills/list` lists none (SURF-16). Paging and caching:
+[quick-mcp SKL-23][skills].
 
 **PLG-61.** The Skills extension and the folders are kubed-mcp's (`kubed.mcp.skills`;
 [quick-mcp SKL-13][skills], SKL-20), and the server holds no module of its own for them.
