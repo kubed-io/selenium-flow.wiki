@@ -106,7 +106,12 @@ The model every text states:
 - **The plugin goldens hold the explorer's body**, the instructions and the resource descriptions,
   but not the skills' bodies. So Tasks 1 and 4 change goldens, and Tasks 2 and 3 do not.
 - **The changelog.** B's line covers what callers see, and CONTRIBUTING counts docs as internal
-  work. This pull request adds no line, and `PR Tasks` needs the `no changelog` label to pass.
+  work. This pull request adds no line. On its `done` turn the code agent gives `no_changelog`
+  with the reason "Docs for agents; B's changelog line (#247) already covers what callers see.",
+  and agent-pr labels the PR `no changelog` before the final commit (Dr K, 2026-11-28). A draft
+  runs no checks, so `PR Tasks` doesn't fail before then.
+- **`docs/Workspaces.md` is in this change** (Dr K, 2026-11-28). It states the old `default`
+  model, and leaving a false page for the family PR is what this change exists to prevent.
 
 ## Global Constraints
 
@@ -129,7 +134,8 @@ The model every text states:
   - the spec's own uses of "sub-session" (WS-81 defines it);
   - `.github/`.
 - Keep every phrase `tests/test_explorer.py` asserts today, and the explorer's `description`.
-- No changelog line (see *Found in the code*).
+- No changelog line. The `done` turn gives `no_changelog` with its reason (see *Found in the
+  code*).
 - Examples use `example.com`, and no text names a person, a host or an internal URL.
 
 ## Review Focus
@@ -497,6 +503,7 @@ case-insensitively. Task 4 reuses it.
   for the list model's text`.
 
 **Done when:** every test above passes, and the leftover check finds only D's two files and code
-comments. Then comes the live check after deploy: `open_session`'s description, as a client lists
+comments. The `done` turn gives `no_changelog`: "Docs for agents; B's changelog line (#247)
+already covers what callers see." Then comes the live check after deploy: `open_session`'s description, as a client lists
 it, says it joins. A subagent given the explorer and told to share joins the main agent's browser,
 which is still open after its report.
