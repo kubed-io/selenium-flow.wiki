@@ -255,18 +255,18 @@ download is read whole from the Grid and served as bytes.
 
 ## Admin routes
 
-**FILE-42.** `GET /admin/workspaces/{key}/files` returns the four sections for a workspace key, with the
-workspace's header. Downloads are listed only when the record's browser is alive on the Grid;
-otherwise Downloads is empty. With no store and no live browser every section is empty rather than
-an error, and a key that cannot be a directory name has no files.
+**FILE-42.** `GET /admin/workspaces/{key}/files` returns the workspace's own sections
+(Screenshots, Recordings and Files) for a workspace key, with the workspace's header. It names no
+session and lists no downloads: those are a session's, below. With no store every section is empty
+rather than an error, and a key that cannot be a directory name has no files.
 
 `POST /admin/workspaces/{key}/files/{folder}/{name}/keep` keeps a screenshot, a recording or a
 download as FILE-33, and refuses another folder.
 
 `GET /admin/workspaces/{key}/files/downloads` answers `{key, session, browser, downloads}`: one
 session's downloads, listed only while its browser is alive on the Grid. The downloads routes (this
-one, the keep of a download and the clear of FILE-43) take `?session=`, a session's name, the
-head of the list when absent (UI-65). A session named with no record is a 404, as on every other
+one, the keep of a download and the clear of FILE-43) name their session with `?session=`, a 400
+when absent (UI-33). A session named with no record is a 404, as on every other
 session route; a name that cannot be a session's is a 400.
 
 **FILE-43.** `DELETE /admin/workspaces/{key}/files/{name}` decides by `name`: `downloads` clears the

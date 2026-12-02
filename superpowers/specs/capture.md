@@ -339,8 +339,8 @@ cut.
 - `POST /network/{id}/body` answers the body of CAP-67;
 - `GET /tail?kind=console|network` streams the live tail.
 
-Each takes `?session=`, a session's name, the head of the list when absent (UI-33): capture is
-one session's (CAP-81). The tail link is signed over the session's own key, so it opens no other
+Each names its session with `?session=`, a 400 when absent (UI-33): capture is one session's
+(CAP-81). The tail link is signed over the session's own key, so it opens no other
 session's tail.
 
 **CAP-76.** The console and network views carry `tail_url`, a signed link to the tail minted only for a

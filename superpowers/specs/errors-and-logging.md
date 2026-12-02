@@ -71,7 +71,10 @@ stop a client from retrying something that may be the server's.
 **ERR-6.** The other failures the server raises are `ValueError`s and so 400s: an invalid workspace,
 flow or Grid-session name, a flow that cannot be saved (every reason is listed), a run that cannot
 start, a secret binding the server will not perform, and a tool called without what it needs. A step
-that fails inside a run is reported by the run, not raised (FLOW-32 to FLOW-38).
+that fails inside a run is reported by the run, not raised (FLOW-32 to FLOW-38). An admin route
+about one session called with no `?session=` is refused with `name the session with ?session=`,
+an `InvalidName` (`names.py`): only the admin API answers it (UI-33), since a tool or a REST call
+that names no session acts in the caller's own (WS-83).
 
 **ERR-7.** A failure from the browser or the Grid is classified by its Selenium or HTTP class:
 

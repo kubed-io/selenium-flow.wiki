@@ -82,8 +82,9 @@ is the agent's side.
 
 ### Ending a browser by hand
 
-End browser, in a workspace's toolbar, quits the browser and gives its Grid slot back at once. The
-workspace stays and goes idle. An abandoned browser is reaped anyway, after `session.keep_alive` and
+End *name*, in a workspace's toolbar, quits the picked session's browser and gives its Grid slot
+back at once; End all, beside it once the workspace has two sessions, quits every one. The session
+stays and goes idle. An abandoned browser is reaped anyway, after `session.keep_alive` and
 then the Grid's idle timeout ([Workspaces](Workspaces#how-long-things-last)); the button is for not
 waiting while a slot sits held.
 

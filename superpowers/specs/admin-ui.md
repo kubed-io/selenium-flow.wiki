@@ -117,7 +117,7 @@ and on every `hashchange`:
 | `#/workspaces/<key>/flows/<name>` | Flows with that flow open |
 | `#/workspaces/<key>/site-data/<host>` | Site data with that host open |
 | `#/workspaces/<key>/network/<id>` | Network with that request open |
-| any workspace hash, then `?session=<name>` | the picked sub-session (UI-65); absent reads as the default |
+| any workspace hash, then `?session=<name>` | the picked session; absent opens on the head, and every request names it (UI-80) |
 
 An unknown tab reads as Session. A key or segment that does not decode reads as the list.
 
@@ -146,40 +146,39 @@ when there are none.
 **UI-25.** Each workspace is one card, in the server's order (most recently used first), and a click
 anywhere on it opens the workspace. A card shows:
 
-- the browser's mark (a glyph for Chrome, Firefox, Edge and Safari, a globe otherwise);
 - the name pill: the workspace's name, else its owner, else `workspace`;
-- the Grid session id, or `no browser`;
-- a state pill: `open`, `idle` or `unknown` (a browser the Grid's listing could not confirm);
+- a state pill (UI-83): `<n> open`, `idle`, `no sessions`, or `unknown` when the Grid could not be
+  listed;
 - a capture pill when capture was asked for: `● capture` while entries are arriving, `capture
   paused` otherwise;
 - a meta line: browser and version, counts per file kind (zero counts left out), the age of the
   start, the node, and `by <opener>` (`token` or the OIDC username);
 - the last page's URL;
-- when the workspace has sub-sessions, a `Sub-sessions` line of each by its label, a filled dot while
-  its browser is live, and its browser (`idle` with none).
+- its sessions (UI-83).
 
-**UI-26.** A workspace opens on a card and a row of tabs. The card is the workspace only (UI-64): the
-mark, the name and, for a kept workspace, `kept · config`. It is blank until the workspace's row
-arrives.
+The meta line and the last page are the head's.
 
-**UI-27.** The detail view has a Back button to the list and an End browser button, disabled unless the
-picked session's browser is attached. It asks through the browser's `confirm`, then sends
-`DELETE /admin/workspaces/{key}/session`, with `?session=<name>` for a sub-session (WS-17). The
-workspace and its context stay. A failure alerts `Could not end the browser: <error>`. A success closes
-the overlays about the browser's downloads and reloads Files and Flows. With sub-sessions the button
-is in the chips row, reads `End <label>`, and is joined by `End all`: a confirmation lists each
-session (`<label> · <browser>`, or `<label> · idle, no browser`) and sends
+**UI-26.** A workspace opens on its masthead (UI-79) and a row of tabs. The masthead is blank until
+the workspace's row arrives.
+
+**UI-27.** The detail view has a Back button to the list and, opposite it, `End <name>` (UI-82),
+disabled unless the picked session's browser is attached. It asks through the browser's `confirm`,
+naming the session, then sends `DELETE /admin/workspaces/{key}/session?session=<name>`, always
+named (WS-17). The session and its context stay. A failure alerts
+`Could not end the browser: <error>`. A success closes the overlays about the browser's downloads
+and reloads Files and Flows. `End all` joins it once the list holds two sessions: a confirmation
+lists each session by name (`<name> · <browser>`, or `<name> · idle, no browser`) and sends
 `POST /admin/workspaces/{key}/end-all`, which ends every session's browser and keeps every record.
 Clear downloads is per session: each session's group has its own Clear, enabled only while that
 session's browser is live, whose confirmation names the session and lists that session's files.
 
 ## A workspace's tabs
 
-**UI-28.** The tabs, in order (UI-64), each routed by UI-18, with a divider after Site data:
+**UI-28.** The tabs, in order (UI-79), each routed by UI-18, with a divider after Site data:
 
 | Tab | What it is for | Count | Routes and rules |
 |---|---|---|---|
-| Session | What the workspace asks for, what the Grid gave, and every capability the last open sent | none | the pushed row |
+| Session | What the session asks for, what the Grid gave, and every capability the last open sent | none | the session's own row (UI-33) |
 | Live | The browser's screen | none | [live-view-and-control.md](live-view-and-control.md) |
 | Console | The page's console | entries | [capture.md](capture.md) |
 | Network | The page's requests | requests | [capture.md](capture.md) |
@@ -195,12 +194,11 @@ open_session(capture=true).` Live is disabled with a title that gives the first 
 in this order: `no live view · switched off`, `no live view · grid not answering`, `no live view ·
 no browser`, `no live view · headless`, `no live view · this Grid has no VNC`.
 
-**UI-31.** The Session tab shows a workspace group (headed `session · <label>` once the workspace has a
-sub-session, and then of the picked session) and, once a browser has been opened, a Grid
-group, then a Capabilities section that starts closed. A fact with no value is left out.
+**UI-31.** The Session tab shows the picked session's group, headed as UI-81 says, and, once a browser
+has been opened, a Grid group, then a Capabilities section that starts closed. A fact with no value
+is left out.
 
-- The workspace group: the key and who holds it (only for an unnamed workspace), the browser asked
-  for with its version (`latest` when none), the window, insecure, headless, record and capture
+- The session's group: the browser asked for with its version (`latest` when none), the window, insecure, headless, record and capture
   (the last two only while a browser is up) and the session's last page, a link only when it starts
   `http://` or `https://`. Each setting a caller or the server chose carries a
   pill naming where it came from.
@@ -224,15 +222,19 @@ The page opens `events_url` once, resolved against the page's base, and applies 
 the new list. The indicator is a dot while the stream is live, `connecting…` before it opens and
 `reconnecting…` after an error.
 
-The rows are workspaces only, never a sub-session's record. Each carries `sessions`, the default
-first and then each sub-session that still has a record, as `{name, label, default, live,
-browser}`; a workspace made only by opening a sub-session in it lists with no browser. The row's
-own session fields are the default's. `GET /admin/workspaces/{key}/session` answers one session's:
-`{key, session, label, default}` and those fields, with `url` the session's page.
+The rows are workspaces only, never one session's record. Each carries `sessions`, every session
+that still has a record in list order (WS-81), as `{name, main, live, browser, last_used,
+site_data_rev}`: `main` on the head, `last_used` in epoch seconds or null before its first use. The
+row's own session fields are the head's, for the list's card. `GET /admin/workspaces/{key}/session`
+answers one session's: `{key, session, main}`, those fields and `last_used`, with `url` the
+session's page.
 
-A route about one session takes `?session=`, the default when absent: that one, end browser
-(`DELETE .../session`), console, network and its request body, the tail, and site data. A name with
-no session is a 404 and a name that cannot be a session's a 400. The site data listing orders its
+A route about one session names it with `?session=`: that one, end browser (`DELETE .../session`),
+the live view and its paste, console, network and its request body, the tail, site data and the
+downloads routes (FILE-43). With no `?session=` it is a 400, `name the session with ?session=`, and
+does nothing: no route reads an absent name as the head. A name with no session is a 404 and a name
+that cannot be a session's a 400. The workspace's routes take none: the list, the stream, files
+other than downloads, flows, history, config and End all. The site data listing orders its
 hosts by that session's own pages, and the History rows carry `session`, that of the latest visit.
 `POST /admin/workspaces/{key}/end-all` ends every
 session's browser in the workspace, keeps every record, and answers `{success, key, ended}`, the
@@ -261,14 +263,15 @@ because the signed URL expires.
 open workspace reloads a tab's data only when that tab's revision moved, so a push that changed
 nothing for the tab costs nothing:
 
-- Files reloads when `files_rev`, which also holds the browser id, changes.
+- Files reloads when `files_rev` changes.
 - Flows reloads when `flows_rev` changes, which covers the workspace's flows and the shared ones.
 - Site data and History both reload when either revision changes, or any session's own
   `site_data_rev` does, since each reads the other and History counts every session's snapshot.
 
-**UI-38.** When a push shows a different browser id, or `live` flipped, the page closes the
-lightbox and any confirm that acts on the browser's downloads, blanks the Downloads grid, and forces
-a reload of Files. A different browser is a different download store.
+**UI-38.** When a push shows any session's `live` or `browser` changed, the page closes the
+lightbox and any confirm that acts on downloads, blanks the Downloads grid, and reloads every
+session's downloads. A different browser is a different download store. The picked session's own
+row reloads when its entry's `live`, `browser`, `last_used` or `site_data_rev` moves.
 
 **UI-40.** Loads for one panel overlap safely. Each new load aborts the one before it, only the newest
 paints, and an awaiting caller can wait until the newest has settled. A load tied to a workspace is
@@ -409,58 +412,50 @@ edits this file.
 
 ## Sub-sessions
 
-> *(proposed)* [Sessions as a list](#sessions-as-a-list-proposed) overtakes UI-64 and UI-65 once it
-> is built, and the browser mark, the `Sub-sessions` line and the state pill of UI-25, the mark and
-> `kept · config` of UI-26, the End button's place in UI-27 and UI-31's heading.
+> [Sessions as a list](#sessions-as-a-list) overtakes UI-64 and UI-65, and the browser mark, the
+> `Sub-sessions` line and the state pill of UI-25, the mark and `kept · config` of UI-26, the End
+> button's place in UI-27 and UI-31's heading.
 
 The reasoning is in
 [the multiplayer design](../plans/2026-11-13-multiplayer-sessions-design.md).
 
-**UI-64.** The workspace page is split by scope. The workspace card shows the workspace
-only: its name, whether it is kept, and its config. Below it, the session tabs (Session, Live,
-Console, Network, Site data), a divider, then the workspace tabs (Files, Flows, History, Config).
-With only the default session, that is all: today's page with the tabs in this order. The
-session's state (recording, capture, its last page) is on its Session tab, never on the card.
-
-**UI-65.** When a workspace has a sub-session, chips appear directly above the session
-tabs: `default` first, a divider, then each sub-session by its label, with a filled dot while its
-browser is live. Past five, the rest are in a `+N` menu. The session tabs show the picked session,
-and a sub-session is marked by its chip and an accent edge on the session area, never by a line of
-helper text. Each chip carries its browser, and its dot says whether that browser is live. The
-workspace tabs never follow the chips; History has a session filter of its own,
-all sessions by default (WS-54). Files lists each session's downloads under its label, since a
-download is its browser's (WS-52), and its routes take `session`, the default when absent. The
-button that ends a browser names the picked session ("End
-tester"), and End all ends every session's browser.
-
 **UI-78.** The MCP App's view shows the caller's session as `workspace://current`
 resolves it (WS-82), and names it, as a pill, when it is a sub-session.
 
-## Sessions as a list *(proposed)*
+## Sessions as a list
 
 The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md), and the
 drawing is the Penpot file *Sessions* (UI-62). Main is shown, never treated differently.
 
-**UI-79.** *(proposed)* The workspace's masthead holds its name, a divider, its session chips, and
+**UI-79.** The workspace's masthead holds its name, a divider, its session chips, and
 `never expires` at the end when the workspace is kept. Nothing on the page shows a browser mark:
-the browser is a session's, and each chip names its own. The session tabs follow directly below.
+the browser is a session's, and each chip names its own. The session tabs (Session, Live, Console,
+Network, Site data) follow directly below, then a divider and the workspace tabs (Files, Flows,
+History, Config). A session's state (recording, capture, its last page) is on its Session tab,
+never in the masthead.
 
-**UI-80.** *(proposed)* The chips appear whenever the workspace's list holds a session, even
-only one, in list order (WS-81). Each shows the session's name, a dot filled while its browser is
-live, and its browser and `last_used` as an age (`firefox · 4 m`, `idle · 40 m`). Every chip looks
-the same; only the picked one stands out. There is no `Sub-sessions` label and no accent edge on
-the session area. Past five, the rest are in a `+N` menu. With an empty list the session tabs show
-`No sessions yet.`, and the workspace tabs work as ever.
+**UI-80.** The chips appear whenever the workspace's list holds a session, even only one, in list
+order (WS-81). Each shows the session's name, a dot filled while its browser is live, and its
+browser and `last_used` as an age (`firefox · 4 m`, `idle · 40 m`). Every chip looks the same; only
+the picked one stands out. There is no `Sub-sessions` label and no accent edge on the session area.
+Past five, the rest are in a `+N` menu, and the picked one is never hidden in it. The chips are a
+radio group with arrow keys. The address's `?session=` names the pick; with none, or a name no
+longer listed, the page shows the head. Every request it makes names the picked session, and the
+session tabs show that session's own row. The workspace tabs never follow the chips: History has a
+session filter of its own, all sessions by default (WS-54), and Files lists every session's
+downloads through that session's own route, under its name once there are two (WS-52). With an
+empty list the session tabs show `No sessions yet.`, the page asks for nothing about a session, and
+the workspace tabs work as ever.
 
-**UI-81.** *(proposed)* The Session tab's heading is `session · <name>` for the picked session,
+**UI-81.** The Session tab's heading is `session · <name>` for the picked session,
 with a `main` pill when it heads the list. That pill is the only place the page says main. A
 session moved to the head (WS-86) shows only as the new order; the page adds no banner.
 
-**UI-82.** *(proposed)* `End <name>` ends the picked session's browser and sits in the toolbar,
+**UI-82.** `End <name>` ends the picked session's browser and sits in the toolbar,
 opposite `← Workspaces`. `End all` joins it once the list holds two sessions. An empty list hides
 both.
 
-**UI-83.** *(proposed)* A workspace's card in the list shows no browser mark, lists its sessions in
+**UI-83.** A workspace's card in the list shows no browser mark, lists its sessions in
 list order (name, live dot, browser and age), counts live browsers in its state pill (`2 open`,
 `idle`), and reads `no sessions` when its list is empty.
 

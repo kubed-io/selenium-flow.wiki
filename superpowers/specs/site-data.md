@@ -294,8 +294,9 @@ Site data and the live browser are untouched.
 
 **SITE-57.** `GET /admin/workspaces/{key}/site-data` answers the listing of SITE-47 with the
 hosts in the history first, plus `key` and `details`, a map from host to the full view of SITE-50.
-It holds no secrets. It takes `?session=`, the head of the list when absent, and puts first the
-hosts that session's own pages went to, since another session's visits are its own tab's (UI-65).
+It holds no secrets. It names its session with `?session=`, a 400 when absent (UI-33), and puts
+first the hosts that session's own pages went to, since another session's visits are its own tab's
+(UI-80).
 The snapshot is that session's own (WS-59). A session named with no record is a 404.
 
 **SITE-58.** `DELETE /admin/workspaces/{key}/site-data` empties the snapshot and answers

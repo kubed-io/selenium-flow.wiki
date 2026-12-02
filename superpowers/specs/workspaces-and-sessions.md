@@ -123,7 +123,8 @@ discards what the workspace captured ([capture.md](capture.md)). The result is i
 ## Ending a session
 
 **WS-17.** `Workspaces.end_browser` is the one place a browser is ended: the caller's `end_browser`
-(`DELETE /browser`), the admin's End (`DELETE /admin/workspaces/{key}/session`) and an open
+(`DELETE /browser`), the admin's End (`DELETE /admin/workspaces/{key}/session?session=<name>`,
+which always names the session, UI-33) and an open
 replacing a browser. It is refused while a person holds the browser, except the admin's End, which
 releases control by ending the session.
 

@@ -1,7 +1,7 @@
 # Sessions are a list: the first one is the main one
 
 > **History.** Drafted and settled 2026-11-27 with Dr K, from the admin UI and from what agents
-> did on `claudecode`. Parts A to C are built, and part D is not. Its requirements are in the
+> did on `claudecode`. Parts A to D are built. Its requirements are in the
 > spec: WS-81 to WS-90 in [workspaces-and-sessions.md](../specs/workspaces-and-sessions.md) and
 > UI-79 to UI-83 in [admin-ui.md](../specs/admin-ui.md), each section naming what it overtakes;
 > the rows not built yet are marked *(proposed)*. The drawing is the
@@ -24,6 +24,13 @@
 > (PLG-44, PLG-47) and the wiki's Workspaces page state the list model. *Surfaces*' two sentences
 > hold in `mcp/tools.py`. AGENT_AS_ADMIN's session is `admin-ui` (PLG-72), and SITE-39, SITE-40 and
 > SITE-53 say what B's code writes.
+>
+> Part D, #249: UI-79 to UI-83 are built and hold the admin page now; UI-64 and UI-65 are removed,
+> and UI-25, UI-26, UI-27, UI-31 and UI-33 point at them. The admin API's session entries are
+> `{name, main, live, browser, last_used, site_data_rev}`, and a per-session admin route with no
+> `?session=` is a 400 (UI-33, ERR-6): A's head fallback is gone. `GET …/files` lists no downloads,
+> which are each session's own route's (FILE-42). `ADMIN_UI.md` and `LIVE_VIEW.md` state the list
+> model. The MCP App's view (UI-78) is unchanged.
 
 ## What went wrong
 

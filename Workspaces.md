@@ -9,7 +9,7 @@ Name your workspace, and the browser that belongs to that name is yours. The exa
 - A session is a live browser open in a workspace. A workspace holds a list of them: yours is named
   after you, and the first is its main one, which is only its place in the list.
   [`open_session`](open_session) starts or joins yours. [`end_browser`](end_browser), the admin's
-  End browser, or the Grid reaping an idle browser ends it. A workspace with no session open is an
+  End *name*, or the Grid reaping an idle browser ends it. A workspace with no session open is an
   ordinary state.
 
 ## Name it
