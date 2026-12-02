@@ -833,6 +833,19 @@ Issue #178, on the branch `feat/tabs`, a prerequisite of sub-sessions (#94). Des
   [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-76) and
   [saved-flows](../specs/saved-flows.md) (FLOW-59).
 
+## 2026-11-28 kubed-mcp 0.8
+
+Issue #255, PR #256, on `main`. Plan: [kubed-mcp 0.8](2026-11-28-kubed-mcp-0.8.md).
+
+- Shipped: the pin `>=0.8.0,<0.9`; tests about the Skills extension send `Sf-Via: extension`,
+  and the plugin goldens walk every skill either listing names; the image sets
+  `SERVICE_REPOSITORY` and `SERVICE_GIT_REF`; and `.pyroscope.yaml` at the root.
+- Decided: the default Via stays `mcp`; Dr K generates and commits `.pyroscope.yaml` from a
+  branch image; the check in `image.yml` only warns, and Dr K added it by hand in this PR.
+- Held by: [surfaces](../specs/surfaces.md) (SURF-16), [plugin](../specs/plugin.md) (PLG-22),
+  [protocol](../specs/protocol.md) (PROT-41) and [runtime](../specs/runtime.md) (RUN-21,
+  RUN-23, RUN-31, RUN-37).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

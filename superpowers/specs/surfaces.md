@@ -139,18 +139,20 @@ A hidden tool stays callable.
 **SURF-16.** Resources, templates and prompts are listed the same to every caller, except where
 `Listed` and `Via` (SURF-13) choose the plugin's rows ([quick-mcp DLV-8][delivery] to DLV-10).
 `Listed` defaults to `skills` under `mcp` and to none under `extension` and `local`, so those two
-list no `skill://` row. Under `extension`, `prompts/list` lists none of the plugin's prompts. Under
-`local`, `prompts/list`, `skills/list` and `agents/list` list none of the plugin's entries. What is
-not listed still reads and gets. A section that is switched off still lists its resources
-and answers a read with the reason. The schemes: `workspace://` (`current`, `site-data` and its
-`{site}`, `console`, `network` and its `{id}` with the `?level`, `?filter` and `?pages` forms,
-`files` with its folders and items), `session://` (`downloads` and its `{file}`, and `{name}` with
-`/console`, `/network` and its `{id}`, `/site-data` and its `{site}`, `/downloads` and its `{file}`;
-WS-73), `flow://` (`flows`, `flows/{name}`, `schema`), `secret://secrets`,
-`skill://selenium-flow/<name>/...`, of which only each skill's `SKILL.md` is listed (PLG-14),
-`prompts://selenium-flow/...` and `agents://selenium-flow/...`, the plugin's prompt and agent files,
-listed only when `Listed` names their kind (PLG-75), and `ui://selenium-flow/component`, which
-is listed only when apps are on. Each is specified in the area that owns its data.
+list no `skill://` row. `skills/list` lists the plugin's skills only under `extension`, and under
+`mcp` they are listed as `skill://` rows of `resources/list`. Under `extension`, `prompts/list`
+lists the plugin's prompts. Under `local`, `prompts/list`, `skills/list` and `agents/list` list
+none of the plugin's entries. What is not listed still reads and gets. A section that is switched
+off still lists its resources and answers a read with the reason. The schemes: `workspace://`
+(`current`, `site-data` and its `{site}`, `console`, `network` and its `{id}` with the `?level`,
+`?filter` and `?pages` forms, `files` with its folders and items), `session://` (`downloads` and
+its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data` and its
+`{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`),
+`secret://secrets`, `skill://selenium-flow/<name>/...`, of which only each skill's `SKILL.md` is
+listed (PLG-14), `prompts://selenium-flow/...` and `agents://selenium-flow/...`, the plugin's
+prompt and agent files, listed only when `Listed` names their kind (PLG-75), and
+`ui://selenium-flow/component`, which is listed only when apps are on. Each is specified in the
+area that owns its data.
 
 **SURF-17.** `list_resources` and `read_resource` are kubed-mcp's ([quick-mcp DLV-6][delivery]).
 The server defines neither, and a tool of its own by either name stops it at boot (DLV-7).
