@@ -30,7 +30,8 @@
 > `{name, main, live, browser, last_used, site_data_rev}`, and a per-session admin route with no
 > `?session=` is a 400 (UI-33, ERR-6): A's head fallback is gone. `GET …/files` lists no downloads,
 > which are each session's own route's (FILE-42). `ADMIN_UI.md` and `LIVE_VIEW.md` state the list
-> model. The MCP App's view (UI-78) is unchanged.
+> model. The MCP App's view (UI-78) is unchanged. Its plan is
+> [2026-12-03-sessions-list-admin.md](2026-12-03-sessions-list-admin.md).
 
 ## What went wrong
 
