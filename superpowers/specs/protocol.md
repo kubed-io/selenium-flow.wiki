@@ -157,23 +157,24 @@ alone, and takes its principal from the last, so its own session and subject are
 is refused at submission in the words the tool would use (`Error calling tool '<name>': <message>`),
 because the worker could not say why.
 
-**PROT-19.** Tasks run on Docket, which the server pins to `memory://` in code. A stray
-`FASTMCP_DOCKET_URL` cannot move it. A task lives in process memory and is lost with the process.
-Docket's worker polls for new tasks every second, pinned in code as the URL is (FastMCP's default
-is 50 ms). A submitted task starts at once, because the worker's blocking read wakes on the write;
-the interval bounds only how often an idle worker turns. Docket's scheduler, which moves a task
-scheduled for later onto the queue, ticks at the same second (Docket's default is 0.25 s). FastMCP
-does not pass that setting through, so the tasks extension sets it on the running worker as the
-server starts; without a worker or the setting, the server logs a warning and keeps Docket's
-default. A task scheduled for later therefore starts at most a second late. Only Docket's
-cancellation listener (every 0.1 s) is fixed in Docket; with the poll and the scheduler it sets the
-idle server's floor.
+**PROT-19.** Tasks run on kubed-mcp's `TasksComponent`, on Docket, which the server keeps in
+memory: the `tasks` section's `url` defaults to `memory://` in code, where kubed-mcp's default is
+the store's URL. `TASKS_URL`, `--tasks-url` or the file's `tasks.url` moves it. A task lives in
+process memory and is lost with the process. Docket's worker polls for new tasks every second, the
+section's `check_interval` (`TASKS_CHECK_INTERVAL`; FastMCP's default is 50 ms). A submitted task
+starts at once, because the worker's blocking read wakes on the write; the interval bounds only how
+often an idle worker turns. Docket's scheduler, which moves a task scheduled for later onto the
+queue, ticks at the same interval (Docket's default is 0.25 s), which the component sets on the
+running worker; with no worker it returns without a warning. A task scheduled for later therefore
+starts at most an interval late. Only Docket's cancellation listener (every 0.1 s) is fixed in
+Docket; with the poll and the scheduler it sets the idle server's floor.
 
 **PROT-20.** Docket's worker waits for the tasks it runs when it stops. A waiter nobody releases
 would hold that stop for ever. FastMCP enters the server's lifespan first and the extensions'
-after, so it leaves the extensions first. The server's tasks extension therefore calls the
-controls' stop, which releases every pending grant and every waiter, before its worker stops. The
-server's own lifespan calls it again and finds nothing. The rest of shutdown is in `runtime.md`.
+after, so it leaves the extensions first. The tasks component therefore runs the controls' stop as
+its `before_drain` function, which releases every pending grant and every waiter, before its worker
+stops. The server's own lifespan calls it again and finds nothing. The rest of shutdown is in
+`runtime.md`.
 
 ## Tool annotations
 
