@@ -64,14 +64,16 @@ admin routes, and the caller's workspace is `stdio` (WS-1).
 
 ## The probes
 
-**RUN-7.** The four routes answer at the root and under `route_prefix`, open to everyone (AUTH-5,
-SURF-34). What each tracks:
+**RUN-7.** `/health`, `/started` and `/ready` are kubed-mcp's built-in probes (its health area, HLT-3
+to HLT-5), served at the root only and open to everyone (AUTH-5, SURF-34); this server adds the Grid
+to them as a component named `grid` (`health.GridHealth`). `/info` is this server's own and answers
+at the root and under `route_prefix`. What each tracks:
 
 | Route | Tracks | Answers |
 |---|---|---|
-| `/health` | nothing: the process answers | `{"status": "ok"}` |
-| `/started` | nothing: the process answers, which is only after the build | `{"status": "started"}` |
-| `/ready` | the Grid: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), cached for 2 s, asked off the event loop | 200, or 503 `degraded` with the credential-free Grid address and error |
+| `/health` | nothing: the process answers; each component's `health()`, with no I/O | `{"status": "ok", "name", "version", "components": {"grid": {"url", "workspaces"}}}` |
+| `/started` | every component's start | 503 `{"status": "starting"}`, then `{"status": "started"}` |
+| `/ready` | the Grid: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), asked off the event loop, reused for `health.ready_ttl` (2 s) | 200 `{"status": "ok", "components": {"grid": {"status": "ok", "detail": "<n> browsers"}}}`, or 503 with `"failed"` and a fixed `detail` (`the Grid does not answer`, `the Grid is not ready`), never the error's text |
 | `/info` | nothing: the process's identity | `name`, `version`, `mount`, `mcp`, `grid` without credentials, `workspaces` (the store's kind) |
 
 `/ready` does not ask the store, the data directory or the inbox.

@@ -10,7 +10,7 @@ the loggers held at a level on purpose, and the one list of what is never logged
 - A model reads `the host nonexistent.invalid, or a host it redirected to, did not resolve: check
   the URL`, corrects the URL and goes on.
 - A workflow with retry-on-failure replays a 503 and stops at a 400.
-- An operator sets `serving.log_level` to `DEBUG` and no secret, cookie or typed text appears.
+- An operator sets `logging.level` to `DEBUG` and no secret, cookie or typed text appears.
 
 ## Neighbours
 
@@ -193,7 +193,7 @@ behind in the notes of ERR-16.
 
 **ERR-24.** Logging is configured once, by `main`, in the `on_loaded` that `SeleniumMCP` calls after
 the config loads and before the rest of the server is built, so the build's own lines and an error
-while building are logged. The root level is `serving.log_level` (`DEBUG`, `INFO`, `WARNING`,
+while building are logged. The root level is `logging.level` (`DEBUG`, `INFO`, `WARNING`,
 `ERROR` or `CRITICAL`, default `INFO`, case-insensitive). Nothing is configured when the config
 fails to load (CFG-32).
 
@@ -211,7 +211,7 @@ list lines.
 without a terminal. `QuickMCP.run()` removes them and lets the logger propagate to the root, on
 either transport (quick-mcp APP-9); the server sets only its level. Its level is
 the higher of `INFO` and the root's, because at `DEBUG` FastMCP logs every tool's arguments: script
-text, typed text and uploaded content. `serving.log_level` at `WARNING` still quiets it.
+text, typed text and uploaded content. `logging.level` at `WARNING` still quiets it.
 
 **ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers are held at the higher
 of `INFO` and the root's level, because they log every BiDi frame and command body at `DEBUG`, and

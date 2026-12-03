@@ -184,8 +184,8 @@ below it. A rejected `allowed_urls` line is shown as its rebuilt origin, and a r
 
 **CFG-28.** A field's own bounds and choices are checked with the type: an integer field refuses
 a non-number, a field with `ge` or `le` refuses a value outside it, and a `Literal` field refuses
-a value outside its list. `serving.log_level` is case-folded first, by the validator of
-kubed-mcp's built-in `ServingSettings`, and `session.browser` is normalised (`Firefox` is
+a value outside its list. `logging.level` is case-folded first, by the validator of
+kubed-mcp's built-in `LoggingSettings`, and `session.browser` is normalised (`Firefox` is
 `firefox`) and refused when unknown.
 
 **CFG-29.** Two rules read more than one setting, so they are checked after the load and not in a
@@ -221,7 +221,7 @@ not a `ConfigError`. `main` catches it as it does a `ConfigError`, so the proces
 `selenium-flow: <reason>` and no traceback, and the message carries the host without the password or
 the URL's userinfo.
 
-**CFG-35.** The root log level is `serving.log_level` (`DEBUG` to `CRITICAL`), set once the config
+**CFG-35.** The root log level is `logging.level` (`DEBUG` to `CRITICAL`), set once the config
 loads (CFG-32). After the server is built `main` logs one `config=` line: the file a value was
 read from, `config.config_file(sources)`, or `none` when no value came from a file, the Grid URL
 without userinfo, and which parts are on. It carries no token and no secret.

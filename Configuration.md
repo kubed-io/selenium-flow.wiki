@@ -156,14 +156,13 @@ Who may frame the admin page.
 
 ## serving
 
-Where it listens, what it logs, and how long a stop waits.
+Where it listens and how long a stop waits.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `serving.transport` | `TRANSPORT` | `--transport` | `http` | http, or stdio for one local client. |
 | `serving.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
 | `serving.port` | `PORT` | `--port` | `8000` | Port to listen on. |
-| `serving.log_level` | `LOG_LEVEL` | `--log-level` | `INFO` | DEBUG, INFO, WARNING or ERROR. |
 | `serving.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds a stop gives the calls in flight; a signal ends listen streams at once. |
 
 ## telemetry
