@@ -24,12 +24,16 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 
 ## Starting
 
-**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) answers `-h` and `--help` itself
-(CFG-13). Otherwise it builds the server with `create_app(argv=…, on_loaded=…)`, whose
-`SeleniumMCP` loads the config (CFG-8), logs one `config=` line and its warnings (CFG-35,
-CFG-36), and serves with the server's `run()`, where `QuickMCP.run` reads `serving.transport`,
-`serving.host` and `serving.port` (PROT-8). Logging is configured in `on_loaded`, after a good
-load and before the rest is built, so a build failure is logged (ERR-24).
+**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:cli`) is a `kubed.mcp.Cli` ([quick-mcp
+CLI][cli]): the commands `serve` (the default), `schema` and `check`, `-h` and `--help` built from
+the config (CFG-13), `--version`, and its exit codes. `serve` loads the config (CFG-8), then
+`build` configures logging, builds the server with `create_app(loaded=…)`, logs one `config=` line
+and its warnings (CFG-35, CFG-36), and the command serves with the server's `run()`, where
+`QuickMCP.run` reads `serving.transport`, `serving.host` and `serving.port` (PROT-8). Logging is
+configured after a good load and before the rest is built, so a build failure is logged (ERR-24).
+`check` loads the config and prints kubed-mcp's boot line with the userinfo of its URLs cut out.
+
+[cli]: https://github.com/kubed-io/quick-mcp/wiki/superpowers/specs/cli
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
@@ -53,8 +57,8 @@ load and before the rest is built, so a build failure is logged (ERR-24).
 is listening for a call before it has run.
 
 **RUN-5.** These stop the boot, with no listener: a `ConfigError` from load or from the build, which
-exits 1 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, FILE-51, WS-46); and Redis named
-and unreachable, or its package missing, which ends with a traceback (CFG-34); and a `plugin/`
+exits 2 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, FILE-51, WS-46); and Redis named
+and unreachable, or its package missing, which exits 1 the same way (CFG-34); and a `plugin/`
 folder that `add_plugin` refuses, which exits 1 with `selenium-flow: <message>` (PLG-7). A skill that does not
 load (PLG-16), a missing admin UI build (the page answers a placeholder) and an unreachable Grid do
 not stop it.
@@ -216,7 +220,7 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 
 **RUN-20.** The distribution is `kubed-selenium-flow`, versioned from git tags by `setuptools_scm`
 (`/info` reports it), for Python 3.11 to 3.14 and MIT licensed. Its one console script is
-`selenium-flow`, `kubed.selenium_flow.main:main`. It listens on `0.0.0.0:8000` over `http` unless
+`selenium-flow`, `kubed.selenium_flow.main:cli`. It listens on `0.0.0.0:8000` over `http` unless
 configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),

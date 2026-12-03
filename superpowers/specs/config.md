@@ -110,9 +110,9 @@ never changed.
 ([quick-mcp CFG-14][config]). Only what was typed is a flag's value, so `args` is a true answer
 about where a value came from. An abbreviated flag (`--redis-h` does not mean `--redis-host`), an
 unknown flag and a positional argument are load errors, such as `the arguments (arg --redis-h): no
-item takes this flag`, and the process exits with code 1 (CFG-32). `-h` and `--help` are `main`'s:
-before anything is built, it prints `config.help_text()`, each setting's flag with its environment
-name, path and default, and exits 0.
+item takes this flag`, and the process exits with code 2 (CFG-32). `-h` and `--help` are the `Cli`'s: before anything
+is loaded or built, it prints the commands and each setting's flag with its environment name, path
+and default, and exits 0.
 
 **CFG-14.** The process environment is read by kubed-mcp at load, and by `secrets.py` when a
 secret key names an environment variable. No other module of the package reads it
@@ -205,28 +205,28 @@ is refused naming `session.capabilities`. The keys are in [session-settings.md](
 
 ## What a bad configuration does at start
 
-**CFG-32.** `main` catches the `ConfigError` that building the server raises, for a config that
-did not load (CFG-26) or a check made while it is built (CFG-29, CFG-33), and exits with
-`SystemExit("selenium-flow: <message>")`, which is exit code 1 with the message on stderr, such as
-`selenium-flow: the config did not load: …`. Nothing listens. `main` configures logging in the
-`on_loaded` it hands `create_app`, which `SeleniumMCP` calls once the config loads and before the
-rest is built, so logging is not configured when the load fails.
+**CFG-32.** The `Cli` exits 2 on a `ConfigError`, for a config that did not load (CFG-26) or a
+check made while the server is built (CFG-29, CFG-33), printing `selenium-flow: <message>` on
+stderr, such as `selenium-flow: the config did not load: …`, with no traceback. Nothing listens.
+This server's `ConfigError` is a `kubed.mcp.ConfigError`. A store or a `plugin/` folder the server
+refuses is a `Refused`: the same line, exit 1. `build` configures logging first, once the config
+has loaded and before the rest is built, so logging is not configured when the load fails.
 
 **CFG-33.** Checks that need the machine, and not only the settings, raise `ConfigError` while the
 server is built: a `recording.dir` that is not a readable and writable directory, a data
 directory that cannot be read, and a data directory holding a folder in the old layout.
 
 **CFG-34.** Redis named and unreachable raises `StoreUnavailable`, which is a `RuntimeError` and
-not a `ConfigError`. `main` catches it as it does a `ConfigError`, so the process exits with
+not a `ConfigError`. `build` makes it a `Refused`, so the process exits 1 with
 `selenium-flow: <reason>` and no traceback, and the message carries the host without the password or
 the URL's userinfo.
 
 **CFG-35.** The root log level is `logging.level` (`DEBUG` to `CRITICAL`), set once the config
-loads (CFG-32). After the server is built `main` logs one `config=` line: the file a value was
+loads (CFG-32). After the server is built `build` logs one `config=` line: the file a value was
 read from, `config.config_file(sources)`, or `none` when no value came from a file, the Grid URL
 without userinfo, and which parts are on. It carries no token and no secret.
 
-**CFG-36.** `main` warns at start when `oidc.roles` is empty while OIDC is on, and when no token
+**CFG-36.** `build` warns at start when `oidc.roles` is empty while OIDC is on, and when no token
 is set on a server whose `serving.transport` is `http` and whose `serving.host` is not
 `localhost`, `127.0.0.1` or `::1`.
 
