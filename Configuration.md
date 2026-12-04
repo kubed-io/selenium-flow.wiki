@@ -20,6 +20,7 @@ Where it listens and is mounted. The top-level settings show here too: the trans
 | `server.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
 | `server.port` | `PORT` | `--port` | `8000` | Port to listen on. |
 | `server.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds a stop gives the calls in flight; a signal ends listen streams at once. |
+| `server.openapi` | `OPENAPI` | `--openapi` | `false` | Serve kubed-mcp's /openapi.* and config schema; the server serves its own. |
 | `server.route_prefix` | `ROUTE_PREFIX` | `--route-prefix` | `/` | Path the whole server is mounted under. |
 | `server.public_base_url` | `PUBLIC_BASE_URL` | `--public-base-url` | — | Where browsers reach this server, for links. |
 
@@ -174,26 +175,6 @@ What it logs, and how.
 | `logging.format` | `LOG_FORMAT` | `--log-format` | `%(levelname)s:%(name)s:%(message)s` | The %-style format of every log line. |
 | `logging.levels` | `LOG_LEVELS` | `--log-levels` | — | A logger's own level, by logger name, over the root's. |
 | `logging.client_level` | `LOG_CLIENT_LEVEL` | `--log-client-level` | — | The least severe log message the server sends the client; None leaves FastMCP's own. |
-
-## health
-
-How long /ready waits on the Grid, and keeps its answer.
-
-| Config | Env | Flag | Default | What |
-|---|---|---|---|---|
-| `health.ready_timeout` | `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` | `5` | Seconds each component's ready() gets before it counts as failed. |
-| `health.ready_ttl` | `HEALTH_READY_TTL` | `--health-ready-ttl` | `2` | Seconds an answer of the readiness probe is reused; 0 reuses none. |
-
-## openapi
-
-kubed-mcp's own OpenAPI routes, off: the server serves its own.
-
-| Config | Env | Flag | Default | What |
-|---|---|---|---|---|
-| `openapi.enabled` | `OPENAPI_ENABLED` | `--openapi-enabled` | `false` | Serve kubed-mcp's /openapi.* and config schema; the server serves its own. |
-| `openapi.title` | `OPENAPI_TITLE` | `--openapi-title` | — | The document's title; the server's name when unset. |
-| `openapi.description` | `OPENAPI_DESCRIPTION` | `--openapi-description` | — | The document's description; the distribution's summary when unset. |
-| `openapi.servers` | `OPENAPI_SERVERS` | `--openapi-servers` | — | The document's servers, as OpenAPI writes them. |
 
 ## telemetry
 

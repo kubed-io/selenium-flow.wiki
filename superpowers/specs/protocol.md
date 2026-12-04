@@ -83,29 +83,31 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]==0.10.0rc1`, pinned exactly while kubed-mcp 0.10 is
-a release candidate, because a later candidate may drop what this server restates (its `openapi` and
-`health` sections); the `redis` and `telemetry` extras carry the same pin, and `test_packaging`
-holds the three equal. It has the built-in `server`, `logging`, `redis` and `store` sections and the
-top-level `transport` (quick-mcp CMP-9, CMP-10), `Component` and the probes it answers from
-components (quick-mcp CMP-2, HLT-3 to HLT-6), `kubed.mcp.redis.Redis` (quick-mcp RDS-5) and
-`mcp.store_prefix` (quick-mcp STO-21). It has `QuickMCP.websocket_route` and `QuickMCP.get_tool`
-(quick-mcp APP-13, APP-14), and its resource tools, `mcp.binary_pointer`, `mcp.instructions` and
-`header_prefix` ([quick-mcp DLV-6][delivery], DLV-11, DLV-16). Its telemetry leaves a
-`subscriptions/listen` stream out of the server spans (quick-mcp TEL-22) and names each OTLP
-exporter's endpoint on its start line. It ends an open `subscriptions/listen` stream when a stop
-signal arrives (RUN-8), and caps the skills a listing shows (SURF-13). It lists skills on
-`skills/list` only under `extension` (SURF-16; quick-mcp DLV-9). A build that rewrites, here one for
-a gateway's prefix (PLG-74), yields to the event loop between items, and such builds are made one at
-a time; a build with no rewriting waits for none of them, so `/health` and `server/discover` answer
-while a newly started server builds for its first clients (quick-mcp PLUG-55). Its profiles carry
-the image's source (RUN-31; quick-mcp TEL-25), and it writes the `.pyroscope.yaml` that maps them
-(RUN-37; quick-mcp TEL-26). It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra
-(quick-mcp PKG-9). The package imports nothing from `fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks`
-directly: every FastMCP and MCP SDK name comes through the `kubed.mcp` facade (quick-mcp FAC-2), and
-`tests/test_boundaries.py` reads every module's imports to hold it. What `QuickMCP` does not pass
-through, the completion handler and `http_app`, is reached on FastMCP's own server, `mcp.server`, by
-its public methods only: nothing touches a private FastMCP name.
+**PROT-41.** The dependency is `kubed-mcp[tasks]==0.10.0rc2`, pinned exactly while kubed-mcp 0.10 is
+a release candidate, because a later candidate may move what this server restates, as rc2 moved the
+`openapi` section to `server.openapi` and the `health` section into code; the `redis` and
+`telemetry` extras carry the same pin, and `test_packaging` holds the three equal. It has the
+built-in `server`, `logging`, `redis` and `store` sections and the top-level `transport` (quick-mcp
+CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16), `Component` and the probes it answers from
+components, the store's report among them (quick-mcp CMP-2, HLT-3 to HLT-6, HLT-9, HLT-10),
+`kubed.mcp.redis.Redis` (quick-mcp RDS-5) and `mcp.store_prefix` (quick-mcp STO-21). It has
+`QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and its resource
+tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery],
+DLV-11, DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the server spans
+(quick-mcp TEL-22) and names each OTLP exporter's endpoint on its start line. It ends an open
+`subscriptions/listen` stream when a stop signal arrives (RUN-8), and caps the skills a listing
+shows (SURF-13). It lists skills on `skills/list` only under `extension` (SURF-16; quick-mcp DLV-9).
+A build that rewrites, here one for a gateway's prefix (PLG-74), yields to the event loop between
+items, and such builds are made one at a time; a build with no rewriting waits for none of them, so
+`/health` and `server/discover` answer while a newly started server builds for its first clients
+(quick-mcp PLUG-55). Its profiles carry the image's source (RUN-31; quick-mcp TEL-25), and it writes
+the `.pyroscope.yaml` that maps them (RUN-37; quick-mcp TEL-26). It owns the FastMCP pin,
+`fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
+`fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every FastMCP and MCP SDK name comes
+through the `kubed.mcp` facade (quick-mcp FAC-2), and `tests/test_boundaries.py` reads every
+module's imports to hold it. What `QuickMCP` does not pass through, the completion handler and
+`http_app`, is reached on FastMCP's own server, `mcp.server`, by its public methods only: nothing
+touches a private FastMCP name.
 
 **PROT-9.** The bounds are held because the server rests on behaviour the libraries do not
 document. What it takes from FastMCP:

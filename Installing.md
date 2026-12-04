@@ -133,5 +133,7 @@ curl https://selenium.example.com/ready
 
 `/ready` needs no credentials. It reports the Grid as `components.grid`: `ok` with how many browsers
 are on it, such as `{"status": "ok", "detail": "3 browsers on the Grid"}`, or `failed` with the
-reason, and then `/ready` answers 503. It also answers 503 until the server has finished starting.
-`/health` says only that the process is up, and names the Grid and where workspaces are kept.
+reason, and then `/ready` answers 503. With `STORE_ENGINE=redis` it also reports Redis as
+`components.store`, and a Redis that does not answer fails it too. It also answers 503 until the
+server has finished starting. `/health` says only that the process is up, and names the Grid, where
+workspaces are kept, and the store's engine and key prefix.

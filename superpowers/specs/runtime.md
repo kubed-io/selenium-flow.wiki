@@ -79,17 +79,20 @@ SURF-34). What each tracks:
 
 | Route | Tracks | Answers |
 |---|---|---|
-| `/health` | nothing: the process answers | 200 `{"status": "ok", "name", "version", "components"}`, where `components.grid` is `GridComponent.health`'s `GridHealth`: `grid`, the Grid's address without credentials, and `workspaces`, `memory` or `redis` |
+| `/health` | nothing: the process answers | 200 `{"status": "ok", "name", "version", "components"}`, where `components.grid` is `GridComponent.health`'s `GridHealth`: `grid`, the Grid's address without credentials, and `workspaces`, `memory` or `redis`; and `components.store` is kubed-mcp's `{"engine", "prefix"}`, `store.engine` and `mcp.store_prefix` |
 | `/started` | whether every component has started | 200 `{"status": "started"}`, or 503 `{"status": "starting"}` until then |
-| `/ready` | the Grid, through `GridComponent.ready`: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), asked off the event loop | 200 `{"status": "ok", "components": {"grid": {"status": "ok", "detail": "<n> browsers on the Grid"}}}`; or 503 `{"status": "failed", ...}` with `components.grid` `failed` and its `detail`, `the Grid is not ready` or the fault without the Grid's credentials; or 503 `{"status": "failed", "components": {}}` until every component has started |
+| `/ready` | the Grid, through `GridComponent.ready`: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), asked off the event loop; and on the `redis` engine the store, which kubed-mcp pings | 200 `{"status": "ok", "components": {"grid": {"status": "ok", "detail": "<n> browsers on the Grid"}}}`, with `"store": {"status": "ok", "detail": null}` beside it on `redis`; or 503 with `components.store` `failed` and `raised StoreUnavailable` when Redis cannot be reached, or `timed out after 5s`; or 503 `{"status": "failed", ...}` with `components.grid` `failed` and its `detail`, `the Grid is not ready` or the fault without the Grid's credentials; or 503 `{"status": "failed", "components": {}}` until every component has started |
 | `/info` | nothing: the process's identity | `name`, `version`, `mount`, `mcp`, `grid` without credentials, `workspaces` (the store's kind) |
 
-kubed-mcp gives each `ready()` `health.ready_timeout` seconds, 5 by default, and a timeout is
-`failed`; it reuses an answer for `health.ready_ttl` seconds, 2 by default ([quick-mcp
-HLT-5][health], HLT-7). `/health` also carries the reports of kubed-mcp's built-ins, such as
-`components.telemetry`. Its `version` is `/info`'s, the installed `kubed-selenium-flow`'s, read off
-the `distribution=` `SeleniumMCP` hands `QuickMCP` (`names.DISTRIBUTION`). `/ready` does not ask the
-workspace store, the data directory or the inbox.
+kubed-mcp gives each `ready()` 5 seconds, and a timeout is `failed`; it reuses an answer for 2
+seconds. They are its health built-in's defaults, which this server does not change: no setting
+moves them, and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` stop the boot (CFG-62, [quick-mcp
+HLT-5][health], HLT-9). `/health` also carries the reports of kubed-mcp's other built-ins, such as
+`components.telemetry`. The store reports on every engine and is asked by `/ready` on `redis` only
+(quick-mcp HLT-10): that ping reaches the Redis the workspace store keeps its records in, and the
+workspace store itself is not asked. `/health`'s `version` is `/info`'s, the installed
+`kubed-selenium-flow`'s, read off the `distribution=` `SeleniumMCP` hands `QuickMCP`
+(`names.DISTRIBUTION`). `/ready` does not ask the data directory or the inbox.
 
 ## Stopping
 
