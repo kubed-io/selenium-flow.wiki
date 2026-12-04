@@ -83,10 +83,9 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]==0.10.0rc2`, pinned exactly while kubed-mcp 0.10 is
-a release candidate, because a later candidate may move what this server restates, as rc2 moved the
-`openapi` section to `server.openapi` and the `health` section into code; the `redis` and
-`telemetry` extras carry the same pin, and `test_packaging` holds the three equal. It has the
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.10.0,<0.11`, held within one minor because a
+0.x minor may break; the `redis` and `telemetry` extras carry the same range, and `test_packaging`
+holds the three equal. It has the
 built-in `server`, `logging`, `redis` and `store` sections and the top-level `transport` (quick-mcp
 CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16), `Component` and the probes it answers from
 components, the store's report among them (quick-mcp CMP-2, HLT-3 to HLT-6, HLT-9, HLT-10),

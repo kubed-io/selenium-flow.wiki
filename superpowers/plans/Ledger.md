@@ -858,6 +858,7 @@ Issue #268, PR #269, downstream of kubed-io/quick-mcp#147. Design and plan:
 - Moved to `==0.10.0rc2`: `server.openapi` restated off in place of the `openapi` section, the
   probes' timings left at kubed-mcp's health built-in's, and `components.store` on `/health` and
   `/ready` described in the OpenAPI document.
+- On the final 0.10.0: the pins `>=0.10.0,<0.11`.
 - Decided: no prefixed probes; kubed-mcp's own OpenAPI routes off; the workspace keys keep
   `selenium-flow:workspace:`.
 - Held by: [config](../specs/config.md) (CFG-1 to CFG-3, CFG-10, CFG-12, CFG-26, CFG-28, CFG-29,
