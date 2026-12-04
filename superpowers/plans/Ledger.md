@@ -846,6 +846,31 @@ Issue #255, PR #256, on `main`. Plan: [kubed-mcp 0.8](2026-11-28-kubed-mcp-0.8.m
   [protocol](../specs/protocol.md) (PROT-41) and [runtime](../specs/runtime.md) (RUN-21,
   RUN-23, RUN-31, RUN-37).
 
+## 2026-12-04 kubed-mcp 0.10
+
+Issue #268, PR #269, downstream of kubed-io/quick-mcp#147. Design and plan:
+[kubed-mcp 0.10](2026-12-04-kubed-mcp-0.10-design.md).
+
+- Shipped: the pin `==0.10.0rc1`; kubed-mcp's `server`, `logging`, `redis` and `store`
+  sections; its probes at the root, fed by a `grid` component; the workspace store's Redis
+  client bound at start; the retired `REDIS_URL`, `REDIS_PREFIX` and `WORKSPACE_STORE`; the
+  image's `TRANSPORT=http`.
+- Decided: no prefixed probes; kubed-mcp's own OpenAPI routes off; the workspace keys keep
+  `selenium-flow:workspace:`.
+- Held by: [config](../specs/config.md) (CFG-1 to CFG-3, CFG-10, CFG-12, CFG-26, CFG-28, CFG-29,
+  CFG-32, CFG-34 to CFG-38, CFG-40, CFG-45, CFG-46, CFG-51, CFG-57, CFG-58, CFG-62),
+  [runtime](../specs/runtime.md) (RUN-2 to RUN-8, RUN-10, RUN-12, RUN-18, RUN-20, RUN-21,
+  RUN-23, RUN-27, RUN-35), [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-7,
+  WS-8, WS-10, WS-90), [protocol](../specs/protocol.md) (PROT-8, PROT-35, PROT-41),
+  [surfaces](../specs/surfaces.md) (SURF-16, SURF-26, SURF-31, SURF-32, SURF-34),
+  [plugin](../specs/plugin.md) (PLG-14, PLG-54, PLG-57, PLG-74, PLG-75),
+  [secrets and scope](../specs/secrets-and-scope.md) (SEC-56),
+  [errors and logging](../specs/errors-and-logging.md) (ERR-10, ERR-24, ERR-25,
+  ERR-27 to ERR-29, ERR-34),
+  [grid](../specs/grid.md) (GRID-2, GRID-13), [auth and roles](../specs/auth-and-roles.md)
+  (AUTH-5), [site data](../specs/site-data.md) (SITE-9) and
+  [workspace files](../specs/workspace-files.md) (FILE-26).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

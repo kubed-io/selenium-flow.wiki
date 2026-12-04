@@ -171,7 +171,7 @@ What it logs, and how.
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `logging.level` | `LOG_LEVEL` | `--log-level` | `INFO` | The root logger's level. |
-| `logging.format` | `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line. |
+| `logging.format` | `LOG_FORMAT` | `--log-format` | `%(levelname)s:%(name)s:%(message)s` | The %-style format of every log line. |
 | `logging.levels` | `LOG_LEVELS` | `--log-levels` | — | A logger's own level, by logger name, over the root's. |
 | `logging.client_level` | `LOG_CLIENT_LEVEL` | `--log-client-level` | — | The least severe log message the server sends the client; None leaves FastMCP's own. |
 
@@ -224,8 +224,11 @@ What a request gets when it sends no delivery header.
 
 ```yaml
 # /etc/selenium-flow/config.yaml
+transport: http
 workspace:
   ttl: 86400
+store:
+  engine: redis
 redis:
   host: redis.example.com
   db: 2
@@ -263,7 +266,8 @@ reliably, because the keep-alive pings at most once a minute.
 
 An environment variable the server does not know is ignored, because Kubernetes injects
 `<SERVICE>_PORT` variables into every pod. A key the file does not know stops the boot, because it is
-a typo.
+a typo. Three retired variables stop the boot too, each naming what replaces it: `REDIS_URL`,
+`REDIS_PREFIX` and `WORKSPACE_STORE`.
 
 The exception: a Kubernetes Service named `redis` injects `REDIS_PORT=tcp://…`, which is a known
 setting and stops the boot on a value that was never meant as one. Set `enableServiceLinks: false`

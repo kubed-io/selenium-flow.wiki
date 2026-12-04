@@ -57,15 +57,19 @@ JWT, who knows a name reaches that workspace; a session in it is reached only by
 
 ## The record and its store
 
-**WS-7.** The store keeps two kinds of record (`workspace.store`), never a browser. A workspace's
+**WS-7.** The store keeps two kinds of record (`store.engine`), never a browser. A workspace's
 record, under its name, holds `sessions` (WS-81), `history` and `main_moved` (WS-86). A session's
 record, under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` ("" when no browser is
 open), `opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`, `pinged_at`,
 `opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and `ended`. A session's page, `url`, is
 its top entry in the workspace's `history`.
 
-**WS-8.** The backend is `memory` or `redis` (`workspace.store`). Redis asked for and unreachable,
-or its package missing, stops the boot (`StoreUnavailable`); it never falls back to memory.
+**WS-8.** The backend is `memory` or `redis`, as `store.engine` says (CFG-12), and `from_settings`
+in `workspace/store.py` builds it: a `MemoryStore`, or a `RedisStore` with no client. That client is
+kubed-mcp's `Redis.sync_client()`, one per process and configured by the `redis` section ([quick-mcp
+RDS-5][redis]), and `WorkspaceStoreComponent` binds it when serving starts (RUN-4). A store handed
+to `SeleniumMCP` keeps the client it has. A Redis that cannot be reached fails the start (CFG-34);
+it never falls back to memory.
 
 **WS-9.** Every write of a workspace's record sets its expiry to now plus `workspace.ttl` (default
 86400 s), except a kept workspace's (WS-63); a session's record lasts as WS-87 says.
@@ -74,9 +78,11 @@ A read never moves it. Memory treats a lapsed entry as absent and purges lapsed 
 the next call that names it starts a new record.
 
 **WS-10.** Every write is a compare-and-set against the record as it is at write time. Redis
-retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key is `redis.prefix`
-(default `selenium-flow:workspace:`) plus the name. `records()` scans the prefix, reads with one
-`MGET` and skips the `pointer:` keys.
+retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key is the store's
+prefix plus the name. The prefix is kubed-mcp's `mcp.store_prefix`, which is `store.prefix` or the
+server's name, then `:workspace:` (`WORKSPACE_NAMESPACE`): `selenium-flow:workspace:` by default
+([quick-mcp STO-21][store], RUN-18). `records()` scans the prefix, reads with one `MGET` and skips
+the `pointer:` and `tabs:` keys.
 
 **WS-11.** A stored record is read tolerantly (`Workspace.from_json`, `Session.from_json`):
 
@@ -523,7 +529,8 @@ another subject's (WS-84). A workspace with no record lists no sessions. No surf
 API carries `default` or `label` as a key.
 
 **WS-90.** A workspace's record in the shape before WS-81 (one with no `sessions`) is moved
-once: at boot, and at the first read of one written in that shape since. Its browser's fields move
+once: when serving starts, by `WorkspaceStoreComponent` (RUN-4), and at the first read of one
+written in that shape since. Its browser's fields move
 into `<workspace>/default`, at the head of a new list, held by the record's `owner`, else by
 `admin` when `auth.token` is set over HTTP, else by `default`. `owner` and `subs` are dropped. Each
 of its sub-sessions keeps its record and its place behind `default`, held by its subject when its
@@ -618,3 +625,6 @@ them (ACT-47), and `workspace://current/tabs` serves it alone (WS-64). It is rea
 browser is, like `in_frame`. With no live browser it is an empty list. A failure reading it leaves
 it as an empty list and never fails the read. Reading it never follows a popup: a tab no call has
 seen yet is left out until the next call.
+
+[redis]: https://github.com/kubed-io/quick-mcp/wiki/redis
+[store]: https://github.com/kubed-io/quick-mcp/wiki/store

@@ -10,7 +10,7 @@ the loggers held at a level on purpose, and the one list of what is never logged
 - A model reads `the host nonexistent.invalid, or a host it redirected to, did not resolve: check
   the URL`, corrects the URL and goes on.
 - A workflow with retry-on-failure replays a 503 and stops at a 400.
-- An operator sets `serving.log_level` to `DEBUG` and no secret, cookie or typed text appears.
+- An operator sets `logging.level` to `DEBUG` and no secret, cookie or typed text appears.
 
 ## Neighbours
 
@@ -97,7 +97,8 @@ Firefox's words, makes `Unresolved`. No other connection failure is guessed to b
 
 **ERR-10.** `Cancelled` (a call whose caller stopped waiting) and `StoreConflict` (a Redis update
 that kept losing to other writers) have no mapping in `status_for` and would answer 500.
-`StoreUnavailable` and `ConfigError` stop the server at boot (CFG-32, CFG-34).
+`ConfigError` stops the server at boot (CFG-32), and kubed-mcp's `StoreUnavailable` stops it as
+serving starts (CFG-34).
 
 ## Where a failure is answered
 
@@ -193,14 +194,17 @@ behind in the notes of ERR-16.
 
 **ERR-24.** Logging is configured once, by `main`, in the `on_loaded` that `SeleniumMCP` calls after
 the config loads and before the rest of the server is built, so the build's own lines and an error
-while building are logged. The root level is `serving.log_level` (`DEBUG`, `INFO`, `WARNING`,
-`ERROR` or `CRITICAL`, default `INFO`, case-insensitive). Nothing is configured when the config
+while building are logged. The root level is `logging.level` (`DEBUG`, `INFO`, `WARNING`,
+`ERROR` or `CRITICAL`, default `INFO`, case-insensitive). kubed-mcp's `run()` then applies
+`logging.levels` over it and keeps that handler (CFG-35). Nothing is configured when the config
 fails to load (CFG-32).
 
-**ERR-25.** The format is the standard library's default for a root handler: `LEVEL:logger:message`,
-to stderr, with no timestamp and no colour. The log collector adds the time. The server's own
-loggers and FastMCP's go through that one handler. uvicorn's access and error loggers keep
-uvicorn's own handlers, and the server only adds a filter to them (ERR-29).
+**ERR-25.** The format is `logging.format` (CFG-35), by default the standard library's for a root
+handler, `LEVEL:logger:message`, to stderr, with no timestamp and no colour. The log collector adds
+the time. Every line goes through that one handler: the server's own, FastMCP's and uvicorn's.
+`QuickMCP.run()` passes uvicorn `log_config=None` and takes the handlers off `uvicorn`,
+`uvicorn.error` and `uvicorn.access`, which propagate to the root (quick-mcp LOG-3); the server only
+adds a filter to the last two (ERR-29).
 
 **ERR-26.** The server writes one line for one event and wraps nothing, because a log store keeps
 each physical line as an entry and a wrapped line would match only by its first fragment. A
@@ -209,18 +213,24 @@ list lines.
 
 **ERR-27.** FastMCP configures its own logger at import with Rich handlers that wrap at 80 columns
 without a terminal. `QuickMCP.run()` removes them and lets the logger propagate to the root, on
-either transport (quick-mcp APP-9); the server sets only its level. Its level is
-the higher of `INFO` and the root's, because at `DEBUG` FastMCP logs every tool's arguments: script
-text, typed text and uploaded content. `serving.log_level` at `WARNING` still quiets it.
+either transport (quick-mcp APP-9), and leaves its level unset, so it follows the root's. At
+`DEBUG` FastMCP logs every tool's arguments, script text, typed text and uploaded content, through
+`fastmcp.server.mixins.mcp_operations`, which kubed-mcp holds at `INFO` or above whatever
+`logging.level` and `logging.levels` say (quick-mcp LOG-5). `logging.level` at `WARNING` still
+quiets FastMCP.
 
 **ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers are held at the higher
 of `INFO` and the root's level, because they log every BiDi frame and command body at `DEBUG`, and
-the frames of site data carry cookie values.
+the frames of site data carry cookie values. The hold is `main.configure_logging`'s, not
+kubed-mcp's, so only naming one of them in `logging.levels` sets it lower (CFG-35).
 
-**ERR-29.** The access log names each request by its route template, so a workspace name in a path,
-a `?workspace=` query and a signed link's signature never reach it. A path no route serves keeps
-its first segment only. The WebSocket lines on `uvicorn.error` are rewritten the same way. Method
-and status stay.
+**ERR-29.** uvicorn's access lines are written only when `uvicorn.access` is open: kubed-mcp holds
+it at the higher of `WARNING` and `logging.level`, unless the level is `DEBUG` (quick-mcp LOG-4), so
+at the default `INFO` no access line is written. `logging.levels` is applied after that hold, so
+`LOG_LEVELS={"uvicorn.access": "INFO"}` writes them at `INFO`. An access line names each request by
+its route template, so a workspace name in a path, a `?workspace=` query and a signed link's
+signature never reach it. A path no route serves keeps its first segment only. The WebSocket lines
+on `uvicorn.error` are rewritten the same way. Method and status stay.
 
 **ERR-30.** What is logged at each level:
 
@@ -249,8 +259,8 @@ Profiles count as on only with an address and a sampler on. It carries no token 
 
 **ERR-34.** A refused caller is one line and no more. A JWT the verifier refuses is `JWT refused for
 sub <sub>: <reason>` at INFO (AUTH-49), and a live view socket refused is a WARNING (AUTH-32,
-LIVE-40). A wrong or missing server token is answered 401 `unauthorized` and writes no line beyond
-the access line.
+LIVE-40). A wrong or missing server token is answered 401 `unauthorized` and writes no line of
+its own: the access line, when it is written (ERR-29), is all.
 
 ## What is never logged
 

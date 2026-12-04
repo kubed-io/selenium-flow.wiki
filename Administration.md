@@ -32,9 +32,10 @@ Authorization: Bearer <token>
 The HTTP routes, `/admin/*` included, also accept the bare token as the whole header value. `/mcp`
 needs `Bearer`.
 
-`/health`, `/started`, `/ready`, `/info`, `/openapi.yaml`, `/openapi.json`, the admin page and its
-`/live.js` need no token, so a kubelet or a client can read them before signing in. Every other route
-needs a token, a signature or a sign-in.
+`/health`, `/started` and `/ready` at the root, `/info` at the root and under `ROUTE_PREFIX`, and
+`/openapi.yaml`, `/openapi.json`, the admin page and its `/live.js` need no token, so a kubelet or a
+client can read them before signing in. The probes answer at the root only, whatever the prefix.
+Every other route needs a token, a signature or a sign-in.
 
 ### Rotating it
 

@@ -301,7 +301,7 @@ reader, `read_resource` and `show` see the same text. A resource read has no bef
 it is scrubbed with what the workspace holds and every usable secret.
 
 **SEC-56.** These resources are not scrubbed, because this server wrote their text: `skill://`,
-`prompts://`, `agents://`, `ui://`, `flow://schema` and `secret://secrets`. A read that fails to
+`prompt://`, `agent://`, `ui://`, `flow://schema` and `secret://secrets`. A read that fails to
 scrub answers `ResourceError` with the fixed sentence, and a refused read has its error scrubbed in
 place and keeps its type.
 

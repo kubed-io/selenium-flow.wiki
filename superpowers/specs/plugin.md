@@ -77,9 +77,13 @@ the boot stops with `selenium-flow: <message>` (RUN-5).
 **PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
 `Sf-Resource-Prefix` or `X-MCP-Resource-Prefix` header, or `?prefix=`) is served the plugin from a build made once per prefix
 and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
-`prompts://` and `agents://` addresses of the texts served: each skill file, each prompt and agent
-file read as a resource (PLG-75), each folder's `_index.md` and `_index.json`, a prompt as rendered,
-an argument's addresses included, and the agent's instructions (GW-5, GW-7). A structured address
+`prompt://` and `agent://` addresses of the texts served, in the gateway's form ([quick-mcp
+GW-13][gateway]): under the prefix `sf+`, the target `sf`, a skill's address is
+`skill://sf/selenium-flow/…`, and a prompt's or the agent's `sf+prompt://selenium-flow/…` and
+`sf+agent://selenium-flow/…`; an older `sf+skill://` address is written in the new form. The texts
+are each skill file, each prompt and agent file read as a resource (PLG-75), each folder's
+`_index.md` and `_index.json`, a prompt as rendered, an argument's addresses included, and the
+agent's instructions (GW-5, GW-7). A structured address
 stays plain: the `uri` fields of `resources/list`, `skills/list`, `skills/get` and
 `resources/directory/read`, and the skills in the agent's `_meta` (GW-8). kubed-mcp takes the prefix
 off an address a client sends (GW-4), so the plain and the prefixed address both read, through
@@ -182,7 +186,7 @@ Loading, validating and serving the skills is kubed-mcp's ([quick-mcp PLUG-19][p
 
 **PLG-14.** The namespace is the server's name, `selenium-flow` ([quick-mcp PLUG-15][plugins],
 PLUG-16), so every address of a skill starts `skill://selenium-flow/<name>`. The prompts and the
-agent are under the same namespace, at `prompts://selenium-flow/…` and `agents://selenium-flow/…`
+agent are under the same namespace, at `prompt://selenium-flow/…` and `agent://selenium-flow/…`
 (PLG-75). A skill's addresses are:
 
 - `skill://selenium-flow/<name>/SKILL.md`, the skill's one listed row, five in all (listed as SURF-16 says);
@@ -277,11 +281,11 @@ both. The hint also carries a `read` URI of a reference page and a `section` bes
 in `building-flows` for a failed step it can explain, and `TROUBLESHOOTING.md` in
 `driving-a-browser` for any other.
 
-**PLG-75.** Each prompt file also reads as a resource, at `prompts://selenium-flow/<file>`, and each
-agent file at `agents://selenium-flow/<file>`: `build_flow.md`, `repair_flow.md` and `explorer.md`.
+**PLG-75.** Each prompt file also reads as a resource, at `prompt://selenium-flow/<file>`, and each
+agent file at `agent://selenium-flow/<file>`: `build_flow.md`, `repair_flow.md` and `explorer.md`.
 A file is served as its bytes, frontmatter included, as `text/markdown`, except that under a gateway
-prefix its addresses carry the prefix (PLG-74). `prompts://selenium-flow` and
-`agents://selenium-flow` are folders, with an `_index.json` and an `_index.md` beside each and
+prefix its addresses carry the prefix (PLG-74). `prompt://selenium-flow` and
+`agent://selenium-flow` are folders, with an `_index.json` and an `_index.md` beside each and
 answered by `resources/directory/read`. A prompt's index row carries `_meta["io.kubed/prompt"]` with
 its name, its arguments and its `argument-hint`, and the agent's carries `_meta["io.kubed/agent"]`
 ([quick-mcp PLUG-66][plugins] to PLUG-70). By default none of them is listed, as a resource, a
@@ -399,7 +403,7 @@ from `resources/list`, as it lists them for the request (SURF-16), and its other
 paths `SKILL.md` names, resolved against the skill's root (PLG-76), those
 `skill://selenium-flow/<name>/_manifest` lists or a folder's `_index.md` and `_index.json` name
 (PLG-14; [quick-mcp SKL-9][skills], SKL-15). The prompts and the agent read the same way, at their
-`prompts://` and `agents://` addresses or from their folders' `_index.md` and `_index.json`
+`prompt://` and `agent://` addresses or from their folders' `_index.md` and `_index.json`
 (PLG-75).
 
 **PLG-55.** A request resolved resources off (SURF-13) gets kubed-mcp's `list_resources` and
@@ -411,7 +415,7 @@ and the prompt and agent files (PLG-75) (SURF-15).
 client that reads resources also reads each prompt's file (PLG-75).
 
 **PLG-57.** A client finds the agents through `agents/list` and `agents/get`, or reads their files
-at `agents://selenium-flow/…` (PLG-75), which no listing names unless a request asks for them. A
+at `agent://selenium-flow/…` (PLG-75), which no listing names unless a request asks for them. A
 client that does neither never sees an agent ([quick-mcp PLUG-71][plugins]).
 
 ## What the instructions say
