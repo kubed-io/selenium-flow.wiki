@@ -4,20 +4,25 @@
 
 # Configuration
 
-Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < config < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`. The `serving` keys drop their section: `serving.port` is `PORT` and `--port`.
+Every setting can be set in a YAML config file, in the environment, or on the command line, and a later one wins: **default < config < env < args**. A setting's file path is its name: `redis.host` is `REDIS_HOST` and `--redis-host`. The `server` keys drop their section: `server.port` is `PORT` and `--port`; the `logging` keys are `LOG_*`.
 
 The file is named by `--config-file` or `CONFIG_FILE`. There is no default location. A file with an unknown key stops the server with the reason.
 
 ## server
 
-Where it is mounted, and the file it read.
+Where it listens and is mounted. The top-level settings show here too: the transport, link_ttl and the file it read.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
 | `config_file` | `CONFIG_FILE` | `--config-file` | — | The YAML file read at start. |
-| `route_prefix` | `ROUTE_PREFIX` | `--route-prefix` | `/` | Path the whole server is mounted under. |
-| `public_base_url` | `PUBLIC_BASE_URL` | `--public-base-url` | — | Where browsers reach this server, for links. |
+| `transport` | `TRANSPORT` | `--transport` | `stdio` | The transport FastMCP serves on. |
 | `link_ttl` | `LINK_TTL` | `--link-ttl` | `3600` | Seconds a file link opens for, at least 60. |
+| `server.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
+| `server.port` | `PORT` | `--port` | `8000` | Port to listen on. |
+| `server.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds a stop gives the calls in flight; a signal ends listen streams at once. |
+| `server.openapi` | `OPENAPI` | `--openapi` | `false` | Serve kubed-mcp's /openapi.* and config schema; the server serves its own. |
+| `server.route_prefix` | `ROUTE_PREFIX` | `--route-prefix` | `/` | Path the whole server is mounted under. |
+| `server.public_base_url` | `PUBLIC_BASE_URL` | `--public-base-url` | — | Where browsers reach this server, for links. |
 
 ## auth
 
@@ -56,8 +61,29 @@ How workspaces are kept.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `workspace.store` | `WORKSPACE_STORE` | `--workspace-store` | `memory` | memory; redis.host or redis.url switches it to redis. |
 | `workspace.ttl` | `WORKSPACE_TTL` | `--workspace-ttl` | `86400` | Seconds a workspace is kept after its last use. |
+
+## store
+
+Which engine keeps workspaces, and the prefix of every key.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `store.engine` | `STORE_ENGINE` | `--store-engine` | `memory` | The store's engine, by name: memory or redis. |
+| `store.prefix` | `STORE_PREFIX` | `--store-prefix` | — | The prefix of every key the store writes; the server's name when unset. |
+
+## redis
+
+The Redis the store uses when store.engine is redis.
+
+| Config | Env | Flag | Default | What |
+|---|---|---|---|---|
+| `redis.host` | `REDIS_HOST` | `--redis-host` | `localhost` | The Redis server's host. |
+| `redis.port` | `REDIS_PORT` | `--redis-port` | `6379` | The Redis server's port. |
+| `redis.db` | `REDIS_DB` | `--redis-db` | `0` | The database number. |
+| `redis.username` | `REDIS_USERNAME` | `--redis-username` | — | The ACL user to sign in as; none signs in with the password alone. |
+| `redis.password` | `REDIS_PASSWORD` | `--redis-password` | — | The password. **Sensitive.** |
+| `redis.ssl` | `REDIS_SSL` | `--redis-ssl` | `false` | Whether to connect over TLS. |
 
 ## session
 
@@ -74,21 +100,6 @@ How a session opens a browser, and how long it is kept alive.
 | `session.sub_ttl` | `SESSION_SUB_TTL` | `--session-sub-ttl` | `3600` | Seconds a session that is not first in its workspace's list is kept after its last use. |
 | `session.version` | `SESSION_VERSION` | `--session-version` | — | The browser version new sessions ask for, such as 152. |
 | `session.capabilities` | `SESSION_CAPABILITIES` | `--session-capabilities` | — | W3C capabilities every new session sends, under the caller's, as a JSON object. |
-
-## redis
-
-The workspace store’s connection.
-
-| Config | Env | Flag | Default | What |
-|---|---|---|---|---|
-| `redis.url` | `REDIS_URL` | `--redis-url` | — | A full Redis URL, instead of host and port. **Sensitive.** |
-| `redis.host` | `REDIS_HOST` | `--redis-host` | `localhost` | Redis host. |
-| `redis.port` | `REDIS_PORT` | `--redis-port` | `6379` | Redis port. |
-| `redis.db` | `REDIS_DB` | `--redis-db` | `0` | Redis database number. |
-| `redis.username` | `REDIS_USERNAME` | `--redis-username` | — | Redis username. |
-| `redis.password` | `REDIS_PASSWORD` | `--redis-password` | — | Redis password. **Sensitive.** |
-| `redis.ssl` | `REDIS_SSL` | `--redis-ssl` | `false` | Connect to Redis over TLS. |
-| `redis.prefix` | `REDIS_PREFIX` | `--redis-prefix` | `selenium-flow:workspace:` | Prefix on every key, so a shared database is safe. |
 
 ## data
 
@@ -154,16 +165,16 @@ Who may frame the admin page.
 |---|---|---|---|---|
 | `security.frame_ancestors` | `SECURITY_FRAME_ANCESTORS` | `--security-frame-ancestors` | — | Origins allowed to frame the admin page, e.g. a Nextcloud or Grafana host; empty forbids framing. |
 
-## serving
+## logging
 
-Where it listens and how long a stop waits.
+What it logs, and how.
 
 | Config | Env | Flag | Default | What |
 |---|---|---|---|---|
-| `serving.transport` | `TRANSPORT` | `--transport` | `http` | http, or stdio for one local client. |
-| `serving.host` | `HOST` | `--host` | `0.0.0.0` | Address to listen on. |
-| `serving.port` | `PORT` | `--port` | `8000` | Port to listen on. |
-| `serving.graceful_timeout` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | Seconds a stop gives the calls in flight; a signal ends listen streams at once. |
+| `logging.level` | `LOG_LEVEL` | `--log-level` | `INFO` | The root logger's level. |
+| `logging.format` | `LOG_FORMAT` | `--log-format` | `%(levelname)s:%(name)s:%(message)s` | The %-style format of every log line. |
+| `logging.levels` | `LOG_LEVELS` | `--log-levels` | — | A logger's own level, by logger name, over the root's. |
+| `logging.client_level` | `LOG_CLIENT_LEVEL` | `--log-client-level` | — | The least severe log message the server sends the client; None leaves FastMCP's own. |
 
 ## telemetry
 
@@ -194,8 +205,11 @@ What a request gets when it sends no delivery header.
 
 ```yaml
 # /etc/selenium-flow/config.yaml
+transport: http
 workspace:
   ttl: 86400
+store:
+  engine: redis
 redis:
   host: redis.example.com
   db: 2
@@ -233,7 +247,8 @@ reliably, because the keep-alive pings at most once a minute.
 
 An environment variable the server does not know is ignored, because Kubernetes injects
 `<SERVICE>_PORT` variables into every pod. A key the file does not know stops the boot, because it is
-a typo.
+a typo. Three retired variables stop the boot too, each naming what replaces it: `REDIS_URL`,
+`REDIS_PREFIX` and `WORKSPACE_STORE`.
 
 The exception: a Kubernetes Service named `redis` injects `REDIS_PORT=tcp://…`, which is a known
 setting and stops the boot on a value that was never meant as one. Set `enableServiceLinks: false`

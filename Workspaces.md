@@ -90,7 +90,7 @@ invalid, since a working browser wrongly given up for dead would leak its slot.
 | a browser's idle life on the Grid | `SE_NODE_SESSION_TIMEOUT` | 300 s |
 | a browser kept alive after your last call | [`session.keep_alive`](Configuration#keeping-a-browser-alive) | 900 s |
 | a workspace remembered | `WORKSPACE_TTL`, slid forward on every call | 86400 s |
-| where workspaces are remembered | `WORKSPACE_STORE`: `memory`, or `redis` to share it | `memory` |
+| where workspaces are remembered | `STORE_ENGINE`: `memory`, or `redis` to share it | `memory` |
 
 The keep-alive runs first and the Grid's timeout after it, so an untouched browser lasts up to both
 together after its last call.

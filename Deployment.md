@@ -17,6 +17,9 @@ lasts as long as the process.
 TRANSPORT=stdio GRID_URL=http://grid:4444 selenium-flow
 ```
 
+A bare `selenium-flow` serves stdio too: with no `TRANSPORT`, stdio is the default. The image sets
+`TRANSPORT=http`, so a container serves HTTP.
+
 There is no token, because whoever can start the process is already inside the trust boundary. The
 one client's workspace is named `stdio`. The admin UI, signed file links and MCP Apps all need HTTP,
 so none of them exist in this mode.
@@ -27,16 +30,18 @@ The usual way to run it. One process serves any number of clients over Streamabl
 and JSON at `/browser/*`, both under `ROUTE_PREFIX` when it is set.
 
 ```bash
-AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
+TRANSPORT=http AUTH_TOKEN=… GRID_URL=http://grid:4444 PORT=8000 selenium-flow
 ```
 
 Run one replica. MCP transport sessions live in the process's memory, and so does what the server
 learned about each client, such as whether it reads resources. A restart does not touch the
 browser, which lives on the Grid, and the workspace name leads back to it.
 
-For workspaces to survive a restart, set `WORKSPACE_STORE=redis` and point it at a Redis. The store
-holds each workspace's record, with the Grid id of its open session. Keys are prefixed
-`selenium-flow:workspace:` unless `REDIS_PREFIX` says otherwise.
+For workspaces to survive a restart, set `STORE_ENGINE=redis` and point `REDIS_HOST` at a Redis,
+with `REDIS_PORT`, `REDIS_DB`, `REDIS_USERNAME`, `REDIS_PASSWORD` and `REDIS_SSL` as it needs. The
+store holds each workspace's record, with the Grid id of its open session. Keys start
+`selenium-flow:workspace:` unless `STORE_PREFIX` names another first part. A Redis that cannot be
+reached stops the server as it starts.
 
 ## Docker
 
@@ -109,7 +114,7 @@ Run the server beside the Grid, in a Deployment with one replica, and give it th
 - `enableServiceLinks: false` on the pod, so a Service named `redis` cannot inject a `REDIS_PORT`
   that stops the boot ([Configuration](Configuration#the-environment-is-lenient-the-file-is-not)).
 - `terminationGracePeriodSeconds` above `GRACEFUL_TIMEOUT` (15 s by default) plus any preStop
-  sleep, so a rollout lets the calls in flight finish ([Configuration](Configuration#serving)).
+  sleep, so a rollout lets the calls in flight finish ([Configuration](Configuration#server)).
 
 ### One host, two halves
 
@@ -141,9 +146,9 @@ ways to handle the prefix:
 - Set `ROUTE_PREFIX=/flow` and drop the `stripPrefix`. The served paths and the public URL then
   agree, and a link the server hands out works without a second setting to keep in step.
 
-The admin UI works either way, since it derives everything from its own path. `/health`, `/started`,
-`/ready` and `/info` answer at the root as well as under the prefix, so a probe does not depend on
-the choice.
+The admin UI works either way, since it derives everything from its own path. `/health`,
+`/started` and `/ready` answer at the root only, whatever the prefix, so a probe does not depend on
+the choice. `/info` answers at the root and under the prefix.
 
 ### Behind agentgateway
 

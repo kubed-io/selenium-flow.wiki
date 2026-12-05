@@ -64,12 +64,17 @@ the methods exist. The methods of each answer any caller.
 **PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
 which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app` in
 `server.py` builds a `SeleniumMCP`, which builds it first, as
-`QuickMCP(SERVER_NAME, sections=SECTIONS, header_prefix="Sf", ...)`, loading the config (CFG-8,
-CFG-15). `SERVER_NAME` is `selenium-flow` (`names.py`, the one spelling of the namespace) and
+`QuickMCP(SERVER_NAME, distribution=DISTRIBUTION, sections=SECTIONS, header_prefix="Sf", ...)`,
+loading the config (CFG-8, CFG-15). `SERVER_NAME` is `selenium-flow` (`names.py`, the one spelling
+of the namespace), `DISTRIBUTION` is `kubed-selenium-flow`, the installed distribution whose
+version `/health`, `/info` and the OpenAPI document report (RUN-7), and
 `header_prefix` the server's spelling of kubed-mcp's delivery headers (SURF-13). The instructions
 and the lifespan are passed through to FastMCP, and no `auth=`: the auth is set once the doors are
-built, as `mcp.auth = self.doors.mcp`. `main` serves it with its `run()`, and `QuickMCP.run` reads
-the transport, host and port off the config's `serving` (quick-mcp APP-7, APP-8). The browser actions'
+built, as `mcp.auth = self.doors.mcp`. It is also handed this server's two components,
+`components=[WorkspaceStoreComponent(self), GridComponent(self)]` (quick-mcp APP-2, CMP-2), which
+start after kubed-mcp's built-ins (RUN-4) and feed the probes (RUN-7). `main` serves it with its
+`run()`, and `QuickMCP.run` reads the transport off the config's top and the host and port off its
+`server` section (quick-mcp APP-7, APP-8; CFG-37). The browser actions'
 `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
@@ -78,24 +83,30 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.8.0,<0.9`, held within one minor because a 0.x
-minor may break. It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
-its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery], DLV-11,
-DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the server spans (quick-mcp TEL-22) and names
-each OTLP exporter's endpoint on its start line. It ends an open `subscriptions/listen` stream
-when a stop signal arrives (RUN-8), and caps the skills a listing shows (SURF-13). It lists
-skills on `skills/list` only under `extension` (SURF-16; quick-mcp DLV-9). A build that rewrites,
-here one for a gateway's prefix (PLG-74), yields to the event loop between items, and such builds
-are made one at a time; a build with no rewriting waits for none of them, so `/health` and
-`server/discover` answer while a newly started server builds for its first clients (quick-mcp
-PLUG-55). Its profiles carry the image's source (RUN-31; quick-mcp TEL-25), and it writes the
-`.pyroscope.yaml` that maps them (RUN-37; quick-mcp TEL-26).
-It owns the FastMCP pin, `fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from `fastmcp`, `mcp`, `mcp_types` or
-`fastmcp_tasks` directly: every FastMCP and MCP SDK name comes through the `kubed.mcp` facade
-(quick-mcp FAC-2), and
-`tests/test_boundaries.py` reads every module's imports to hold it. What `QuickMCP` does not pass
-through, the completion handler and `http_app`, is reached on FastMCP's own server, `mcp.server`, by
-its public methods only: nothing touches a private FastMCP name.
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.10.0,<0.11`, held within one minor because a
+0.x minor may break; the `redis` and `telemetry` extras carry the same range, and `test_packaging`
+holds the three equal. It has the
+built-in `server`, `logging`, `redis` and `store` sections and the top-level `transport` (quick-mcp
+CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16), `Component` and the probes it answers from
+components, the store's report among them (quick-mcp CMP-2, HLT-3 to HLT-6, HLT-9, HLT-10),
+`kubed.mcp.redis.Redis` (quick-mcp RDS-5) and `mcp.store_prefix` (quick-mcp STO-21). It has
+`QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and its resource
+tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery],
+DLV-11, DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the server spans
+(quick-mcp TEL-22) and names each OTLP exporter's endpoint on its start line. It ends an open
+`subscriptions/listen` stream when a stop signal arrives (RUN-8), and caps the skills a listing
+shows (SURF-13). It lists skills on `skills/list` only under `extension` (SURF-16; quick-mcp DLV-9).
+A build that rewrites, here one for a gateway's prefix (PLG-74), yields to the event loop between
+items, and such builds are made one at a time; a build with no rewriting waits for none of them, so
+`/health` and `server/discover` answer while a newly started server builds for its first clients
+(quick-mcp PLUG-55). Its profiles carry the image's source (RUN-31; quick-mcp TEL-25), and it writes
+the `.pyroscope.yaml` that maps them (RUN-37; quick-mcp TEL-26). It owns the FastMCP pin,
+`fastmcp>=4.2,<5` with its `tasks` extra (quick-mcp PKG-9). The package imports nothing from
+`fastmcp`, `mcp`, `mcp_types` or `fastmcp_tasks` directly: every FastMCP and MCP SDK name comes
+through the `kubed.mcp` facade (quick-mcp FAC-2), and `tests/test_boundaries.py` reads every
+module's imports to hold it. What `QuickMCP` does not pass through, the completion handler and
+`http_app`, is reached on FastMCP's own server, `mcp.server`, by its public methods only: nothing
+touches a private FastMCP name.
 
 **PROT-9.** The bounds are held because the server rests on behaviour the libraries do not
 document. What it takes from FastMCP:
@@ -266,8 +277,8 @@ built.
 means a person to see the resource, so only `show` carries the app declaration.
 
 **PROT-35.** An app's links are absolute and signed, because the host draws it on a sandbox origin
-that is not this server. `public_base_url` makes them resolvable, and its origin is the one the
-shell's policy allows for resources, connections and frames (SURF-26).
+that is not this server. `server.public_base_url` makes them resolvable, and its origin is the one
+the shell's policy allows for resources, connections and frames (SURF-26).
 
 ## What the server asks of a client
 

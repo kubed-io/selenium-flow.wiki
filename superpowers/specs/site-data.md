@@ -60,7 +60,7 @@ in `skipped` with the reason `left out: the snapshot would pass 1000000 bytes`. 
 the cap alone is a `ValueError` (a 400), and nothing is saved.
 
 **SITE-9.** No value is logged. The server holds Selenium's wire loggers at INFO or above whatever
-`logging.level` is, because a BiDi frame carries cookie values.
+`logging.level` is, because a BiDi frame carries cookie values (ERR-28).
 
 ## Saving
 
