@@ -24,32 +24,38 @@ that uses it, and the key-by-key table is generated into the wiki's
 | Keys | Area |
 |---|---|
 | `auth.*`, `oidc.*` | [auth-and-roles.md](auth-and-roles.md) |
-| `workspace.*`, `redis.*`, `grid.url`, `session.keep_alive` | [workspaces-and-sessions.md](workspaces-and-sessions.md) |
+| `workspace.*`, `store.*`, `redis.*`, `grid.url`, `session.keep_alive` | [workspaces-and-sessions.md](workspaces-and-sessions.md) |
 | `session.*` | [session-settings.md](session-settings.md) |
 | `secrets.*` | [secrets-and-scope.md](secrets-and-scope.md) |
 | `capture.*` | [capture.md](capture.md) |
 | `live.*` | [live-view-and-control.md](live-view-and-control.md) |
-| `data.dir`, `recording.*`, `public_base_url`, `link_ttl` | [workspace-files.md](workspace-files.md) |
+| `data.dir`, `recording.*`, `server.public_base_url`, `link_ttl` | [workspace-files.md](workspace-files.md) |
 | `security.frame_ancestors`, `grid.console_url`, the Settings tab's drawing | [admin-ui.md](admin-ui.md) |
 | `mcp.apps`, `delivery.*` | [surfaces.md](surfaces.md) |
 | `telemetry.*` | [runtime.md](runtime.md) |
-| `serving.*`, `route_prefix`, `config_file` | this file |
+| `server.*`, `transport`, `logging.*`, `config_file` | this file |
 
 ## One setting, three spellings
 
-**CFG-2.** A setting is a field of a section registered with kubed-mcp ([quick-mcp
-CFG-2][config]): a `Section` subclass in `config.py` marked `@config("<key>")`, or the root
-section `ServerSettings`, marked `@config()`, whose fields sit at the top. `SECTIONS` hands them to
-`QuickMCP`, which adds its built-in `telemetry` and `delivery` sections. Its path is its name:
-`redis.host` for a field of the `redis` section, `route_prefix` for a field of the root.
+**CFG-2.** A setting is a field of a section registered with kubed-mcp ([quick-mcp CFG-2][config]):
+a `Section` subclass in `config.py` marked `@config("<key>")`; a subclass of one of kubed-mcp's
+built-in sections, registered at its key, `ServerSettings` at `server` and `LoggingSettings` at
+`logging` ([quick-mcp CFG-3][config]); or the root section `RootSettings`, marked `@config()`,
+whose fields sit at the top. `SECTIONS` hands them to `QuickMCP`, which adds the built-in sections
+this server does not restate, `store`, `redis`, `telemetry` and `delivery` (`BUILT_IN`), and the
+top-level item `transport` ([quick-mcp CMP-9][components], CMP-10). kubed-mcp has no `openapi` or
+`health` section: each is an unknown key (CFG-21). Its path is its name: `grid.url` for a field of
+the `grid` section, `link_ttl` for a field of the root.
 
 **CFG-3.** Each field declares its environment name and its flag on its `Field`, as `env=` and
 `arg=`, and both follow the path. The environment name is the path with `.` turned into `_`, in
 capitals (`REDIS_HOST`). The flag is `--` and the path with `.` and `_` turned into `-`
-(`--redis-host`). The `serving` section's names drop the section: `serving.port` is `PORT` and
-`--port`. Environment names match exactly, case included ([quick-mcp CFG-7][config]):
-`redis_host` does not set `redis.host`. `test_every_leaf_follows_the_naming_rule` in
-`tests/test_config_schema.py` holds every setting to the rule.
+(`--redis-host`). The `server` section's names drop the section: `server.port` is `PORT` and
+`--port`. The `logging` section's are `LOG_` and `--log-`: `logging.level` is `LOG_LEVEL` and
+`--log-level` ([quick-mcp LOG-2][logging]). Environment names match exactly, case included
+([quick-mcp CFG-7][config]): `redis_host` does not set `redis.host`.
+`test_every_leaf_follows_the_naming_rule` in `tests/test_config_schema.py` holds every setting to
+the rule.
 
 **CFG-4.** A section name has no underscore, because the first `_` of an environment name splits
 the section from the key. A section is never named `browser` or `selenium`: `BROWSER` is the
@@ -83,7 +89,7 @@ file's `session.capabilities` key by key. A list or a scalar replaces the lower 
 
 **CFG-10.** A blank value means not set in the file, the environment and the flags ([quick-mcp
 CFG-10][config]): `null`, or a string that is empty once trimmed, at any depth of the file's
-mappings. `REDIS_URL=""`, which a compose file sends for an unset variable, is the default, and so
+mappings. `REDIS_HOST=""`, which a compose file sends for an unset variable, is the default, and so
 is `--auth-token ""`, a quoted blank in the file, and a `dirs:` with no value under `secrets`. A
 blank `AUTH_TOKEN` means no auth, never an empty credential. A blank item of a list is left to the
 field (CFG-6).
@@ -99,12 +105,13 @@ keyed by path, and the Settings tab labels each source with `config.SOURCE_LABEL
 | `env` | `env` |
 | `arg`, `code`, `hook` | `args` |
 
-**CFG-12.** `workspace.store` is derived when no layer sets it, by `config.derive_store`, the root
-section's `mode="before"` validator. It is `redis` when `redis.url` or `redis.host` holds a value
-that is not blank, and `memory` otherwise. `redis.host`'s default does not count, and a section
-given in code as an instance counts only the fields it was given. Naming `memory` explicitly wins
-over a Redis setting. The derived value's recorded source is `default`. An instance is copied and
-never changed.
+**CFG-12.** `store.engine` (`STORE_ENGINE`) picks where workspaces are kept: `memory`, the
+default, or `redis`. It is a field of kubed-mcp's built-in `store` section ([quick-mcp
+STO-15][store], STO-16), set like any other and derived from nothing: a `redis.host` alone leaves
+it `memory` (CFG-62). kubed-mcp refuses at load an engine it has not installed, as `unknown engine
+'<name>'; use memory or redis`. An installed engine that is neither is refused by `store_problem`,
+a `ConfigError` reading `store.engine '<name>': workspaces are kept in memory or redis`, checked
+with the rules of CFG-29.
 
 **CFG-13.** Every setting but `secrets.entries` has a flag, and kubed-mcp parses them
 ([quick-mcp CFG-14][config]). Only what was typed is a flag's value, so `args` is a true answer
@@ -161,11 +168,12 @@ ignored, not refused.
 
 ## Validation and what a failure says
 
-**CFG-26.** A load that fails is one `ValueError` from kubed-mcp, which `SeleniumMCP` raises again
-as a `ConfigError` with the same message. It reads `the config did not load:` and then one line
-for each problem the load found, `  <path> (<source>): <message>` ([quick-mcp CFG-14][config]),
-such as `  serving.port (env PORT): Input should be greater than or equal to 1`. A trouble with
-the file itself is reported alone (CFG-18 to CFG-20).
+**CFG-26.** A load that fails is one `ValueError` from kubed-mcp, its own `ConfigError`, which
+`SeleniumMCP` raises again as this server's `config.ConfigError` with the same message. It reads
+`the config did not load:` and then one line for each problem the load found,
+`  <path> (<source>): <message>` ([quick-mcp CFG-14][config]), such as
+`  server.port (env PORT): Input should be greater than or equal to 1`. A trouble with the file
+itself is reported alone (CFG-18 to CFG-20), and so are the retired variables (CFG-62).
 
 | Source | Printed as |
 |---|---|
@@ -185,17 +193,18 @@ below it. A rejected `allowed_urls` line is shown as its rebuilt origin, and a r
 **CFG-28.** A field's own bounds and choices are checked with the type: an integer field refuses
 a non-number, a field with `ge` or `le` refuses a value outside it, and a `Literal` field refuses
 a value outside its list. `logging.level` is case-folded first, by the validator of
-kubed-mcp's built-in `LoggingSettings`, and `session.browser` is normalised (`Firefox` is
-`firefox`) and refused when unknown.
+kubed-mcp's built-in `LoggingSettings` ([quick-mcp LOG-2][logging]), and `session.browser` is
+normalised (`Firefox` is `firefox`) and refused when unknown.
 
 **CFG-29.** Two rules read more than one setting, so they are checked after the load and not in a
 field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, and recording's (`recording.enabled` needs
 `data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`.
-`SeleniumMCP` checks both right after `on_loaded` and before it builds anything else, so a refused
-config pings no Redis and moves no data folder (RUN-3); `http_auth.doors` checks OIDC's again
-for a door built on its own. Each is a `ConfigError` with its own message. Neither is a root validator, whose error kubed-mcp attributes
-to the highest layer present, which may be one that set neither rule's settings. A deployment may
-set `oidc` in the file and the token in the environment.
+`SeleniumMCP` checks both, and then `store_problem` (CFG-12), right after `on_loaded` and before it
+builds anything else, so a refused config moves no data folder (RUN-3); `http_auth.doors` checks
+OIDC's again for a door built on its own. Each is a `ConfigError` with its own message. Neither is a
+root validator, whose error kubed-mcp attributes to the highest layer present, which may be one that
+set neither rule's settings. A deployment may set `oidc` in the file and the token in the
+environment.
 
 **CFG-30.** Every server is built by `SeleniumMCP`, whether its config was loaded from the
 arguments and the environment or given in code, so no config skips the two rules of CFG-29.
@@ -206,7 +215,7 @@ is refused naming `session.capabilities`. The keys are in [session-settings.md](
 ## What a bad configuration does at start
 
 **CFG-32.** `main` catches the `ConfigError` that building the server raises, for a config that
-did not load (CFG-26) or a check made while it is built (CFG-29, CFG-33), and exits with
+did not load (CFG-26, CFG-62) or a check made while it is built (CFG-29, CFG-33), and exits with
 `SystemExit("selenium-flow: <message>")`, which is exit code 1 with the message on stderr, such as
 `selenium-flow: the config did not load: …`. Nothing listens. `main` configures logging in the
 `on_loaded` it hands `create_app`, which `SeleniumMCP` calls once the config loads and before the
@@ -216,33 +225,50 @@ rest is built, so logging is not configured when the load fails.
 server is built: a `recording.dir` that is not a readable and writable directory, a data
 directory that cannot be read, and a data directory holding a folder in the old layout.
 
-**CFG-34.** Redis named and unreachable raises `StoreUnavailable`, which is a `RuntimeError` and
-not a `ConfigError`. `main` catches it as it does a `ConfigError`, so the process exits with
-`selenium-flow: <reason>` and no traceback, and the message carries the host without the password or
-the URL's userinfo.
+**CFG-34.** With `store.engine: redis`, kubed-mcp's store built-in pings Redis when the lifespan
+starts, before this server's components start ([quick-mcp STO-18][store], CMP-3), so a Redis that
+cannot be reached fails the start. The error is kubed-mcp's `StoreUnavailable`, a `RuntimeError`
+reading `the store at <host>:<port> can't be reached: <error type>`, which carries no credential. It
+is raised after the server is built and before anything listens, out of the server's `run()`,
+because FastMCP enters the lifespan before uvicorn starts. `main` catches it there and exits as it
+does on a `ConfigError` (CFG-32): `selenium-flow: <message>` on stderr, exit code 1, no traceback.
 
-**CFG-35.** The root log level is `logging.level` (`DEBUG` to `CRITICAL`), set once the config
-loads (CFG-32). After the server is built `main` logs one `config=` line: the file a value was
-read from, `config.config_file(sources)`, or `none` when no value came from a file, the Grid URL
-without userinfo, and which parts are on. It carries no token and no secret.
+**CFG-35.** The root log level is `logging.level` (`LOG_LEVEL`, `DEBUG` to `CRITICAL`), set once the
+config loads (CFG-32). The format of every line is `logging.format` (`LOG_FORMAT`), set on the same
+root handler: `config.LoggingSettings` restates kubed-mcp's field with the standard library's root
+default, `%(levelname)s:%(name)s:%(message)s` (`logging.BASIC_FORMAT`), and keeps its check that the
+format is %-style ([quick-mcp LOG-2][logging]). The section's other fields are kubed-mcp's, applied
+when `run()` sets logging up (LOG-3): `logging.levels` sets a logger's own level. After the server
+is built `main` logs one `config=` line: the file a value was read from,
+`config.config_file(sources)`, or `none` when no value came from a file, the Grid URL without
+userinfo, and which parts are on. It carries no token and no secret.
 
 **CFG-36.** `main` warns at start when `oidc.roles` is empty while OIDC is on, and when no token
-is set on a server whose `serving.transport` is `http` and whose `serving.host` is not
-`localhost`, `127.0.0.1` or `::1`.
+is set on a server whose `transport` is not `stdio` and whose `server.host` is not `localhost`,
+`127.0.0.1` or `::1`.
 
 ## Keys with no other area
 
-**CFG-37.** `serving` is kubed-mcp's built-in section, subclassed as `config.ServingSettings` with
-this server's defaults ([quick-mcp CFG-3][config]). `serving.transport` is `http` or `stdio`,
-defaulting to `http`; kubed-mcp's `sse` and `streamable-http` are not offered. `serving.host` and
-`serving.port`, defaulting to `0.0.0.0` and `8000`, are where `http` listens, and `stdio` ignores
-them. `serving.port` is 1 to 65535, refused at load. `serving.graceful_timeout` is kubed-mcp's own
-leaf, redeclared with its default and bound: how long a stop waits for calls in flight, 15 seconds
-by default and never negative, as `GRACEFUL_TIMEOUT` and `--graceful-timeout` (RUN-8, [quick-mcp
-APP-15][app]). `stdio` ignores it.
-`QuickMCP.run` reads them all.
+**CFG-37.** `server` is kubed-mcp's built-in section, subclassed as `config.ServerSettings` with
+this server's defaults ([quick-mcp CMP-11][components], CFG-3). `server.host` and `server.port`,
+defaulting to `0.0.0.0` and `8000`, are where an HTTP transport listens. `server.port` is 1 to
+65535, refused at load. `server.graceful_timeout` is kubed-mcp's own leaf, redeclared with its
+default and bound: how long a stop waits for calls in flight, 15 seconds by default and never
+negative, as `GRACEFUL_TIMEOUT` and `--graceful-timeout` (RUN-8, [quick-mcp APP-15][app]).
+`server.openapi` is kubed-mcp's switch for its own OpenAPI document, restated off (CFG-45).
+`server.route_prefix` and `server.public_base_url` are this server's own fields of it (CFG-38,
+CFG-51). `transport` is kubed-mcp's item at the top of the config, a field of no section here
+([quick-mcp CMP-10][components]): `stdio`, `http`, `sse` or `streamable-http`, defaulting to
+`stdio`, as `TRANSPORT` and `--transport`. Every value but `stdio` is HTTP wherever this server
+asks (CFG-36, WS-90), and `stdio` ignores the `server` section. The image sets `TRANSPORT=http`
+(RUN-23), so there a config file's `transport:` loses to it, while `-e TRANSPORT` and
+`--transport` still win (CFG-8). `QuickMCP.run` reads `transport` off the config's top and the
+host, port and graceful timeout off `server` ([quick-mcp APP-7][app]). A file that sets `host`,
+`port`, `log_level`, `route_prefix` or `public_base_url` at its top is refused as an unknown key
+(CFG-21).
 
-**CFG-38.** `route_prefix` mounts every route, `/mcp` and `/admin` included, under one path. `/`
+**CFG-38.** `server.route_prefix` (`ROUTE_PREFIX`) mounts every route, `/mcp` and `/admin`
+included, under one path, except kubed-mcp's probes, which answer at the root alone (RUN-7). `/`
 and the empty string both mean no prefix, and slashes at either end are trimmed.
 
 ## Credentials
@@ -251,9 +277,10 @@ and the empty string both mean no prefix, and slashes at either end are trimmed.
 takes a reference to a file or a variable, and the file does not substitute variables into a
 value.
 
-**CFG-40.** `auth.token`, `redis.url`, `redis.password` and `telemetry.profiles` are the sensitive
-settings. Each is held as a secret string, so none appears in a `repr` or a JSON dump of the
-config, and kubed-mcp's own lines show each as `***` ([quick-mcp CFG-13][config]).
+**CFG-40.** `auth.token`, `redis.password` and `telemetry.profiles` are the sensitive settings.
+Each is held as a secret string, so none appears in a `repr` or a JSON dump of the config, and
+kubed-mcp's own lines show each as `***` ([quick-mcp CFG-13][config]). `redis.url` is a computed
+property of kubed-mcp's `redis` section, not a setting ([quick-mcp RDS-3][redis]).
 
 **CFG-41.** See SEC-7: a secret's key in `secrets.entries` is exactly one of `{file: <path>}`,
 `{env: <NAME>}` and `{value: <text>}`, and a reference with two, with none, or with another key is
@@ -274,12 +301,16 @@ value lives (SEC-5, SEC-6). It holds no value except through `value`.
 
 **CFG-45.** The schema is the sections registered in `config.py` and kubed-mcp's built-ins. No
 JSON Schema document of the config file is generated or published: `leaves()` reads kubed-mcp's
-`config_schema` in the process (CFG-47).
+`config_schema` in the process (CFG-47). `config.ServerSettings` restates kubed-mcp's
+`server.openapi` (`OPENAPI`, `--openapi`) defaulting to false, so kubed-mcp serves none of its own
+`/openapi.yaml`, `/openapi.json` and `/config.schema.json` at the root, where they would take this
+server's paths when it is not mounted under a prefix ([quick-mcp OAS-16][openapi], CMP-11). This
+server's own OpenAPI document is SURF-36's.
 
 **CFG-46.** Every setting has a one-sentence description of at most 100 characters ending in a
 full stop. Every section has a description in `SECTION_DESCRIPTIONS` and a place in
-`SECTION_ORDER`, which is `server`, then this server's sections in `SECTION_CLASSES` order, then
-`serving`, `telemetry` and `delivery`.
+`SECTION_ORDER`, which is `SECTION_CLASSES`' order: `server`, then this server's sections with
+kubed-mcp's `store` and `redis` after `workspace`, then `logging`, `telemetry` and `delivery`.
 
 **CFG-47.** The wiki's Configuration page is generated by `scripts/generate_wiki.py` from
 `leaves()`, which reads each setting's names, description, default and sensitivity from
@@ -302,8 +333,8 @@ section), `description`, `value` and `source`.
 **CFG-50.** A sensitive setting has `value: null`, `sensitive: true` and `set`, true only when it
 holds a non-empty value. No other fact about it is published.
 
-**CFG-51.** `grid.url`, `grid.console_url`, `public_base_url`, `oidc.issuer` and `oidc.jwks_uri`
-are shown with any userinfo removed (`URL_LEAVES`). Their path is kept: the default
+**CFG-51.** `grid.url`, `grid.console_url`, `server.public_base_url`, `oidc.issuer` and
+`oidc.jwks_uri` are shown with any userinfo removed (`URL_LEAVES`). Their path is kept: the default
 `grid.console_url` of `/` is shown as `/`, and `grid.url` defaults to `http://localhost:4444`
 (GRID-3).
 
@@ -334,10 +365,10 @@ text, wiki row and Settings row need nothing more.
 
 **CFG-57.** A credential is declared as `SecretStr`, which makes it sensitive by its type
 ([quick-mcp CFG-7][config]). `tests/test_config_schema.py` names the sensitive set, which is the
-four of CFG-40 today, so the test changes with it.
+three of CFG-40 today, so the test changes with it.
 
 **CFG-58.** A new section is a `Section` subclass marked `@config("<key>")`, placed in
-`SECTION_CLASSES` among this server's own sections, before `serving`, which puts it in `SECTIONS`,
+`SECTION_CLASSES` among this server's own sections, before `logging`, which puts it in `SECTIONS`,
 and given a description in `SECTION_DESCRIPTIONS`. Its name has no underscore and does not
 collide (CFG-4).
 
@@ -355,5 +386,27 @@ or its section of it, from `server.py` and never reads the environment (CFG-14).
 key's meaning goes into its own area file in this directory. A key that replaces another is
 renamed outright, with no alias.
 
+## Retired variables
+
+**CFG-62.** Given `argv` or `environ`, `SeleniumMCP` refuses a set, non-blank `REDIS_URL`,
+`REDIS_PREFIX` or `WORKSPACE_STORE` in the environment it reads, before kubed-mcp loads the config
+(`retired_problem`, `RETIRED_ENV`). The refusal is a `ConfigError` in the form of CFG-26, one line
+per variable, `  the environment (env <NAME>): no item reads it any more; <replacement>`, naming
+what replaces it and never its value: `STORE_ENGINE=redis` and the `redis` section for
+`REDIS_URL`, `STORE_PREFIX` for `REDIS_PREFIX`, and `STORE_ENGINE` for `WORKSPACE_STORE`. A blank
+one is unset (CFG-10), a config given in code reads none (CFG-15), and a file key or flag of the
+old names is already an unknown key or flag (CFG-21, CFG-13). kubed-mcp's own retired variables,
+`STORE_URL`, `TASKS_*`, `OPENAPI_ENABLED`, `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION`,
+`OPENAPI_SERVERS`, `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL`, fail its load in the same form,
+each naming its replacement ([quick-mcp CFG-21][config]). A `redis.host` that a layer
+other than the default sets while `store.engine` is `memory` stops nothing: `SeleniumMCP` logs one
+warning and starts,
+`redis.host is set but store.engine is memory: workspaces are kept in this process; set STORE_ENGINE=redis to keep them in Redis`.
+
 [config]: https://github.com/kubed-io/quick-mcp/wiki/config
 [app]: https://github.com/kubed-io/quick-mcp/wiki/app
+[components]: https://github.com/kubed-io/quick-mcp/wiki/components
+[logging]: https://github.com/kubed-io/quick-mcp/wiki/logging
+[store]: https://github.com/kubed-io/quick-mcp/wiki/store
+[redis]: https://github.com/kubed-io/quick-mcp/wiki/redis
+[openapi]: https://github.com/kubed-io/quick-mcp/wiki/openapi

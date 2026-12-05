@@ -40,8 +40,8 @@ Grid's session id.
 | `POST /session` (Selenium's remote driver) | Creating a browser (GRID-7) | none of the server's own | no |
 | `GET /session/{id}/url` | The liveness probe and the keep-alive ping (GRID-10, GRID-11) | 30 s probe, 5 s ping | yes |
 | `DELETE /session/{id}` | Ending a browser; a 404 is done | 30 s | yes |
-| `GET /status` | The listing, the idle timeout, readiness, the admin's browser list (GRID-12) and the telemetry gauge (RUN-33) | 30 s; 5 s for the idle timeout and the gauge | yes; no for the idle timeout and the gauge |
-| `POST /graphql`, query `{ grid { sessionCount } }` | The `browsers` count of `/ready` | 30 s | yes |
+| `GET /status` | The listing, the idle timeout, readiness, the admin's browser list (GRID-12) and the telemetry gauge (RUN-33) | 30 s; 5 s for the idle timeout, readiness and the gauge | yes; no for the idle timeout, readiness and the gauge |
+| `POST /graphql`, query `{ grid { sessionCount } }` | The browser count in `/ready`'s `components.grid.detail` | 30 s | yes |
 | `GET /session/{id}/se/files` | Listing a browser's downloads (GRID-18) | 30 s | yes |
 | `POST /session/{id}/se/files`, body `{"name": <file>}` | Reading one download | 30 s | yes |
 | `DELETE /session/{id}/se/files` | Clearing a browser's downloads; a 404 is done | 30 s | yes |
@@ -125,8 +125,10 @@ and keep it alive. The admin's browser list reads the same payload for each sess
 `availability` and `maxSessions` and each slot's `stereotype.browserName`; a node without
 `availability` counts as up, and one without `maxSessions` has no cap.
 
-**GRID-13.** `/ready` (SURF-34) is `value.ready` from `GET /status` and `sessionCount` from
-`POST /graphql`. A Grid that is reachable and not ready answers 503 `degraded`.
+**GRID-13.** `/ready` (SURF-34) asks the Grid through `GridComponent.ready`: `value.ready` from
+`GET /status`, asked once with a 5 s timeout (`SHOWN_TIMEOUT`, no retry), and `sessionCount` from
+`POST /graphql`. A Grid that is reachable and not ready makes `components.grid`
+`{"status": "failed", "detail": "the Grid is not ready"}`, and `/ready` answers 503 (RUN-7).
 
 ## Timeouts
 

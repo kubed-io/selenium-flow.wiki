@@ -150,7 +150,7 @@ named form when they are another session's than the caller's own (WS-79). A name
 percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
 are refused with a message naming the current spelling.
 
-**FILE-26.** `url` is signed (FILE-36) and absolute when `public_base_url` is set, otherwise
+**FILE-26.** `url` is signed (FILE-36) and absolute when `server.public_base_url` is set, otherwise
 relative to the mount. With auth off it is the plain path.
 
 **FILE-27.** `content_type` is guessed from the name (`mimetypes`), with `.webp` and `.avif`
