@@ -2,8 +2,10 @@
 
 > **History.** Drafted 2026-12-05 for #261 (PR #270), part 2 of the epic #259, on kubed-mcp 0.10.
 > The design is [the entrypoint is kubed.mcp.Cli](2026-12-05-entrypoint-cli-design.md): #261's
-> notes as the epic and Dr K approved them, with the corrections found at plan time. Nothing has
-> shipped yet.
+> notes as the epic and Dr K approved them, with the corrections found at plan time. Dr K approved
+> this plan on 2026-12-05 with one change: no module-level map, so `serve` reads its server from
+> `inv.mcp`, through the `SeleniumQuickMCP` the design's "The server `serve` runs" describes.
+> Nothing has shipped yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
@@ -113,6 +115,9 @@ from kubed.mcp.store import StoreUnavailable
 print(PluginError.__mro__, StoreUnavailable.__mro__)
 from kubed.mcp.logs import LOGS
 print(inspect.signature(LOGS._setup), hasattr(LOGS, "_reset"), hasattr(LOGS, "_full"))
+import dataclasses
+from kubed.mcp.cli import Invocation
+print([f.name for f in dataclasses.fields(Invocation)])
 import kubed.mcp.cli as cli_module
 print(inspect.getsource(cli_module))
 PY
@@ -127,6 +132,8 @@ Expected, read off the printed source:
 - `kubed.mcp.ConfigError` is a `ValueError`.
 - `QuickMCP(loaded=)` refuses `components=` (a `TypeError`).
 - The built-in `serve` calls `inv.mcp.run()` with no arguments.
+- `Invocation` has an `mcp` field, and `Cli._run` hands it the object `build(loaded)` returned,
+  after checking `isinstance(mcp, QuickMCP)` and `mcp.config is loaded.config`.
 - `LOGS._setup` takes `replace_root`, and `LOGS._reset` exists.
 - `PluginError` is a `ValueError` and `StoreUnavailable` a `RuntimeError`, neither a `Refused`
   nor a `kubed.mcp.ConfigError`.
@@ -209,6 +216,8 @@ git commit -m "One refusal for the config, shared by the build and check; Config
   - `SeleniumMCP(config=None, *, loaded=None, components=None, argv=None, environ=None,
     store=None, pointers=None, telemetry=None, on_loaded=None)`. `on_loaded` stays until Task 3.
   - `create_app` takes the same keywords.
+  - `server.SeleniumQuickMCP(QuickMCP)`, with the one attribute `selenium: SeleniumMCP`.
+    `SeleniumMCP.mcp` is one, however it was built, and `server.mcp.selenium is server`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -225,6 +234,13 @@ def test_a_server_built_from_loaded_takes_its_config_and_binds_its_components():
     server = SeleniumMCP(loaded=loaded, components=components)
     assert server.mcp.config is loaded.config
     assert components[1].health(None).workspaces == "memory"
+
+
+@pytest.mark.parametrize("how", ["loaded", "config"])
+def test_the_quickmcp_carries_the_server_it_serves(how):
+    server = (SeleniumMCP(loaded=loaded_with(()), components=()) if how == "loaded"
+              else SeleniumMCP({"grid": {"url": "http://grid.invalid:4444"}}))
+    assert isinstance(server.mcp, SeleniumQuickMCP) and server.mcp.selenium is server
 
 
 @pytest.mark.parametrize("other", [{"config": {}}, {"argv": []}, {"environ": {}}])
@@ -248,7 +264,9 @@ def test_a_server_built_from_loaded_refuses_a_retired_variable_in_the_process(mo
         SeleniumMCP(loaded=loaded_with(()), components=())
 ```
 
-Shape `loaded_with`'s call to the `load_config` signature Task 1 step 1 printed.
+Shape `loaded_with`'s call to the `load_config` signature Task 1 step 1 printed: it is
+`kubed.mcp.load_config(*, sections, components, argv, environ, config, hooks)`. Import
+`SeleniumQuickMCP` beside `SeleniumMCP` from `kubed.selenium_flow.server`.
 
 Run: `pytest tests/test_components.py -v`
 Expected: FAIL. `SeleniumMCP` has no `loaded` keyword, and the components need a server.
@@ -263,11 +281,15 @@ Expected: FAIL. `SeleniumMCP` has no `loaded` keyword, and the components need a
 - **`server.py`:**
   - The new keywords per the Interfaces. `loaded` beside `config`, `argv` or `environ` raises
     `TypeError("loaded is the whole config: pass it alone")`.
-  - With `loaded`: `QuickMCP(SERVER_NAME, loaded=loaded, distribution=DISTRIBUTION,
+  - `class SeleniumQuickMCP(QuickMCP)`: a docstring (the `QuickMCP` a `SeleniumMCP` serves
+    through, carrying it as `selenium` so the `Cli`'s `serve`, handed only the `QuickMCP`, runs
+    it) and the annotation `selenium: SeleniumMCP`. It overrides nothing.
+  - With `loaded`: `SeleniumQuickMCP(SERVER_NAME, loaded=loaded, distribution=DISTRIBUTION,
     instructions=…, header_prefix="Sf", lifespan=lifespan)`, then `component.bind(self)` for
     each of `components`.
-  - Without it: today's `QuickMCP(...)` with `sections=SECTIONS` and
+  - Without it: today's call, as `SeleniumQuickMCP(...)`, with `sections=SECTIONS` and
     `components=[WorkspaceStoreComponent(self), GridComponent(self)]`.
+  - Either way, `self.mcp.selenium = self` right after it is built.
   - With `loaded`, `refusal` reads `secrets.process_environ()` (the design's rule).
   - The docstring names the three ways to build: from `loaded` (the `Cli`'s), from `argv` and
     `environ`, and from `config` alone.
@@ -432,11 +454,10 @@ Expected: FAIL. `main_module` has no `cli`.
   - `build`: `configure_logging(loaded.config.logging.level, loaded.config.logging.format)`, then
     `create_app(loaded=loaded, components=COMPONENTS)` with `PluginError` raised as
     `Refused(str(exc)) from None`, then today's boot line and two warnings from today's `main`,
-    text unchanged, then `_BUILT.clear()`, `_BUILT[id(server.mcp)] = server`, and
-    `return server.mcp`.
-  - `_serve`: the server is `_BUILT.get(id(inv.mcp))`; when it is None or its `.mcp is not
-    inv.mcp`, `RuntimeError("serve found no server built for this app")`. It calls
-    `server.run()` in `try`/`except Exception as exc`. A `StoreUnavailable` found depth first in
+    text unchanged, then `return server.mcp`. Nothing is kept at module level.
+  - `_serve`: when `inv.mcp` is not a `SeleniumQuickMCP`, `TypeError("serve runs the
+    SeleniumQuickMCP build() returned")`. It calls `inv.mcp.selenium.run()` in
+    `try`/`except Exception as exc`. A `StoreUnavailable` found depth first in
     `exc`, or `exc` itself, is raised as `Refused(str(found)) from None`. Anything else is
     re-raised.
   - `_check`: `refusal(inv.loaded.config, inv.environ if inv.environ is not None else

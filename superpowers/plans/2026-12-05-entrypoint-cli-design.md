@@ -8,7 +8,8 @@
 > has shipped yet. When it ships, these ids hold it: RUN-2, RUN-3, RUN-20 and the new RUN-38;
 > CFG-13, CFG-15, CFG-29, CFG-32, CFG-34, CFG-35 and CFG-62; and ERR-24. They cite quick-mcp
 > CLI-2, CLI-5, CLI-7, CLI-8, CLI-9 and LOG-2. CFG-62 joined the list at plan time ("Corrections
-> found at plan time").
+> found at plan time"). Dr K approved the plan on 2026-12-05 with one change: no module-level map
+> of built servers, `serve` finds its server through `inv.mcp` ("The server `serve` runs").
 
 ## Why
 
@@ -22,9 +23,10 @@ the `Cli` doesn't do: its own boot line and warnings, its own refusals, and a `s
 ## What upstream brings
 
 These were read from the kubed-mcp v0.10.0 source (`kubed/mcp/cli.py`, `app.py`, `logs.py`,
-`_config.py`) and quick-mcp's `cli.md`. None of it has been run in this repository. The plan's
-Task 1 checks each name and behaviour against the installed wheel before any code is written, and
-stops on a difference.
+`_config.py`) and quick-mcp's `cli.md`. The plan's Task 1 checked each name and behaviour against
+the installed 0.10.0 wheel before any code was written, and each matched. `Invocation` is exported
+from `kubed.mcp.cli`, not from `kubed.mcp`; `load_config` and `LoadedConfig` are exported from
+`kubed.mcp`.
 
 - **`Cli(prog, *, build, sections=(), components=(), hooks=None, commands=None,
   distribution=None)`.**
@@ -41,9 +43,9 @@ stops on a difference.
     prints `loaded._loaded.boot_line`, which already masks URL userinfo.
   - `build`: `LOGS._setup(<the loaded LoggingSettings>, replace_root=True)`, then
     `build(loaded)`. `build` returns the `QuickMCP` whose `.config is loaded.config`, or the `Cli`
-    raises `TypeError`.
+    raises `TypeError`. A subclass of `QuickMCP` passes the check.
 - **`Invocation`** has `cli`, `command`, `argv`, `environ`, `loaded` (from the `load` stage on)
-  and `mcp` (at `build`).
+  and `mcp` (at `build`). `mcp` is the object `build(loaded)` returned, the one the `Cli` checked.
 - **Exit codes** (`_exit_for`, which looks inside exception groups depth first; CLI-7):
   - `Refused(message, code=1)` exits with its code (1, or 3 to 255) and one line.
   - `kubed.mcp.ConfigError` exits 2 with one line. The line is `selenium-flow: <msg>` on stderr.
@@ -82,7 +84,11 @@ stops on a difference.
      environ=None, store=None, pointers=None, telemetry=None)`. Passing `loaded` beside `config`,
      `argv` or `environ` is a `TypeError`. `create_app` takes the same arguments.
    - **`on_loaded` goes**, here and in `create_app`.
-   - **With `loaded`:** `QuickMCP(SERVER_NAME, loaded=loaded, distribution=DISTRIBUTION,
+   - **Its `mcp` is a `SeleniumQuickMCP`:** a `QuickMCP` subclass in `server.py` that adds one
+     attribute, `selenium: SeleniumMCP`, the server it serves. `SeleniumMCP.__init__` sets it
+     right after the `QuickMCP` is built, either way it is built. It overrides nothing ("The
+     server `serve` runs").
+   - **With `loaded`:** `SeleniumQuickMCP(SERVER_NAME, loaded=loaded, distribution=DISTRIBUTION,
      instructions=…, header_prefix="Sf", lifespan=lifespan)`. Each of `components` is then
      `bind(self)`.
    - **Without `loaded`:** as today, `sections=SECTIONS` and its own `WorkspaceStoreComponent()`
@@ -112,12 +118,11 @@ stops on a difference.
         `Refused(str(exc)) from None`, exit 1. A `ConfigError` passes through and exits 2.
      3. The `config=` boot line, the `oidc.roles` warning and the `AUTH_TOKEN` warning, their
         text identical. `_telemetry_summary`, `_secrets_summary` and `_loopback` stay.
-     4. It records the `SeleniumMCP` in a module-level `_BUILT: dict[int, SeleniumMCP]`, keyed by
-        `id(server.mcp)` and cleared first, so it holds only the last build and a test run keeps
-        no trail of servers. Then it returns `server.mcp`. `_serve` checks that the entry's
-        `.mcp is inv.mcp`, so a reused id can't serve the wrong server.
-   - **`_serve(inv) -> None`** finds the `SeleniumMCP` built for `inv.mcp` and calls `.run()`, so
-     `{prefix}/mcp`, the access log's route templates and the route spans are kept. A
+     4. It returns `server.mcp`, the `SeleniumQuickMCP`. Nothing is kept at module level.
+   - **`_serve(inv) -> None`** reads the server from `inv.mcp`: it checks
+     `isinstance(inv.mcp, SeleniumQuickMCP)`, raising `TypeError` otherwise, and calls
+     `inv.mcp.selenium.run()`, so `{prefix}/mcp`, the access log's route templates and the route
+     spans are kept. A
      `StoreUnavailable` becomes `Refused(str(exc)) from None`, exit 1 with one line, whether it
      is raised bare (HTTP: FastMCP enters the lifespan before uvicorn starts) or inside an
      exception group (stdio).
@@ -144,6 +149,26 @@ stops on a difference.
    - **The Dockerfile is unchanged.** `ENTRYPOINT ["selenium-flow"]` with no arguments serves,
      and `ENV TRANSPORT=http` is what CLI-9 asks of an image. `docker run <image> check` now
      works.
+
+## The server `serve` runs
+
+Dr K's change to the approved plan: `serve` reads its server from the `Invocation`, with no
+module-level map, so nothing outlives a build and tests don't share a server.
+
+The `Cli` hands `serve` the object `build(loaded)` returned as `inv.mcp`, after checking that it
+is a `QuickMCP` whose `.config is loaded.config`. `SeleniumMCP` is not a `QuickMCP`: it builds one
+and keeps it as `.mcp`. So `build` must return `server.mcp`, and `isinstance(inv.mcp,
+SeleniumMCP)` would always be false. What `run()` needs (the `{prefix}/mcp` path, the telemetry
+for the route spans) is on the `SeleniumMCP`, and the telemetry can't be rebuilt from the config.
+
+The `QuickMCP` therefore carries its server. `SeleniumMCP` builds a `SeleniumQuickMCP`, a
+`QuickMCP` subclass with one attribute, `selenium`, set to the `SeleniumMCP`. `_serve` checks
+`isinstance(inv.mcp, SeleniumQuickMCP)` and calls `inv.mcp.selenium.run()`. Neither
+alternative was taken:
+- Making `SeleniumMCP` itself a `QuickMCP` subclass. That rewrites how the server is built and
+  every `server.mcp` in the code and tests.
+- Setting an attribute on a plain `QuickMCP`. That is the same reference, with no type to check
+  and a name that a later `QuickMCP` could take.
 
 ## Exit codes
 
@@ -187,6 +212,10 @@ These come from reading this repository's code against the notes.
   process the two are the same mapping. A test that passes a retired variable through `environ=`
   to `serve` sees no refusal, and the refusal tests use a config-borne problem, or set the
   process's environment with `monkeypatch.setenv`.
+- **`COMPONENTS` holds the last server.** The `Cli` takes its components when it is built, at
+  import, so `main.COMPONENTS` is module-level, and `build` binds them to each server it builds.
+  Until the next build they keep the last one bound. Nothing reads them outside a serve, and the
+  next build rebinds them.
 
 ## Left to siblings and upstream
 
