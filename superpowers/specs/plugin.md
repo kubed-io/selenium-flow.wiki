@@ -77,9 +77,13 @@ the boot stops with `selenium-flow: <message>` (RUN-5).
 **PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
 `Sf-Resource-Prefix` or `X-MCP-Resource-Prefix` header, or `?prefix=`) is served the plugin from a build made once per prefix
 and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
-`prompt://` and `agent://` addresses of the texts served: each skill file, each prompt and agent
-file read as a resource (PLG-75), each folder's `_index.md` and `_index.json`, a prompt as rendered,
-an argument's addresses included, and the agent's instructions (GW-5, GW-7). A structured address
+`prompt://` and `agent://` addresses of the texts served, in the gateway's form ([quick-mcp
+GW-13][gateway]): under the prefix `sf+`, the target `sf`, a skill's address is
+`skill://sf/selenium-flow/…`, and a prompt's or the agent's `sf+prompt://selenium-flow/…` and
+`sf+agent://selenium-flow/…`; an older `sf+skill://` address is written in the new form. The texts
+are each skill file, each prompt and agent file read as a resource (PLG-75), each folder's
+`_index.md` and `_index.json`, a prompt as rendered, an argument's addresses included, and the
+agent's instructions (GW-5, GW-7). A structured address
 stays plain: the `uri` fields of `resources/list`, `skills/list`, `skills/get` and
 `resources/directory/read`, and the skills in the agent's `_meta` (GW-8). kubed-mcp takes the prefix
 off an address a client sends (GW-4), so the plain and the prefixed address both read, through

@@ -203,7 +203,7 @@ listing as the caller reads it, filtered by a case-insensitive substring.
 route. Its description names the `workspace://`, `session://`, `flow://`, `secret://` and
 `skill://` schemes. It carries the app declaration with `resource_uri`
 `ui://selenium-flow/component`, visibility `model` and `app` (so the app can call it to drill
-down), and a policy allowing the origin of `public_base_url` for resources, connections and
+down), and a policy allowing the origin of `server.public_base_url` for resources, connections and
 frames. With apps off, or no built shell, it is not listed and answers with the same data.
 
 **SURF-27.** `mcp.show.VIEWS` ties each URI form to the component that draws it. A URI is matched
@@ -234,8 +234,9 @@ refused: "`<uri>` is too large to draw here (n characters); read it with the res
 
 **SURF-31.** `ROUTE_PREFIX` is trimmed of slashes and becomes one path segment, or nothing for `/`
 or empty. Every route hangs under it: `/mcp`, `/browser`, `/flows`, `/schemas/flow`, `/files`,
-`/secrets`, `/site-data`, `/admin`, the signed file routes and `/openapi.*`. Only the four probes
-also answer at the root.
+`/secrets`, `/site-data`, `/admin`, the signed file routes, `/info` and `/openapi.*`. Only `/info`
+also answers at the root. kubed-mcp's probes, `/health`, `/started` and `/ready`, answer at the
+root alone (RUN-7).
 
 **SURF-32.** The routes and the rule that governs each. The route-by-route reference is the
 OpenAPI document (SURF-36).
@@ -246,7 +247,7 @@ OpenAPI document (SURF-36).
 | `GET /flows`, `GET/PUT/DELETE /flows/{name}`, `POST /flows/{name}/runs`, `GET /schemas/flow` | An unnamed caller reads the shared library |
 | `GET /files`, `/files/screenshots`, `/files/recordings`, `PUT /files/{folder}/{name}/kept`, `GET /site-data[/{site}]` | A workspace's files and saved sites, scrubbed |
 | `GET /secrets` | The catalogue, never a value |
-| `/health`, `/started`, `/ready`, `/info`, `/openapi.yaml`, `/openapi.json` | Open to anyone |
+| `/health`, `/started`, `/ready` (at the root only), `/info`, `/openapi.yaml`, `/openapi.json` | Open to anyone |
 | `/admin/*`, `/`, the signed file routes | [admin-ui.md](admin-ui.md), [workspace-files.md](workspace-files.md) |
 
 The console and network listings are MCP resources and admin routes, with no route of their own.
@@ -257,7 +258,9 @@ row marks `library_arg` among them (only a flow run sets that one). `secret` is 
 alone, through `secrets.perform_write`; `read_back` never. `GET /browser` answers the data of
 `workspace://current` with `named_by` `request`, and `principal` `admin` when a token is set.
 
-**SURF-34.** The four probes, `/health`, `/started`, `/ready` and `/info`, are RUN-7.
+**SURF-34.** The probes, `/health`, `/started` and `/ready`, and `/info` are RUN-7. The OpenAPI
+document (SURF-36) names the three probes at the root, in kubed-mcp's shapes (`spec/schemas.py`'s
+`HEALTH`, `STARTED` and `READY`), and `/info` under the prefix.
 
 **SURF-35.** A body is JSON or `multipart/form-data`. A JSON body over 1 MiB, or an upload over 64
 MiB, is a 413 naming the cap, counted as it arrives. A file part becomes `content` and `filename`,

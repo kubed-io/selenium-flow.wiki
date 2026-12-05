@@ -46,10 +46,11 @@ path, and no caller has a principal.
 | Signed | `/files`, `/kept`, `/screenshots` and `/recordings` | the signature in the URL | 403 (AUTH-26) |
 | Open | see AUTH-5 | anything | none |
 
-**AUTH-5.** These routes check nothing, with or without a token: `/health`, `/started`, `/ready`
-and `/info` (served at the root and under the mount prefix), `/openapi.yaml`, `/openapi.json`, the
-admin page at the mount root, its `/live.js`, and `/admin`, which redirects to `./` with a 301. A
-bearer sent to one changes nothing about the answer.
+**AUTH-5.** These routes check nothing, with or without a token: `/health`, `/started` and
+`/ready` (kubed-mcp's, served at the root only), `/info` (served at the root and under the mount
+prefix), `/openapi.yaml`, `/openapi.json`, the admin page at the mount root, its `/live.js`, and
+`/admin`, which redirects to `./` with a 301. A bearer sent to one changes nothing about the
+answer.
 
 **AUTH-6.** The Token door runs before anything else in its route: a refused request has not had
 its body read, its workspace named or any browser touched. It never admits a JWT.

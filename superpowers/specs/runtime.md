@@ -2,7 +2,7 @@
 
 What the process does from start to stop and what it keeps while it runs. This area holds the
 cross-cutting facts no single area owns: what is built in what order and what stops the boot, what
-the four probes track, how the server shuts down, what survives a restart, which code runs on which
+the probes track, how the server shuts down, what survives a restart, which code runs on which
 thread, where every byte of data lives, what ships in the wheel and the image, every cap in one
 table, and where Chrome and Firefox differ.
 
@@ -24,24 +24,22 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 
 ## Starting
 
-**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:cli`) is a `kubed.mcp.Cli` ([quick-mcp
-CLI][cli]): the commands `serve` (the default), `schema` and `check`, `-h` and `--help` built from
-the config (CFG-13), `--version`, and its exit codes. `serve` loads the config (CFG-8), then
-`build` configures logging, builds the server with `create_app(loaded=…)`, logs one `config=` line
-and its warnings (CFG-35, CFG-36), and the command serves with the server's `run()`, where
-`QuickMCP.run` reads `serving.transport`, `serving.host` and `serving.port` (PROT-8). Logging is
-configured after a good load and before the rest is built, so a build failure is logged (ERR-24).
-`check` loads the config and prints kubed-mcp's boot line with the userinfo of its URLs cut out.
-
-[cli]: https://github.com/kubed-io/quick-mcp/wiki/superpowers/specs/cli
+**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) answers `-h` and `--help` itself
+(CFG-13). Otherwise it builds the server with `create_app(argv=…, on_loaded=…)`, whose
+`SeleniumMCP` loads the config (CFG-8), logs one `config=` line and its warnings (CFG-35,
+CFG-36), and serves with the server's `run()`, where `QuickMCP.run` reads the top-level
+`transport`, and `server.host` and `server.port` (CFG-37, PROT-8). Logging is configured in
+`on_loaded`, after a good load and before the rest is built, so a build failure is logged (ERR-24).
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
-1. the MCP app, `QuickMCP(SERVER_NAME, sections=SECTIONS, ...)` with its lifespan, which loads
-   the config (CFG-8), then `on_loaded`, then the OIDC and recording checks (CFG-29);
+1. the retired variables' check (CFG-62), then the MCP app,
+   `QuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)` with its lifespan, which loads
+   the config (CFG-8), then `on_loaded`, then the `redis.host` warning (CFG-62) and the OIDC,
+   recording and store checks (CFG-29);
 2. the Grid client (no request is sent);
-3. the workspace store (Redis is pinged here), then the pointer store on the same backend, and the
-   `Actions`;
+3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
+   the same backend, and the `Actions`;
 4. the flow and file store over `data.dir`;
 5. the event bus, capture, the live view's page follower and the session monitor;
 6. control and the tunnels, the BiDi channels and the recording collector;
@@ -53,40 +51,54 @@ configured after a good load and before the rest is built, so a build failure is
 10. the middleware;
 11. the HTTP routes and the admin routes.
 
-**RUN-4.** The lifespan starts, in order, control, the bus, the monitor and the collector. Nothing
-is listening for a call before it has run.
+**RUN-4.** The lifespan starts kubed-mcp's built-ins first, among them the store's ping of Redis
+when `store.engine` is `redis` (CFG-34), then this server's two components in order ([quick-mcp
+CMP-3][components], CMP-9): `WorkspaceStoreComponent`, which binds kubed-mcp's Redis client into a
+Redis workspace store that has none and then moves the records kept in the old shape (WS-90), and
+`GridComponent`, which starts nothing. The server's own lifespan then starts, in order, control, the
+bus, the monitor and the collector. Nothing is listening for a call before all of it has run.
 
 **RUN-5.** These stop the boot, with no listener: a `ConfigError` from load or from the build, which
-exits 2 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, FILE-51, WS-46); and Redis named
-and unreachable, or its package missing, which exits 1 the same way (CFG-34); and a `plugin/`
-folder that `add_plugin` refuses, which exits 1 with `selenium-flow: <message>` (PLG-7). A skill that does not
-load (PLG-16), a missing admin UI build (the page answers a placeholder) and an unreachable Grid do
-not stop it.
+exits 1 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, CFG-62, FILE-51, WS-46); a Redis
+that `store.engine: redis` names and the lifespan cannot reach, which exits 1 with
+`selenium-flow: <message>` too (CFG-34); and a `plugin/` folder that `add_plugin` refuses, which
+exits 1 with `selenium-flow: <message>` (PLG-7). A skill that does not load (PLG-16), a missing
+admin UI build (the page answers a placeholder) and an unreachable Grid do not stop it.
 
-**RUN-6.** Over `stdio` the same build and lifespan run with no HTTP listener, no probes and no
-admin routes, and the caller's workspace is `stdio` (WS-1).
+**RUN-6.** A `selenium-flow` given no `transport` serves `stdio`, kubed-mcp's default (CFG-37).
+Over `stdio` the same build and lifespan run with no HTTP listener, no probes and no admin routes,
+and the caller's workspace is `stdio` (WS-1).
 
 ## The probes
 
-**RUN-7.** `/health`, `/started` and `/ready` are kubed-mcp's built-in probes (its health area, HLT-3
-to HLT-5), served at the root only and open to everyone (AUTH-5, SURF-34); this server adds the Grid
-to them as a component named `grid` (`health.GridHealth`). `/info` is this server's own and answers
-at the root and under `route_prefix`. What each tracks:
+**RUN-7.** `/health`, `/started` and `/ready` are kubed-mcp's probes, answered at the root only
+and from what the components report ([quick-mcp HLT-3][health] to HLT-6). No copy of a probe
+answers under `server.route_prefix`: `{prefix}/health` is a 404. `/info` is this server's own
+route, and answers at the root and under the prefix. All four are open to everyone (AUTH-5,
+SURF-34). What each tracks:
 
 | Route | Tracks | Answers |
 |---|---|---|
-| `/health` | nothing: the process answers; each component's `health()`, with no I/O | `{"status": "ok", "name", "version", "components": {"grid": {"url", "workspaces"}}}` |
-| `/started` | every component's start | 503 `{"status": "starting"}`, then `{"status": "started"}` |
-| `/ready` | the Grid: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), asked off the event loop, reused for `health.ready_ttl` (2 s) | 200 `{"status": "ok", "components": {"grid": {"status": "ok", "detail": "<n> browsers"}}}`, or 503 with `"failed"` and a fixed `detail` (`the Grid does not answer`, `the Grid is not ready`), never the error's text |
+| `/health` | nothing: the process answers | 200 `{"status": "ok", "name", "version", "components"}`, where `components.grid` is `GridComponent.health`'s `GridHealth`: `grid`, the Grid's address without credentials, and `workspaces`, `memory` or `redis`; and `components.store` is kubed-mcp's `{"engine", "prefix"}`, `store.engine` and `mcp.store_prefix` |
+| `/started` | whether every component has started | 200 `{"status": "started"}`, or 503 `{"status": "starting"}` until then |
+| `/ready` | the Grid, through `GridComponent.ready`: `value.ready` of `GET /status` and the session count of `POST /graphql` (GRID-13), asked off the event loop; and on the `redis` engine the store, which kubed-mcp pings | 200 `{"status": "ok", "components": {"grid": {"status": "ok", "detail": "<n> browsers on the Grid"}}}`, with `"store": {"status": "ok", "detail": null}` beside it on `redis`; or 503 with `components.store` `failed` and `raised StoreUnavailable` when Redis cannot be reached, or `timed out after 5s`; or 503 `{"status": "failed", ...}` with `components.grid` `failed` and its `detail`, `the Grid is not ready` or the fault without the Grid's credentials; or 503 `{"status": "failed", "components": {}}` until every component has started |
 | `/info` | nothing: the process's identity | `name`, `version`, `mount`, `mcp`, `grid` without credentials, `workspaces` (the store's kind) |
 
-`/ready` does not ask the store, the data directory or the inbox.
+kubed-mcp gives each `ready()` 5 seconds, and a timeout is `failed`; it reuses an answer for 2
+seconds. They are its health built-in's defaults, which this server does not change: no setting
+moves them, and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` stop the boot (CFG-62, [quick-mcp
+HLT-5][health], HLT-9). `/health` also carries the reports of kubed-mcp's other built-ins, such as
+`components.telemetry`. The store reports on every engine and is asked by `/ready` on `redis` only
+(quick-mcp HLT-10): that ping reaches the Redis the workspace store keeps its records in, and the
+workspace store itself is not asked. `/health`'s `version` is `/info`'s, the installed
+`kubed-selenium-flow`'s, read off the `distribution=` `SeleniumMCP` hands `QuickMCP`
+(`names.DISTRIBUTION`). `/ready` does not ask the data directory or the inbox.
 
 ## Stopping
 
 **RUN-8.** SIGTERM and SIGINT are uvicorn's, run by `QuickMCP.run`. When a stop starts, kubed-mcp
 ends every open `subscriptions/listen` stream, and uvicorn stops accepting connections and gives
-the calls in flight up to `serving.graceful_timeout` seconds, 15 by default (CFG-37), before the
+the calls in flight up to `server.graceful_timeout` seconds, 15 by default (CFG-37), before the
 lifespan's exit runs ([quick-mcp APP-15][app]). The admin event stream and the capture tail end
 themselves within 1 s of it.
 
@@ -107,10 +119,10 @@ themselves within 1 s of it.
 - the closing handshake of each BiDi connection;
 - what the bus had queued.
 
-It does not wait for a call running on a worker thread beyond `serving.graceful_timeout`, a Grid command in
-flight, or the live viewers. No browser is quit: every browser stays on the Grid until its caller,
-the admin or the Grid's reaper ends it. Nothing is flushed to the store, because every write is
-already durable.
+It does not wait for a call running on a worker thread beyond `server.graceful_timeout`, a Grid
+command in flight, or the live viewers. No browser is quit: every browser stays on the Grid until
+its caller, the admin or the Grid's reaper ends it. Nothing is flushed to the store, because every
+write is already durable.
 
 ## What survives a restart
 
@@ -134,7 +146,7 @@ runs:
 
 | Part | Runs on |
 |---|---|
-| The four probes, the admin event stream, the capture tail, the live view's sockets, the admin broadcast | the loop |
+| The three probes and `/info`, the admin event stream, the capture tail, the live view's sockets, the admin broadcast | the loop; `GridComponent.ready`'s Grid requests and `WorkspaceStoreComponent`'s move (WS-90) on worker threads |
 | The `async` tools (`await_control`, `run_flow`, `save_flow` and `show`) and the async routes | the loop, handing every blocking step to a worker thread |
 | The MCP middleware | the loop |
 | The event bus's fan-out and every subscriber's handler | the loop |
@@ -206,10 +218,16 @@ and anything that is not a regular file (FILE-11).
 
 | Key | Holds | Expiry | Owner |
 |---|---|---|---|
-| `<redis.prefix><workspace>` (default prefix `selenium-flow:workspace:`) | the workspace record, one JSON object | `workspace.ttl` from each write | WS-7 to WS-11 |
-| `<redis.prefix>pointer:<Grid session id>` | the pointer's last position, a JSON `[x, y]` | `workspace.ttl` | ACT-24 |
+| `<store prefix>:workspace:<workspace>` (by default `selenium-flow:workspace:<workspace>`) | the workspace record, one JSON object | `workspace.ttl` from each write | WS-7 to WS-11 |
+| `<store prefix>:workspace:<workspace>/<session>` | a session's record, one JSON object | WS-87 | WS-7, WS-87 |
+| `<store prefix>:workspace:pointer:<Grid session id>` | the pointer's last position, a JSON `[x, y]` | `workspace.ttl` | ACT-24 |
+| `<store prefix>:workspace:tabs:<Grid session id>` | the browser's tabs: their ids and window handles, the current one and the next id, one JSON object | `workspace.ttl` | ACT-46 |
 
-Listing the records skips the `pointer:` names (WS-10). The database is `redis.db`, default 0.
+The store prefix is kubed-mcp's `mcp.store_prefix`: `store.prefix`, else the server's name,
+`selenium-flow` ([quick-mcp STO-21][store]). The workspace keys add `workspace:`
+(`WORKSPACE_NAMESPACE`), so nothing kubed-mcp's own store writes under the same base meets them.
+Listing the records skips the `pointer:` and `tabs:` names (WS-10). The database and the
+connection are the `redis` section's, `redis.db` defaulting to 0 ([quick-mcp RDS-2][redis]).
 
 **RUN-19.** What is neither on disk nor in Redis is process memory, gone at a restart, and
 listed in the last row of RUN-11. The owners: capture buffers and held connections (CAP-32), control
@@ -220,15 +238,16 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 
 **RUN-20.** The distribution is `kubed-selenium-flow`, versioned from git tags by `setuptools_scm`
 (`/info` reports it), for Python 3.11 to 3.14 and MIT licensed. Its one console script is
-`selenium-flow`, `kubed.selenium_flow.main:cli`. It listens on `0.0.0.0:8000` over `http` unless
-configured (CFG-37).
+`selenium-flow`, `kubed.selenium_flow.main:main`. It serves `stdio` unless `transport` names an
+HTTP transport, and then listens on `0.0.0.0:8000` unless configured (CFG-37).
 
-**RUN-21.** The optional extras are `redis` (needed only for `workspace.store: redis`),
-`telemetry` (kubed-mcp's telemetry packages, needed only for a signal `telemetry` switches on;
-RUN-30), `build` and `test`. The runtime dependencies are the behavioural contract: `kubed-mcp` 0.8
-with its tasks extra, the shared platform that brings FastMCP 4 and loads the config (PROT-41),
-Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography` (VNC's DES),
-`cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
+**RUN-21.** The optional extras are `redis` (kubed-mcp's `store` extra, which the `tasks` extra
+already pulls in, kept so `kubed-selenium-flow[redis]` still installs), `telemetry` (kubed-mcp's
+telemetry packages, needed only for a signal `telemetry` switches on; RUN-30), `build` and `test`.
+Every install therefore has the `redis` package. The runtime dependencies are the behavioural
+contract: `kubed-mcp` 0.10 with its tasks extra, the shared platform that brings FastMCP 4 and loads
+the config (PROT-41), Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography`
+(VNC's DES), `cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
 
 **RUN-22.** The wheel holds the `kubed.selenium_flow` packages and three trees that are not Python:
 the page JavaScript, `js/*.js` in the checkout, installed as `kubed/selenium_flow/core/js` and read
@@ -250,8 +269,10 @@ without it installs and runs, and the UI's URL answers a placeholder.
    `USER 65534` (numeric, so a kubelet can verify non-root) and `ENTRYPOINT ["selenium-flow"]`,
    with no `CMD`.
 
-No transport, host or port is baked into the environment, so a config file's value is not
-shadowed by an env var. The image holds no browser and is built for `linux/amd64` and
+The runtime stage also sets `TRANSPORT=http`, so the image serves HTTP whatever command it is given;
+a config file's `transport:` loses to it, while `-e TRANSPORT` and `--transport` win (CFG-37). No
+host or port is baked into the environment, so a config file's `server.host` and `server.port` are
+not shadowed by an env var. The image holds no browser and is built for `linux/amd64` and
 `linux/arm64`.
 
 **RUN-24.** The image runs unprivileged and may run with a read-only root, so `/tmp` must be
@@ -340,7 +361,7 @@ that runs the cases on both.
 **RUN-27.** The server has no gateway-specific behaviour, and being reached through one is a
 deployment choice. It reads the workspace from `Sf-Workspace`, `X-Workspace` or `?workspace=`
 whoever set them (WS-1), verifies a JWT a gateway forwards (AUTH-11), reads no `X-Forwarded-*`
-header, builds links from `public_base_url` and `route_prefix`, and registers no
+header, builds links from `server.public_base_url` and `server.route_prefix`, and registers no
 protected-resource metadata route, which is the gateway's or the issuer's to serve.
 
 ## Telemetry
@@ -416,8 +437,9 @@ exception. A span that fails is logged by type and never fails the call.
 `http.response.status_code` and nothing else of the request. A method outside the nine HTTP
 defines is `_OTHER`. A path no route serves is named by its method alone, without
 `http.route`. The span continues the trace the request's
-`traceparent` names, and a 5xx, or a request that raised, has status ERROR. `/mcp`, the four
-probes, at the root and under `route_prefix`, and WebSockets have none.
+`traceparent` names, and a 5xx, or a request that raised, has status ERROR. `/mcp`, the three
+probes, `/info` and WebSockets have none, at the root and under `server.route_prefix`
+(`tracing.PROBES`).
 
 **RUN-36.** The instruments and spans are the scope `kubed.selenium_flow` with the package's
 version, and go where kubed-mcp's OpenTelemetry sends them (RUN-29): pushed over OTLP, or, with
@@ -435,3 +457,7 @@ image as a dirty tree (RUN-20).
 
 [telemetry]: https://github.com/kubed-io/quick-mcp/wiki/telemetry
 [app]: https://github.com/kubed-io/quick-mcp/wiki/app
+[components]: https://github.com/kubed-io/quick-mcp/wiki/components
+[health]: https://github.com/kubed-io/quick-mcp/wiki/health
+[store]: https://github.com/kubed-io/quick-mcp/wiki/store
+[redis]: https://github.com/kubed-io/quick-mcp/wiki/redis
