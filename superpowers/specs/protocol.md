@@ -63,19 +63,23 @@ the methods exist. The methods of each answer any caller.
 
 **PROT-8.** The server is one `QuickMCP` (kubed-mcp, quick-mcp APP-2), named `selenium-flow`,
 which is its `serverInfo.name` and the namespace of its skill (PLG-14). `create_app` in
-`server.py` builds a `SeleniumMCP`, which builds it first, as
-`QuickMCP(SERVER_NAME, distribution=DISTRIBUTION, sections=SECTIONS, header_prefix="Sf", ...)`,
-loading the config (CFG-8, CFG-15). `SERVER_NAME` is `selenium-flow` (`names.py`, the one spelling
-of the namespace), `DISTRIBUTION` is `kubed-selenium-flow`, the installed distribution whose
-version `/health`, `/info` and the OpenAPI document report (RUN-7), and
+`server.py` builds a `SeleniumMCP`, which builds it first, as a `SeleniumQuickMCP`, the `QuickMCP`
+subclass that carries the server as `selenium`:
+`SeleniumQuickMCP(SERVER_NAME, distribution=DISTRIBUTION, loaded=…, header_prefix="Sf", ...)`
+from the config the `Cli` loaded (CFG-8), or, built in code, with `sections=SECTIONS` in place of
+`loaded`, loading the config itself (CFG-15). `SERVER_NAME` is `selenium-flow` (`names.py`, the
+one spelling of the namespace), `DISTRIBUTION` is `kubed-selenium-flow`, the installed
+distribution whose version `/health`, `/info` and the OpenAPI document report (RUN-7), and
 `header_prefix` the server's spelling of kubed-mcp's delivery headers (SURF-13). The instructions
 and the lifespan are passed through to FastMCP, and no `auth=`: the auth is set once the doors are
-built, as `mcp.auth = self.doors.mcp`. It is also handed this server's two components,
-`components=[WorkspaceStoreComponent(self), GridComponent(self)]` (quick-mcp APP-2, CMP-2), which
-start after kubed-mcp's built-ins (RUN-4) and feed the probes (RUN-7). `main` serves it with its
-`run()`, and `QuickMCP.run` reads the transport off the config's top and the host and port off its
-`server` section (quick-mcp APP-7, APP-8; CFG-37). The browser actions'
-`Actions` is built in `server.py` and registered as the container's singleton,
+built, as `mcp.auth = self.doors.mcp`. It has this server's two components, a
+`WorkspaceStoreComponent` and a `GridComponent` (quick-mcp APP-2, CMP-2), which start after
+kubed-mcp's built-ins (RUN-4) and feed the probes (RUN-7): the pair a call of `main.cli` builds,
+which its `Cli` loaded the config with and the server binds to itself (RUN-2), or, built in code,
+its own pair. `serve`
+runs it with the `SeleniumMCP`'s `run()` (RUN-2), and `QuickMCP.run` reads the transport off the
+config's top and the host and port off its `server` section (quick-mcp APP-7, APP-8; CFG-37). The
+browser actions' `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
 An action declared without it, or with a bare `actions: Actions` that the schema would show, stops

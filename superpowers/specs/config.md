@@ -80,8 +80,8 @@ a string that is not a JSON object is refused as `must be a JSON object`. In the
 **CFG-8.** There are four layers, lowest first: the field's default, the config file, the
 environment, the command line ([quick-mcp CFG-8][config]). For each setting the highest layer
 that set it supplies the value. kubed-mcp reads the file, the environment and the arguments when
-`SeleniumMCP` builds its `QuickMCP`: `main` passes the arguments, and the process environment is
-read beside them.
+the `Cli` loads the config (RUN-2): the arguments after the command, and the process environment
+beside them. `SeleniumMCP` builds its `QuickMCP` from that loaded config (CFG-15).
 
 **CFG-9.** Mappings merge at every depth ([quick-mcp CFG-8][config]). A `redis.host` in the file
 survives a `redis.db` in the environment, and a `SESSION_CAPABILITIES` object merges into the
@@ -117,16 +117,21 @@ with the rules of CFG-29.
 ([quick-mcp CFG-14][config]). Only what was typed is a flag's value, so `args` is a true answer
 about where a value came from. An abbreviated flag (`--redis-h` does not mean `--redis-host`), an
 unknown flag and a positional argument are load errors, such as `the arguments (arg --redis-h): no
-item takes this flag`, and the process exits with code 1 (CFG-32). `-h` and `--help` are `main`'s:
-before anything is built, it prints `config.help_text()`, each setting's flag with its environment
-name, path and default, and exits 0.
+item takes this flag`, and the process exits with code 2 (CFG-32). A positional argument in the
+command's place is refused before the load as `unknown command '<word>'`, also with code 2
+(RUN-38). `-h` and `--help` are the `Cli`'s ([quick-mcp CLI-2][cli]): before anything is loaded,
+it prints the commands and, built from the config's schema, each setting's path, flag,
+environment name and default, or `sensitive` for a sensitive one, and exits 0.
 
 **CFG-14.** The process environment is read by kubed-mcp at load, and by `secrets.py` when a
 secret key names an environment variable. No other module of the package reads it
 (`test_the_environment_is_read_in_one_module_only`). Everything else receives the loaded config,
 or its section of it.
 
-**CFG-15.** A `SeleniumMCP` given neither `argv` nor `environ` builds its `QuickMCP` from its
+**CFG-15.** A `SeleniumMCP` given `loaded`, the config the `Cli` loaded, builds its `QuickMCP`
+from it and reads nothing more, beside the process environment for `config.refusal` (CFG-62).
+`loaded` stands alone: given beside `config`, `argv` or `environ` it is a `TypeError`. A
+`SeleniumMCP` given neither `argv`, `environ` nor `loaded` builds its `QuickMCP` from its
 `config` mapping alone, and reads no file, no environment and no argument ([quick-mcp
 CFG-17][config]). Given nothing, it is every default, whatever the environment holds. A value
 given in code has the source `code`, shown on the Settings tab as `args`.
@@ -199,12 +204,15 @@ normalised (`Firefox` is `firefox`) and refused when unknown.
 **CFG-29.** Two rules read more than one setting, so they are checked after the load and not in a
 field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, and recording's (`recording.enabled` needs
 `data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`.
-`SeleniumMCP` checks both, and then `store_problem` (CFG-12), right after `on_loaded` and before it
-builds anything else, so a refused config moves no data folder (RUN-3); `http_auth.doors` checks
-OIDC's again for a door built on its own. Each is a `ConfigError` with its own message. Neither is a
-root validator, whose error kubed-mcp attributes to the highest layer present, which may be one that
-set neither rule's settings. A deployment may set `oidc` in the file and the token in the
-environment.
+`refusal(settings, environ)` is the one place the config's refusals run: the retired variables
+(CFG-62), then OIDC's, recording's and `store_problem` (CFG-12), the first refusal winning. In the
+build, `SeleniumMCP` runs it once the `SeleniumQuickMCP` is built, its components are bound and the
+`redis.host` warning is logged, and before anything else is built: the Grid client, the stores and
+the data folder, so a refused config moves no data folder (RUN-3). `check` runs it on the loaded
+config and builds nothing (RUN-2). `http_auth.doors` checks OIDC's again for a door built on its
+own. Each is a `ConfigError` with its own message. Neither is a root validator, whose error
+kubed-mcp attributes to the highest layer present, which may be one that set neither rule's
+settings. A deployment may set `oidc` in the file and the token in the environment.
 
 **CFG-30.** Every server is built by `SeleniumMCP`, whether its config was loaded from the
 arguments and the environment or given in code, so no config skips the two rules of CFG-29.
@@ -214,12 +222,12 @@ is refused naming `session.capabilities`. The keys are in [session-settings.md](
 
 ## What a bad configuration does at start
 
-**CFG-32.** `main` catches the `ConfigError` that building the server raises, for a config that
-did not load (CFG-26, CFG-62) or a check made while it is built (CFG-29, CFG-33), and exits with
-`SystemExit("selenium-flow: <message>")`, which is exit code 1 with the message on stderr, such as
-`selenium-flow: the config did not load: …`. Nothing listens. `main` configures logging in the
-`on_loaded` it hands `create_app`, which `SeleniumMCP` calls once the config loads and before the
-rest is built, so logging is not configured when the load fails.
+**CFG-32.** A `ConfigError`, for a config that did not load (CFG-26) or a refusal made after the
+load or while the server is built (CFG-29, CFG-33, CFG-62), exits with code 2 through the `Cli`
+([quick-mcp CLI-7][cli], RUN-38), with one line on stderr, `selenium-flow: <message>`, such as
+`selenium-flow: the config did not load: …`, and no traceback. `config.ConfigError` is a
+`kubed.mcp.ConfigError`, and so still a `ValueError`. Nothing listens. The `Cli` sets logging up
+only after a good load (ERR-24), so logging is not set up when the load fails.
 
 **CFG-33.** Checks that need the machine, and not only the settings, raise `ConfigError` while the
 server is built: a `recording.dir` that is not a readable and writable directory, a data
@@ -229,19 +237,22 @@ directory that cannot be read, and a data directory holding a folder in the old 
 starts, before this server's components start ([quick-mcp STO-18][store], CMP-3), so a Redis that
 cannot be reached fails the start. The error is kubed-mcp's `StoreUnavailable`, a `RuntimeError`
 reading `the store at <host>:<port> can't be reached: <error type>`, which carries no credential. It
-is raised after the server is built and before anything listens, out of the server's `run()`,
-because FastMCP enters the lifespan before uvicorn starts. `main` catches it there and exits as it
-does on a `ConfigError` (CFG-32): `selenium-flow: <message>` on stderr, exit code 1, no traceback.
+is raised after the server is built and before anything listens, out of the server's `run()`:
+bare over HTTP, because FastMCP enters the lifespan before uvicorn starts, and inside an exception
+group over `stdio`. `main._serve` raises it, bare or found in the group, as a `Refused`: exit code
+1 with one line, `selenium-flow: <message>` on stderr, and no traceback (RUN-38).
 
-**CFG-35.** The root log level is `logging.level` (`LOG_LEVEL`, `DEBUG` to `CRITICAL`), set once the
-config loads (CFG-32). The format of every line is `logging.format` (`LOG_FORMAT`), set on the same
-root handler: `config.LoggingSettings` restates kubed-mcp's field with the standard library's root
-default, `%(levelname)s:%(name)s:%(message)s` (`logging.BASIC_FORMAT`), and keeps its check that the
-format is %-style ([quick-mcp LOG-2][logging]). The section's other fields are kubed-mcp's, applied
-when `run()` sets logging up (LOG-3): `logging.levels` sets a logger's own level. After the server
-is built `main` logs one `config=` line: the file a value was read from,
-`config.config_file(sources)`, or `none` when no value came from a file, the Grid URL without
-userinfo, and which parts are on. It carries no token and no secret.
+**CFG-35.** The root log level is `logging.level` (`LOG_LEVEL`, `DEBUG` to `CRITICAL`), set with
+the format by the `Cli` from the loaded `logging` section before `main.build` ([quick-mcp
+CLI-8][cli], LOG-2; ERR-24). The format of every line is `logging.format` (`LOG_FORMAT`), set on
+the same root handler: `config.LoggingSettings` restates kubed-mcp's field with the standard
+library's root default, `%(levelname)s:%(name)s:%(message)s` (`logging.BASIC_FORMAT`), and keeps
+its check that the format is %-style ([quick-mcp LOG-2][logging]). The section's other fields are
+kubed-mcp's, applied when the `Cli` sets logging up (CLI-8, LOG-2): `logging.levels` sets a
+logger's own level, `fastmcp` and Selenium's wire loggers included, and the build overrides none it
+names (ERR-27, ERR-28). After the server is built `main` logs one `config=` line: the file a value was
+read from, `config.config_file(sources)`, or `none` when no value came from a file, the Grid URL
+without userinfo, and which parts are on. It carries no token and no secret.
 
 **CFG-36.** `main` warns at start when `oidc.roles` is empty while OIDC is on, and when no token
 is set on a server whose `transport` is not `stdio` and whose `server.host` is not `localhost`,
@@ -388,14 +399,17 @@ renamed outright, with no alias.
 
 ## Retired variables
 
-**CFG-62.** Given `argv` or `environ`, `SeleniumMCP` refuses a set, non-blank `REDIS_URL`,
-`REDIS_PREFIX` or `WORKSPACE_STORE` in the environment it reads, before kubed-mcp loads the config
-(`retired_problem`, `RETIRED_ENV`). The refusal is a `ConfigError` in the form of CFG-26, one line
-per variable, `  the environment (env <NAME>): no item reads it any more; <replacement>`, naming
-what replaces it and never its value: `STORE_ENGINE=redis` and the `redis` section for
-`REDIS_URL`, `STORE_PREFIX` for `REDIS_PREFIX`, and `STORE_ENGINE` for `WORKSPACE_STORE`. A blank
-one is unset (CFG-10), a config given in code reads none (CFG-15), and a file key or flag of the
-old names is already an unknown key or flag (CFG-21, CFG-13). kubed-mcp's own retired variables,
+**CFG-62.** A set, non-blank `REDIS_URL`, `REDIS_PREFIX` or `WORKSPACE_STORE` in the environment
+is refused right after the load, by `refusal` (CFG-29), before anything else is refused
+(`retired_problem`, `RETIRED_ENV`). The environment read is, for the build under the `Cli`, the
+process's; for `check`, the one the `Cli` was given; and for a `SeleniumMCP` given `argv` or
+`environ`, that `environ`, or the process's when it is None. The refusal is a `ConfigError` in
+the form of CFG-26, one line per variable,
+`  the environment (env <NAME>): no item reads it any more; <replacement>`, naming what replaces
+it and never its value: `STORE_ENGINE=redis` and the `redis` section for `REDIS_URL`,
+`STORE_PREFIX` for `REDIS_PREFIX`, and `STORE_ENGINE` for `WORKSPACE_STORE`. A blank one is unset
+(CFG-10), a config given in code reads none (CFG-15), and a file key or flag of the old names is
+already an unknown key or flag (CFG-21, CFG-13). kubed-mcp's own retired variables,
 `STORE_URL`, `TASKS_*`, `OPENAPI_ENABLED`, `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION`,
 `OPENAPI_SERVERS`, `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL`, fail its load in the same form,
 each naming its replacement ([quick-mcp CFG-21][config]). A `redis.host` that a layer
@@ -404,6 +418,7 @@ warning and starts,
 `redis.host is set but store.engine is memory: workspaces are kept in this process; set STORE_ENGINE=redis to keep them in Redis`.
 
 [config]: https://github.com/kubed-io/quick-mcp/wiki/config
+[cli]: https://github.com/kubed-io/quick-mcp/wiki/cli
 [app]: https://github.com/kubed-io/quick-mcp/wiki/app
 [components]: https://github.com/kubed-io/quick-mcp/wiki/components
 [logging]: https://github.com/kubed-io/quick-mcp/wiki/logging

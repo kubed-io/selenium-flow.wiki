@@ -192,12 +192,15 @@ behind in the notes of ERR-16.
 
 ## Logging
 
-**ERR-24.** Logging is configured once, by `main`, in the `on_loaded` that `SeleniumMCP` calls after
-the config loads and before the rest of the server is built, so the build's own lines and an error
-while building are logged. The root level is `logging.level` (`DEBUG`, `INFO`, `WARNING`,
-`ERROR` or `CRITICAL`, default `INFO`, case-insensitive). kubed-mcp's `run()` then applies
-`logging.levels` over it and keeps that handler (CFG-35). Nothing is configured when the config
-fails to load (CFG-32).
+**ERR-24.** Logging is the `Cli`'s (quick-mcp CLI-8, LOG-2), for a command at the `build` stage,
+`serve` (RUN-2): once the config loads, and before `main.build`, it sets the root's handler, format
+and level from the loaded `logging` section and applies `logging.levels` over it (CFG-35), so the
+build's own lines and an error while building are logged, and `QuickMCP.run()` keeps that setup.
+`check` and `schema` set nothing up. `main.build` runs `main.configure_logging` before it builds the
+server, which holds the wire loggers (ERR-28) and leaves the root, FastMCP's logger and every
+logger `logging.levels` names as the `Cli` set them. The root
+level is `logging.level` (`DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, default `INFO`,
+case-insensitive). Nothing is configured when the config fails to load (CFG-32).
 
 **ERR-25.** The format is `logging.format` (CFG-35), by default the standard library's for a root
 handler, `LEVEL:logger:message`, to stderr, with no timestamp and no colour. The log collector adds
@@ -212,17 +215,19 @@ traceback is multi-line and its first line says what failed. A message that list
 list lines.
 
 **ERR-27.** FastMCP configures its own logger at import with Rich handlers that wrap at 80 columns
-without a terminal. `QuickMCP.run()` removes them and lets the logger propagate to the root, on
-either transport (quick-mcp APP-9), and leaves its level unset, so it follows the root's. At
-`DEBUG` FastMCP logs every tool's arguments, script text, typed text and uploaded content, through
-`fastmcp.server.mixins.mcp_operations`, which kubed-mcp holds at `INFO` or above whatever
+without a terminal. kubed-mcp's logging setup, which the `Cli` runs before the build (ERR-24),
+removes them and lets the logger propagate to the root (quick-mcp LOG-2), and leaves its level
+unset, so it follows the root's, or the level `logging.levels` names for `fastmcp` (CFG-35). The
+server never sets it. At `DEBUG` FastMCP logs every tool's arguments, script text, typed text and
+uploaded content, through `fastmcp.server.mixins.mcp_operations`, which kubed-mcp holds at `INFO` or above whatever
 `logging.level` and `logging.levels` say (quick-mcp LOG-5). `logging.level` at `WARNING` still
 quiets FastMCP.
 
 **ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers are held at the higher
 of `INFO` and the root's level, because they log every BiDi frame and command body at `DEBUG`, and
 the frames of site data carry cookie values. The hold is `main.configure_logging`'s, not
-kubed-mcp's, so only naming one of them in `logging.levels` sets it lower (CFG-35).
+kubed-mcp's, and it skips a logger `logging.levels` names, so only naming one of them there sets it
+lower, to the level named (CFG-35).
 
 **ERR-29.** uvicorn's access lines are written only when `uvicorn.access` is open: kubed-mcp holds
 it at the higher of `WARNING` and `logging.level`, unless the level is `DEBUG` (quick-mcp LOG-4), so
@@ -287,3 +292,4 @@ line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
 `socksPassword` it writes as `***` (CFG-59), and then every URL's. The proxy entries go first: a
 URL's userinfo pattern runs across the JSON's quotes, and from a `scheme://` to an `@` in a password
 it would take the password's key and leave the rest. It changes no other record and never raises.
+`check` prints the same line through `config.without_config_userinfo` (RUN-2).

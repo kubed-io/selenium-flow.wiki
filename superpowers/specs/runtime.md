@@ -24,19 +24,37 @@ the monitor and the turn, [workspace-files.md](workspace-files.md) the folders a
 
 ## Starting
 
-**RUN-2.** `selenium-flow` (`kubed.selenium_flow.main:main`) answers `-h` and `--help` itself
-(CFG-13). Otherwise it builds the server with `create_app(argv=…, on_loaded=…)`, whose
-`SeleniumMCP` loads the config (CFG-8), logs one `config=` line and its warnings (CFG-35,
-CFG-36), and serves with the server's `run()`, where `QuickMCP.run` reads the top-level
-`transport`, and `server.host` and `server.port` (CFG-37, PROT-8). Logging is configured in
-`on_loaded`, after a good load and before the rest is built, so a build failure is logged (ERR-24).
+**RUN-2.** `selenium-flow` is `kubed.selenium_flow.main:cli`, a function that composes a
+`kubed.mcp.Cli` ([quick-mcp CLI-2][cli]) for each call and returns its exit code. Its commands are `serve`, the default, `schema` and `check`, beside `-h` and `--help`
+(CFG-13) and `--version`, which prints `selenium-flow` and the distribution's version. The order
+is the `Cli`'s (CLI-8): it loads the config (CFG-8), and for a command at the `build` stage it then
+sets logging up from the loaded `logging` section (ERR-24), calls `main.build` and runs the
+command.
+- `serve` (`main._serve`) runs at the `build` stage. `main.build` builds the server with
+  `create_app(loaded=…, components=…)`, handed the components of its call, logs one `config=` line and its warnings
+  (CFG-35, CFG-36), and returns the server's `SeleniumQuickMCP`. `_serve` runs the `SeleniumMCP`
+  that `SeleniumQuickMCP` carries as `selenium`: its `run()` mounts `{prefix}/mcp` with its
+  middleware, and `QuickMCP.run` reads the top-level `transport`, and `server.host` and
+  `server.port` (CFG-37, PROT-8).
+- `schema` prints the config's JSON Schema, and builds and loads nothing.
+- `check` (`main._check`) runs at the `load` stage: it runs `config.refusal` (CFG-29) on the loaded
+  config and the environment the `Cli` was given, then prints kubed-mcp's boot line for the loaded
+  config, with the userinfo cut out as the logged line's is (ERR-36). It builds nothing, so the CFG-33 checks, which need the disk and move the data folder,
+  are `serve`'s only.
+
+Each call of `main.cli` builds its own components, a `WorkspaceStoreComponent` and a
+`GridComponent`, with no server, and hands them to its `Cli`, which hands them to the load, and to
+`main.build`. The server `main.build` builds binds them to itself (`bind`), and an unbound one
+raises `RuntimeError` when it is started or probed. Nothing at module level in this package keeps
+a call's components or its server, and two calls in one process share no component and no server.
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
-1. the retired variables' check (CFG-62), then the MCP app,
-   `QuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)` with its lifespan, which loads
-   the config (CFG-8), then `on_loaded`, then the `redis.host` warning (CFG-62) and the OIDC,
-   recording and store checks (CFG-29);
+1. the MCP app, a `SeleniumQuickMCP` with its lifespan, which carries the server as `selenium`:
+   under the `Cli`, `SeleniumQuickMCP(SERVER_NAME, loaded=…, ...)` from the config the `Cli`
+   loaded (CFG-8), then the components bound to the server; built in code,
+   `SeleniumQuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)`, which loads the
+   config (CFG-15); then the `redis.host` warning (CFG-62) and `config.refusal` (CFG-29);
 2. the Grid client (no request is sent);
 3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
    the same backend, and the `Actions`;
@@ -58,16 +76,26 @@ Redis workspace store that has none and then moves the records kept in the old s
 `GridComponent`, which starts nothing. The server's own lifespan then starts, in order, control, the
 bus, the monitor and the collector. Nothing is listening for a call before all of it has run.
 
-**RUN-5.** These stop the boot, with no listener: a `ConfigError` from load or from the build, which
-exits 1 with `selenium-flow: <message>` on stderr (CFG-32, CFG-33, CFG-62, FILE-51, WS-46); a Redis
-that `store.engine: redis` names and the lifespan cannot reach, which exits 1 with
-`selenium-flow: <message>` too (CFG-34); and a `plugin/` folder that `add_plugin` refuses, which
-exits 1 with `selenium-flow: <message>` (PLG-7). A skill that does not load (PLG-16), a missing
+**RUN-5.** These stop the boot, with no listener, each with one line, `selenium-flow: <message>`
+on stderr, and the exit code of RUN-38: a `ConfigError` from the load or from the build, code 2
+(CFG-32, CFG-33, CFG-62, FILE-51, WS-46); a Redis that `store.engine: redis` names and the
+lifespan cannot reach, code 1 (CFG-34); and a `plugin/` folder that `add_plugin` refuses, code 1
+(PLG-7). A skill that does not load (PLG-16), a missing
 admin UI build (the page answers a placeholder) and an unreachable Grid do not stop it.
 
 **RUN-6.** A `selenium-flow` given no `transport` serves `stdio`, kubed-mcp's default (CFG-37).
 Over `stdio` the same build and lifespan run with no HTTP listener, no probes and no admin routes,
 and the caller's workspace is `stdio` (WS-1).
+
+**RUN-38.** `selenium-flow` exits with the `Cli`'s codes ([quick-mcp CLI-7][cli]). A failure with
+a code of 1 or 2 is one line, `selenium-flow: <message>` on stderr, unless it is unexpected.
+
+| Code | When |
+|---|---|
+| 0 | the command finished: `serve` stopped cleanly, or `--help`, `--version`, `schema` or `check` printed |
+| 1 | a `Refused`: a `plugin/` folder that cannot be served (PLG-7) or a store that cannot be reached (CFG-34); or anything unexpected, which writes its traceback instead of the one line |
+| 2 | every `ConfigError` (CFG-32): an unknown key, an unknown flag, and the checks of CFG-29, CFG-33 and CFG-62; and a stray positional, as `unknown command '<word>'; the commands are …`, or an argument given to `schema`, as `schema takes no arguments` |
+| 130 | Ctrl-C |
 
 ## The probes
 
@@ -238,8 +266,9 @@ episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed
 
 **RUN-20.** The distribution is `kubed-selenium-flow`, versioned from git tags by `setuptools_scm`
 (`/info` reports it), for Python 3.11 to 3.14 and MIT licensed. Its one console script is
-`selenium-flow`, `kubed.selenium_flow.main:main`. It serves `stdio` unless `transport` names an
-HTTP transport, and then listens on `0.0.0.0:8000` unless configured (CFG-37).
+`selenium-flow`, `kubed.selenium_flow.main:cli` (RUN-2), which `python -m kubed.selenium_flow`
+runs too. It serves `stdio` unless `transport` names an HTTP transport, and then listens on
+`0.0.0.0:8000` unless configured (CFG-37).
 
 **RUN-21.** The optional extras are `redis` (kubed-mcp's `store` extra, which the `tasks` extra
 already pulls in, kept so `kubed-selenium-flow[redis]` still installs), `telemetry` (kubed-mcp's
@@ -455,6 +484,7 @@ fastmcp-slim release can leave it stale; it is regenerated and committed then. I
 `.dockerignore`: a tracked file left out of the build context makes `setuptools_scm` version the
 image as a dirty tree (RUN-20).
 
+[cli]: https://github.com/kubed-io/quick-mcp/wiki/cli
 [telemetry]: https://github.com/kubed-io/quick-mcp/wiki/telemetry
 [app]: https://github.com/kubed-io/quick-mcp/wiki/app
 [components]: https://github.com/kubed-io/quick-mcp/wiki/components

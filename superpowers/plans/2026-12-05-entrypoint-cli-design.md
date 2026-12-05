@@ -10,6 +10,26 @@
 > CLI-2, CLI-5, CLI-7, CLI-8, CLI-9 and LOG-2. CFG-62 joined the list at plan time ("Corrections
 > found at plan time"). Dr K approved the plan on 2026-12-05 with one change: no module-level map
 > of built servers, `serve` finds its server through `inv.mcp` ("The server `serve` runs").
+>
+> **Shipped (2026-12-05, PR #270), on kubed-mcp 0.10.0.** It landed as designed, with Dr K's
+> change: no module-level map, the `SeleniumQuickMCP` carrying the server as `selenium`. What
+> differed from the plan: `_check` reads `inv.environ` with no fallback, since the `Cli` hands it
+> the process's when given none; the tests' `cli_logs` fixture also puts back every pytest capture
+> handler and the loggers kubed-mcp's setup takes over, and points kubed-mcp's root handler at a
+> buffer; one sentence of `configure_logging`'s docstring was corrected; and
+> `test_an_open_server_is_warned_of_on_every_http_transport` asserts the exit code. The ids that
+> hold it are the ones above, with RUN-5, CFG-8 and PROT-8, which still described the old
+> entrypoint.
+>
+> The final review changed three things before it merged. `main.cli` is a function that composes
+> a `Cli` and its two components for each call, and `build(loaded, components)` binds those, so
+> no module-level `COMPONENTS` keeps the last server, a refused one included. `check` prints its
+> boot line through `config.without_config_userinfo`, as `serve` logs it, so a proxy's
+> `user:pass@` in `session.capabilities` is not printed. And `logging.levels` is honoured again:
+> `configure_logging` had overridden `fastmcp` and both wire loggers after the `Cli`'s setup, and
+> now leaves `fastmcp` to kubed-mcp and skips a wire logger `logging.levels` names. RUN-2, ERR-24,
+> CFG-35 and PROT-8 say so, with ERR-27, ERR-28 and ERR-36; CFG-13 now says a sensitive setting's
+> `--help` line shows `sensitive` in place of its default.
 
 ## Why
 
@@ -109,12 +129,13 @@ from `kubed.mcp.cli`, not from `kubed.mcp`; `load_config` and `LoadedConfig` are
    raises `RuntimeError("<name> is bound to its server before serving")`. They are built with no
    server because the `Cli` composes them before any server exists.
 4. **`main.py`.** The module and its logger, `kubed.selenium_flow.main`, stay.
-   - **`COMPONENTS = (WorkspaceStoreComponent(), GridComponent())`.**
-   - **`build(loaded) -> QuickMCP`**, in order:
-     1. `configure_logging(level, format)`, unchanged. It is #263's to remove, and its
-        `basicConfig` is a no-op once the `Cli` has set logging up. Its hold on the wire loggers
-        and `fastmcp` still applies.
-     2. `create_app(loaded=loaded, components=COMPONENTS)`. A `PluginError` there becomes
+   - **`build(loaded, components) -> QuickMCP`**, in order:
+     1. `configure_logging(level, format, levels)`. It is #263's to remove, and its
+        `basicConfig` is a no-op once the `Cli` has set logging up. It holds the wire loggers at
+        the higher of INFO and the root's level, but for one `logging.levels` names, and leaves
+        `fastmcp` alone: the `Cli`'s setup has already set both from `logging.levels`, and
+        kubed-mcp holds FastMCP's argument logger (ERR-27, ERR-28).
+     2. `create_app(loaded=loaded, components=components)`. A `PluginError` there becomes
         `Refused(str(exc)) from None`, exit 1. A `ConfigError` passes through and exits 2.
      3. The `config=` boot line, the `oidc.roles` warning and the `AUTH_TOKEN` warning, their
         text identical. `_telemetry_summary`, `_secrets_summary` and `_loopback` stay.
@@ -129,17 +150,25 @@ from `kubed.mcp.cli`, not from `kubed.mcp`; `load_config` and `LoadedConfig` are
    - **`_check(inv) -> None`:**
      - It runs `refusal(inv.loaded.config, <environ>)`, where `<environ>` is `inv.environ`, or
        `secrets.process_environ()` when that is None, and raises `ConfigError` on a problem.
-     - It then prints the boot line as the built-in `check` does.
+     - It then prints the boot line as the built-in `check` does, through
+       `config.without_config_userinfo`, as `BOOT_LINE_FILTER` cuts the logged one (ERR-36):
+       kubed-mcp masks only a URL with a scheme, not a proxy's `user:pass@`.
      - It builds nothing. The data folder's refusals (CFG-33: an old-layout folder that would be
        moved, an unreadable data directory, a bad `recording.dir`) stay `serve`-only, because
        `check` validates the config, not what is on disk. RUN-2 says so.
-   - **The `Cli`:**
+   - **`cli(argv=None, environ=None) -> int`** composes a `Cli` for each call, so nothing at
+     module level in this package keeps a call's components or its server, and no two calls in
+     one process share a component or a server. kubed-mcp's `container.SERVING` and FastMCP's
+     `lru_cache` (through `flows.api.Schemas`) may still reach the last server:
 
      ```python
-     cli = Cli("selenium-flow", build=build, sections=SECTIONS, components=COMPONENTS,
-               commands={"serve": Command(_serve, "build", "run the server (the default)"),
-                         "check": Command(_check, "load", "load and check the config, print its boot line and exit")},
-               distribution=DISTRIBUTION)
+     def cli(argv=None, environ=None):
+         components = (WorkspaceStoreComponent(), GridComponent())
+         return Cli("selenium-flow", build=lambda loaded: build(loaded, components),
+                    sections=SECTIONS, components=components,
+                    commands={"serve": Command(_serve, "build", "run the server (the default)"),
+                              "check": Command(_check, "load", "load and check the config, print its boot line and exit")},
+                    distribution=DISTRIBUTION)(argv, environ)
      ```
    - `main()`, `_stop` and the `--help` branch are deleted.
 5. **Wiring.**
@@ -212,15 +241,13 @@ These come from reading this repository's code against the notes.
   process the two are the same mapping. A test that passes a retired variable through `environ=`
   to `serve` sees no refusal, and the refusal tests use a config-borne problem, or set the
   process's environment with `monkeypatch.setenv`.
-- **`COMPONENTS` holds the last server.** The `Cli` takes its components when it is built, at
-  import, so `main.COMPONENTS` is module-level, and `build` binds them to each server it builds.
-  Until the next build they keep the last one bound. Nothing reads them outside a serve, and the
-  next build rebinds them.
 
 ## Left to siblings and upstream
 
-- **#263:** `configure_logging`, `BOOT_LINE_FILTER` (kubed-mcp 0.10 masks userinfo on the boot
-  line itself), `http/access_log.py`, and the rest of CFG-35 and ERR-25.
+- **#263:** `configure_logging`, `http/access_log.py`, and the rest of CFG-35 and ERR-25. The
+  proxy scrub stays, both `serve`'s `BOOT_LINE_FILTER` and `check`'s `without_config_userinfo`:
+  kubed-mcp 0.10 masks the userinfo of a URL with a scheme on the boot line, not a proxy's
+  `user:pass@` in `session.capabilities`. #263 drops them only if kubed-mcp masks proxies itself.
 - **#262:** `TasksComponent`.
 - **Upstream, in the epic's open questions:** whether kubed-mcp raises `StoreUnavailable` as a
   `Refused` itself, and whether `Cli`'s `check` gets a hook for a server's own refusals. Either

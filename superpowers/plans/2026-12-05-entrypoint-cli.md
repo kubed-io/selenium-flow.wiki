@@ -6,6 +6,29 @@
 > this plan on 2026-12-05 with one change: no module-level map, so `serve` reads its server from
 > `inv.mcp`, through the `SeleniumQuickMCP` the design's "The server `serve` runs" describes.
 > Nothing has shipped yet.
+>
+> **Shipped (2026-12-05, PR #270), on kubed-mcp 0.10.0.** What landed: `selenium-flow` is
+> `main.cli`, a `kubed.mcp.Cli` with `serve`, `schema`, `check`, `--help` and `--version`;
+> `config.refusal`, run by the build and by `check`; `SeleniumMCP(loaded=, components=)`, whose
+> `mcp` is a `SeleniumQuickMCP` carrying it; `main.COMPONENTS`, bound to each server `build`
+> makes; exit 2 for every `ConfigError`, 1 in one line for a `PluginError` or an unreachable store.
+> What differed from the plan: Dr K's change above, with no `_BUILT` map; `_check` reads
+> `inv.environ` with no fallback, since the `Cli` hands it the process's when given none; the
+> `cli_logs` fixture also puts back every pytest capture handler and the loggers kubed-mcp's setup
+> takes over, and points kubed-mcp's root handler at a buffer; one sentence of
+> `configure_logging`'s docstring was corrected; and
+> `test_an_open_server_is_warned_of_on_every_http_transport` asserts the exit code. The ids that
+> hold it: RUN-2, RUN-3, RUN-5, RUN-20 and RUN-38; CFG-8, CFG-13, CFG-15, CFG-29, CFG-32, CFG-34,
+> CFG-35 and CFG-62; ERR-24; and PROT-8.
+>
+> The final review changed three things before it merged. `main.COMPONENTS` went: `main.cli` is a
+> function that composes a `Cli` and its two components for each call, and
+> `build(loaded, components)` binds those, so nothing at module level here keeps a call's server
+> and no two calls share one. `check` prints its boot
+> line through `config.without_config_userinfo`, as `serve` logs it, so a proxy's `user:pass@` in
+> `session.capabilities` is not printed. And `logging.levels` is honoured again:
+> `configure_logging` leaves `fastmcp` to kubed-mcp and skips a wire logger `logging.levels` names.
+> Those also hold in ERR-27, ERR-28 and ERR-36.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

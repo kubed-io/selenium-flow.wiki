@@ -875,6 +875,24 @@ Issue #268, PR #269, downstream of kubed-io/quick-mcp#147. Design and plan:
   (AUTH-5), [site data](../specs/site-data.md) (SITE-9) and
   [workspace files](../specs/workspace-files.md) (FILE-26).
 
+## 2026-12-05 The entrypoint is kubed.mcp.Cli
+
+Issue #261, PR #270, part of the epic #259. Design and plan:
+[the entrypoint is kubed.mcp.Cli](2026-12-05-entrypoint-cli-design.md).
+
+- Shipped: `selenium-flow` as a `kubed.mcp.Cli` with `serve`, `schema` and `check`, `--help`
+  from the config and `--version`; `config.refusal`, shared by the build and `check`; the
+  components bound after the server is built; exit code 2 for a config error.
+- Decided: our own `serve` and `check`; `PluginError` and `StoreUnavailable` exit 1 in one line
+  as `Refused`; the data folder's checks are `serve`'s only; `serve` finds its server through
+  `inv.mcp`, a `SeleniumQuickMCP` that carries it, with no module-level map; the `Cli` and its
+  components are composed for each call, so nothing at module level keeps a call's server and no
+  two calls share a component or a server.
+- Held by: [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-5, RUN-20, RUN-38),
+  [config](../specs/config.md) (CFG-8, CFG-13, CFG-15, CFG-29, CFG-32, CFG-34, CFG-35, CFG-62),
+  [errors and logging](../specs/errors-and-logging.md) (ERR-24, ERR-27, ERR-28, ERR-36) and
+  [protocol](../specs/protocol.md) (PROT-8).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
