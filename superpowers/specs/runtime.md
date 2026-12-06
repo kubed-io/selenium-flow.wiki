@@ -36,7 +36,7 @@ CFG-36), and serves with the server's `run()`, where `QuickMCP.run` reads the to
 1. the retired variables' check (CFG-62), then the MCP app,
    `QuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)` with its lifespan, which loads
    the config (CFG-8), then `on_loaded`, then the `redis.host` warning (CFG-62) and the OIDC,
-   recording and store checks (CFG-29);
+   recording, store and OpenAPI checks (CFG-29);
 2. the Grid client (no request is sent);
 3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
    the same backend, and the `Actions`;

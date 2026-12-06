@@ -199,10 +199,11 @@ normalised (`Firefox` is `firefox`) and refused when unknown.
 **CFG-29.** Three rules read more than one setting, so they are checked after the load and not in a
 field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, recording's (`recording.enabled` needs
 `data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`,
-and the OpenAPI switch's with the mount (CFG-45), by `openapi_problem`. `SeleniumMCP` checks them,
-and then `store_problem` (CFG-12), right after `on_loaded` and before it builds anything else, so a
-refused config moves no data folder (RUN-3); `http_auth.doors` checks OIDC's again for a door built
-on its own. Each is a `ConfigError` with its own message. None is a root validator, whose error
+and the OpenAPI switch's with the mount (CFG-45), by `openapi_problem`. `SeleniumMCP` checks them
+with `store_problem` (CFG-12), in the order OIDC, recording, store, OpenAPI, right after `on_loaded`
+and before it builds anything else, so a refused config moves no data folder (RUN-3), and reports
+the first that fails; `http_auth.doors` checks OIDC's again for a door built on its own. Each is a
+`ConfigError` with its own message. None is a root validator, whose error
 kubed-mcp attributes to the highest layer present, which may be one that set none of a rule's
 settings. A deployment may set `oidc` in the file and the token in the environment.
 
