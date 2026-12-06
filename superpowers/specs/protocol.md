@@ -72,13 +72,14 @@ one spelling of the namespace), `DISTRIBUTION` is `kubed-selenium-flow`, the ins
 distribution whose version `/health`, `/info` and the OpenAPI document report (RUN-7), and
 `header_prefix` the server's spelling of kubed-mcp's delivery headers (SURF-13). The instructions
 and the lifespan are passed through to FastMCP, and no `auth=`: the auth is set once the doors are
-built, as `mcp.auth = self.doors.mcp`. It has this server's two components, a
-`WorkspaceStoreComponent` and a `GridComponent` (quick-mcp APP-2, CMP-2), which start after
-kubed-mcp's built-ins (RUN-4) and feed the probes (RUN-7): the pair a call of `main.cli` builds,
-which its `Cli` loaded the config with and the server binds to itself (RUN-2), or, built in code,
-its own pair. `serve`
-runs it with the `SeleniumMCP`'s `run()` (RUN-2), and `QuickMCP.run` reads the transport off the
-config's top and the host and port off its `server` section (quick-mcp APP-7, APP-8; CFG-37). The
+built, as `mcp.auth = self.doors.mcp`. It has three components of this server's, a
+`WorkspaceStoreComponent`, a `GridComponent` and the tasks component, `waiting.tasks_component()`
+(quick-mcp APP-2, CMP-2), which start after kubed-mcp's built-ins (RUN-4); the first two feed the
+probes (RUN-7). They are the three a call of `main.cli` builds, which its `Cli` loaded the config
+with (RUN-2), or, built in code, the server's own three. The server binds the first two to itself;
+the tasks component takes no server and is not bound. `serve` runs it with the `SeleniumMCP`'s
+`run()` (RUN-2), and `QuickMCP.run` reads the transport off the config's top and the host and port
+off its `server` section (quick-mcp APP-7, APP-8; CFG-37). The
 browser actions' `Actions` is built in `server.py` and registered as the container's singleton,
 `mcp.singleton(Actions, instance=...)` (quick-mcp DI-17); each tool that acts through it takes it as
 a keyword-only `actions: Inject[Actions]`, which is not in its input schema (quick-mcp DI-14).
@@ -89,15 +90,15 @@ the workspaces and the admin hold the same instance, handed to them at build, so
 
 **PROT-41.** The dependency is `kubed-mcp[tasks]>=0.10.0,<0.11`, held within one minor because a
 0.x minor may break; the `redis` and `telemetry` extras carry the same range, and `test_packaging`
-holds the three equal. It has the
-built-in `server`, `logging`, `redis` and `store` sections and the top-level `transport` (quick-mcp
-CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16), `Component` and the probes it answers from
+holds the three equal. It has the built-in `server`, `logging`, `redis` and `store` sections and the
+top-level `transport` (quick-mcp CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16), `Component` and the probes it answers from
 components, the store's report among them (quick-mcp CMP-2, HLT-3 to HLT-6, HLT-9, HLT-10),
-`kubed.mcp.redis.Redis` (quick-mcp RDS-5) and `mcp.store_prefix` (quick-mcp STO-21). It has
-`QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and its resource
-tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp DLV-6][delivery],
-DLV-11, DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the server spans
-(quick-mcp TEL-22) and names each OTLP exporter's endpoint on its start line. It ends an open
+`kubed.mcp.redis.Redis` (quick-mcp RDS-5) and `mcp.store_prefix` (quick-mcp STO-21). It provides
+`kubed.mcp.tasks.TasksComponent` and `heartbeat` (quick-mcp TSK-2, TSK-4, TSK-5, TSK-10, TSK-11,
+TSK-14). It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13, APP-14), and
+its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix` ([quick-mcp
+DLV-6][delivery], DLV-11, DLV-16). Its telemetry leaves a `subscriptions/listen` stream out of the
+server spans (quick-mcp TEL-22) and names each OTLP exporter's endpoint on its start line. It ends an open
 `subscriptions/listen` stream when a stop signal arrives (RUN-8), and caps the skills a listing
 shows (SURF-13). It lists skills on `skills/list` only under `extension` (SURF-16; quick-mcp DLV-9).
 A build that rewrites, here one for a gateway's prefix (PLG-74), yields to the event loop between
@@ -128,7 +129,10 @@ server, so an upgrade that changes one fails there by name: a tasked call return
 middleware; a client of the older generation runs the tool inline; the worker has the submission's
 headers and no request; the worker runs on the server's loop; the tool's result survives
 `tasks/get`; the poll interval is one second; cancelling reaches the waiting tool; a task on a sync
-function is refused.
+function is refused. Of the tasks component it also states that Docket is on `memory://` under a
+`redis` store, with the store's settings left as they were; that the worker's poll and Docket's
+scheduler are both one second; that `before_drain` releases a waiting task with no server
+lifespan; that a task outlives `execution_ttl`; and that a task starts at once.
 
 ## Long-running calls as tasks
 
@@ -149,7 +153,8 @@ workspace's browser ends, when the server stops, or when the task is cancelled.
 **PROT-15.** A waiting call sends a progress notification at once and every 15 seconds after, each
 with a value strictly greater than the one before. The message is the tool's own sentence. In a
 task it is the status message `tasks/get` reads. A client that sent no `progressToken` gets none,
-and a notification that fails to send is logged at DEBUG and does not fail the call.
+and a notification that fails to send is logged once, at WARNING, with its type only, and does
+not fail the call (kubed-mcp's `heartbeat`, quick-mcp TSK-10, TSK-11).
 
 **PROT-16.** A tool that may run as a task is declared `async`, because FastMCP refuses a task on a
 sync function when the tool is registered. The browser actions, `open_session`, `end_browser`,
@@ -172,23 +177,27 @@ alone, and takes its principal from the last, so its own session and subject are
 is refused at submission in the words the tool would use (`Error calling tool '<name>': <message>`),
 because the worker could not say why.
 
-**PROT-19.** Tasks run on Docket, which the server pins to `memory://` in code. A stray
-`FASTMCP_DOCKET_URL` cannot move it. A task lives in process memory and is lost with the process.
-Docket's worker polls for new tasks every second, pinned in code as the URL is (FastMCP's default
-is 50 ms). A submitted task starts at once, because the worker's blocking read wakes on the write;
-the interval bounds only how often an idle worker turns. Docket's scheduler, which moves a task
-scheduled for later onto the queue, ticks at the same second (Docket's default is 0.25 s). FastMCP
-does not pass that setting through, so the tasks extension sets it on the running worker as the
-server starts; without a worker or the setting, the server logs a warning and keeps Docket's
-default. A task scheduled for later therefore starts at most a second late. Only Docket's
-cancellation listener (every 0.1 s) is fixed in Docket; with the poll and the scheduler it sets the
-idle server's floor.
+**PROT-19.** Tasks run on Docket through kubed-mcp's `TasksComponent`, as `waiting.MemoryTasks`,
+always on `memory://`: a task lives in process memory and is lost with the process. It does not
+follow `store.engine`, which is kubed-mcp's rule (quick-mcp TSK-14), because a Redis Docket would
+hand a dead worker's task to the restarted server, and would keep the request snapshot, the
+caller's bearer included, at rest. `MemoryTasks.register` hands kubed-mcp's `register` the store's
+settings with the engine set to `memory`, and puts them back. It relies on kubed-mcp 0.10 reading
+the engine from `mcp._provided`, and `test_docket_stays_in_memory_under_a_redis_store` fails if
+that moves. A stray `FASTMCP_DOCKET_URL` cannot move Docket either, because kubed-mcp passes the
+URL in code (`TasksExtension(url=...)`). The worker's poll and Docket's scheduler are both
+`check_interval`, one second, set on the live worker by kubed-mcp (quick-mcp TSK-4); FastMCP's
+poll default is 50 ms and Docket's tick 0.25 s. A submitted task starts at once, because the
+worker's blocking read wakes on the write; the interval bounds only how often an idle worker
+turns. A task scheduled for later therefore starts at most a second late. Only Docket's
+cancellation listener (every 0.1 s) is fixed in Docket; with the poll and the scheduler it sets
+the idle server's floor.
 
 **PROT-20.** Docket's worker waits for the tasks it runs when it stops. A waiter nobody releases
-would hold that stop for ever. FastMCP enters the server's lifespan first and the extensions'
-after, so it leaves the extensions first. The server's tasks extension therefore calls the
-controls' stop, which releases every pending grant and every waiter, before its worker stops. The
-server's own lifespan calls it again and finds nothing. The rest of shutdown is in `runtime.md`.
+would hold that stop for ever. The tasks component's `before_drain` runs `waiting.release_waiters`,
+which takes the server's `Controls` from the container and calls its stop, releasing every pending
+grant and every waiter, before the worker drains (quick-mcp TSK-5). The server's own lifespan calls
+it again and finds nothing. The rest of shutdown is in `runtime.md`.
 
 ## Tool annotations
 

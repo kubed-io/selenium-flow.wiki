@@ -4,6 +4,13 @@
 > The design is [waiting is TasksComponent](2026-12-06-tasks-component-design.md): #262's notes as
 > the epic ruled on them and Dr K approved them, with the corrections found at plan time. Nothing
 > has shipped yet.
+>
+> **Shipped (2026-12-06, PR #272).** All four tasks landed as planned, bar four details: the
+> Task 1 canary `test_docket_stays_in_memory_under_a_redis_store` patches
+> `fastmcp.FastMCP.add_extension`, because `QuickMCP` binds `server.add_extension` as an instance
+> attribute; `_beat` went in with `waited` in Task 3, not in Task 2; Task 3's review removed the
+> unused `logging` and `log` from `waiting.py`; and a test uses `match=r"^no$"` (ruff RUF043).
+> PROT-8, PROT-10, PROT-15, PROT-19, PROT-20 and PROT-41, RUN-2, RUN-3 and RUN-4, and ERR-30, hold it now.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

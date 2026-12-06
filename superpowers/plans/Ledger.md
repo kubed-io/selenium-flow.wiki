@@ -893,6 +893,20 @@ Issue #261, PR #270, part of the epic #259. Design and plan:
   [errors and logging](../specs/errors-and-logging.md) (ERR-24, ERR-27, ERR-28, ERR-36) and
   [protocol](../specs/protocol.md) (PROT-8).
 
+## 2026-12-06 Waiting is TasksComponent, the keepalive is heartbeat
+
+Issue #262, PR #272, part of the epic #259. Design and plan:
+[waiting is TasksComponent](2026-12-06-tasks-component-design.md).
+
+- Shipped: `await_control`'s tasks on kubed-mcp's `TasksComponent` as `waiting.MemoryTasks`,
+  with `release_waiters` before the drain; `waited` and a flow run's progress on `heartbeat`;
+  a failed notification logged once at WARNING.
+- Decided: Docket stays in memory whatever `store.engine` says, against redelivery and a
+  bearer at rest; no `encryption_key`; `clients.Carry` stays.
+- Held by: [protocol](../specs/protocol.md) (PROT-8, PROT-10, PROT-15, PROT-19, PROT-20,
+  PROT-41), [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-4) and
+  [errors and logging](../specs/errors-and-logging.md) (ERR-30).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

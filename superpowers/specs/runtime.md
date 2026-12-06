@@ -42,19 +42,21 @@ command.
   config, with the userinfo cut out as the logged line's is (ERR-36). It builds nothing, so the CFG-33 checks, which need the disk and move the data folder,
   are `serve`'s only.
 
-Each call of `main.cli` builds its own components, a `WorkspaceStoreComponent` and a
-`GridComponent`, with no server, and hands them to its `Cli`, which hands them to the load, and to
-`main.build`. The server `main.build` builds binds them to itself (`bind`), and an unbound one
-raises `RuntimeError` when it is started or probed. Nothing at module level in this package keeps
-a call's components or its server, and two calls in one process share no component and no server.
+Each call of `main.cli` builds its own components, a `WorkspaceStoreComponent`, a `GridComponent`
+and the tasks component, `waiting.tasks_component()`, with no server. It hands all three to its
+`Cli`, which hands them to the load, and the first two to `main.build`. The server `main.build`
+builds binds those two to itself (`bind`), and an unbound one raises `RuntimeError` when it is
+started or probed; the tasks component takes no server and is not bound. Nothing at module level
+in this package keeps a call's components or its server, and two calls in one process share no
+component and no server.
 
 **RUN-3.** The build runs in this order, each part existing for the ones after it:
 
 1. the MCP app, a `SeleniumQuickMCP` with its lifespan, which carries the server as `selenium`:
    under the `Cli`, `SeleniumQuickMCP(SERVER_NAME, loaded=…, ...)` from the config the `Cli`
    loaded (CFG-8), then the components bound to the server; built in code,
-   `SeleniumQuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)`, which loads the
-   config (CFG-15); then the `redis.host` warning (CFG-62) and `config.refusal` (CFG-29);
+   `SeleniumQuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)`, whose list includes
+   `waiting.tasks_component()` and which loads the config (CFG-15); then the `redis.host` warning (CFG-62) and `config.refusal` (CFG-29);
 2. the Grid client (no request is sent);
 3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
    the same backend, and the `Actions`;
@@ -62,19 +64,24 @@ a call's components or its server, and two calls in one process share no compone
 5. the event bus, capture, the live view's page follower and the session monitor;
 6. control and the tunnels, the BiDi channels and the recording collector;
 7. the secrets catalogue and the workspaces object;
-8. the auth doors, whose MCP door is set as `mcp.auth`, then the `Actions` as the app's singleton
-   and the Tasks extension;
+8. the auth doors, whose MCP door is set as `mcp.auth`, then the `Actions` and the `Controls` as
+   the app's singletons;
 9. the tools, the plugin (`add_plugin`: the skills, the prompts and the agents; PLG-13), resources,
    `show`, files tools, flow tools and secret routes;
 10. the middleware;
 11. the HTTP routes and the admin routes.
 
 **RUN-4.** The lifespan starts kubed-mcp's built-ins first, among them the store's ping of Redis
-when `store.engine` is `redis` (CFG-34), then this server's two components in order ([quick-mcp
+when `store.engine` is `redis` (CFG-34), then this server's three components in order ([quick-mcp
 CMP-3][components], CMP-9): `WorkspaceStoreComponent`, which binds kubed-mcp's Redis client into a
-Redis workspace store that has none and then moves the records kept in the old shape (WS-90), and
-`GridComponent`, which starts nothing. The server's own lifespan then starts, in order, control, the
-bus, the monitor and the collector. Nothing is listening for a call before all of it has run.
+Redis workspace store that has none and then moves the records kept in the old shape (WS-90),
+`GridComponent`, which starts nothing, and the tasks component, which starts nothing itself. The
+server's own lifespan then starts, in order, control, the bus, the monitor and the collector. FastMCP
+then starts its extensions, where Docket and its worker start (quick-mcp TSK-2). Nothing is
+listening for a call before all of it has run. The stop is the reverse: Docket's `before_drain`
+(`waiting.release_waiters`, PROT-20), then the worker's drain and Docket's exit, then the server's
+own lifespan, whose stop of the controls finds nothing, then the components. Docket therefore
+starts after the components and the server's lifespan, and stops before both.
 
 **RUN-5.** These stop the boot, with no listener, each with one line, `selenium-flow: <message>`
 on stderr, and the exit code of RUN-38: a `ConfigError` from the load or from the build, code 2

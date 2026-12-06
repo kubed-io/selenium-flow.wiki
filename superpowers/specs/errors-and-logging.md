@@ -243,9 +243,9 @@ on `uvicorn.error` are rewritten the same way. Method and status stay.
 | Level | What |
 |---|---|
 | `ERROR` | A failure the server does not recognise (a 500) with a traceback; a call FastMCP failed with a cause that is not a caller's mistake, with a traceback; a print that could not be kept |
-| `WARNING` | A 503 over HTTP with its message; a caller's mistake over MCP as one line; the two boot warnings (OIDC with no roles, a reachable server with no token); a refused secret binding, a secret that cannot be read or checked, by type; flows, prompts, agents and skills that are skipped; recording and capture trouble by type; a refused live view; a Grid read for the gauge or a span that failed, by type |
+| `WARNING` | A 503 over HTTP with its message; a caller's mistake over MCP as one line; the two boot warnings (OIDC with no roles, a reachable server with no token); a refused secret binding, a secret that cannot be read or checked, by type; flows, prompts, agents and skills that are skipped; recording and capture trouble by type; a refused live view; a Grid read for the gauge or a span that failed, by type; a progress notification that failed to send, once per call, by its type |
 | `INFO` | The `config=` line and one line for each part that starts (the store, flows, secrets, recordings); a refused HTTP request (4xx) as `<what> refused (<status>): <text>`; a refused JWT; a bound secret by name, key, origin and tool; a saved flow, a failed step, a kept file; a browser ended; the live view's audit lines |
-| `DEBUG` | Detail nobody needs in the field: a recalled browser, a pointer that could not be read, a progress notification that was not sent |
+| `DEBUG` | Detail nobody needs in the field: a recalled browser, a pointer that could not be read |
 
 **ERR-31.** The status decides the level, by `errors.status_for`. A 4xx is the caller's and is not
 an incident, so a mistyped selector is one INFO line over HTTP and one WARNING line with the message

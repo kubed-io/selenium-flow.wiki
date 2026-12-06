@@ -9,6 +9,16 @@
 > ships, these ids hold it: PROT-8, PROT-10, PROT-15, PROT-19, PROT-20 and PROT-41, and RUN-2,
 > RUN-3 and RUN-4. They cite quick-mcp TSK-2, TSK-4, TSK-5, TSK-10, TSK-11 and TSK-14. PROT-8 and
 > RUN-2 joined the list at plan time ("Corrections found at plan time").
+>
+> **Shipped (2026-12-06, PR #272).** `waiting.MemoryTasks`, `release_waiters`, `tasks_component()`
+> and `CHECK_INTERVAL` replace `waiting.Tasks` and its tick; the server and `main.cli` run tasks
+> on the component, with `Controls` a container singleton; `waited` and `progress._tick` report
+> through kubed-mcp's `heartbeat`. It differed from the plan in four places only: the canary
+> `test_docket_stays_in_memory_under_a_redis_store` patches `fastmcp.FastMCP.add_extension`,
+> because `QuickMCP` binds `server.add_extension` as an instance attribute; `_beat` went in with
+> `waited` in Task 3, not in Task 2; Task 3's review removed the unused `logging` and `log` from
+> `waiting.py`; and a test uses `match=r"^no$"` (ruff RUF043). PROT-8, PROT-10, PROT-15, PROT-19,
+> PROT-20 and PROT-41, RUN-2, RUN-3 and RUN-4, and ERR-30, hold it now.
 
 ## Why
 
