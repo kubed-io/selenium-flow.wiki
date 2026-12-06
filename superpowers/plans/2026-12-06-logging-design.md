@@ -7,6 +7,11 @@
 > [logging is kubed-mcp's](2026-12-06-logging.md). Nothing has shipped yet. When it ships, these ids
 > hold it: ERR-24, ERR-25, ERR-28, ERR-29 and ERR-36, CFG-35, and RUN-3. They cite quick-mcp LOG-2,
 > LOG-4 and LOG-5.
+>
+> **Approved (2026-12-06).** The plan was approved on PR #276 as written. The epic kept `main`'s
+> wire-logger rule (a logger `logging.levels` names is the operator's), pending Dr K's ruling,
+> which is on his list. "What upstream brings" was then read off the installed kubed-mcp 0.10.2,
+> and it matched.
 
 ## Why
 
@@ -25,10 +30,10 @@ same object.
 
 ## What upstream brings
 
-Read from kubed-mcp v0.10.0's `kubed/mcp/logs.py` and `app.py` for the brief, and checked again at
-plan time against quick-mcp's `main` branch. kubed-mcp is not installed in the runner that wrote this,
-so none of it has been run here. The plan's Task 1 step 1 checks every item against the installed
-0.10.x before any code is written.
+Read from kubed-mcp v0.10.0's `kubed/mcp/logs.py` and `app.py` for the brief, then checked against
+quick-mcp's `main` branch at plan time and against the installed kubed-mcp 0.10.2's source at
+approval. Every item below matched. The plan's Task 1 step 1 checks them again against whatever
+0.10.x the build installs, before any code is written.
 
 - **`LOGS`** (`kubed.mcp.logs.LOGS`) is the process's one `Logs`, and `QuickMCP.logs` returns it.
 - **`hold(name, at="INFO")`** records a floor for a logger and its children. A repeated hold keeps
@@ -49,6 +54,11 @@ so none of it has been run here. The plan's Task 1 step 1 checks every item agai
   `fastmcp.server.context.to_client` at INFO (LOG-5).
 - **`run()`** sets logging up with `replace_root=False` only when the `Cli` hasn't (`not
   LOGS._full`).
+- **The `config:` line** is logged by `app._with_teardown`'s lifespan as it enters, on
+  `kubed.mcp.config`, not while the `QuickMCP` is built. So a filter attached after the build
+  sees it.
+- **`Logs` is exported from `kubed.mcp`**, and `QuickMCP.logs` is a property. `Logs` has no
+  `__slots__`, so a test can shadow `LOGS.hold` and `LOGS.filter` with `monkeypatch.setattr`.
 - **`LoggingSettings`** has `level`, `format`, `levels` and `client_level` (`LOG_CLIENT_LEVEL`;
   `None` keeps FastMCP's own).
 
@@ -119,8 +129,9 @@ subprocess test pins the order: a code-built server's test, then the naming boot
 ## The wire-logger rule, open to Dr K
 
 A wire logger named in `logging.levels` is the operator's: at DEBUG it logs BiDi frames, cookie
-values included. That is the parent's ruling as on `main` since #268, and this design keeps it. If
-Dr K rules that cookies are never logged:
+values included. That is `main`'s behaviour since #268, and the epic confirmed it at approval:
+this design keeps it until Dr K rules. If he rules that cookies are never logged, the follow-up is
+its own change:
 
 - hold every wire logger unconditionally (drop the `not in settings.logging.levels` test);
 - flip `test_log_levels_sets_fastmcp_and_a_wire_logger_to_the_level_it_names` to assert the wire
