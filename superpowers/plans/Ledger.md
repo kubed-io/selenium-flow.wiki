@@ -921,6 +921,30 @@ Issue #263, PR #276, part of the epic #259. Design and plan:
 - Held by: [errors and logging](../specs/errors-and-logging.md) (ERR-24, ERR-25, ERR-28, ERR-29,
   ERR-36), [config](../specs/config.md) (CFG-35) and [runtime](../specs/runtime.md) (RUN-3).
 
+## 2026-12-06 kubed-mcp 0.10.1
+
+Issue #271, PR #273, downstream of kubed-io/quick-mcp#166. Design and plan:
+[kubed-mcp 0.10.1](2026-12-06-kubed-mcp-0.10.1.md).
+
+- Shipped: the pins `>=0.10.1,<0.11`; the test extra's `opentelemetry-sdk>=1.46.1`;
+  `openapi_problem`.
+- Decided: kubed-mcp's OpenAPI routes at the root are refused when the config loads, not left to
+  fail the start.
+- Held by: [config](../specs/config.md) (CFG-29, CFG-45), [protocol](../specs/protocol.md)
+  (PROT-41).
+
+## 2026-12-06 kubed-mcp 0.10.2
+
+Issue #274, PR #275, downstream of kubed-io/quick-mcp#168. Design and plan:
+[kubed-mcp 0.10.2](2026-12-06-kubed-mcp-0.10.2.md).
+
+- Shipped: the pins `>=0.10.2,<0.11` (FastMCP `>=4.2.7`); `urls.USERINFO` ending at `@` or
+  `%40`, ported from #270's b7dafa3; `QuietCallerMistakes` first on FastMCP's logger.
+- Decided: the `%40` fix lands here, not only with #266. `_BootLineWithoutUserinfo` stays for
+  scheme-less proxies and `socksPassword`.
+- Held by: [errors and logging](../specs/errors-and-logging.md) (ERR-19),
+  [protocol](../specs/protocol.md) (PROT-41).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
