@@ -86,8 +86,8 @@ the workspaces and the admin hold the same instance, handed to them at build, so
 **PROT-41.** The dependency is `kubed-mcp[tasks]>=0.10.2,<0.11`, held within one minor because a
 0.x minor may break; the `redis` and `telemetry` extras carry the same range, and `test_packaging`
 holds the three equal. It brings FastMCP `>=4.2.7,<5`, which
-resolves a `resources/read` URI before the middleware runs, so a read's URI reaches this server
-percent-encoded (ERR-19). It has the
+resolves a `resources/read` URI before the middleware runs, so a templated read's URI reaches the
+middleware percent-encoded (ERR-19). It has the
 built-in `server`, `logging`, `redis` and `store` sections and the top-level `transport` (quick-mcp
 CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16; with it on, a server's own route on one of its
 paths fails the start, quick-mcp OAS-11, CFG-45), `Component` and the probes it answers from
