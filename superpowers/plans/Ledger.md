@@ -875,6 +875,18 @@ Issue #268, PR #269, downstream of kubed-io/quick-mcp#147. Design and plan:
   (AUTH-5), [site data](../specs/site-data.md) (SITE-9) and
   [workspace files](../specs/workspace-files.md) (FILE-26).
 
+## 2026-12-06 kubed-mcp 0.10.1
+
+Issue #271, PR #273, downstream of kubed-io/quick-mcp#166. Design and plan:
+[kubed-mcp 0.10.1](2026-12-06-kubed-mcp-0.10.1.md).
+
+- Shipped: the pins `>=0.10.1,<0.11`; the test extra's `opentelemetry-sdk>=1.46.1`;
+  `openapi_problem`.
+- Decided: kubed-mcp's OpenAPI routes at the root are refused when the config loads, not left to
+  fail the start.
+- Held by: [config](../specs/config.md) (CFG-29, CFG-45), [protocol](../specs/protocol.md)
+  (PROT-41).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

@@ -196,18 +196,18 @@ a value outside its list. `logging.level` is case-folded first, by the validator
 kubed-mcp's built-in `LoggingSettings` ([quick-mcp LOG-2][logging]), and `session.browser` is
 normalised (`Firefox` is `firefox`) and refused when unknown.
 
-**CFG-29.** Two rules read more than one setting, so they are checked after the load and not in a
-field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, and recording's (`recording.enabled` needs
-`data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`.
-`SeleniumMCP` checks both, and then `store_problem` (CFG-12) and `openapi_problem` (CFG-45), right
-after `on_loaded` and before it builds anything else, so a refused config moves no data folder
-(RUN-3); `http_auth.doors` checks OIDC's again for a door built on its own. Each is a `ConfigError`
-with its own message. None is a root validator, whose error kubed-mcp attributes to the highest
-layer present, which may be one that set neither rule's settings. A deployment may set `oidc` in the
-file and the token in the environment.
+**CFG-29.** Three rules read more than one setting, so they are checked after the load and not in a
+field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, recording's (`recording.enabled` needs
+`data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`,
+and the OpenAPI switch's with the mount (CFG-45), by `openapi_problem`. `SeleniumMCP` checks them,
+and then `store_problem` (CFG-12), right after `on_loaded` and before it builds anything else, so a
+refused config moves no data folder (RUN-3); `http_auth.doors` checks OIDC's again for a door built
+on its own. Each is a `ConfigError` with its own message. None is a root validator, whose error
+kubed-mcp attributes to the highest layer present, which may be one that set none of a rule's
+settings. A deployment may set `oidc` in the file and the token in the environment.
 
 **CFG-30.** Every server is built by `SeleniumMCP`, whether its config was loaded from the
-arguments and the environment or given in code, so no config skips the two rules of CFG-29.
+arguments and the environment or given in code, so no config skips the checks of CFG-29.
 
 **CFG-31.** `session.capabilities` is checked at load for keys the server owns, and a key it owns
 is refused naming `session.capabilities`. The keys are in [session-settings.md](session-settings.md).
@@ -307,10 +307,10 @@ JSON Schema document of the config file is generated or published: `leaves()` re
 server's paths when it is not mounted under a prefix ([quick-mcp OAS-16][openapi], CMP-11). With the
 switch on, kubed-mcp fails the start when another route is served on one of those paths ([quick-mcp
 OAS-11][openapi]), and this server's own document takes `/openapi.yaml` and `/openapi.json` at the
-root when `server.route_prefix` is `/`, blank or only slashes. So `openapi_problem` refuses
-`server.openapi` on with no mount when the config loads (CFG-29), in one line naming `ROUTE_PREFIX`
-and `OPENAPI=false`; under a mount, both documents are served. This server's own OpenAPI document is
-SURF-36's.
+root when `server.route_prefix` is unset, blank, or only slashes and spaces. So `openapi_problem`
+refuses `server.openapi` on with no mount when the config loads (CFG-29), in one line naming
+`ROUTE_PREFIX` and `OPENAPI=false`; under a mount, both documents are served. This server's own
+OpenAPI document is SURF-36's.
 
 **CFG-46.** Every setting has a one-sentence description of at most 100 characters ending in a
 full stop. Every section has a description in `SECTION_DESCRIPTIONS` and a place in
