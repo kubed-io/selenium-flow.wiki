@@ -156,7 +156,8 @@ failed.
 
 **ERR-19.** A failure text never contains:
 
-- a URL's userinfo, wherever the URL came from: the Grid's, the caller's page or a requested URI. A
+- a URL's userinfo, wherever the URL came from: the Grid's, the caller's page or a requested URI,
+  and whether its `@` is written as `@` or `%40`, as FastMCP respells a templated read's URI. A
   Grid HTTP refusal is cut to its status and reason, such as `404 Client Error: Not Found`;
 - the browser's own text for an unresolved host or an untrusted certificate, which quotes the URL;
 - a Grid node's address or a Grid session id, which the hub's text carries, so `NodeLost` is a
