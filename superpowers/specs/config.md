@@ -199,12 +199,12 @@ normalised (`Firefox` is `firefox`) and refused when unknown.
 **CFG-29.** Two rules read more than one setting, so they are checked after the load and not in a
 field: OIDC's (AUTH-45 to AUTH-47), by `oidc_problem`, and recording's (`recording.enabled` needs
 `data.dir`, and `recording.dir` must not overlap `<data.dir>/workspaces`), by `recording_problem`.
-`SeleniumMCP` checks both, and then `store_problem` (CFG-12), right after `on_loaded` and before it
-builds anything else, so a refused config moves no data folder (RUN-3); `http_auth.doors` checks
-OIDC's again for a door built on its own. Each is a `ConfigError` with its own message. Neither is a
-root validator, whose error kubed-mcp attributes to the highest layer present, which may be one that
-set neither rule's settings. A deployment may set `oidc` in the file and the token in the
-environment.
+`SeleniumMCP` checks both, and then `store_problem` (CFG-12) and `openapi_problem` (CFG-45), right
+after `on_loaded` and before it builds anything else, so a refused config moves no data folder
+(RUN-3); `http_auth.doors` checks OIDC's again for a door built on its own. Each is a `ConfigError`
+with its own message. None is a root validator, whose error kubed-mcp attributes to the highest
+layer present, which may be one that set neither rule's settings. A deployment may set `oidc` in the
+file and the token in the environment.
 
 **CFG-30.** Every server is built by `SeleniumMCP`, whether its config was loaded from the
 arguments and the environment or given in code, so no config skips the two rules of CFG-29.
@@ -304,8 +304,13 @@ JSON Schema document of the config file is generated or published: `leaves()` re
 `config_schema` in the process (CFG-47). `config.ServerSettings` restates kubed-mcp's
 `server.openapi` (`OPENAPI`, `--openapi`) defaulting to false, so kubed-mcp serves none of its own
 `/openapi.yaml`, `/openapi.json` and `/config.schema.json` at the root, where they would take this
-server's paths when it is not mounted under a prefix ([quick-mcp OAS-16][openapi], CMP-11). This
-server's own OpenAPI document is SURF-36's.
+server's paths when it is not mounted under a prefix ([quick-mcp OAS-16][openapi], CMP-11). With the
+switch on, kubed-mcp fails the start when another route is served on one of those paths ([quick-mcp
+OAS-11][openapi]), and this server's own document takes `/openapi.yaml` and `/openapi.json` at the
+root when `server.route_prefix` is `/`, blank or only slashes. So `openapi_problem` refuses
+`server.openapi` on with no mount when the config loads (CFG-29), in one line naming `ROUTE_PREFIX`
+and `OPENAPI=false`; under a mount, both documents are served. This server's own OpenAPI document is
+SURF-36's.
 
 **CFG-46.** Every setting has a one-sentence description of at most 100 characters ending in a
 full stop. Every section has a description in `SECTION_DESCRIPTIONS` and a place in
