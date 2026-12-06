@@ -197,9 +197,9 @@ behind in the notes of ERR-16.
 `serve` (RUN-2): once the config loads, and before `main.build`, it sets the root's handler, format
 and level from the loaded `logging` section and applies `logging.levels` over it (CFG-35), so the
 build's own lines and an error while building are logged, and `QuickMCP.run()` keeps that setup.
-`check` and `schema` set nothing up. `main.build` runs `main.configure_logging` before it builds the
-server, which holds the wire loggers (ERR-28) and leaves the root, FastMCP's logger and every
-logger `logging.levels` names as the `Cli` set them. The root
+`check` and `schema` set nothing up. `main.build` sets nothing up; the server it builds holds the
+wire loggers (ERR-28), and leaves the root, FastMCP's logger and every logger `logging.levels`
+names as the `Cli` set them. The root
 level is `logging.level` (`DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, default `INFO`,
 case-insensitive). Nothing is configured when the config fails to load (CFG-32).
 
@@ -208,7 +208,7 @@ handler, `LEVEL:logger:message`, to stderr, with no timestamp and no colour. The
 the time. Every line goes through that one handler: the server's own, FastMCP's and uvicorn's.
 `QuickMCP.run()` passes uvicorn `log_config=None` and takes the handlers off `uvicorn`,
 `uvicorn.error` and `uvicorn.access`, which propagate to the root (quick-mcp LOG-3); the server only
-adds a filter to the last two (ERR-29).
+attaches a filter to the last two, through kubed-mcp's `Logs.filter` (ERR-29).
 
 **ERR-26.** The server writes one line for one event and wraps nothing, because a log store keeps
 each physical line as an entry and a wrapped line would match only by its first fragment. A
@@ -224,19 +224,25 @@ uploaded content, through `fastmcp.server.mixins.mcp_operations`, which kubed-mc
 `logging.level` and `logging.levels` say (quick-mcp LOG-5). `logging.level` at `WARNING` still
 quiets FastMCP.
 
-**ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers are held at the higher
-of `INFO` and the root's level, because they log every BiDi frame and command body at `DEBUG`, and
-the frames of site data carry cookie values. The hold is `main.configure_logging`'s, not
-kubed-mcp's, and it skips a logger `logging.levels` names, so only naming one of them there sets it
-lower, to the level named (CFG-35).
+**ERR-28.** Selenium's `websocket_connection` and `remote_connection` loggers (`server.WIRE_LOGGERS`)
+are held at `INFO` by `SeleniumMCP`, through kubed-mcp's `mcp.logs.hold(name, "INFO")`, so each sits
+at the higher of `INFO` and the level it would otherwise have (quick-mcp LOG-5): the root's level,
+or a parent logger's that `logging.levels` names above `INFO`, can quiet it further. They are held
+because they log every BiDi frame and command body at `DEBUG`, and the frames of site data carry
+cookie values. Every builder of a server holds them: under the `Cli` at once, built in code when
+`run()` sets logging up. The hold skips a logger `logging.levels` names, so only naming one there
+sets it lower, to the level named (CFG-35). A hold lasts for the process.
 
-**ERR-29.** uvicorn's access lines are written only when `uvicorn.access` is open: kubed-mcp holds
-it at the higher of `WARNING` and `logging.level`, unless the level is `DEBUG` (quick-mcp LOG-4), so
-at the default `INFO` no access line is written. `logging.levels` is applied after that hold, so
-`LOG_LEVELS={"uvicorn.access": "INFO"}` writes them at `INFO`. An access line names each request by
+**ERR-29.** uvicorn's access lines are written only when `uvicorn.access` is open: it is one of
+kubed-mcp's traffic loggers (quick-mcp LOG-4), set at the higher of `WARNING` and `logging.level`,
+or left open when the level is `DEBUG`, so at the default `INFO` no access line is written. A
+`logging.levels` entry for it sets its level, so `LOG_LEVELS={"uvicorn.access": "INFO"}` writes them
+at `INFO`. An access line names each request by
 its route template, so a workspace name in a path, a `?workspace=` query and a signed link's
 signature never reach it. A path no route serves keeps its first segment only. The WebSocket lines
-on `uvicorn.error` are rewritten the same way. Method and status stay.
+on `uvicorn.error` are rewritten the same way. Method and status stay. The rewrite is
+`access_log.quiet`'s one `RouteTemplates`, attached to `uvicorn.access` and `uvicorn.error` through
+`Logs.filter`, and `RouteSpans` names its spans by the same templates (RUN-35).
 
 **ERR-30.** What is logged at each level:
 
@@ -286,9 +292,10 @@ its own: the access line, when it is written (ERR-29), is all.
 | The VNC password, a keystroke, a frame, pasted text (a count is logged), a page's URL or title | LIVE-39, LIVE-40 |
 
 **ERR-36.** kubed-mcp logs a `config:` line on `kubed.mcp.config` as the lifespan enters, each
-setting not at its default with its value and source, a sensitive one as `***`. `SeleniumMCP` adds
-`server.BOOT_LINE_FILTER` to that logger, once however many servers are built, and it rewrites the
-line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
+setting not at its default with its value and source, a sensitive one as `***`. `SeleniumMCP`
+attaches `server.BOOT_LINE_FILTER` to that logger through kubed-mcp's `Logs.filter`, once however
+many servers are built. kubed-mcp masks the userinfo of a URL with a scheme; a proxy's has none. The
+filter rewrites the line with the userinfo cut out as the Settings tab cuts it (CFG-51), by
 `config.without_config_userinfo`: a proxy key's `user:pass@` in `session.capabilities`, whose
 `socksPassword` it writes as `***` (CFG-59), and then every URL's. The proxy entries go first: a
 URL's userinfo pattern runs across the JSON's quotes, and from a `scheme://` to an `@` in a password

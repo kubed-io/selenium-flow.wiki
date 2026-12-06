@@ -269,3 +269,21 @@ The file's `secrets.entries` section defines secrets. See [Secrets](Secrets).
 
 `oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on dots:
 `realm_access.roles` reads `{"realm_access": {"roles": [...]}}`.
+
+## Logging
+
+`LOG_LEVEL` (`logging.level`) is the root's level: `DEBUG`, `INFO` (the default), `WARNING`, `ERROR`
+or `CRITICAL`. `LOG_FORMAT` (`logging.format`) is each line's %-style format, by default
+`%(levelname)s:%(name)s:%(message)s`. `LOG_LEVELS` (`logging.levels`) sets single loggers, as a JSON
+object of logger to level, such as `LOG_LEVELS='{"uvicorn.access": "INFO"}'`. `LOG_CLIENT_LEVEL`
+(`logging.client_level`) is the least severe message sent to a client; unset, FastMCP's own.
+
+Some loggers stay at `INFO` or above whatever `LOG_LEVEL` says. FastMCP's argument loggers log every
+tool's arguments at `DEBUG` (scripts, typed text, uploads), and stay held whatever `LOG_LEVELS` says
+too. Selenium's `selenium.webdriver.remote.websocket_connection` and `remote_connection` stay held
+unless `LOG_LEVELS` names them. Naming one at `DEBUG` logs every BiDi frame and command body, cookie
+values included.
+
+The access line, one per request, is off by default. `LOG_LEVELS='{"uvicorn.access": "INFO"}'` or
+`LOG_LEVEL=DEBUG` turns it on. Each request is named by its route, never by its path or query, so a
+workspace name or a signed link never reaches the log.

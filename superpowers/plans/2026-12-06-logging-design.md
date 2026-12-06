@@ -12,6 +12,19 @@
 > wire-logger rule (a logger `logging.levels` names is the operator's), pending Dr K's ruling,
 > which is on his list. "What upstream brings" was then read off the installed kubed-mcp 0.10.2,
 > and it matched.
+>
+> **Shipped (2026-12-06, PR #276).** `main.configure_logging` is gone. `SeleniumMCP` holds
+> Selenium's wire loggers through kubed-mcp's `Logs.hold`, for every builder, and attaches the
+> boot-line and access-log filters through `Logs.filter`. A `## Logging` section is on the
+> Configuration page. What differed from the plan: the `_held_logs` fixture resets `LOGS._holds` to
+> a baseline taken at conftest import (`_HOLDS_AT_START`), at each test's setup and teardown, not a
+> per-test snapshot, because the module-scoped `route_table` fixture in `tests/test_routes.py` built
+> a server before the snapshot and its holds leaked (the order test runs
+> `tests/test_routes.py::test_every_endpoint_is_mounted` first). Task 1 step 1 matched on kubed-mcp
+> 0.10.2, and the boot-line filter's fallback (before the build) was not needed: the `config:` line
+> is logged on lifespan entry. ERR-29 cites RUN-35 for the route spans. RUN-3 step 1 places the
+> holds and the filter before the `redis.host` warning, as the code runs them. Held by: ERR-24,
+> ERR-25, ERR-28, ERR-29, ERR-36, CFG-35, RUN-3.
 
 ## Why
 

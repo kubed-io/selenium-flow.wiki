@@ -249,10 +249,11 @@ the same root handler: `config.LoggingSettings` restates kubed-mcp's field with 
 library's root default, `%(levelname)s:%(name)s:%(message)s` (`logging.BASIC_FORMAT`), and keeps
 its check that the format is %-style ([quick-mcp LOG-2][logging]). The section's other fields are
 kubed-mcp's, applied when the `Cli` sets logging up (CLI-8, LOG-2): `logging.levels` sets a
-logger's own level, `fastmcp` and Selenium's wire loggers included, and the build overrides none it
-names (ERR-27, ERR-28). After the server is built `main` logs one `config=` line: the file a value was
-read from, `config.config_file(sources)`, or `none` when no value came from a file, the Grid URL
-without userinfo, and which parts are on. It carries no token and no secret.
+logger's own level, `fastmcp` and Selenium's wire loggers included, and the server holds at INFO
+the wire loggers it doesn't name, and overrides none it names (ERR-27, ERR-28). After the server is
+built `main` logs one `config=` line: the file a value was read from, `config.config_file(sources)`,
+or `none` when no value came from a file, the Grid URL without userinfo, and which parts are on. It
+carries no token and no secret.
 
 **CFG-36.** `main` warns at start when `oidc.roles` is empty while OIDC is on, and when no token
 is set on a server whose `transport` is not `stdio` and whose `server.host` is not `localhost`,

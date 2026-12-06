@@ -907,6 +907,20 @@ Issue #262, PR #272, part of the epic #259. Design and plan:
   PROT-41), [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-4) and
   [errors and logging](../specs/errors-and-logging.md) (ERR-30).
 
+## 2026-12-06 Logging is kubed-mcp's
+
+Issue #263, PR #276, part of the epic #259. Design and plan:
+[logging is kubed-mcp's](2026-12-06-logging-design.md).
+
+- Shipped: `main.configure_logging` gone; `SeleniumMCP` holds Selenium's wire loggers through
+  kubed-mcp's `Logs.hold`, for every builder; the boot-line and access-log filters attached
+  through `Logs.filter`; a `## Logging` section on the Configuration page.
+- Decided: `http/access_log.py` stays, because it is the redaction of the access and WebSocket
+  lines and names the route spans; `BOOT_LINE_FILTER` stays for a proxy's userinfo; a wire
+  logger `logging.levels` names is the operator's.
+- Held by: [errors and logging](../specs/errors-and-logging.md) (ERR-24, ERR-25, ERR-28, ERR-29,
+  ERR-36), [config](../specs/config.md) (CFG-35) and [runtime](../specs/runtime.md) (RUN-3).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

@@ -56,7 +56,9 @@ component and no server.
    under the `Cli`, `SeleniumQuickMCP(SERVER_NAME, loaded=…, ...)` from the config the `Cli`
    loaded (CFG-8), then the components bound to the server; built in code,
    `SeleniumQuickMCP(SERVER_NAME, sections=SECTIONS, components=[...], ...)`, whose list includes
-   `waiting.tasks_component()` and which loads the config (CFG-15); then the `redis.host` warning (CFG-62) and `config.refusal` (CFG-29);
+   `waiting.tasks_component()` and which loads the config (CFG-15); then the wire-logger holds and
+   the boot-line filter (ERR-28, ERR-36), the `redis.host` warning (CFG-62) and `config.refusal`
+   (CFG-29);
 2. the Grid client (no request is sent);
 3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
    the same backend, and the `Actions`;
