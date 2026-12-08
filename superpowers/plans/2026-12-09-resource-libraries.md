@@ -23,10 +23,12 @@ address a model copies back reads.
   closures call; the closures go. The server adds them in code with `mcp.add_library`.
 - **Folders for listings of things you then read by name; items for views of state.** The six
   listings `completion/complete` answers or would answer for (flows, Files, its two folders, and
-  both downloads) become collections. The rest stay fixed items and templates, with today's JSON.
+  both downloads) become collections, with rich rows: `Entry` extra data lands in each
+  `_index.json` row's `_meta` (Decided 14). The rest stay fixed items and templates, with today's
+  JSON.
 - **The query goes into the path.** A library has no `{?…}` template, so the console's level and
-  the network's filter and pages become path segments, and an own address with a query is
-  refused.
+  the network's filter and pages become path segments, and a query on a library address is a
+  miss, kubed-mcp's for every library (Decided 19).
 - **kubed-mcp writes the prefix.** Nothing here prefixes text by hand; three seams take it off:
   `keep_file(uri)`, `upload_file(file=)` and `show(uri)`.
 
@@ -136,26 +138,31 @@ and Epic 11 break nothing here before this plan starts.
 4. **Narrowing is a path.** `level` is `all`, `error` or `warn`; `filter` is `all`, `failed` or
    `xhr`; `pages` is 1 to 5, validated by today's `capture_views.check_*`, whose refusals name
    the path form. CAP-53's `see` is `workspace://console/error` or `workspace://network/failed`
-   (`session://<name>/…` for another session). A read of an own-scheme address that carries a
-   `?` is refused by `failures` before any provider: invalid params, `` `<uri>` has a query, and
-   selenium-flow's addresses take none: narrow by path, as in workspace://console/error``. No old
-   form is redirected and `names.MOVED` gains nothing (one user, no backcompat).
-5. **A folder row.** `Entry(path, name=<file or flow name>, description=…, mime_type=…)`:
+   (`session://<name>/…` for another session). A query on an own-scheme address is a miss
+   naming the address (Decided 19): kubed-mcp's, for every library, from the release that carries
+   quick-mcp's RES rule; until the pin `failures` refuses it (Task 1) and Task 8 removes that
+   refusal. No old form is redirected and `names.MOVED` gains nothing (one user, no backcompat).
+5. **A folder row.** `Entry(path, name=<file or flow name>, description=…, mime_type=…,
+   meta={…})`; the description text stays and the detail rides in `_meta` too (Decided 14), under
+   the key quick-mcp's rule names, written here `io.kubed/selenium-flow`:
    - a flow: `flows/<name>`, its description, then ` Parameters: a, b.` when it declares any, then
-     ` Shared.` when it comes from `global`; `application/json`;
+     ` Shared.` when it comes from `global`; `application/json`; `meta` `{"parameters": [...],
+     "shared": bool}`;
    - a file: `files/<quote(name)>` (or `files/<folder>/…`, `downloads/…`,
      `<session>/downloads/…`), `"<content_type>, <size> bytes. Link: <url>"`, the file's content
-     type. A file named `_index.md`, `_index.json` or `_manifest` is left out (an `Entry` refuses
+     type; `meta` `{"content_type": …, "size": …, "link": …}`. A file named `_index.md`,
+     `_index.json` or `_manifest` is left out (an `Entry` refuses
      it), logged at debug; its link stays in the admin page.
 6. **A folder that cannot be listed is a miss.** Files off, flows off, or a downloads folder with
    no session behind it: the collection hook returns `None`. The reason is still what the items
-   and the tools say (`run_flow`, `keep_file`). SURF-16 is amended to match, unless Question 3
-   changes kubed-mcp first.
+   and the tools say (`run_flow`, `keep_file`). `NotFound("reason")` from a collection or item hook
+   carries its message into the miss (Decided 16), so SURF-16's "answers a read with the reason"
+   stands, and a folder that cannot be listed raises `NotFound` with it.
 7. **A binary item answers its file's type.** The item hooks for files, screenshots and downloads
    return `ResourceContent(data, mime_type=content_type(leaf))`, and declare
-   `mime_type="application/octet-stream"` for the listing. That needs kubed-mcp to pass a
-   `ResourceContent` or `ResourceResult` from a hook through as given (Question 2). Without it,
-   Task 4 returns `bytes` and the spec says reads are `application/octet-stream`.
+   `mime_type="application/octet-stream"` for the listing. kubed-mcp passes a hook's
+   `ResourceContent` or `ResourceResult` through as given (Decided 15), so a screenshot stays
+   `image/png`.
 8. **Three arguments take the prefix off.** `names.plain_uri(uri: str) -> str` is
    `gateway.unprefixed(uri, gateway.prefix())`, applied first in `keep_file`, in `read_file` (so
    `upload_file(file=)` and a flow step alike) and in `show.row_for`. `show` stops refusing a
@@ -173,11 +180,32 @@ and Epic 11 break nothing here before this plan starts.
     model is told to read becomes `…/_index.md`; `where_linked` says `Read <folder>/_index.md for
     this file's link`. Structured `uri` fields keep the folder's address.
 12. **`skill://` hints stay plain** (PLG-74, quick-mcp GW-10): `_WriteThePrefix` writes library
-    schemes only. Question 4.
+    schemes only. Filed apart, not in #280 (Decided 17).
 13. **The dependency.** `pyproject.toml` keeps `>=0.10.2,<0.11` until the release; development and
-    review run against `issue-176` installed into the venv only (Global Constraints). After the
-    release that carries Epic 11, `X.Y.0`, the three pins read `>=X.Y.0,<X.(Y+1)` and #279
-    closes as superseded. That release is Dr K's call.
+    review run against `issue-176` installed into the venv only (Global Constraints), plus
+    quick-mcp's `library-gaps` branch for Decided 14 to 16 and 19 until they land on it. After the
+    release that carries Epic 11 and those gaps, `X.Y.0`, the three pins read `>=X.Y.0,<X.(Y+1)`
+    and #279 closes as superseded. That release is Dr K's call.
+14. **Folders, with rich rows.** Dr K, 12-09. The six listings are Epic 11 library folders, and
+    quick-mcp's `Entry` gains extra data (`meta`) that lands in each `_index.json` row's `_meta`
+    (and `resources/directory/read`), so a flow's parameters and shared flag, and a file's content
+    type, size and link, survive. Decided 5 keeps the description text and carries the detail in
+    `_meta` too. A bare read of a folder address stays the miss that names `<uri>/_index.md`
+    (quick-mcp SKL-18, SEP-2640), so Decided 11 stands.
+15. **A hook's own media type.** Dr K, 12-09. kubed-mcp passes a hook's `ResourceContent` or
+    `ResourceResult` through as given, so a screenshot stays `image/png`; a quick-mcp change before
+    #189. Decided 7 holds without its fallback.
+16. **A refusal with a reason.** Dr K, 12-09. `NotFound("reason")` carries its message into the
+    miss, not `Internal server error`; a quick-mcp change. Decided 6 keeps SURF-16's "answers a
+    read with the reason".
+17. **`skill://` hints in tool text.** Dr K, 12-09. Filed separately in quick-mcp, not in #280
+    (Decided 12).
+18. **`structured_content` stays plain** under a prefix. Dr K, 12-09. Accepted as RES-14
+    specifies (Review Focus 5).
+19. **A query on a library address.** Dr K, 12-09. A miss for every library, except a query the
+    item declares, as `?wait=` (quick-mcp #192). selenium-flow's own refusal (Decided 4) becomes
+    kubed-mcp's; the path-narrowing stays.
+20. **#279 is absorbed.** Dr K, 12-09. The pin goes straight to the Epic 11 release (Decided 13).
 
 ## Global Constraints
 
@@ -239,13 +267,14 @@ Docs (Task 8): the spec files, `CHANGELOG.md`, `Ledger.md`, and then `pyproject.
    screenshots/a.png")`, the `keep_with` text a listing writes, `upload_file(file=…)` and
    `show(uri)` all take it as the plain address. Task 6 pins each.
 3. **An old hint with a query is never answered unfiltered.** `workspace://console?level=error`
-   from a cached skill or result is refused naming the path form, prefixed or not. Task 1.
+   from a cached skill or result is a miss naming the address, prefixed or not (Decided 19).
+   Task 1 until the pin.
 4. **A file whose name is kubed-mcp's (`_index.md`) or needs escaping (a space, `%`, `é`)** does
    not break its folder: the row is left out or its path is quoted, and the quoted path reads and
    completes. Task 3 and Task 4.
 5. **Text and structure disagree under a prefix.** A result's text says `sf+flow://flows/x` while
    its `structured_content` keeps `flow://flows/x` (RES-14). A client that hands the model
-   `structuredContent` gets the plain one. Task 6 pins the split as specified; Question 5.
+   `structuredContent` gets the plain one. Task 6 pins the split as specified; Decided 18.
 
 ---
 
@@ -262,7 +291,8 @@ On today's `mcp.resource`, so this task stands without Epic 11.
   `tests/test_resources.py`
 
 **Interfaces:**
-- Produces: the paths of Decided 3's console and network rows, both schemes;
+- Produces: the paths of Decided 3's console and network rows, both schemes (the refusal in
+  `failures` is interim: kubed-mcp's miss replaces it at the pin, Decided 19);
   `calls.SEE_ERRORS = "workspace://console/error"`, `calls.SEE_FAILED =
   "workspace://network/failed"`; `failures.QUERY_REFUSED` (the sentence of Decided 4).
 
@@ -311,7 +341,8 @@ On today's `mcp.resource`, so this task stands without Epic 11.
 **Interfaces:**
 - Produces: `FlowLibrary(store, schemas: api.Schemas)` with `flows(caller) -> list[Entry] |
   None`, `flow(caller, name) -> dict`, `schema(caller) -> dict`; `SecretLibrary(catalogue)` with
-  `secrets(caller) -> dict`; `libraries.flow_entry(summary: dict) -> Entry` (Decided 5);
+  `secrets(caller) -> dict`; `libraries.flow_entry(summary: dict) -> Entry` (Decided 5, with its
+  `meta`, Decided 14);
   `show.FOLDERS: dict[str, Callable[[Caller], dict]]`, keyed by folder address, the data `show`
   draws for it.
 
@@ -356,14 +387,18 @@ A refactor and one new function, so Task 4 and Task 5 have hooks to call. No add
   `store`, `token: str | None`, `base: str`, `mount: str`, `ttl: int`) with
   `listing(caller, which: str, named: str | None = None) -> dict` (today's `root` or `folder`
   JSON), `entries(caller, which: str, named: str | None = None) -> list[Entry] | None` (Decided
-  5 and 6), `read(caller, which: str, name: str, named: str | None = None) -> ResourceContent |
+  5 and 6, rows with `meta`), `read(caller, which: str, name: str, named: str | None = None) ->
+  ResourceContent |
   dict` (bytes with the file's type, or a recording's entry).
 
 - [ ] **Step 1: Write the failing tests:** `test_a_file_row_says_type_size_and_link` (one kept
   `a b.png`: `Entry("files/a%20b.png", name="a b.png", description="image/png, 4 bytes. Link:
-  <url>", mime_type="image/png")`); `test_a_file_named_like_an_index_is_left_out` (a kept
+  <url>", mime_type="image/png", meta={"io.kubed/selenium-flow": {"content_type": "image/png",
+  "size": 4, "link": <url>}})`); `test_a_file_named_like_an_index_is_left_out` (a kept
   `_index.md` beside `a.txt`: one entry); `test_files_off_lists_none` (no store: `None`);
   `test_downloads_without_a_session_list_none`.
+  `test_a_flow_row_carries_parameters_and_shared_in_meta` (in `test_libraries.py`: a shared flow
+  with `email`: `flow_entry` meta has `parameters` `["email"]` and `shared` true).
 - [ ] **Step 2: Run** `.venv/bin/python -m pytest -q tests/test_file_folders.py -k "row or index
   or off or without"`. Expected: FAIL (`FileSources` undefined).
 - [ ] **Step 3: Implement** by lifting `_listed`, `_session`, `_named`, `_entry`, `_item_resource`,
@@ -497,11 +532,13 @@ A refactor and one new function, so Task 4 and Task 5 have hooks to call. No add
   this plan's History. Modify (repo): `CHANGELOG.md`, then after the release `pyproject.toml`.
 
 - [ ] **Step 1: The spec.** New rows: SURF-49 (the four schemes are kubed-mcp resource
-  libraries, Decided 1 and 3, quick-mcp RES-2 to RES-14) and SURF-50 (an own address with a query
-  is refused, Decided 4). Amend SURF-16 (the scheme list, folders, Decided 6), SURF-17, SURF-18
+  libraries, Decided 1 and 3, quick-mcp RES-2 to RES-14) and SURF-50 (a query on an own address is a
+  miss, kubed-mcp's, Decided 4 and 19). Amend SURF-16 (the scheme list, folders, Decided 6),
+  SURF-17, SURF-18
   (`_index.md`), SURF-25 (prefix match, the new templates), SURF-26 (folders drawn from data,
   prefixed addresses), CAP-41, CAP-44, CAP-53, CAP-75 (path forms), FILE-25, FILE-28, FILE-29,
-  FILE-31 (folders, rows, media types per Decided 7's ruling), FLOW-17, FLOW-18, FLOW-26, FLOW-49,
+  FILE-31 (folders, rows with `_meta`, media types, Decided 7 and 14), FLOW-17, FLOW-18, FLOW-26,
+  FLOW-49,
   WS-44, WS-45, WS-49, WS-73, WS-79, WS-89, SITE-47, SITE-50, SEC-16, SEC-56, and PLG-74 (library
   schemes are written everywhere; `skill://` hints stay plain). PROT-41 waits for Step 4.
 - [ ] **Step 2: `CHANGELOG.md` `[Unreleased]`:**
@@ -515,7 +552,8 @@ A refactor and one new function, so Task 4 and Task 5 have hooks to call. No add
   gains a `2026-12-xx Resource libraries` entry naming #280, its PR, #279 absorbed, and the
   requirement ids. Commit in the wiki: `docs: spec and history for resource libraries (#280)`;
   push the wiki branch; commit the pointer and `CHANGELOG.md`.
-- [ ] **Step 4: After Dr K releases Epic 11, pin to it.** In `pyproject.toml`, the three
+- [ ] **Step 4: After Dr K releases Epic 11, pin to it.** Remove `failures.QUERY_REFUSED`
+  and its Task 1 test: kubed-mcp's miss replaces them (Decided 19). In `pyproject.toml`, the three
   `kubed-mcp[tasks]`, `[store]` and `[telemetry]` lines become `>=X.Y.0,<X.(Y+1)` for that
   release (expected `>=0.12.0,<0.13`); PROT-41 says the same. Reinstall from PyPI, run the checks,
   commit `deps: kubed-mcp X.Y.0, resource libraries (#280, closes #279)`, mark the PR ready,
@@ -530,21 +568,24 @@ A refactor and one new function, so Task 4 and Task 5 have hooks to call. No add
 - **Steps.** Each test names its fixture data and its assertion; each code step names the
   function, its file and the values Decided pins.
 - **Types.** `FileSources.entries` and `flow_entry` return `Entry`; every folder hook returns
-  `list[Entry] | None`; item hooks return `dict`, `bytes` or `ResourceContent`, and the last waits
-  on Question 2.
+  `list[Entry] | None`; item hooks return `dict`, `bytes` or `ResourceContent` (Decided 15).
 - **Review Focus.** Each line has its test: 1 in Task 5, 2 in Task 6, 3 in Task 1, 4 in Tasks 3
   and 4, 5 in Task 6.
 - **Proportion.** Eight tasks over about 32 addresses; no code body is written out.
 
 ## What selenium-flow uses from Epic 11
 
-Under this plan's defaults (Decided 3, folders for the six listings).
+Under Decided 3 and 14: folders, with rich rows, for the six listings.
 
 | Epic 11 feature | Used | Why |
 |---|---|---|
 | `Library`, `collection`, `item`, `Entry`, `NotFound` (RES-2, RES-3) | yes | four schemes |
 | `mcp.add_library(instance)` (RES-4) | yes | hooks need the server's objects |
 | Entry-point group `resources.<project>.kubed.io` (RES-4) | no | its class is built bare |
+| `Entry(meta=)` into a row's `_meta` (Decided 14; quick-mcp gap) | yes | flow and file detail |
+| A hook's `ResourceContent`, as given (Decided 15; quick-mcp gap) | yes | `image/png` screenshots |
+| `NotFound("reason")` into the miss (Decided 16; quick-mcp gap) | yes | a folder's reason |
+| A query on a library address is a miss (Decided 19; quick-mcp gap) | yes | replaces `failures`' refusal |
 | `Caller`'s fields (RES-3) | no | `clients.caller()` knows more |
 | Reserved schemes; `mcp.resource` refusing them (RES-5) | yes | a scheme moves whole |
 | Two libraries on one scheme refused (RES-6) | no | four distinct schemes |
@@ -573,33 +614,12 @@ directory read is bound by the plugin's extension already and answers library fo
 client of selenium-flow is known to call it. `RESOURCES.md` is the model's page of addresses, and
 `scripts/generate_wiki.py` writes the wiki's.
 
-Under Question 1's alternative (no folders), the folder, completion and bare-folder rows turn to
-"no", and selenium-flow keeps its own completion through a middleware ahead of `_Complete`.
+## Also for #281
 
-## Questions for the controller
-
-1. **Folders or items for the six listings?** The default follows #280 ("the collections become
-   folders"): Epic 11's folders and completion get a second user, at the cost of Decided 5, 6, 9
-   and 11 (rows lose today's JSON detail, a switched-off folder is a bare miss, `show` draws from
-   data, text names `_index.md`). The alternative keeps every listing a JSON fixed item: fewer
-   changes, but SURF-25's completion goes silent for the four templates unless selenium-flow adds
-   a completion middleware ahead of kubed-mcp's, and Epic 11's folders have Hotline alone.
-2. **A hook's own media type.** Today a screenshot reads as `image/png`; a library item can only
-   answer its declared type. Will kubed-mcp, before #189 merges, pass a `ResourceContent` or
-   `ResourceResult` from an item hook through as given (its text still written by RES-13)? If
-   not, Task 4 and Task 5 serve `application/octet-stream` and FILE-29 says so.
-3. **A folder's refusal.** RES-8 turns anything a collection hook raises into `Internal server
-   error`. Should kubed-mcp let `NotFound("reason")` carry its message into the miss? Then
-   Decided 6 keeps SURF-16's "answers a read with the reason".
-4. **`skill://` hints and descriptions.** GW-10 leaves a plugin address in a tool's text plain,
-   so `guidance.pointer` addresses stay unrouted on a multiplexed route. Widen #280 (a quick-mcp
-   change to `_WriteThePrefix`'s schemes), or file it apart?
-5. **`structured_content` stays plain** (RES-14) while the text is written. Is that the contract
-   both servers want, given clients that give the model `structuredContent`? This plan pins it as
-   specified and does not work around it.
-6. **A query on a library address.** kubed-mcp drops it silently and answers the bare node.
-   selenium-flow refuses it itself (Decided 4); should kubed-mcp make it a miss for every library?
-7. **Order with #279.** This plan absorbs it (pin straight to the Epic 11 release). If Dr K wants
-   0.11.0 adopted first, #279 is a three-line pin change that the baseline shows breaks nothing.
+#281 (control without `await_control`) builds on this plan. It needs from #280:
+- a `session://{name}/{part}` template, so another session's `control` part reads;
+- `workspace://` on a library, so `workspace://current/control` is a library address;
+- `{?wait}` on the `control` part: `workspace://current/control{?wait}`, a query the item
+  declares, so Decided 19's miss lets it through (quick-mcp #192).
 
 [design]: https://github.com/kubed-io/quick-mcp/wiki/2026-12-08-resource-libraries-design
