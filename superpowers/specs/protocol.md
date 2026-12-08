@@ -332,5 +332,5 @@ serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).
 
 **PROT-42.** *(proposed)* No tool runs as an MCP task, and no task is registered for control: the
 wait is a resource read with `?wait=` (LIVE-44), the same for every client. A client with the tasks
-extension gets nothing more than one without. PROT-17 to PROT-20 describe a worker that runs a tool
+extension gets nothing more than one without (accepted, Dr K, 12-09). PROT-17 to PROT-20 describe a worker that runs a tool
 as a task, and are reviewed with it.

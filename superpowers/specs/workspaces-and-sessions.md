@@ -629,10 +629,10 @@ seen yet is left out until the next call.
 ## Control in the context
 
 **WS-91.** *(proposed)* `workspace://current` carries `control`, and `workspace://current/control`
-serves it alone (WS-64): `null` with no episode, `{state, who, since}` while a person has asked
-for or holds the browser, else the unsaid hand-back summary (LIVE-46). It is read live and never
-opens a browser. With no live browser it is still the unsaid summary, `ended` where the browser
-went.
+serves it alone (WS-64): `{"holder": "agent"}`, or `{"holder": "person", "state", "who", "since"}`
+while a person has asked for or holds the browser (LIVE-46). It holds no hand-back summary, which
+the next result's notice says (LIVE-27). It is read live and never opens a browser; with no live
+browser it is `{"holder": "agent"}`.
 
 **WS-92.** *(proposed)* `session://{name}/{part}` answers one key of `session://{name}` as
 `workspace://current/{part}` does (WS-64), so `session://<name>/control` reads a named session's

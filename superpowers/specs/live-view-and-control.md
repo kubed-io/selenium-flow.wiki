@@ -231,16 +231,16 @@ after its own sentence. HTTP results, a caller naming no workspace and a call th
 - `held`: the held sentence of LIVE-24 *(proposed: it ends `Read workspace://current/control.`, the
   call having been allowed to finish)*.
 - `handed_back`: `control of this browser was handed back at 01:57 UTC; the page may have changed.
-  Call await_control for what they did, or look at the page before carrying on.` *(proposed: ends
-  `Look at the page before carrying on.`)*
+  Call await_control for what they did, or look at the page before carrying on.` *(proposed: the
+  notice says the whole summary of LIVE-30, once, and ends `Look at the page before carrying on.`)*
 
 **LIVE-27.** A hand-back is said once per workspace, to the first MCP result after the release or to
 an `await_control` that returns it. A new episode forgets one that was not said. A hand-back that a
 cancelled `await_control` woke but never said stays unsaid, for the next call. `await_control` is
 passed through whole, since its answer says control itself. *(proposed: it is said to the first MCP
-result's notice, and a read of `control`, waiting or not, does not say it, so the value holds the
-summary until the notice clears it (LIVE-46); the `await_control` sentences go with the tool.
-Whether a read should say it is an open question in the design)*
+result's notice, and a read of `control`, waiting or not, does not say it, so the workspace holds the
+summary until the notice clears it; the value does not hold it (LIVE-46), and the `await_control`
+sentences go with the tool. Dr K, 12-09)*
 
 ## `await_control` *(to be removed)*
 
@@ -251,13 +251,16 @@ seconds, then answers normally, not as an error: `handed_back` false, `ended` fa
 `who`, `since` and `state` (`requested` or `held`), and `still in <who>'s control; call again.` The
 HTTP long poll is blocking. An MCP call that became a task has no cap.
 
-**LIVE-29.** *(proposed: this is the value of `workspace://current/control` and what a wait read
-answers, LIVE-44 and LIVE-46, not an answer to a tool)* With no episode it answers at once. With an unsaid hand-back it answers that hand-back,
-which says it (LIVE-27). With none it answers `handed_back` false, `ended` false, `control` null,
-the page and outline when a browser is open, and `nobody has control of this browser: carry on.`
+**LIVE-29.** *(proposed: replaces the tool's answer; the value of `workspace://current/control` is
+LIVE-46's, and a wait read answers it, LIVE-44)* With no unsaid hand-back the next result carries no
+notice for one. With one, the first MCP result after the release says it (LIVE-27, LIVE-30), whether
+or not a read of `control` came first.
+(was: with no episode it answers at once; with an unsaid hand-back it answers that hand-back, which
+says it; with none it answers `handed_back` false, `ended` false, `control` null, the page and
+outline when a browser is open, and `nobody has control of this browser: carry on.`)
 
-**LIVE-30.** *(proposed: the summary is the value of `workspace://current/control` once handed
-back and not said)* A hand-back answers `handed_back` true, `control` as `{"who", "since", "until",
+**LIVE-30.** *(proposed: the summary is said once, by the notice of the next MCP result, LIVE-27; it is
+not the value of `control`, LIVE-46)* A hand-back says `handed_back` true, `control` as `{"who", "since", "until",
 "held_for"}` (UTC ISO times, whole seconds), the `page` (`url`, `title`) and `outline` read live,
 and `<who> handed back at 01:57 UTC after 5m12s; <pages>`. The duration reads `12s`, `5m12s` or
 `1h05m`. That read follows the tabs as any call does, so a popup the person opened is the current
@@ -373,8 +376,8 @@ take kubed-mcp's shared `?wait=<duration>` on a library read (quick-mcp, kubed-i
 `30s`, `1500ms`, `2m` or bare seconds, `0` for none). A read answers at once unless control is
 requested or held. Then it answers when that changes (a hand-back, a withdrawn request, the browser
 ending) or when the wait ends, with the value as it then stands (LIVE-46). A wait over the cap is
-cut to it and still answered, so a caller that was cut reads again. The cap and the progress are
-kubed-mcp's, and `live.await_cap` goes. A server that stops answers the waiting reads with LIVE-33's
+cut to it and still answered, so a caller that was cut reads again. The cap is kubed-mcp's, per
+library, 30 s by default (quick-mcp #192); selenium-flow sets none, and `live.await_cap` goes. A server that stops answers the waiting reads with LIVE-33's
 stopping answer. A cancelled read changes nothing for the person, and a hand-back it answered is
 not said by it (LIVE-27). This needs `workspace://` and `session://` served by a resource library
 (Epic 11; #280 moves `flow://` and `session://` onto libraries, and `workspace://` is to follow it).
@@ -382,11 +385,13 @@ not said by it (LIVE-27). This needs `workspace://` and `session://` served by a
 **LIVE-45.** *(proposed)* No tool and no route waits for control: `await_control` and `POST
 /browser/await-control` are not capabilities, a flow has no step for it, and a refusal is the same
 on every call that would change the browser (LIVE-21 to LIVE-24). An HTTP caller reads `control`
-from `GET /browser`, with `?wait=` if the route mirrors the resource's (as LIVE-44), and gets the
-409 of LIVE-24 on a call.
+from `GET /browser`, and `GET /browser?wait=` mirrors the resource's `?wait=` (LIVE-44, decided Dr K,
+12-09), and gets the 409 of LIVE-24 on a call.
 
-**LIVE-46.** *(proposed)* `control` (WS-91) is `null` with no episode and no unsaid hand-back,
-`{"state", "who", "since"}` while control is requested or held (LIVE-26's fields, without `hint`),
-and else the unsaid hand-back's summary (LIVE-30 to LIVE-33), which holds until the notice says it
-(LIVE-27). `workspace://current/control` and `session://{name}/control` read it live and never open
-a browser.
+**LIVE-46.** *(proposed; Dr K, 12-09)* `control` (WS-91) says who holds the session's browser now:
+`{"holder": "agent"}` when no person has it or asked for it, and `{"holder": "person", "state":
+"requested"|"held", "who", "since"}` (LIVE-26's fields, without `hint`) while one has. It is never
+`null`, so the shape does not change. It holds no hand-back summary and no page or outline: a hand-back
+turns it to `{"holder": "agent"}` and the summary (LIVE-30 to LIVE-33) is said once, by the next
+result's notice (LIVE-27). A wait read (LIVE-44) ends on that turn. `workspace://current/control` and
+`session://{name}/control` read it live and never open a browser.
