@@ -2,7 +2,7 @@
 
 An admin watches a workspace's browser in the admin UI's Live tab and can take it over. This area is
 the server's half: the signed link and socket, the VNC proxy and its gate, control (a person holds
-the browser and agent calls that would change it are refused), `await_control` and paste.
+the browser and agent calls that would change it are refused), the wait for a hand-back and paste.
 
 ## Use cases
 
@@ -10,6 +10,7 @@ the browser and agent calls that would change it are refused), `await_control` a
 - An agent is stuck on a captcha. The admin takes control, solves it and hands back; the agent
   reads what they did.
 - An admin asks for control while an agent's call runs. The call finishes, then control is theirs.
+- An agent refused for control waits on a task and is woken by the hand-back. *(proposed)*
 
 **LIVE-1.** The admin sign-in, roles and signed links are in [auth-and-roles.md](auth-and-roles.md). The
 monitor, the session lock and `end_browser` are in
@@ -135,7 +136,7 @@ ends a browser's tunnels `4001` on `session.ended`, and stopping the server ends
 **LIVE-15.** Only a person in a live-view tunnel can hold control: a viewer admitted by the admin
 door or by a link minted for it. No tool, route or flow step takes, grants, refuses or releases
 control. An agent, HTTP caller or flow is refused by it (LIVE-21 to LIVE-24) and can wait for it to
-end (LIVE-28 to LIVE-34).
+end (LIVE-43 to LIVE-46).
 
 **LIVE-16.** Control is a state of one session's current browser: one episode at a time per session,
 requested, then held, then released. An episode records who asked (every viewer that joined, in
@@ -178,7 +179,8 @@ bound `write` and each browser-driving step of a flow all check.
 
 **LIVE-22.** A call is refused with `faults.Controlled` unless its capability answers under control.
 
-- `extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` answer.
+- `extract`, `outline`, `screenshot`, `print` and `network_body` answer, and `await_control` *(to be
+  removed, LIVE-45)*.
 - Every other call that reaches the browser is refused, `execute_script`, `assert`,
   `save_site_data`, `write`, `frame`, `resize` and `dialog` included.
 - Calls that never touch the browser (the flow library, `keep_file`) and resource reads are not
@@ -192,19 +194,22 @@ when a browser is open. An `open_session` that joins its session's browser (WS-8
 unless it navigates: that is refused as a `navigate` is. The admin's End is exempt: ending the
 session releases control. The person's paste (LIVE-36) is exempt by its tool name. A flow step
 refused for control stops the run with the refusal, whatever its `onError` says. A flow cannot call
-`await_control`.
+`await_control` *(to be removed with the tool, LIVE-45)*.
 
-**LIVE-24.** The refusal names who and since when. `<who>` is the viewers now requesting or holding,
+**LIVE-24.** *(proposed; replaces the sentences that name `await_control`)* The refusal names who and
+since when, and where to wait. `<who>` is the viewers now requesting or holding,
 joined with `and`, where `admin`, `open` and a nameless OIDC viewer read `a person` and any other
 OIDC viewer reads as its plain name. The time is `HH:MM` UTC, of the grant
 when held and of the ask when requested.
-- Held: `<who> has control of this browser since 01:42 UTC. Call await_control (POST
-  /browser/await-control), which returns when they hand back.`
-- Requested: `<who> asked for control of this browser at 01:42 UTC. Call await_control (POST
-  /browser/await-control), which returns when they hand back.`
+- Held: `<who> has control of this browser since 01:42 UTC. Read task://<id>?wait=<duration>,
+  which ends when they hand back.`
+- Requested: `<who> asked for control of this browser at 01:42 UTC. Read task://<id>?wait=<duration>,
+  which ends when they hand back.`
 
-Over HTTP the refusal is a 409 in the usual error shape. Over MCP it is a tool error, `Error calling
-tool '<name>': ` and the sentence, with no notice added.
+Over HTTP the refusal is a 409 in the usual error shape, and the sentence ends at the time: read
+`control` from `GET /browser` (LIVE-45). Over MCP it is a tool error, `Error calling tool '<name>': `
+and the sentence, with no notice added. To a client with Tasks it is the task's creation instead
+(LIVE-43), and the sentence is the task's status message.
 
 ## The notice on an MCP result
 
@@ -217,30 +222,37 @@ after its own sentence. HTTP results, a caller naming no workspace and a call th
 
 **LIVE-26.** `control` is `{"state", "who", "since", "hint"}`, `since` in UTC ISO form.
 - `requested`: `<who> asked for control of this browser at 01:42 UTC; it is theirs once this call
-  ends. Call await_control, which returns when they hand back.`
-- `held`: the held sentence of LIVE-24.
+  ends. Call await_control, which returns when they hand back.` *(proposed: `Read
+  workspace://current/control.` ends it in place of the `await_control` sentence)*
+- `held`: the held sentence of LIVE-24 *(proposed: it ends `Read workspace://current/control.`, the
+  call being a read that answered, not a refusal with a task)*.
 - `handed_back`: `control of this browser was handed back at 01:57 UTC; the page may have changed.
-  Call await_control for what they did, or look at the page before carrying on.`
+  Call await_control for what they did, or look at the page before carrying on.` *(proposed: ends
+  `Look at the page before carrying on.`)*
 
 **LIVE-27.** A hand-back is said once per workspace, to the first MCP result after the release or to
 an `await_control` that returns it. A new episode forgets one that was not said. A hand-back that a
 cancelled `await_control` woke but never said stays unsaid, for the next call. `await_control` is
-passed through whole, since its answer says control itself.
+passed through whole, since its answer says control itself. *(proposed: it is said to the first MCP
+result's notice or as the end of the wait task (LIVE-44), whichever comes first, and a read of
+`workspace://current/control` does not say it; the `await_control` sentences go with the tool)*
 
-## `await_control`
+## `await_control` *(to be removed)*
 
-**LIVE-28.** `await_control` is one capability row: the MCP tool and `POST /browser/await-control`,
+**LIVE-28.** *(to be removed; replaced by LIVE-43 to LIVE-46)* `await_control` is one capability row: the MCP tool and `POST /browser/await-control`,
 no arguments, read-only, answering under control, never a flow step, one body for both surfaces. It
 waits on the workspace's episode until it releases. A blocking caller waits at most `live.await_cap`
 seconds, then answers normally, not as an error: `handed_back` false, `ended` false, `control` with
 `who`, `since` and `state` (`requested` or `held`), and `still in <who>'s control; call again.` The
 HTTP long poll is blocking. An MCP call that became a task has no cap.
 
-**LIVE-29.** With no episode it answers at once. With an unsaid hand-back it answers that hand-back,
+**LIVE-29.** *(proposed: this is the value of `workspace://current/control` and the end of the wait
+task, LIVE-44 and LIVE-46, not an answer to a tool)* With no episode it answers at once. With an unsaid hand-back it answers that hand-back,
 which says it (LIVE-27). With none it answers `handed_back` false, `ended` false, `control` null,
 the page and outline when a browser is open, and `nobody has control of this browser: carry on.`
 
-**LIVE-30.** A hand-back answers `handed_back` true, `control` as `{"who", "since", "until",
+**LIVE-30.** *(proposed: the summary is the task's result and the value of
+`workspace://current/control`)* A hand-back answers `handed_back` true, `control` as `{"who", "since", "until",
 "held_for"}` (UTC ISO times, whole seconds), the `page` (`url`, `title`) and `outline` read live,
 and `<who> handed back at 01:57 UTC after 5m12s; <pages>`. The duration reads `12s`, `5m12s` or
 `1h05m`. That read follows the tabs as any call does, so a popup the person opened is the current
@@ -260,9 +272,10 @@ open_session.` A request withdrawn before its grant answers `handed_back` true, 
 browser. It slides the workspace's TTL and writes no page to History. A read that fails leaves them
 out and gives `page_error` in a failed call's words; the hand-back is still said. A server that
 stops releases every waiter, which reads nothing and answers `handed_back` false, `control` null or
-`{"who","since"}`, and `the server is stopping: call await_control again once it is back.`
+`{"who","since"}`, and `the server is stopping: call await_control again once it is back.` *(proposed:
+the sentence says to read the task again once it is back)*
 
-**LIVE-34.** Over MCP the tool supports background tasks (`optional`, polled each second, Docket in memory).
+**LIVE-34.** *(to be removed; replaced by LIVE-44, with the wait's progress and cap kubed-mcp's)* Over MCP the tool supports background tasks (`optional`, polled each second, Docket in memory).
 A client on the older protocol gets the blocking call, which reports progress at once and every 15
 seconds as `waiting for <who> to hand back control` (PROT-15). Cancelling a wait changes nothing
 for the person, and a hand-back the cancelled wait woke but never said stays unsaid. A task's worker learns the caller's workspace as PROT-17 says.
@@ -326,7 +339,8 @@ keystroke, pasted text, the password, the link's query, a page's URL or title, o
 ## Settings
 
 **LIVE-41.** The `live` section holds `enabled` (default true), `password_file` (default none, a
-blank value reads as none), `grace` (default 30, at least 15) and `await_cap` (default 90, at least
+blank value reads as none), `grace` (default 30, at least 15) and `await_cap` *(to be removed
+with the tool: nothing else reads it)* (default 90, at least
 30). Spellings and precedence are in [config.md](config.md).
 
 ## Sub-sessions
@@ -339,5 +353,31 @@ LIVE-15 says, and other sessions keep working. Agents never contend for control 
 callers in one session are one caller (WS-84).
 The live view's mint, socket and paste name the session with `?session=` (UI-33: a 400 when
 absent, and a socket with none is refused as having no browser), the link is signed for that
-session only, and `await_control` takes `session` and waits for that session's episode, the caller's own
-session's (WS-83) when it names none.
+session only, and `await_control` *(to be removed)* takes `session` and waits for that session's episode, the
+caller's own session's (WS-83) when it names none. *(proposed: the task and the `control` part are
+the session's own, read at `session://{name}/control`, WS-92.)*
+
+## Control without `await_control`
+
+**LIVE-43.** *(proposed)* A call refused for control (LIVE-21, LIVE-22) registers one "wait for
+hand-back" task for the episode, served as a `task://` resource by kubed-mcp, and a later refusal
+in the same episode names the same task. It is
+readable by its requester only and is listed for a client without the tasks extension.
+
+**LIVE-44.** *(proposed)* A client with the tasks extension is given the task as an MCP task, and a
+client without it gets `task://<id>` in the refusal (LIVE-24), which it reads with `?wait=<duration>`
+(kubed-mcp's long poll). The task ends with the hand-back summary (LIVE-30 to LIVE-33) when the
+person hands back, withdraws, or the browser ends, and with LIVE-33's stopping answer when the
+server stops. It never runs the refused call: the page changed under the person, and the agent
+decides again. Cancelling it changes nothing for the person, and a hand-back it woke but did not
+deliver stays unsaid (LIVE-27).
+
+**LIVE-45.** *(proposed)* No tool and no route waits for control: `await_control` and `POST
+/browser/await-control` are not capabilities, a flow has no step for it, and a refusal is the same
+on every call that would change the browser (LIVE-21 to LIVE-24). An HTTP caller reads `control`
+from `GET /browser` and gets the 409 of LIVE-24.
+
+**LIVE-46.** *(proposed)* `control` (WS-91) is `null` with no episode and no unsaid hand-back,
+`{"state", "who", "since"}` while control is requested or held (LIVE-26's fields, without `hint`),
+and else the unsaid hand-back's summary (LIVE-30 to LIVE-33). `workspace://current/control` and
+`session://{name}/control` read it live and never open a browser.

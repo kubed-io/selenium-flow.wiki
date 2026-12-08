@@ -142,7 +142,7 @@ themselves within 1 s of it.
 **RUN-9.** The exit runs in this order:
 
 1. Before Docket's worker stops, control releases every pending grant and every `await_control`
-   waiter returns (PROT-20).
+   waiter returns (PROT-20) *(proposed: every pending wait task ends, LIVE-44)*.
 2. The collector stops.
 3. The tunnels close with `1001 the server is stopping`.
 4. The monitor closes every BiDi connection cleanly.
@@ -184,7 +184,7 @@ runs:
 | Part | Runs on |
 |---|---|
 | The three probes and `/info`, the admin event stream, the capture tail, the live view's sockets, the admin broadcast | the loop; `GridComponent.ready`'s Grid requests and `WorkspaceStoreComponent`'s move (WS-90) on worker threads |
-| The `async` tools (`await_control`, `run_flow`, `save_flow` and `show`) and the async routes | the loop, handing every blocking step to a worker thread |
+| The `async` tools (`await_control` *(to be removed)*, `run_flow`, `save_flow` and `show`) and the async routes | the loop, handing every blocking step to a worker thread |
 | The MCP middleware | the loop |
 | The event bus's fan-out and every subscriber's handler | the loop |
 | The session monitor's task, its listing and ping timers | the loop; each `GET /status` and each ping on a worker thread |
@@ -355,8 +355,8 @@ owner.
 | Pointer position lifetime | `workspace.ttl` | none | ACT-24 |
 | Paste | 10,000 characters | none | LIVE-37 |
 | Live view: presence; grace; handshakes; client message | 10 s; 30 s, at least 15; 15 s; 1 MiB | `live.grace` | LIVE-12; LIVE-8; LIVE-10 |
-| `await_control` blocking cap | 90 s, at least 30 | `live.await_cap` | LIVE-28 |
-| Progress heartbeat | 15 s | none | LIVE-34 |
+| `await_control` blocking cap *(to be removed)* | 90 s, at least 30 | `live.await_cap` *(to be removed)* | LIVE-28 |
+| Progress heartbeat *(to be removed: kubed-mcp's)* | 15 s | none | LIVE-34 |
 | Control grant poll; pages followed for | 0.1 s; 15 s | none | LIVE-18 |
 | Task worker: poll; scheduler tick; cancellation listen | 1 s; 1 s; 0.1 s | none | PROT-19 |
 | File link lifetime; expiry step | 3600 s, at least 60; 600 s | `link_ttl` | AUTH-24 |
@@ -434,7 +434,7 @@ commands `Workspaces.act` serves, the bound write `secrets.perform_write` and th
 the browser's open and end. A call that takes a turn is recorded from its turn's start
 (`Calls.begin`) to `Calls.end`, and its duration is its own time inside that turn, so one that fails
 before it (no browser open, a session that cannot be resolved, a reopen that fails, arguments
-refused) is not recorded. A call that takes none (`open_session`, `end_browser`, `await_control`,
+refused) is not recorded. A call that takes none (`open_session`, `end_browser`, `await_control` *(to be removed)*,
 `show`, `keep_file`, `save_flow`, `run_flow`, `delete_flow`) runs inside `Calls.timed` and is
 recorded from the start of its body, so arguments FastMCP refuses are not recorded either; its
 duration is the whole body, a Grid wait included. `run_flow` is one `mcp` call beside its steps'
@@ -459,7 +459,7 @@ same Grid, so a dashboard takes the `max` of it, never the `sum`.
 
 **RUN-34.** With `telemetry.otel` on, every call RUN-32 records is a span, `call <tool>`, from the
 call's start to its end, a child of the context current as it runs: FastMCP's `tools/call` span over
-MCP, the context current in Docket's worker for an `await_control` run as a background task, the
+MCP, the context current in Docket's worker for an `await_control` *(to be removed)* run as a background task, the
 route span (RUN-35) over HTTP, and the run's context for a flow step. A call that takes a turn
 starts its span at `Calls.begin` and ends it at `Calls.end`. A call that takes none has its span
 made when it ends, with its start time, so a refused one has none. It is never made current, so a

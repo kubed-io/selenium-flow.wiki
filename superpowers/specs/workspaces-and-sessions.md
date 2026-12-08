@@ -183,7 +183,7 @@ is not zero. The order of notes on an error is ERR-16. A result that fails after
 the notice back, and its error carries it. `Workspaces.failed` never raises.
 
 **WS-24.** A paste and a flow run's flush before a save step leave the notice held; a run says it on
-its own result or error. `await_control`'s hand-back carries `reopened`. `open_session` never
+its own result or error. `await_control`'s hand-back carries `reopened` *(proposed: the hand-back summary of LIVE-30 does)*. `open_session` never
 carries it. An open that replaces the browser drops a held notice (WS-14), and a join leaves it
 held for the next action (WS-85).
 
@@ -292,7 +292,7 @@ poll while a request waits.
 **WS-39.** A call that drives a browser holds that browser's turn (`locks.driving`, keyed by
 Grid id) from before `Calls.begin` to after its result is scrubbed, and a second call on it waits,
 with no timeout of its own. The holders are `act`, the bound write, each flow step, a paste and
-`await_control`'s read. `Recipe.run` takes the turn again in the same thread. The turn is
+`await_control`'s read *(to be removed: the hand-back's read takes it, LIVE-33)*. `Recipe.run` takes the turn again in the same thread. The turn is
 reentrant and fair (each wait takes a ticket), lives only while held, waited for or under a flow
 run, and is process-local.
 
@@ -321,7 +321,7 @@ capabilities (GRID-5).
 
 **WS-43.** `workspace://current` (`GET /browser`) answers `workspace`, `named_by`, `principal`,
 `browser`, `url`, `live`, `recording`, `capture`, `capturing`, `in_frame`, `window`,
-`tabs` (WS-76), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57), `guidance`
+`tabs` (WS-76), `control` (WS-91, *proposed*), `grid_timeout`, `version`, `store`, `settings`, `tags` (FLOW-57), `guidance`
 (PLG-60) and `config` (WS-66), and `flows_here`, `captured`, `site_data` and `config_url` when they
 apply, and
 `session`, `main` and `sessions` (WS-89). Its parts are
@@ -625,6 +625,20 @@ them (ACT-47), and `workspace://current/tabs` serves it alone (WS-64). It is rea
 browser is, like `in_frame`. With no live browser it is an empty list. A failure reading it leaves
 it as an empty list and never fails the read. Reading it never follows a popup: a tab no call has
 seen yet is left out until the next call.
+
+## Control in the context
+
+**WS-91.** *(proposed)* `workspace://current` carries `control`, and `workspace://current/control`
+serves it alone (WS-64): `null` with no episode, `{state, who, since}` while a person has asked
+for or holds the browser, else the unsaid hand-back summary (LIVE-46). It is read live and never
+opens a browser. With no live browser it is still the unsaid summary, `ended` where the browser
+went.
+
+**WS-92.** *(proposed)* `session://{name}/{part}` answers one key of `session://{name}` as
+`workspace://current/{part}` does (WS-64), so `session://<name>/control` reads a named session's
+control. A name with no session is not found, and a part that is not one of its keys is refused with
+a 400 that lists them. Reading makes no record (WS-73).
+
 
 [redis]: https://github.com/kubed-io/quick-mcp/wiki/redis
 [store]: https://github.com/kubed-io/quick-mcp/wiki/store

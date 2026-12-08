@@ -12,7 +12,8 @@ facts about a client change what the server shows it.
 - A client that opens with `initialize` and a client that opens with `server/discover` both connect
   to `/mcp`, each gets instructions fitted to it, and each reads the same tools.
 - A client that supports tasks calls `await_control` and polls it, while one that does not gets a
-  call that returns after a cap and says to call again.
+  call that returns after a cap and says to call again. *(to be removed: a refusal for control
+  hands a client with tasks a task, and one without the `task://` address, LIVE-43, LIVE-44)*
 - A client reads `readOnlyHint` and `destructiveHint` to decide whether to ask its user first.
 - A host that renders MCP Apps is offered `show`; any other client never sees it.
 - An engineer moves the server to a new FastMCP major and a contract test names the assumption that
@@ -24,7 +25,8 @@ facts about a client change what the server shows it.
 parameters that name a workspace or switch resources off, and the `show` result are in
 [surfaces.md](surfaces.md) (SURF-8 to SURF-30). The skill, the prompts and the Skills and agents
 extensions are in [plugin.md](plugin.md). The wait itself, `await_control`, is in
-[live-view-and-control.md](live-view-and-control.md) (LIVE-28 to LIVE-34). Failures and their
+[live-view-and-control.md](live-view-and-control.md) (LIVE-28 to LIVE-34, *to be removed*; LIVE-43 to
+LIVE-46 *proposed*). Failures and their
 wording are in [errors-and-logging.md](errors-and-logging.md). Startup, shutdown and the
 concurrency map are in [runtime.md](runtime.md), and the Grid contract is in [grid.md](grid.md).
 
@@ -140,21 +142,21 @@ lifespan; that a task outlives `execution_ttl`; and that a task starts at once.
 
 ## Long-running calls as tasks
 
-**PROT-11.** One tool may run as an MCP task: `await_control`. `run_flow` is not a task. It stays a
+**PROT-11.** *(to be removed; replaced by PROT-42)* One tool may run as an MCP task: `await_control`. `run_flow` is not a task. It stays a
 single call and reports progress while it runs (SURF-24).
 
-**PROT-12.** The tool's task mode is `optional` with a poll interval of one second, which a client
+**PROT-12.** *(to be removed)* The tool's task mode is `optional` with a poll interval of one second, which a client
 that submits a task is told in the task's creation result.
 
-**PROT-13.** A call runs as a task only when the client asks for one. A client of the older
+**PROT-13.** *(to be removed)* A call runs as a task only when the client asks for one. A client of the older
 generation never does, and a client of the newer generation that does not ask gets the same
 blocking call. A client that asks gets a task and polls it with `tasks/get`.
 
-**PROT-14.** The blocking call ends by itself after `live.await_cap` seconds and says to call again
+**PROT-14.** *(to be removed)* The blocking call ends by itself after `live.await_cap` seconds and says to call again
 (LIVE-34). In a task there is no cap: the work answers when the person hands back, when the
 workspace's browser ends, when the server stops, or when the task is cancelled.
 
-**PROT-15.** A waiting call sends a progress notification at once and every 15 seconds after, each
+**PROT-15.** *(to be removed: the wait is kubed-mcp's)* A waiting call sends a progress notification at once and every 15 seconds after, each
 with a value strictly greater than the one before. The message is the tool's own sentence. In a
 task it is the status message `tasks/get` reads. A client that sent no `progressToken` gets none,
 and a notification that fails to send is logged once, at WARNING, with its type only, and does
@@ -162,7 +164,7 @@ not fail the call (kubed-mcp's `heartbeat`, quick-mcp TSK-10, TSK-11).
 
 **PROT-16.** A tool that may run as a task is declared `async`, because FastMCP refuses a task on a
 sync function when the tool is registered. The browser actions, `open_session`, `end_browser`,
-`keep_file` and `delete_flow` are sync. `save_flow`, `run_flow`, `show` and `await_control` are
+`keep_file` and `delete_flow` are sync. `save_flow`, `run_flow`, `show` and `await_control` *(to be removed)* are
 async.
 
 **PROT-17.** A task's worker has no request, only a snapshot of the submission's headers, so
@@ -215,7 +217,7 @@ because the switch changes the list.
 to ask its user. They are never a security boundary, and each is declared honestly.
 
 **PROT-23.** A tool is read-only only when it changes nothing and hands the page no instruction. The
-tools are `extract`, `outline`, `network_body`, `await_control`, kubed-mcp's `list_resources` and
+tools are `extract`, `outline`, `network_body`, `await_control` *(to be removed)*, kubed-mcp's `list_resources` and
 `read_resource`, and `show`. `screenshot` and `print` are not, because each writes a file into the
 workspace. A tool cannot be read-only only sometimes.
 
@@ -327,3 +329,8 @@ is right for every client at once. A tool left out of a listing stays callable.
 serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).
 
 [delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
+
+**PROT-42.** *(proposed)* No tool runs as an MCP task. A refusal for control registers a `task://`
+wait that kubed-mcp serves (LIVE-43, LIVE-44), to a client with the tasks extension as an MCP task
+and to one without as an address in the refusal. PROT-17 to PROT-20 describe a worker that runs a
+tool as a task, and are reviewed with it.
