@@ -142,7 +142,7 @@ themselves within 1 s of it.
 **RUN-9.** The exit runs in this order:
 
 1. Before Docket's worker stops, control releases every pending grant and every `await_control`
-   waiter returns (PROT-20) *(proposed: every pending wait task ends, LIVE-44)*.
+   waiter returns (PROT-20) *(proposed: every waiting control read answers, LIVE-44)*.
 2. The collector stops.
 3. The tunnels close with `1001 the server is stopping`.
 4. The monitor closes every BiDi connection cleanly.

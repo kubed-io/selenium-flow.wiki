@@ -33,7 +33,7 @@ one entry per cause, with its status and body.
 | 4xx | The request is wrong and the same request fails again | Stop, and change the request |
 | 403 | The session named is another caller's | Name your own session, or none |
 | 404 | The browser or thing named is gone | Call `open_session`, or stop naming it |
-| 409 | A person holds the browser | Call `await_control`, then send the same request *(proposed: wait on the task or `task://` address the refusal names, or read `control`, then decide again)* |
+| 409 | A person holds the browser | Call `await_control`, then send the same request *(proposed: read the address the refusal names, with `?wait=`, or `GET /browser`, then decide again)* |
 | 503 | The Grid cannot serve it now | Retry after a wait |
 | 500 | The server does not recognise it | Report it |
 
@@ -127,7 +127,7 @@ name. The documentation pointer Selenium appends on the same line stays.
 
 **ERR-15.** A refusal for a person holding the browser names who and since when, and says to call
 `await_control` (LIVE-24 has the two sentences, for held and for requested). *(proposed: it names
-the task to wait on, LIVE-24)*
+the address to read, with `?wait=`, LIVE-24)*
 
 **ERR-16.** Two notes may follow the sentence after a space, in this order: the reopen note (`The
 browser was replaced before this call: ...`, WS-23) and the page note (`This call caused <n> page

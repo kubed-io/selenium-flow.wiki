@@ -19,7 +19,7 @@ shipping are in CONTRIBUTING.md.
 | [Session settings](session-settings.md) | SET | `open_session`'s options, where each value comes from, what a workspace remembers, raw capabilities, headless |
 | [Auth and roles](auth-and-roles.md) | AUTH | The server token, OIDC on `/mcp`, the admin UI's sign-in, principals, signed links |
 | [Surfaces](surfaces.md) | SURF | The capability table, request headers, MCP tools and resources, the HTTP routes and OpenAPI document, `show` |
-| [Live view and control](live-view-and-control.md) | LIVE | Watching a browser over VNC, a person taking control, refusals, `await_control` *(to be removed)*, the wait task *(proposed)* |
+| [Live view and control](live-view-and-control.md) | LIVE | Watching a browser over VNC, a person taking control, refusals, `await_control` *(to be removed)*, the `control` wait read *(proposed)* |
 | [Browser actions](browser-actions.md) | ACT | What each action does: the recipe, selectors and waits, clicks and what received them, the pointer, keys, `url=` |
 | [Saved flows](saved-flows.md) | FLOW | The flow document, parameters, running one, sites and paths, `flows_here` |
 | [Secrets and scope](secrets-and-scope.md) | SEC | The catalogue, the leash, binding a secret to a field, the scrub of every result and resource |
@@ -125,7 +125,7 @@ Each word below means one thing, here and in the code. The area named at a term 
   node's VNC, proxied by this server and drawn with noVNC. Control is a person in the live view
   taking the browser: requested, granted once the calls ahead have finished, then handed back.
   While it is held, calls that would change the browser are refused, and `await_control` waits for
-  the hand-back *(proposed: a refusal hands out a `task://` wait that ends with it)* ([live-view-and-control.md](live-view-and-control.md)).
+  the hand-back *(proposed: a refusal names `workspace://current/control?wait=60s`, which ends with it)* ([live-view-and-control.md](live-view-and-control.md)).
 - Skill, prompt, agent. What `plugin/` ships and the server serves with kubed-mcp's
   `add_plugin`: five skills at `skill://selenium-flow/<name>/SKILL.md`, the entry point
   `driving-a-browser`, prompts a person picks, and agent definitions through the agents extension ([plugin.md](plugin.md)).

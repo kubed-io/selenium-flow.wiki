@@ -364,8 +364,8 @@ so that it joins (WS-85), and never to end its browser; on `that session is held
 (WS-84), to try once more with `-2` added to the name, report the name it used, and stop if that is
 refused too; to read that session's state at `session://<name>/…`, never `workspace://…`, which is
 the main agent's; to sign in through flows, since a new session starts with no site data; to call `await_control` once on
-a refusal that names it and stop if a person still holds the browser *(proposed: to read the task a
-refusal names once, with `?wait=`, and stop if a person still holds the browser)*; on a connection pinned to one
+a refusal that names it and stop if a person still holds the browser *(proposed: to read the address
+a refusal names once, with `?wait=`, and stop if a person still holds the browser)*; on a connection pinned to one
 session, to stop at the first refusal saying the connection is pinned to another session and report
 under *Couldn't* that it cannot work in a session of its own, never dropping `session`, which would
 drive the main agent's browser; and to end its own session's browser when it reports.
@@ -387,7 +387,7 @@ as one that changes the site.
 
 **PLG-51.** The explorer stops when the question is answered, when something it was not given blocks
 it, when the next step is unnamed and would change the site, when a person still holds the browser
-after one `await_control` *(proposed: after one wait on the refusal's task)*, or at 40 turns. By about turn 35 it writes its report.
+after one `await_control` *(proposed: after one wait read, `?wait=`)*, or at 40 turns. By about turn 35 it writes its report.
 
 **PLG-52.** The report is Markdown of about 200 words under five headings in this order: Found, Flows
 used, Flows saved, Couldn't and Browser. Browser is an origin, a path and a hash route, with no query

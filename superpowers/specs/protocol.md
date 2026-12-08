@@ -13,7 +13,7 @@ facts about a client change what the server shows it.
   to `/mcp`, each gets instructions fitted to it, and each reads the same tools.
 - A client that supports tasks calls `await_control` and polls it, while one that does not gets a
   call that returns after a cap and says to call again. *(to be removed: a refusal for control
-  hands a client with tasks a task, and one without the `task://` address, LIVE-43, LIVE-44)*
+  names `workspace://current/control?wait=60s`, which any client reads, LIVE-43, LIVE-44)*
 - A client reads `readOnlyHint` and `destructiveHint` to decide whether to ask its user first.
 - A host that renders MCP Apps is offered `show`; any other client never sees it.
 - An engineer moves the server to a new FastMCP major and a contract test names the assumption that
@@ -330,7 +330,7 @@ serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).
 
 [delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
 
-**PROT-42.** *(proposed)* No tool runs as an MCP task. A refusal for control registers a `task://`
-wait that kubed-mcp serves (LIVE-43, LIVE-44), to a client with the tasks extension as an MCP task
-and to one without as an address in the refusal. PROT-17 to PROT-20 describe a worker that runs a
-tool as a task, and are reviewed with it.
+**PROT-42.** *(proposed)* No tool runs as an MCP task, and no task is registered for control: the
+wait is a resource read with `?wait=` (LIVE-44), the same for every client. A client with the tasks
+extension gets nothing more than one without. PROT-17 to PROT-20 describe a worker that runs a tool
+as a task, and are reviewed with it.

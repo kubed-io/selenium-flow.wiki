@@ -637,7 +637,9 @@ went.
 **WS-92.** *(proposed)* `session://{name}/{part}` answers one key of `session://{name}` as
 `workspace://current/{part}` does (WS-64), so `session://<name>/control` reads a named session's
 control. A name with no session is not found, and a part that is not one of its keys is refused with
-a 400 that lists them. Reading makes no record (WS-73).
+a 400 that lists them. Reading makes no record (WS-73). The `control` part also takes `?wait=`
+(LIVE-44): `session://{name}/control{?wait}`, as `workspace://current/control{?wait}` does. Both
+need the context served by a resource library (#280).
 
 
 [redis]: https://github.com/kubed-io/quick-mcp/wiki/redis
