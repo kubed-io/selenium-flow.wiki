@@ -599,9 +599,10 @@ otherwise, as the Settings tab's rows say where theirs came from (UI-72). It als
   (UI-77).
 
 **WS-68.** A workspace whose `workspace.yaml` does not parse or validate refuses every
-MCP call and every Token-door request that names it, `workspace://current` included, except a
-read of the embedded skill (`skill://`), which holds no workspace data and says how to guide a
-person to the fix (PLG-62). The refusal is
+MCP call and every Token-door request that names it, `workspace://current` included, and a
+folder's `resources/directory/read` and a `completion/complete` too, except a read or listing of
+the embedded skill (`skill://`), which holds no workspace data and says how to guide a person to
+the fix (PLG-62). The refusal is
 a 409: `this workspace's config is invalid: <reason>. An admin fixes it in the admin UI`, followed
 by `config_url` when there is one. The admin UI and API still read, edit and delete the file. The
 log names the workspace and the reason once for each revision of the file.
