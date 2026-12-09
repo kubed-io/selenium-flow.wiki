@@ -19,7 +19,6 @@
 *Lifecycle*
 - [`open_session`](open_session)
 - [`workspace://current`](current_workspace)
-- [`await_control`](await_control)
 - [`end_browser`](end_browser)
 
 *Going places*
