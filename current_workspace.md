@@ -20,6 +20,8 @@ capture says whether this workspace's browsers capture their console and network
 
 config is this workspace's own settings, each with its value and its source (default or workspace). Only an admin changes them, at config_url when the server has one.
 
+control is who holds the browser now: {holder: agent}, or {holder: person, state, who, since} while a person has asked for control (requested) or has it (held); a call that would change the page is refused until they hand back.
+
 tags maps each tag in use on this workspace's flows, and the global flows it is offered, to how many carry it: reuse one when you tag a flow.
 
 Reading this never opens a browser: live is false when no session is open.
@@ -50,6 +52,7 @@ _This action takes no parameters._
 | `in_frame` | boolean |  |
 | `window` | string | Window size as WxH, when one is known. |
 | `tabs` | array | The session's tabs as tab list answers them, read live; empty with no live browser. |
+| `control` | object | Who holds this session's browser now: holder agent, or holder person while a person has asked for control (requested) or has it (held), with who and since when. Never the hand-back: the next tool result says that. |
 | `grid_timeout` | integer | Seconds the Grid lets a session in this workspace sit idle before it ends it, read from its node at the last open. Null when the Grid did not say. |
 | `version` | string | The browser version the Grid started at the last open; settings.version is the one asked for. Null when the Grid did not say. |
 | `store` | string |  |
