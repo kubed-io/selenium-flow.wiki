@@ -78,8 +78,8 @@ button. The list updates itself.
 
 A workspace opens on its Session tab, with Files, Flows, Site data, History, Console, Network and
 Live beside it. Each tab has an address you can send someone, such as `#/workspaces/<key>/flows`.
-Live shows the browser's screen and lets you take control of it; [`await_control`](await_control)
-is the agent's side.
+Live shows the browser's screen and lets you take control of it; the agent reads `control` to
+learn when you hand back.
 
 ### Ending a browser by hand
 

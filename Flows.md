@@ -43,8 +43,8 @@ may also carry:
 | `return` | include this step's full result in the report |
 
 A flow runs in the browser the caller already holds, so `open_session` and `end_browser` are not
-steps. Neither are `await_control`, `outline` or `network_body`: a run cannot wait for a person, and
-the last two are for working a flow out.
+steps. Neither are `outline` or `network_body`, which are for working a flow out. A run cannot wait for
+a person: a step refused for control stops the run.
 
 [`flow://schema`](flow_schema) lists every tool that may be a step and what each takes.
 [`save_flow`](save_flow) checks a flow against the same schemas and reports every problem at once, so
