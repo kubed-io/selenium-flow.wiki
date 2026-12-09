@@ -106,15 +106,22 @@ run what is in it, so a flow you changed or deleted would change or vanish under
 mid-run`, and the refusal says to name a workspace. Saving a name that was read from `global` writes
 a copy into the caller's own library. Only the admin writes `global` (FLOW-45 to FLOW-47).
 
-**FLOW-17.** A listing (`flow://flows`, `GET /flows`) is `{workspace, count, flows}`: the caller's
-flows and `global`'s, by name. Each entry has `name`, `workspace`, `description`, `parameters`,
-`step_count` and `shared`, and `sites` and `paths` when readable. It never holds steps. `shared`
-says which directory holds the flow, so a caller whose library is `global` sees `shared: true`.
+**FLOW-17.** A listing (`GET /flows`, and what `show("flow://flows")` draws) is
+`{workspace, count, flows}`: the caller's flows and `global`'s, by name. Each entry has `name`,
+`workspace`, `description`, `parameters`, `step_count` and `shared`, and `sites` and `paths` when
+readable. It never holds steps. `shared` says which directory holds the flow, so a caller whose
+library is `global` sees `shared: true`. Over MCP `flow://flows` is a folder (SURF-49), read as
+`flow://flows/_index.md` or `_index.json`, one row per flow by name: the address
+`flow://flows/<name>`, the flow's description, then ` Parameters: a, b.` when it declares any and
+` Shared.` when it comes from `global`, and in `_index.json` the `_meta` keys
+`io.kubed.selenium-flow/parameters` (the names), `…/shared` and, when it has any, `…/tags`. A bare
+read of `flow://flows` is the miss that names its `_index.md`, and with flows off a read of an
+index is the miss `saved flows are not enabled on this server: …`.
 
 **FLOW-18.** A read of one flow (`flow://flows/{name}`, `GET /flows/{name}`) returns the document
 with its steps, `workspace` (the library it came from) and `shared`. A name in neither library is
-`no flow called '<name>' in <workspace> or the shared library. flow://flows lists what there is.`, a
-400.
+`no flow called '<name>' in <workspace> or the shared library. flow://flows/_index.md lists what
+there is.`, a 400, and over MCP the miss with that reason (SURF-50).
 
 **FLOW-54.** A flow document is parsed with the safe YAML loader: libyaml, when PyYAML has it, for a
 document of at most 8 KiB characters, and the pure-Python loader for a longer one. libyaml crashes
@@ -176,7 +183,8 @@ a warm call stats the directory and reads no flow. The cache has no time limit.
 **FLOW-26.** An entry is `{name, uri, description, parameters, required}` and, for a `global` flow,
 `shared: true`. `uri` is `flow://flows/{name}`. `parameters` and `required` are lists of names, not
 schemas. A caller gets a copy, and a hint put on a result has its description scrubbed for secrets
-as a resource read is.
+as a resource read is. Behind a gateway prefix the result's text names `sf+flow://flows/{name}`,
+and the structured `uri` stays plain (SURF-49).
 
 **FLOW-27.** A call's result carries `flows_here` only when it left the browser on a different page from the
 record's, meaning a different host, port, path or route, and only when some flow applies. A change
@@ -315,13 +323,14 @@ the run's checks (FLOW-38) refuse a bad one.
 
 ## Surfaces
 
-**FLOW-49.** Reads are resources and writes are tools: `flow://flows`, `flow://flows/{name}` and
-`flow://schema`; `save_flow`, `run_flow` and `delete_flow`. `run_flow` and `delete_flow` are
-annotated destructive, `save_flow` and `delete_flow` idempotent. The HTTP routes are `GET /flows`,
-`GET /flows/{name}`, `PUT /flows/{name}`, `DELETE /flows/{name}`, `POST /flows/{name}/runs` and
-`GET /schemas/flow`, all behind the server's token and not rows of the capability table. An HTTP save
-takes the keys of FLOW-2 from the body and ignores any other; an HTTP run reads `verbose` as a
-boolean, so the string `"false"` is false.
+**FLOW-49.** Reads are resources and writes are tools: the folder `flow://flows`, read by its
+`_index.md`, `flow://flows/{name}` and `flow://schema`, the library `FlowLibrary` (SURF-49);
+`save_flow`, `run_flow` and `delete_flow`. `run_flow` and `delete_flow` are annotated destructive,
+`save_flow` and `delete_flow` idempotent. The HTTP routes are `GET /flows`, `GET /flows/{name}`,
+`PUT /flows/{name}`, `DELETE /flows/{name}`, `POST /flows/{name}/runs` and `GET /schemas/flow`, all
+behind the server's token and not rows of the capability table. An HTTP save takes the keys of
+FLOW-2 from the body and ignores any other; an HTTP run reads `verbose` as a boolean, so the string
+`"false"` is false.
 
 ## Sub-sessions
 

@@ -945,6 +945,35 @@ Issue #274, PR #275, downstream of kubed-io/quick-mcp#168. Design and plan:
 - Held by: [errors and logging](../specs/errors-and-logging.md) (ERR-19),
   [protocol](../specs/protocol.md) (PROT-41).
 
+## 2026-12-09 Resource libraries
+
+Issue #280, its PR a draft until kubed-mcp releases Epic 11, downstream of kubed-io/quick-mcp#176.
+It absorbs #279 (kubed-mcp 0.11.0), which closes at that release. Plan:
+[resource libraries](2026-12-09-resource-libraries.md); the design is quick-mcp's.
+
+- Shipped: `workspace://`, `session://`, `flow://` and `secret://` as four kubed-mcp resource
+  libraries, so behind a gateway prefix every address the server writes carries it and reads; the
+  console and network narrowed by path, a query a miss; six folders read by `_index.md` and
+  `_index.json`, their rows' detail in `_meta`; a file read with its own media type;
+  `names.plain_uri` for `keep_file`, `upload_file(file=)` and `show`; the text a model reads
+  naming each folder by its index. The pins name quick-mcp `issue-176` 2527299 until the release.
+- Decided: folders for listings a model reads by name, items for views of state; a miss carries
+  its reason, `-32602`, and a 5xx in a hook is a bare internal error; listing rows and
+  `structured_content` stay plain under a prefix (RES-14), and a `skill://` hint carries the
+  prefix in a result's text (quick-mcp #195); #281's `control` and `{?wait}` build on these
+  libraries.
+- Held by: [surfaces](../specs/surfaces.md) (SURF-16 to SURF-18, SURF-25, SURF-26, SURF-49,
+  SURF-50), [capture](../specs/capture.md) (CAP-41, CAP-44, CAP-53, CAP-75),
+  [workspace files](../specs/workspace-files.md) (FILE-25, FILE-28, FILE-29, FILE-31),
+  [saved flows](../specs/saved-flows.md) (FLOW-17, FLOW-18, FLOW-26, FLOW-49),
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-44, WS-45, WS-49, WS-73,
+  WS-79, WS-89), [site data](../specs/site-data.md) (SITE-47, SITE-50),
+  [secrets and scope](../specs/secrets-and-scope.md) (SEC-16, SEC-56),
+  [plugin](../specs/plugin.md) (PLG-28, PLG-49, PLG-74),
+  [browser actions](../specs/browser-actions.md) (ACT-40),
+  [errors and logging](../specs/errors-and-logging.md) (ERR-13, ERR-31) and
+  [protocol](../specs/protocol.md) (PROT-41).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

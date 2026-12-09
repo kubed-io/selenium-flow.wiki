@@ -118,8 +118,8 @@ Each word below means one thing, here and in the code. The area named at a term 
   workspace.
 - Files. Lowercase `files` is a workspace's whole set, in four sections: Downloads (the browser's,
   on the Grid), Screenshots, Recordings and Files. Capitalised, `Files` is the one section for what
-  was kept on purpose with `keep_file` or `print`. `workspace://files` lists that section with the
-  counts of the two folders and never Downloads (FILE-28). A signed link opens one file without a
+  was kept on purpose with `keep_file` or `print`. `workspace://files/_index.md` lists that section
+  and its two folders, and never Downloads (FILE-28). A signed link opens one file without a
   header ([workspace-files.md](workspace-files.md)).
 - Live view, control. The live view is the admin UI's Live tab: the browser's screen over the
   node's VNC, proxied by this server and drawn with noVNC. Control is a person in the live view

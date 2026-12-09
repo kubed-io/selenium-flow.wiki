@@ -343,12 +343,16 @@ caller's own session (WS-73): `files` and its folders are the workspace's; `curr
 ([workspace-files.md](workspace-files.md)), and `session://{name}/…` reads a session by its name
 (WS-73). A downloads read with no browser open in that session is refused with
 `faults.NoSession`, "no session is open in this workspace; a download lives only as long as the
-browser that took it", never answered empty.
+browser that took it", never answered empty: over MCP the miss with that reason (SURF-50). The
+four schemes are resource libraries (SURF-49).
 
 **WS-45.** A moved URI is refused with its new spelling by `names.retired_uri`, in `show`,
-`read_resource`, `keep_file` and `upload_file`, and when the URI is read directly (`session://console`,
-for one), so a saved flow names its own fix; saved flows are
-never rewritten. `names.MOVED` is tried in order, and the first prefix matching the URI, or the URI
+`read_resource`, `keep_file` and `upload_file`, and when the URI is read directly
+(`session://console`, for one), so a saved flow names its own fix; saved flows are never rewritten.
+A moved root that the `session://{name}` item takes for a session's name, such as
+`session://current`, `/console`, `/site-data`, `/files` or `/network`, is the miss ``Resource not
+found: 'session://current': `session://current` is now `workspace://current` `` when no session has
+that name. `names.MOVED` is tried in order, and the first prefix matching the URI, or the URI
 followed by `/` or `?`, answers:
 
 | Given | Answer |
@@ -380,8 +384,9 @@ The reasoning is in
 true when it heads its workspace's list (WS-89).
 
 **WS-49.** A call whose `session` argument differs from its pinned session is refused with a 400
-that names neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address
-names one session and whose `session` argument names another (FILE-25).
+that names neither (WS-79). So is a `keep_file` whose `session://{name}/downloads/{file}` address,
+with a gateway prefix or without, names one session and whose `session` argument names another
+(FILE-25).
 
 **WS-51.** Each session is its own Grid browser. One placement layer gives a session its
 browser, and no tool or route knows how. Opening a session never ends another session: WS-13's
@@ -405,23 +410,28 @@ the server's config, the headers and its call, never from another session's sett
 restores its own (SITE-37).
 
 **WS-73.** A session's data is read by its name: `session://{name}` is its context;
-`session://{name}/console`, `/network` and `/network/{id}` its capture; `/site-data` and
-`/site-data/{site}` its saved site data; `/downloads` and `/downloads/{file}` its downloads. Each
-answers as its caller's-own twin does: `workspace://current`, `workspace://console`,
-`workspace://network`, `workspace://network/{id}`, `workspace://site-data`,
-`workspace://site-data/{site}`, `session://downloads` and `session://downloads/{file}`, which
-answer for the caller's own session as a call that names none reaches it (WS-83). A name with no
-session is not found. Reading, by either form, makes no record.
+`session://{name}/console`, `/network`, their narrowed paths (`/console/{level}`,
+`/console/{level}/{pages}`, `/network/failed`, `/network/xhr`, `/network/{filter}/{pages}`; CAP-41)
+and `/network/{id}` its capture; `/site-data` and `/site-data/{site}` its saved site data; the
+folder `/downloads` and `/downloads/{file}` its downloads. Each answers as its caller's-own twin
+does: `workspace://current`, `workspace://console`, `workspace://network` and their paths,
+`workspace://site-data`, `workspace://site-data/{site}`, `session://downloads` and
+`session://downloads/{name}`, which answer for the caller's own session as a call that names none
+reaches it (WS-83). The literal `session://downloads/{name}` wins over `session://{name}/…`, and no
+session can be called `downloads`. A name with no session is the miss `no such session in
+workspace '<workspace>': workspace://current lists them` (SURF-50). Reading, by either form, makes
+no record.
 
-**WS-79.** A URI a result hands back reads the session the call acted in. It is the
-`workspace://` or `session://downloads` form when that session is the caller's own (WS-73), so a
-call that names no session, and every call on a pinned connection, hands back what it always has;
-otherwise it is the `session://<name>/…` form, `default` included. This holds for a call's
-`page.see` (CAP-53), `save_site_data`'s and a restore report's `uri` (SITE-16), `network_body`'s
-`uri`, a downloads listing's `uri` and its entries' `uri` and `keep_with` (FILE-25), `keep_file`'s
-`from`, and the `site_data` of a session's context. An error's text never names a sub-session
-(WS-82), since error texts are logged: where one points at a session's data, it gives the
-`workspace://` form and the `session://{name}/…` form with `{name}` written as is.
+**WS-79.** A URI a result hands back reads the session the call acted in. It is the `workspace://`
+or `session://downloads` form when that session is the caller's own (WS-73), so a call that names no
+session, and every call on a pinned connection, hands back what it always has; otherwise it is the
+`session://<name>/…` form, `default` included. This holds for a call's `page.see` (CAP-53),
+`save_site_data`'s and a restore report's `uri` (SITE-16), `network_body`'s `uri`, a downloads
+listing's `uri` and its entries' `uri` and `keep_with` (FILE-25; the listing `show` draws and the
+route answers), the rows of a downloads folder's `_index.md` (FILE-28), `keep_file`'s `from`, and
+the `site_data` of a session's context. An error's text never names a sub-session (WS-82), since
+error texts are logged: where one points at a session's data, it gives the `workspace://` form and
+the `session://{name}/…` form with `{name}` written as is.
 
 **WS-80.** A blank `session` argument counts as not given, as every blank optional argument does
 (SURF-25): the call reaches what WS-82 reaches without it.
@@ -519,7 +529,8 @@ order, present when there are some. `workspace://current` and `session://{name}`
 the session they describe, `main`, and `sessions` in list order. Each entry, in `others` and
 `sessions` alike, is `{name, main, live, last_used, url, uri, yours}`:
 
-- `uri` is `session://<name>`;
+- `uri` is `session://<name>`, which a read's text carries behind a gateway prefix (SURF-49) and
+  `open_session`'s structured result does not;
 - `last_used` is in epoch seconds, null for a session that never opened a browser;
 - `yours` says whether the caller's subject holds it.
 
@@ -639,7 +650,7 @@ browser it is `{"holder": "agent"}`.
 control. A name with no session is not found, and a part that is not one of its keys is refused with
 a 400 that lists them. Reading makes no record (WS-73). The `control` part also takes `?wait=`
 (LIVE-44): `session://{name}/control{?wait}`, as `workspace://current/control{?wait}` does. Both
-need the context served by a resource library (#280).
+need the context served by a resource library, which it is since #280 (SURF-49).
 
 
 [redis]: https://github.com/kubed-io/quick-mcp/wiki/redis

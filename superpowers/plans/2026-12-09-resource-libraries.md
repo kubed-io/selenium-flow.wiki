@@ -1,11 +1,53 @@
 # Resource Libraries Plan
 
-> **History.** Proposed; not built. Drafted 2026-12-08 for #280, downstream of
+> **History.** Built 2026-12-09 on `issue-280`. Drafted 2026-12-08 for #280, downstream of
 > kubed-io/quick-mcp#176 (Epic 11, resource libraries, PR kubed-io/quick-mcp#189, held until a
 > second caller uses it). The design is quick-mcp's [resource libraries design][design], §3.4;
 > its requirements are quick-mcp's RES-1 to RES-15, GW-4, GW-5, GW-10, GW-11, GW-13, DLV-6
 > and DLV-11. It absorbs #279 (kubed-mcp 0.11.0, which adds only `Inbox`): the pin moves from
 > 0.10.2 straight to the release that carries Epic 11.
+>
+> **Built (2026-12-09, `issue-280`, 12c198b to 443e1de; the PR stays a draft until kubed-mcp
+> releases Epic 11).** On kubed-mcp at quick-mcp `issue-176` 2527299 (Epic 11 with RES-22 to
+> RES-25, #192's waiting reads and #198's namespace folders). What landed: the four libraries in
+> `mcp/libraries.py`; the console and network narrowed by path; `FileSources`, one way to list and
+> read files; six folders read by `_index.md` and `_index.json`, with rows carrying `_meta`; a
+> file read with its own media type; `names.plain_uri` at `keep_file`, `read_file` and `show`; every
+> model-facing text naming a folder by its index, held by
+> `test_every_address_the_server_writes_reads_back_behind_a_prefix`. What differed from the plan:
+> - The pin is a direct reference to quick-mcp 2527299 in all three lines, not a release range;
+>   it becomes `>=X.Y.0,<X.(Y+1)` and #279 closes when Dr K releases Epic 11 (Decided 13, 20).
+> - `failures.QUERY_REFUSED`, `query_refused` and `OWN_SCHEMES` were deleted at the pin, but the
+>   Task 1 test stays: it asserts kubed-mcp's miss, `a library address takes no query` (RES-25).
+> - Decided 12 and 17 were overtaken: quick-mcp #195 shipped in Epic 11, so kubed-mcp writes the
+>   plugin schemes into tool text and descriptions too, and a `skill://` hint carries the prefix
+>   in a result's text (R3, PLG-74). `structured_content` stays plain (Decided 18).
+> - The `_meta` keys are flat, `io.kubed.selenium-flow/<name>` (`parameters`, `shared`, `tags`;
+>   `content_type`, `size`, `link`), not one `io.kubed/selenium-flow` object: `io.kubed/` is
+>   kubed-mcp's (RES-22). A flow row carries its tags too (FLOW-53).
+> - `ResourceContent` and `ResourceResult` come through the `kubed.mcp` facade, not
+>   `fastmcp.resources` (PROT-41).
+> - The rows and descriptions of `resources/list` and `resources/templates/list` stay plain under
+>   a prefix (RES-14), where the Found probe at a206d6e saw them prefixed; a gateway writes them.
+> - A miss is `-32602` `Resource not found: '<uri>': <reason>`, where a 404 read was `-32002`, and
+>   a 5xx in a hook is a bare `Internal server error`, so a downloads Grid failure loses its text
+>   over MCP (SURF-50, ERR-13).
+> - `show` takes the prefix off once, at the tool's entry, not in `row_for` and `_content`; its
+>   folders are `show.register(folders=)`, keyed by address or by pattern, not a module-level
+>   `FOLDERS`; it scrubs a folder with the secrets of the session that owns it (`scrubbed.owner`),
+>   where it used the workspace's.
+> - `test_scrub_coverage`'s surface `session://downloads` became `session://downloads/_index.json`,
+>   and the loop reads every listed folder's `_index.json` (accepted: more coverage, not less).
+>   `test_explorer` and `test_skill` expect `<uri>/_index.md` for a folder.
+> - Completion of a library template is kubed-mcp's and matches by prefix; only `repair_flow`'s
+>   `flow` keeps the substring match.
+> - Goldens moved five times for this plan and once for kubed-mcp itself: #198 put a `uri` in the
+>   `_meta` of agents/list cards and prompt rows (443e1de).
+>
+> The ids that hold it are SURF-16 to SURF-18, SURF-25, SURF-26, SURF-49, SURF-50, CAP-41,
+> CAP-44, CAP-53, CAP-75, FILE-25, FILE-28, FILE-29, FILE-31, FLOW-17, FLOW-18, FLOW-26, FLOW-49,
+> WS-44, WS-45, WS-49, WS-73, WS-79, WS-89, SITE-47, SITE-50, SEC-16, SEC-56, PLG-28, PLG-49,
+> PLG-74, ACT-40, ERR-13, ERR-31 and PROT-41.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or

@@ -113,7 +113,10 @@ shareable. See AUTH-28.
 **ERR-13.** Over MCP a failed tool call is a tool error whose text is `Error calling tool '<name>':
 <message>`, and a failed resource read `Error reading resource '<uri>': <message>`. A read that
 failed with a 404 cause is the MCP error `-32002`, any other 4xx `-32602`, and the rest an internal
-error (SURF-21). A call refused for its arguments is answered `<tool> refused its arguments:
+error (SURF-21). A read of the four libraries' schemes (SURF-49) is kubed-mcp's instead: a 4xx,
+404 included, is the miss `-32602` `Resource not found: '<uri>': <reason>` (SURF-50), and a 5xx is
+`-32603` `Internal server error` with none of its text, which is logged at error with its
+traceback. A call refused for its arguments is answered `<tool> refused its arguments:
 <problem>` without the prefix, and a failure FastMCP raised itself passes through unchanged.
 kubed-mcp's `read_resource` fails with the read's own message, also without the prefix (SURF-17),
 and `Explained` takes a sub-session's name and a URI's userinfo out of it.
@@ -256,10 +259,11 @@ on `uvicorn.error` are rewritten the same way. Method and status stay. The rewri
 
 **ERR-31.** The status decides the level, by `errors.status_for`. A 4xx is the caller's and is not
 an incident, so a mistyped selector is one INFO line over HTTP and one WARNING line with the message
-over MCP, with no traceback. Over HTTP a 503 is one WARNING line and a 500 an ERROR with a traceback.
-Over MCP only a 500 is an ERROR with a traceback, because FastMCP writes the line before any
-middleware runs; a filter on its logger rewrites every other status, a 503 included, to one WARNING
-line, as over HTTP.
+over MCP, with no traceback. Over HTTP a 503 is one WARNING line and a 500 an ERROR with a
+traceback. Over MCP only a 500 is an ERROR with a traceback, because FastMCP writes the line before
+any middleware runs; a filter on its logger rewrites every other status, a 503 included, to one
+WARNING line, as over HTTP. A library's miss (SURF-50) is kubed-mcp's one DEBUG line, with the URI
+as sent and a reason that names no sub-session (WS-82).
 
 **ERR-32.** Every traceback the server logs is written through `faults.formatted`, which strips every
 URL's userinfo, because the frames quote the Grid URL. A debug line formats it lazily. No log call

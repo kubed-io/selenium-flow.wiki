@@ -102,9 +102,11 @@ is unset, or a settings-only key that no directory provides (`no directory provi
 `inline_keys` when a key is a `value`. A bind of an unresolved key is refused with the
 reason.
 
-**SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted by name.
-The route is behind the server token when one is set. No surface returns a value, and no tool
-creates, changes, deletes or gets a single secret.
+**SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted
+by name. `secret://secrets` is the one item of the `secret://` library (SURF-49); with no secrets
+configured its read is the miss `secrets are not enabled on this server: …` (SURF-50). The route is
+behind the server token when one is set. No surface returns a value, and no tool creates, changes,
+deletes or gets a single secret.
 
 ## Typing a secret
 
@@ -303,7 +305,9 @@ it is scrubbed with what the workspace holds and every usable secret.
 **SEC-56.** These resources are not scrubbed, because this server wrote their text: `skill://`,
 `prompt://`, `agent://`, `ui://`, `flow://schema` and `secret://secrets`. A read that fails to
 scrub answers `ResourceError` with the fixed sentence, and a refused read has its error scrubbed in
-place and keeps its type.
+place and keeps its type, a library's miss (SURF-50) included. A read of another session's state
+(`session://<name>/…`), prefixed or not, and `show`'s drawing of a named session's downloads, are
+scrubbed with that session's secrets (`scrubbed.owner`).
 
 **SEC-57.** JSON text is scrubbed value by value as well as a text, and rewritten and scanned
 again when a value changed. A byte content whose media type is JSON, XML, YAML, JavaScript, SVG or

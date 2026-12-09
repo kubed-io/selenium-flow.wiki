@@ -9,7 +9,7 @@ in everything captured, and the fetch of one response body.
 
 - An agent opens a browser with `capture=true`, submits a form, and sees `page` in the result with
   `errors: 1` and a URI. It reads that URI and finds the uncaught exception and where it was thrown.
-- An agent lists `workspace://network?filter=failed` to find the request that returned a 500, reads
+- An agent lists `workspace://network/failed` to find the request that returned a 500, reads
   `workspace://network/3.7` for its headers, and calls `network_body` for the error text.
 - An agent reads `workspace://console` after the browser was reaped; the entries are still there.
 - An admin opens a workspace's console or network, reads what was kept, or watches rows arrive
@@ -160,10 +160,13 @@ whole.
 
 ## Reading
 
-**CAP-41.** The caller's own session has three resources: `workspace://console`,
-`workspace://network` and `workspace://network/{id}`; a session by name has the same three as
-`session://{name}/console`, `/network` and `/network/{id}` (WS-73). The first two of each take a query: `?level=` and `?pages=` for the console,
-`?filter=` and `?pages=` for the network. Reading never opens a browser.
+**CAP-41.** The caller's own session's capture is `workspace://console` and `workspace://network`,
+narrowed by path, and `workspace://network/{id}`; a session by name has the same under
+`session://{name}/` (WS-73). The console narrows by level, `console/{level}` (`all`, `error` or
+`warn`), and the network by filter, `network/failed` and `network/xhr`; a second segment reaches
+back over the last 1 to 5 navigations, as in `console/all/2` and `network/failed/3`. A literal path
+wins over `network/{id}`. A query is a miss (SURF-50), so an old `?level=` hint is never answered
+unfiltered. Reading never opens a browser.
 
 **CAP-42.** The query values read like this:
 
@@ -187,7 +190,11 @@ whole.
 **CAP-44.** A request's own view is the row with `request_headers`, `response_headers`,
 `headers_dropped` and its `uri`, the URI it was read at (`workspace://network/{id}` or
 `session://<name>/network/{id}`). An id that is not in the buffer is a 400 pointing at the network
-listing in both forms, the named one as `session://{name}/network` (WS-79). Rows in a list carry none of the header fields.
+listing in both forms, the named one as `session://{name}/network` (WS-79), and a read of it is
+the miss with that reason (SURF-50). A level, filter or page count outside its values is refused
+naming the values and the path form, `level is one of all, error, warn, as in
+workspace://console/error` and `pages is 1 to 5: … as in workspace://console/all/2`. Rows in a
+list carry none of the header fields.
 
 **CAP-45.** A view carries `dropped` when the browser sent events capture never heard (CAP-17, and
 the waits in CAP-60), and `unmasked` when a credential was too long to learn (CAP-62). Each appears
@@ -226,9 +233,10 @@ during the call. `failed_requests` counts documents, fetches and XHRs that faile
 5xx. Warnings and failed images, stylesheets, fonts, scripts and media are not counted
 (`merge.counts_in_hint`).
 
-**CAP-53.** `see` is `workspace://console?level=error` when `errors` is non-zero, else
-`workspace://network?filter=failed`; for a call that acted in a session other than the caller's
-own, `session://<name>/console?level=error` and `session://<name>/network?filter=failed` (WS-79).
+**CAP-53.** `see` is `workspace://console/error` when `errors` is non-zero, else
+`workspace://network/failed`; for a call that acted in a session other than the caller's own,
+`session://<name>/console/error` and `session://<name>/network/failed` (WS-79). Behind a gateway
+prefix the result's text carries it and its structured `see` does not (SURF-49).
 The sentence a failed call's error carries (CAP-56) gives the caller's-own form, or, for another
 session, `session://{name}/…` with `{name}` written as is: an error's text is logged.
 
@@ -335,7 +343,7 @@ cut.
 
 - `GET /console?level=&pages=`, `GET /network?filter=&pages=` and `GET /network/{id}` answer the
   same views as the resources, through the code the resources use, so the tab and the model cannot
-  disagree;
+  disagree; a route keeps its query, where a resource narrows by path (CAP-41);
 - `POST /network/{id}/body` answers the body of CAP-67;
 - `GET /tail?kind=console|network` streams the live tail.
 

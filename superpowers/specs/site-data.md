@@ -236,7 +236,9 @@ site data.
 answer `{sites, saved_at, uri}`: one entry per host, `{site, uri, cookies, storage}`, each `uri`
 under the listing's own, with counts only (`storage` holds, per origin,
 `local_storage` and `session_storage` as counts). With no record the listing is empty. Reading it
-never opens a browser.
+never opens a browser. Both resources are items of the `workspace://` and `session://` libraries
+(SURF-49): behind a gateway prefix their `uri` fields carry it, since a library's read is text it
+writes.
 
 **SITE-48.** A host has a row when it has storage, or when a cookie names it. A cookie domain makes
 no row of its own when it is a stored host, `.host` of a stored host, or a dotted parent of one.
@@ -255,7 +257,8 @@ every row it covers, marked `shared`, and belongs to none of them.
 
 A cookie has `name`, `value`, `domain`, `path`, `expiry`, `http_only`, `secure`, `same_site` and
 `shared`. An httpOnly cookie's `value` is `•••` on every surface, and no other value is hidden by
-this area. A host with nothing saved is a `ValueError` naming the listing, a 400.
+this area. A host with nothing saved is a `ValueError` naming the listing, a 400, and over MCP the
+miss with that reason (SURF-50).
 
 **SITE-51.** The two reads go through the scrub as every resource does (SEC-58). The history is not on the
 agent surface.

@@ -141,29 +141,60 @@ A hidden tool stays callable.
 `Listed` defaults to `skills` under `mcp` and to none under `extension` and `local`, so those two
 list no `skill://` row. `skills/list` lists the plugin's skills only under `extension`, and under
 `mcp` they are listed as `skill://` rows of `resources/list`. Under `extension`, `prompts/list`
-lists the plugin's prompts. Under `local`, `prompts/list`, `skills/list` and `agents/list` list
-none of the plugin's entries. What is not listed still reads and gets. A section that is switched
-off still lists its resources and answers a read with the reason. The schemes: `workspace://`
-(`current`, `site-data` and its `{site}`, `console`, `network` and its `{id}` with the `?level`,
-`?filter` and `?pages` forms, `files` with its folders and items), `session://` (`downloads` and
-its `{file}`, and `{name}` with `/console`, `/network` and its `{id}`, `/site-data` and its
-`{site}`, `/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`),
-`secret://secrets`, `skill://selenium-flow/<name>/...`, of which only each skill's `SKILL.md` is
-listed (PLG-14), `prompt://selenium-flow/...` and `agent://selenium-flow/...`, the plugin's
-prompt and agent files, listed only when `Listed` names their kind (PLG-75), and
-`ui://selenium-flow/component`, which is listed only when apps are on. Each is specified in the
-area that owns its data.
+lists the plugin's prompts. Under `local`, `prompts/list`, `skills/list` and `agents/list` list none
+of the plugin's entries. What is not listed still reads and gets. A section that is switched off
+still lists its resources, and a read of one is a miss with the reason (SURF-50). The schemes:
+`workspace://` (`current` and `current/{part}`, `site-data` and its `{site}`, `console`,
+`console/{level}` and `console/{level}/{pages}`, `network`, `network/failed`, `network/xhr`,
+`network/{filter}/{pages}` and `network/{id}`, `files` with its two folders and their files),
+`session://` (`downloads` and its `{name}`, and `{name}` with the same state paths under it, and
+`/downloads` and its `{file}`; WS-73), `flow://` (`flows`, `flows/{name}`, `schema`) and
+`secret://secrets`, the four libraries of SURF-49, of which `flow://flows`, `workspace://files`,
+`workspace://files/screenshots`, `workspace://files/recordings`, `session://downloads` and
+`session://{name}/downloads` are folders; then `skill://selenium-flow/<name>/...`, of which only
+each skill's `SKILL.md` is listed (PLG-14), `prompt://selenium-flow/...` and
+`agent://selenium-flow/...`, the plugin's prompt and agent files, listed only when `Listed` names
+their kind (PLG-75), and `ui://selenium-flow/component`, which is listed only when apps are on. Each
+is specified in the area that owns its data.
 
 **SURF-17.** `list_resources` and `read_resource` are kubed-mcp's ([quick-mcp DLV-6][delivery]).
 The server defines neither, and a tool of its own by either name stops it at boot (DLV-7).
 `read_resource` reads through `resources/read`, so the scrub, `clients.Refused` and ERR-13's read
-failures apply as they do to a client's own read, a moved URI's new spelling included.
+failures apply as they do to a client's own read, a moved URI's new spelling and a library's miss
+(SURF-50) included.
 
 **SURF-18.** Binary content: [quick-mcp DLV-6][delivery]. The server's pointer
-(`mcp.binary_pointer`) is `resources.where_linked`. For `workspace://files/…`,
-`session://downloads/…` and `session://<name>/downloads/<file>`, it names `workspace://files`,
-`session://downloads` and `session://<name>/downloads` respectively: "Read <listing> for this file's
-link, which any HTTP client can download." For any other URI it gives none.
+(`mcp.binary_pointer`) is `resources.where_linked`. For a file in one of SURF-16's folders it names
+that folder's index: "Read <folder>/_index.md for this file's link, which any HTTP client can
+download.", as `workspace://files/screenshots/_index.md` for a screenshot and
+`session://<name>/downloads/_index.md` for a named session's download. For any other URI it gives
+none.
+
+**SURF-49.** `workspace://`, `session://`, `flow://` and `secret://` are four kubed-mcp resource
+libraries ([quick-mcp RES-2][resources] to RES-14, RES-22 to RES-25), `mcp/libraries.py`'s
+`WorkspaceLibrary`, `SessionLibrary`, `FlowLibrary` and `SecretLibrary`, which the server adds in
+code with `mcp.add_library` after the plugin. A library holds its whole scheme. Each hook asks
+`clients.caller()` who is reading, as the tools do. The six folders of SURF-16 are collections: a
+bare read of one is the miss `Resource not found: '<uri>'. <uri> is a folder: read <uri>/_index.md
+to list it.` (RES-8), and `<folder>/_index.md` and `<folder>/_index.json` list it, one row per flow
+or file. A row's detail rides in its `_meta` under `io.kubed.selenium-flow/` (FLOW-17, FILE-28), in
+`_index.json` and `resources/directory/read`, never in `_index.md` (RES-22). Every other address is
+an item with the JSON it answered before, or a file's bytes with the file's own media type (RES-23,
+FILE-29). Behind a gateway prefix (PLG-74), kubed-mcp reads `sf+workspace://…` as `workspace://…`,
+and writes the prefix into every address of these schemes in the server's text: tool results and
+descriptions, the instructions, the skills, each `_index.md` and `_index.json`. The rows of
+`resources/list` and `resources/templates/list`, and a result's `structured_content`, stay plain
+([quick-mcp RES-14][resources]); a gateway writes the prefix into a listing's rows itself.
+
+**SURF-50.** A read a library cannot answer is a miss: the MCP error `-32602` with the text
+`Resource not found: '<uri>': <reason>`, kubed-mcp's ([quick-mcp RES-24][resources]). The reason is
+the hook's: a caller's mistake (a bad level, a part that is no key, a flow that is not there, Files
+or flows off, a session with no browser) is the sentence the HTTP route answers with its 4xx, with
+no sub-session named (WS-82). A query on a library address is the miss `a library address takes no
+query`, before any hook (RES-25), so an old hint such as `workspace://console?level=error` is never
+answered unfiltered: the console and network narrow by path (CAP-41). A hook's failure that is the
+server's (a 5xx) is `-32603` `Internal server error` with none of its text, which is logged
+(ERR-13).
 
 **SURF-19.** The handshake's instructions are fitted to the client and described in PROT-28 to
 PROT-31.
@@ -192,16 +223,24 @@ within a step, with a rising value and the message `step n/total: summary`. A cl
 token gets none, a lost notification does not fail the run, and cancelling the call stops it.
 `POST /flows/{name}/runs` answers once.
 
-**SURF-25.** `completion/complete` answers for the `{name}` of `flow://flows/{name}`,
-`workspace://files/{name}`, `workspace://files/screenshots/{name}` and `session://downloads/{name}`,
-and for the `flow` argument of the `repair_flow` prompt. Candidates are the names in the matching
-listing as the caller reads it, filtered by a case-insensitive substring.
+**SURF-25.** `completion/complete` for a library template is kubed-mcp's ([quick-mcp
+RES-12][resources]): a variable under a folder offers that folder's rows as the caller reads them,
+the `{name}` of `flow://flows/{name}`, `workspace://files/{name}`,
+`workspace://files/screenshots/{name}`, `workspace://files/recordings/{name}` and
+`session://downloads/{name}`, and the `{file}` of `session://{name}/downloads/{file}` once `name` is
+given, each written as its path holds it (percent-encoded), and matched by prefix. A prefixed
+template (`sf+flow://flows/{name}`) completes the same. The server's own handler answers only the
+`flow` argument of the `repair_flow` prompt, from the caller's flow catalogue, filtered by a
+case-insensitive substring.
 
 ## `show`
 
 **SURF-26.** `show(uri)` draws one resource in a client that renders MCP Apps, and has no HTTP
 route. Its description names the `workspace://`, `session://`, `flow://`, `secret://` and
-`skill://` schemes. It carries the app declaration with `resource_uri`
+`skill://` schemes. It takes a prefixed address as the plain one (`names.plain_uri`), and draws a
+folder of SURF-16 by its bare address from the data its rows come from (`api.catalogue`,
+`FileSources.listing`), scrubbed with the secrets of the session that owns it. It carries the app
+declaration with `resource_uri`
 `ui://selenium-flow/component`, visibility `model` and `app` (so the app can call it to drill
 down), and a policy allowing the origin of `server.public_base_url` for resources, connections and
 frames. With apps off, or no built shell, it is not listed and answers with the same data.
@@ -341,3 +380,4 @@ Not built. The reasoning, and the questions still open, are in
 by caller in two ways" and, for a tool left out by role, "A hidden tool stays callable".
 
 [delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
+[resources]: https://github.com/kubed-io/quick-mcp/wiki/resources

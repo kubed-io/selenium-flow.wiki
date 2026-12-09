@@ -75,24 +75,28 @@ is missing is refused by kubed-mcp with a `PluginError` ([quick-mcp PLUG-8][plug
 the boot stops with `selenium-flow: <message>` (RUN-5).
 
 **PLG-74.** A request that names a gateway prefix ([quick-mcp GW-2][gateway]: the
-`Sf-Resource-Prefix` or `X-MCP-Resource-Prefix` header, or `?prefix=`) is served the plugin from a build made once per prefix
-and shared by every request that names it (GW-6). The prefix is written into the `skill://`,
-`prompt://` and `agent://` addresses of the texts served, in the gateway's form ([quick-mcp
-GW-13][gateway]): under the prefix `sf+`, the target `sf`, a skill's address is
+`Sf-Resource-Prefix` or `X-MCP-Resource-Prefix` header, or `?prefix=`) is served the plugin from a
+build made once per prefix and shared by every request that names it (GW-6). The prefix is written
+into the `skill://`, `prompt://` and `agent://` addresses of the texts served, in the gateway's form
+([quick-mcp GW-13][gateway]): under the prefix `sf+`, the target `sf`, a skill's address is
 `skill://sf/selenium-flow/…`, and a prompt's or the agent's `sf+prompt://selenium-flow/…` and
 `sf+agent://selenium-flow/…`; an older `sf+skill://` address is written in the new form. The texts
 are each skill file, each prompt and agent file read as a resource (PLG-75), each folder's
 `_index.md` and `_index.json`, a prompt as rendered, an argument's addresses included, and the
-agent's instructions (GW-5, GW-7). A structured address
-stays plain: the `uri` fields of `resources/list`, `skills/list`, `skills/get` and
-`resources/directory/read`, and the skills in the agent's `_meta` (GW-8). kubed-mcp takes the prefix
-off an address a client sends (GW-4), so the plain and the prefixed address both read, through
-`resources/read` and through kubed-mcp's `read_resource`. How kubed-mcp's `list_resources` writes
-the prefix into its rows: [quick-mcp DLV-6][delivery]. The instructions are written with the prefix,
-as served text is ([quick-mcp DLV-11][delivery]); the `extension` and `local` paragraphs name no
-address for it to reach. The rest of the server's own text does not carry
-it (GW-10): the hints (`core/guidance.py`) name plain `skill://` addresses. `show` refuses a
-prefixed address (`show.row_for`).
+agent's instructions (GW-5, GW-7). A structured address stays plain: the `uri` fields of
+`resources/list`, `skills/list`, `skills/get` and `resources/directory/read`, and the skills in the
+agent's `_meta` (GW-8). kubed-mcp takes the prefix off an address a client sends (GW-4), so the
+plain and the prefixed address both read, through `resources/read` and through kubed-mcp's
+`read_resource`. How kubed-mcp's `list_resources` writes the prefix into its rows: [quick-mcp
+DLV-6][delivery]. The instructions are written with the prefix, as served text is ([quick-mcp
+DLV-11][delivery]); the `extension` and `local` paragraphs name no address for it to reach.
+kubed-mcp writes the prefix into what the tools send too ([quick-mcp RES-14][resources], GW-10):
+every served scheme, the plugin's and the four libraries' (SURF-49), in a tool result's text, a
+`ResourceLink` a tool builds, and each tool's description. So a hint (`core/guidance.py`) names
+`skill://sf/selenium-flow/…` in a result's text under `sf+`, and `sf+flow://flows/<name>` for a
+flow; a result's `structured_content` stays plain, and so does an error's text, which is raised, not
+a result. `show`, `keep_file` and `upload_file(file=)` take a prefixed address as the plain one
+(`names.plain_uri`).
 
 ## The embedded skills
 
@@ -272,7 +276,7 @@ file without failing, so a test loads every shipped prompt strictly with `load_p
 **PLG-27.** Rendering: [quick-mcp PLUG-26][plugins].
 
 **PLG-28.** `repair_flow`'s `flow` argument completes from the flow names the caller can read, from
-`flow://flows`.
+the flow catalogue `flow://flows/_index.md` lists (SURF-25).
 
 **PLG-29.** A failed flow run's hint names `repair_flow` with its `flow` and `step`. Over MCP a
 person picks it, since the server offers no tool that fetches a prompt; where the plugin is
@@ -375,10 +379,10 @@ skill's rule to the step in hand before driving by hand. It runs a flow only wit
 gave it or the page shows, never because a flow is hinted, and counts a flow that changes the site as
 that change.
 
-**PLG-49.** The explorer saves a flow for a sequence that will plainly recur, with `sites` and `paths`
-set so that `flows_here` offers it. Before each save it reads `flow://flows`, and a name listed there,
-in the workspace or the shared library, is taken unless it saved that flow in this run. The server does
-not enforce this: `save_flow` replaces without asking.
+**PLG-49.** The explorer saves a flow for a sequence that will plainly recur, with `sites` and
+`paths` set so that `flows_here` offers it. Before each save it reads `flow://flows/_index.md`, and
+a name listed there, in the workspace or the shared library, is taken unless it saved that flow in
+this run. The server does not enforce this: `save_flow` replaces without asking.
 
 **PLG-50.** The explorer takes no step that changes the site (an order, a message, a deletion, a form
 submit, a search or a login included) unless the hand-off names it, and then once. A second time, or
@@ -455,6 +459,7 @@ call an agent makes, so `driving-a-browser` routes that refusal to the `using-th
 [gateway]: https://github.com/kubed-io/quick-mcp/wiki/gateway
 [skills]: https://github.com/kubed-io/quick-mcp/wiki/skills
 [delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
+[resources]: https://github.com/kubed-io/quick-mcp/wiki/resources
 
 ## Admin work
 

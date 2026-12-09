@@ -148,7 +148,9 @@ browser of the session the call acts in, so one session can upload another's dow
 another subject holds is refused with WS-84's 403. A listing and its entries use the
 named form when they are another session's than the caller's own (WS-79). A name is
 percent-encoded in an address. `workspace://files/downloads...` and `session://files/...`
-are refused with a message naming the current spelling.
+are refused with a message naming the current spelling. `keep_file` and `upload_file(file=)` take
+an address with a gateway prefix (`sf+workspace://files/a.txt`) as the plain one
+(`names.plain_uri`), and a `keep_file` result's `uri` is plain (SURF-49).
 
 **FILE-26.** `url` is signed (FILE-36) and absolute when `server.public_base_url` is set, otherwise
 relative to the mount. With auth off it is the plain path.
@@ -158,14 +160,22 @@ added, and `application/octet-stream` when it has no guess.
 
 ## Listing and reading
 
-**FILE-28.** The resources are `workspace://files` (Files and the two folders with their counts,
-not expanded), `workspace://files/screenshots`, `workspace://files/recordings` and
-`session://downloads`, and `session://{name}/downloads` for a session by name (WS-73). Each
-listing is newest first and carries `workspace`, `folder`, `uri`,
-`count` and `files`.
+**FILE-28.** `workspace://files`, `workspace://files/screenshots`, `workspace://files/recordings`,
+`session://downloads` and, for a session by name, `session://{name}/downloads` (WS-73) are folders
+(SURF-49): each is read as `<folder>/_index.md` or `<folder>/_index.json`, and a bare read is the
+miss that names its `_index.md`. A folder has a row per file, newest first: the file's address,
+its name, the description `<content_type>, <size> bytes. Link: <url>` and the file's media type,
+and in `_index.json` the `_meta` keys `io.kubed.selenium-flow/content_type`, `…/size` and
+`…/link`. `workspace://files` lists Files' own files, then its two folders as rows. A file named
+`_index.md`, `_index.json` or `_manifest` is left out of its folder, logged at debug; its link stays
+in the admin page. `show` draws a folder by its bare address from the listing the HTTP route
+answers, newest first with `workspace`, `folder`, `uri`, `count` and `files`, `workspace://files`
+with the two folders' counts, not expanded (SURF-26).
 
 **FILE-29.** Reading `workspace://files/<name>`, `.../screenshots/<name>`,
-`session://downloads/<name>` or `session://{session}/downloads/<name>` returns the bytes with the file's media type. Reading a Files entry
+`session://downloads/<name>` or `session://{session}/downloads/<name>` returns the bytes with the
+file's own media type, the hook's `ResourceContent` ([quick-mcp RES-23][resources]), where the
+listing declares `application/octet-stream`. Reading a Files entry
 whose type starts `video/` returns the entry as JSON, and so does `.../recordings/<name>`: a model
 cannot watch a video, and a resource would carry it as base64. The `url` in the entry plays it.
 
@@ -178,9 +188,11 @@ cannot watch a video, and a resource would carry it as base64. The `url` in the 
 (WS-52): `session://downloads` and a download's read answer the caller's own session,
 `session://{name}/downloads` and its reads the named one, and `upload_file(file=)` reads the session
 the call acts in, or the one its address names (FILE-25). They read that session's record and, with
-no session open, are refused with `no session is open in this workspace; a download lives only as long
-as the browser that took it`, without asking the Grid. A Grid failure on a browser the record says
-is live is raised, not shown as an empty list.
+no session open, are refused with `no session is open in this workspace; a download lives only as
+long as the browser that took it`, without asking the Grid; a read of the folder or a download is
+then the miss with that reason (SURF-50). A Grid failure on a browser the record says is live is
+raised, not shown as an empty list: over MCP it is `Internal server error`, its text in the log
+only.
 
 **FILE-32.** A listing and a read of a download are scrubbed for the secrets in scope on the origins the
 call touched, because the site names a download (SEC-58).
@@ -373,3 +385,5 @@ misses its deadline logs nothing.
 
 **FILE-61.** The Recordings section lists filed videos only. There is no view of the inbox, the
 notes, or a recording in progress. Recordings are `video/mp4` and answer Range (FILE-39).
+
+[resources]: https://github.com/kubed-io/quick-mcp/wiki/resources
