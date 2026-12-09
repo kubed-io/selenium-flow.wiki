@@ -237,11 +237,14 @@ an MCP task (PROT-42).
 
 The address in a notice is the caller's own session's, as LIVE-24's is, without `?wait`.
 
-**LIVE-27.** A hand-back is said once per workspace, to the first MCP result after the release. A
+**LIVE-27.** A hand-back is said once per session, to the first MCP result after the release. A
 new episode forgets one that was not said. A call cancelled while the notice is built leaves the
-hand-back unsaid, for the next call. A read of `control`, waiting or not, does not say it, so the
-workspace holds the summary until a result's notice clears it; the value does not hold it (LIVE-46).
-A failed call carries the hint after its error and spends the hand-back.
+hand-back unsaid, for the next call, and so does a summary that cannot be read (a scrub that fails
+closed, the store): the call answers as it would with no hand-back, and the failure is logged by its
+type. A read of `control`, waiting or not, does not say it, so the session holds the summary until
+a result's notice clears it; the value does not hold it (LIVE-46). A failed call carries the hint
+after its error and spends the hand-back; it carries no `visited`, so its hint says `they reached <n>
+pages.` in place of the clause that names it.
 
 ## Reading control
 
@@ -265,14 +268,14 @@ pages could not be followed, which the message says.
 
 **LIVE-32.** A browser that ended under a person, or is gone when the hand-back is read, answers
 `ended` true with no `page` or `outline`, and `the browser ended while <who> had control: call
-open_session.` A request withdrawn before its grant answers `handed_back` true, `held_for` 0 and
-`<who> withdrew the request for control at 01:57 UTC before it was granted: nothing changed.`
+open_session.` When the call the hand-back is said on is `end_browser`, the browser it ended is its
+own doing: the hint is the hand-back's sentence, then `This call ended the browser.` A request
+withdrawn before its grant answers `handed_back` true, `held_for` 0 and `<who> withdrew the request
+for control at 01:57 UTC before it was granted: nothing changed.`
 
 **LIVE-33.** The page and outline are read as one call that answers under control, never reopening a
 browser. It slides the workspace's TTL and writes no page to History. A read that fails leaves them
-out and gives `page_error` in a failed call's words; the hand-back is still said. A server that
-stops releases every episode first, so a waiting read answers at once with the value as it then
-stands, `{"holder": "agent"}`, and no sentence.
+out and gives `page_error` in a failed call's words; the hand-back is still said.
 
 **LIVE-34.** A wait is kubed-mcp's (LIVE-44), so its progress and its cap are the library's. Cancelling
 a wait changes nothing for the person, and a hand-back the cancelled wait answered stays unsaid
@@ -360,20 +363,22 @@ session only. `control` and its wait are the session's own, read at
 refusal names where to wait (LIVE-24), and the wait is a read of the control resource with `?wait=`.
 
 **LIVE-44.** `workspace://current/control{?wait}` and `session://{name}/control{?wait}`
-take kubed-mcp's shared `?wait=<duration>` on a library read (quick-mcp, kubed-io/quick-mcp#QMWAIT:
-`30s`, `1500ms`, `2m` or bare seconds, `0` for none). A read answers at once unless control is
-requested or held. Then it answers when that changes (a hand-back, a withdrawn request, the browser
+take kubed-mcp's shared `?wait=<duration>` on a library read (`30s`, `1500ms`, `2m` or bare
+seconds, `0` for none). A read answers at once unless control is requested or held. Then it answers
+when that changes (the grant, a change in who, a hand-back, a withdrawn request, the browser
 ending) or when the wait ends, with the value as it then stands (LIVE-46). A wait over the cap is
 cut to it and still answered, so a caller that was cut reads again. The cap is kubed-mcp's, per
-library, 30 s by default (quick-mcp #192); selenium-flow sets none, and `live.await_cap` is gone. A
-server that stops answers the waiting reads with LIVE-33's stopping answer. A `?wait=` that is no
+library, 30 s by default; selenium-flow sets none, and `live.await_cap` is gone. A server that
+begins to stop answers a waiting read at once, with the value as it then stands and no sentence:
+kubed-mcp hears the stop at the signal, before any episode is released. A `?wait=` that is no
 duration (`abc`, `-1`, `1h`, empty) is an answer, never an error. A cancelled read changes nothing for the person, and a hand-back it answered is
 not said by it (LIVE-27). `workspace://` and `session://` are served by a resource library.
 
 **LIVE-45.** No tool and no route waits for control: there is no tool for it and no
 route that long-polls, a flow has no step for it, and a refusal is the same
 on every call that would change the browser (LIVE-21 to LIVE-24). An HTTP caller reads `control`
-from `GET /browser`, and `GET /browser?wait=` mirrors the resource's `?wait=` (LIVE-44), and gets the 409 of LIVE-24 on a call.
+from `GET /browser`, and `GET /browser?wait=` mirrors the resource's `?wait=` (LIVE-44), its first
+`wait=` as sent, never percent-decoded, and gets the 409 of LIVE-24 on a call.
 
 **LIVE-46.** `control` (WS-91) says who holds the session's browser now:
 `{"holder": "agent"}` when no person has it or asked for it, and `{"holder": "person", "state":

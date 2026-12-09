@@ -137,7 +137,7 @@ themselves within 1 s of it.
 **RUN-9.** The exit runs in this order:
 
 1. Control releases every pending grant, and every waiting control read answers with the value as it
-   stands (LIVE-33, LIVE-44).
+   stands (LIVE-44).
 2. The collector stops.
 3. The tunnels close with `1001 the server is stopping`.
 4. The monitor closes every BiDi connection cleanly.

@@ -406,15 +406,16 @@ renamed outright, with no alias.
 
 ## Retired variables
 
-**CFG-62.** A set, non-blank `REDIS_URL`, `REDIS_PREFIX` or `WORKSPACE_STORE` in the environment
-is refused right after the load, by `refusal` (CFG-29), before anything else is refused
+**CFG-62.** A set, non-blank `REDIS_URL`, `REDIS_PREFIX`, `WORKSPACE_STORE` or `LIVE_AWAIT_CAP` in
+the environment is refused right after the load, by `refusal` (CFG-29), before anything else is refused
 (`retired_problem`, `RETIRED_ENV`). The environment read is, for the build under the `Cli`, the
 process's; for `check`, the one the `Cli` was given; and for a `SeleniumMCP` given `argv` or
 `environ`, that `environ`, or the process's when it is None. The refusal is a `ConfigError` in
 the form of CFG-26, one line per variable,
 `  the environment (env <NAME>): no item reads it any more; <replacement>`, naming what replaces
 it and never its value: `STORE_ENGINE=redis` and the `redis` section for `REDIS_URL`,
-`STORE_PREFIX` for `REDIS_PREFIX`, and `STORE_ENGINE` for `WORKSPACE_STORE`. A blank one is unset
+`STORE_PREFIX` for `REDIS_PREFIX`, `STORE_ENGINE` for `WORKSPACE_STORE`, and for `LIVE_AWAIT_CAP`
+nothing, since a control read's `?wait=` is cut to kubed-mcp's cap (LIVE-44). A blank one is unset
 (CFG-10), a config given in code reads none (CFG-15), and a file key or flag of the old names is
 already an unknown key or flag (CFG-21, CFG-13). kubed-mcp's own retired variables,
 `STORE_URL`, `TASKS_*`, `OPENAPI_ENABLED`, `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION`,

@@ -44,8 +44,8 @@ reliably, because the keep-alive pings at most once a minute.
 
 An environment variable the server does not know is ignored, because Kubernetes injects
 `<SERVICE>_PORT` variables into every pod. A key the file does not know stops the boot, because it is
-a typo. Three retired variables stop the boot too, each naming what replaces it: `REDIS_URL`,
-`REDIS_PREFIX` and `WORKSPACE_STORE`.
+a typo. Four retired variables stop the boot too, each naming what replaces it: `REDIS_URL`,
+`REDIS_PREFIX`, `WORKSPACE_STORE` and `LIVE_AWAIT_CAP`.
 
 The exception: a Kubernetes Service named `redis` injects `REDIS_PORT=tcp://…`, which is a known
 setting and stops the boot on a value that was never meant as one. Set `enableServiceLinks: false`
