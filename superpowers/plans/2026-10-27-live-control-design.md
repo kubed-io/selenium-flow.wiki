@@ -1,5 +1,10 @@
 # Live control: a person's control as a workspace state, with `await_control`
 
+> **Overtaken 12-09.** `await_control` is removed: a refusal names
+> `workspace://current/control?wait=60s`, which ends with the hand-back summary, and control is read
+> there. Rulings 4, 6 to 9, 15 to 17, 29 and 30 are overtaken; see
+> [control without await_control](2026-12-09-control-without-await-design.md).
+>
 > **History.** Shipped in #93, from issue #91. What it asked for now lives in the living spec:
 > [live-view-and-control](../specs/live-view-and-control.md) (LIVE-15 to LIVE-35). The rulings hold
 > as follows: the request, the grant and the hand-back in rulings 1, 7, 13, 14, 23 and 25
