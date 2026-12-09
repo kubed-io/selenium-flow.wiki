@@ -34,7 +34,7 @@ Call it when finished, and on failure paths too: browsers are scarce, and an aba
 | `400` | The request cannot succeed as sent — no workspace named, two names given, or a setting that was rejected. |
 | `401` | Missing or wrong bearer token. |
 | `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
-| `409` | A person holds this workspace's browser in the live view. Call POST /browser/await-control, then retry. |
+| `409` | A person holds this workspace's browser in the live view. Read control from GET /browser, with ?wait=, then decide again. |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
 

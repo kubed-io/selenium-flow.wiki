@@ -42,7 +42,7 @@ workspace://network, or from session://<name>/network with that same session (an
 | `401` | Missing or wrong bearer token. |
 | `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `404` | No such body. No session is open in this workspace, or the browser that made this request has ended or no longer holds its body: a body lives only as long as its browser. A new browser cannot return it, so do not retry; and opening one without capture forgets what was captured. |
-| `409` | A person holds this workspace's browser in the live view (call POST /browser/await-control, then retry), or the tab the call was to act on closed before it could act (call again). |
+| `409` | A person holds this workspace's browser in the live view (read control from GET /browser, with ?wait=, then decide again), or the tab the call was to act on closed before it could act (call again). |
 | `413` | The body is over its cap: 1 MiB of JSON, 64 MiB of upload, 1 MiB of flow YAML. Send less; retrying it unchanged will fail again. |
 | `500` | Something failed that this server did not expect. |
 | `503` | The Grid could not serve this — unreachable, or no free slot for a new browser. Worth retrying after a wait. |
