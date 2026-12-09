@@ -90,9 +90,8 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]` at quick-mcp's `issue-176` commit `2527299`, Epic
-11, until Dr K releases it; it is then `>=X.Y.0,<X.(Y+1)` for that release, held within one minor
-because a 0.x minor may break. The `redis` and `telemetry` extras carry the same pin, and
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.12.0,<0.13`, the Epic 11 release, held within
+one minor because a 0.x minor may break. The `redis` and `telemetry` extras carry the same pin, and
 `test_packaging` holds the three equal. It has resource libraries (`Library`, `collection`, `item`,
 `Entry` with `meta`, `NotFound` with a reason, `QuickMCP.add_library`; [quick-mcp RES-2][resources]
 to RES-14, RES-22 to RES-25), whose `ResourceContent` and `ResourceResult` the server imports
