@@ -300,7 +300,10 @@ other string in the result is swept of the forms, whatever field it is in.
 
 **SEC-55.** Every text read of an MCP resource is scrubbed in one middleware, so a client's own
 reader, `read_resource` and `show` see the same text. A resource read has no before and after, so
-it is scrubbed with what the workspace holds and every usable secret.
+it is scrubbed with what the workspace holds and every usable secret. A library folder's rows are
+scrubbed where they are listed, with the secrets its read would use, since a
+`resources/directory/read` and a `completion/complete` are not reads: a file's or a download's
+name and a flow's description say what the folder's `_index.json` says.
 
 **SEC-56.** These resources are not scrubbed, because this server wrote their text: `skill://`,
 `prompt://`, `agent://`, `ui://`, `flow://schema` and `secret://secrets`. A read that fails to
