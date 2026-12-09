@@ -165,7 +165,8 @@ narrowed by path, and `workspace://network/{id}`; a session by name has the same
 `session://{name}/` (WS-73). The console narrows by level, `console/{level}` (`all`, `error` or
 `warn`), and the network by filter, `network/failed` and `network/xhr`; a second segment reaches
 back over the last 1 to 5 navigations, as in `console/all/2` and `network/failed/3`. A literal path
-wins over `network/{id}`. A query is a miss (SURF-50), so an old `?level=` hint is never answered
+wins over `network/{id}`. The whole network is `network`, so `network/all` is read as a request id
+and is the miss naming the listing; `all` narrows only with pages, as in `network/all/2`. A query is a miss (SURF-50), so an old `?level=` hint is never answered
 unfiltered. Reading never opens a browser.
 
 **CAP-42.** The query values read like this:
