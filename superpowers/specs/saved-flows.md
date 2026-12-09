@@ -58,9 +58,9 @@ and `id` is unique in the flow. `return` is a boolean: true puts the step's full
 report (FLOW-35). `onError` is `abort` (the default) or `continue` (FLOW-32).
 
 **FLOW-7.** A step names any browser action in the capability table, including `save_site_data`
-and `screenshot`. It may not name `open_session`, `end_browser`, `await_control` *(to be removed with the tool)*,
+and `screenshot`. It may not name `open_session`, `end_browser`,
 `outline` or `network_body`, and each refusal says why: a flow runs in the browser the caller holds,
-a person cannot be waited for inside a run, and the last two are for working a flow out. `run_flow`,
+and the last two are for working a flow out. A step refused for control stops the run (LIVE-23). `run_flow`,
 `save_flow` and the resource tools are not steps, and `args` may not name `session_id`.
 
 ## Parameters

@@ -1,6 +1,13 @@
 # Control without `await_control` Design
 
-> **History.** Proposed 2026-12-09 (Dr K). Nothing is built. Option A, a refusal that registers a
+> **History.** Proposed 2026-12-09 (Dr K), built the same day in #281. The rows are in the spec now,
+> no longer *(proposed)*: [live-view-and-control](../specs/live-view-and-control.md) (LIVE-22 to
+> LIVE-34, LIVE-43 to LIVE-46), [protocol](../specs/protocol.md) (PROT-42),
+> [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-91, WS-92) and
+> [plugin](../specs/plugin.md) (PLG-46, PLG-47, PLG-51), and the *(to be removed)* rows are gone. Where
+> the build differs from the text below: the cap is kubed-mcp's 30 s, a wait ends on any change of
+> the value, only the MCP `run_flow` tool names the address for a refused step, and no tool runs as
+> a task. Option A, a refusal that registers a
 > `task://` wait served by kubed-mcp, was considered first; Dr K picked option B on 12-09: no
 > `task://` in kubed-mcp, and selenium-flow serves the control state itself, waited on with a shared
 > `?wait=` on a resource read. It overtakes rulings 4, 6 to 9, 15 to 17, 29 and 30 of
@@ -8,7 +15,7 @@
 > row, and the hand-back is no longer an answer to a call. Rulings 1 to 3, 5 (its text, not the
 > structured `control` field), 10 to 14 and 18 to 28 stand. It waits on quick-mcp's `?wait=` on
 > library reads (QMWAIT) and on #280 (`flow://` and `session://` on resource libraries). The rows
-> are *(proposed)* in [live-view-and-control](../specs/live-view-and-control.md) (LIVE-43 to LIVE-46),
+> were *(proposed)* in [live-view-and-control](../specs/live-view-and-control.md) (LIVE-43 to LIVE-46),
 > [protocol](../specs/protocol.md) (PROT-42) and
 > [workspaces-and-sessions](../specs/workspaces-and-sessions.md) (WS-91, WS-92); the rows that name
 > `await_control` are marked *(to be removed)* or rewritten *(proposed)*. Dr K answered the open

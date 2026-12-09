@@ -3,7 +3,9 @@
 > **History.** Drafted 2026-12-09 for #281, on `issue-281`, cut from `issue-280` (PR #283, every
 > scheme a kubed-mcp 0.12 resource library). It builds
 > [control without `await_control`](2026-12-09-control-without-await-design.md), option B, and Dr
-> K's Decided 1 to 6 on the issue (12-09). Nothing is built.
+> K's Decided 1 to 6 on the issue (12-09). Built 12-09 in eight tasks and three batches (the
+> spec rows, the changelog, the Ledger and the design's History close it); the planned spec text is
+> in the specs now.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or

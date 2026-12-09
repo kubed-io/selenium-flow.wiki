@@ -26,12 +26,12 @@ drawing in [admin-ui.md](admin-ui.md), the skill and prompts in [plugin.md](plug
 **SURF-2.** Every browser action is one row of `core.capabilities.CAPABILITIES`: its `name` (the
 tool, a flow step's `tool` and the OpenAPI `operationId`), the `Actions` method that does it, its
 `route` and `http_method`, its MCP `annotations`, its `response` schema, and the flags `in_path`,
-`reshapes`, `library_arg`, `visibility`, `closed`, `under_control` and `waits`. A duplicate name,
+`reshapes`, `library_arg`, `visibility`, `closed` and `under_control`. A duplicate name,
 or route and method, stops the import.
 
 **SURF-3.** The rows are `open_session`, `end_browser`, `navigate`, `interact`, `drag`, `write`,
 `press_key`, `extract`, `execute_script`, `assert`, `outline`, `screenshot`, `frame`, `resize`,
-`dialog`, `tab`, `upload_file`, `print`, `save_site_data`, `network_body` and `await_control` *(to be removed)*.
+`dialog`, `tab`, `upload_file`, `print`, `save_site_data` and `network_body`.
 
 **SURF-4.** A row declares its route and method, never derived from its name:
 `press_key` is `POST /browser/press-key`, `execute_script` is `POST /browser/script` and
@@ -44,10 +44,10 @@ body; a row with no declaration stops the server at registration. A tool's signa
 schema, which forbids additional properties, and its docstring is its description. A row that acts
 through `Actions` takes it as a keyword-only `actions: Inject[Actions]`, the server's singleton
 (PROT-8), which the schema leaves out; one declared without it, or with a bare `Actions`, stops the
-server at registration. `open_session`, `end_browser` and `await_control` *(to be removed)* act through
+server at registration. `open_session` and `end_browser` act through
 `Workspaces` and take none.
 
-**SURF-6.** `extract`, `outline`, `screenshot`, `print`, `network_body` and `await_control` *(to be removed)* have
+**SURF-6.** `extract`, `outline`, `screenshot`, `print` and `network_body` have
 `under_control` `answers`; every other row is `refused`, a 409 while a person holds the browser
 ([live-view-and-control.md](live-view-and-control.md)). `Workspaces.act` asks a row's `closed`
 method first when the workspace has no session: `network_body` uses it, so a body that went with

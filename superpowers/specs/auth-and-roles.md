@@ -134,7 +134,7 @@ always has a subject. A JWT is an `oidc` principal whatever its roles. The token
 `admin`, and a caller with no principal is the subject `default` (WS-82).
 
 **AUTH-18.** The verifiers attach the principal to the access token they return. On `/mcp`,
-`clients.caller()` copies it onto the `Caller`; a task's worker gets it carried (PROT-17). A stdio
+`clients.caller()` copies it onto the `Caller`; no tool runs as a task (PROT-42). A stdio
 caller and a caller of an open server have none. A Token-door request has the `admin` principal
 when a token is set.
 

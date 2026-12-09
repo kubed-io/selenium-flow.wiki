@@ -3,7 +3,7 @@
 The server is an MCP server first: a client reaches every browser action, resource, prompt and app
 through it. The area files say what each tool and resource does. This area holds what they share:
 which generations of the protocol the server speaks and how it tells them apart, the stack it is
-built on and why its versions are held, how a call that waits runs as a task, how tools are
+built on and why its versions are held, how tools are
 annotated, how the instructions a client reads at connect are built, what the MCP App is, and which
 facts about a client change what the server shows it.
 
@@ -11,9 +11,8 @@ facts about a client change what the server shows it.
 
 - A client that opens with `initialize` and a client that opens with `server/discover` both connect
   to `/mcp`, each gets instructions fitted to it, and each reads the same tools.
-- A client that supports tasks calls `await_control` and polls it, while one that does not gets a
-  call that returns after a cap and says to call again. *(to be removed: a refusal for control
-  names `workspace://current/control?wait=60s`, which any client reads, LIVE-43, LIVE-44)*
+- A client refused for control reads the address the refusal names, `workspace://current/control?wait=60s`,
+  which any client reads, whether or not it supports tasks (LIVE-43, LIVE-44).
 - A client reads `readOnlyHint` and `destructiveHint` to decide whether to ask its user first.
 - A host that renders MCP Apps is offered `show`; any other client never sees it.
 - An engineer moves the server to a new FastMCP major and a contract test names the assumption that
@@ -24,9 +23,8 @@ facts about a client change what the server shows it.
 **PROT-1.** How tools, resources and prompts are listed and shaped per caller, the headers and
 parameters that name a workspace or switch resources off, and the `show` result are in
 [surfaces.md](surfaces.md) (SURF-8 to SURF-30). The skill, the prompts and the Skills and agents
-extensions are in [plugin.md](plugin.md). The wait itself, `await_control`, is in
-[live-view-and-control.md](live-view-and-control.md) (LIVE-28 to LIVE-34, *to be removed*; LIVE-43 to
-LIVE-46 *proposed*). Failures and their
+extensions are in [plugin.md](plugin.md). The wait for control is in
+[live-view-and-control.md](live-view-and-control.md) (LIVE-43 to LIVE-46). Failures and their
 wording are in [errors-and-logging.md](errors-and-logging.md). Startup, shutdown and the
 concurrency map are in [runtime.md](runtime.md), and the Grid contract is in [grid.md](grid.md).
 
@@ -50,7 +48,6 @@ server does not pick a mode: it reads the places each generation uses.
 |---|---|---|
 | `io.modelcontextprotocol/skills` | The server, with `skills/list`, `skills/get` and `resources/directory/read` | PLG-17 |
 | `io.modelcontextprotocol/agents` | The server, with `agents/list` and `agents/get` | PLG-31 |
-| `io.modelcontextprotocol/tasks` | The tasks extension, which carries long calls | PROT-11 to PROT-20 |
 | `io.modelcontextprotocol/ui` | The client, when it renders MCP Apps | PROT-32 to PROT-35 |
 
 **PROT-6.** FastMCP declares a registered extension in the `server/discover` result and leaves it
@@ -74,12 +71,11 @@ one spelling of the namespace), `DISTRIBUTION` is `kubed-selenium-flow`, the ins
 distribution whose version `/health`, `/info` and the OpenAPI document report (RUN-7), and
 `header_prefix` the server's spelling of kubed-mcp's delivery headers (SURF-13). The instructions
 and the lifespan are passed through to FastMCP, and no `auth=`: the auth is set once the doors are
-built, as `mcp.auth = self.doors.mcp`. It has three components of this server's, a
-`WorkspaceStoreComponent`, a `GridComponent` and the tasks component, `waiting.tasks_component()`
+built, as `mcp.auth = self.doors.mcp`. It has two components of this server's, a
+`WorkspaceStoreComponent`, and a `GridComponent`
 (quick-mcp APP-2, CMP-2), which start after kubed-mcp's built-ins (RUN-4); the first two feed the
-probes (RUN-7). They are the three a call of `main.cli` builds, which its `Cli` loaded the config
-with (RUN-2), or, built in code, the server's own three. The server binds the first two to itself;
-the tasks component takes no server and is not bound. `serve` runs it with the `SeleniumMCP`'s
+probes (RUN-7). They are the two a call of `main.cli` builds, which its `Cli` loaded the config
+with (RUN-2), or, built in code, the server's own two. The server binds both to itself. `serve` runs it with the `SeleniumMCP`'s
 `run()` (RUN-2), and `QuickMCP.run` reads the transport off the config's top and the host and port
 off its `server` section (quick-mcp APP-7, APP-8; CFG-37). The
 browser actions' `Actions` is built in `server.py` and registered as the container's singleton,
@@ -102,8 +98,7 @@ before the middleware runs, so a templated read's URI reaches the middleware per
 own route on one of its paths fails the start, quick-mcp OAS-11, CFG-45), `Component` and the probes
 it answers from components, the store's report among them (quick-mcp CMP-2, HLT-3 to HLT-6, HLT-9,
 HLT-10), `kubed.mcp.redis.Redis` (quick-mcp RDS-5) and `mcp.store_prefix` (quick-mcp STO-21). It
-provides `kubed.mcp.tasks.TasksComponent` and `heartbeat` (quick-mcp TSK-2, TSK-4, TSK-5, TSK-10,
-TSK-11, TSK-14). It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13,
+provides `heartbeat` (quick-mcp TSK-10, TSK-11), which drives `run_flow`'s progress (SURF-24). It has `QuickMCP.websocket_route` and `QuickMCP.get_tool` (quick-mcp APP-13,
 APP-14), and its resource tools, `mcp.binary_pointer`, `mcp.instructions` and `header_prefix`
 ([quick-mcp DLV-6][delivery], DLV-11, DLV-16). Its telemetry leaves a `subscriptions/listen` stream
 out of the server spans (quick-mcp TEL-22) and names each OTLP exporter's endpoint on its start
@@ -126,86 +121,11 @@ document. What it takes from FastMCP:
 
 | It relies on | Used for |
 |---|---|
-| Middleware hooks for a tool call, a resource read and a tool listing | The workspace carried to a task, control notices, failure wording, the scrub of reads, the hidden tools |
-| Extensions registered on the server | Skills, agents and tasks |
-| A tool's `annotations`, `app` and `task` options | PROT-21 to PROT-27, PROT-32, PROT-11 |
-| A context that says whether the client supports an extension, whether the call is a background task, and reports progress | PROT-33, PROT-13, PROT-15 |
+| Middleware hooks for a tool call, a resource read and a tool listing | Control notices, failure wording, the scrub of reads, the hidden tools |
+| Extensions registered on the server | Skills and agents |
+| A tool's `annotations` and `app` options | PROT-21 to PROT-27, PROT-32 |
+| A context that says whether the client supports an extension, and reports progress | PROT-33, SURF-24 |
 | A failed tool call raised as a `ToolError` and a failed read as a `ResourceError` or `NotFoundError`, wrapping the original as the cause | ERR-13 |
-
-**PROT-10.** `tests/test_tasks_contract.py` states each assumption about tasks against a toy
-server, so an upgrade that changes one fails there by name: a tasked call returns the task stub to
-middleware; a client of the older generation runs the tool inline; the worker has the submission's
-headers and no request; the worker runs on the server's loop; the tool's result survives
-`tasks/get`; the poll interval is one second; cancelling reaches the waiting tool; a task on a sync
-function is refused. Of the tasks component it also states that Docket is on `memory://` under a
-`redis` store, with the store's settings left as they were; that the worker's poll and Docket's
-scheduler are both one second; that `before_drain` releases a waiting task with no server
-lifespan; that a task outlives `execution_ttl`; and that a task starts at once.
-
-## Long-running calls as tasks
-
-**PROT-11.** *(to be removed; replaced by PROT-42)* One tool may run as an MCP task: `await_control`. `run_flow` is not a task. It stays a
-single call and reports progress while it runs (SURF-24).
-
-**PROT-12.** *(to be removed)* The tool's task mode is `optional` with a poll interval of one second, which a client
-that submits a task is told in the task's creation result.
-
-**PROT-13.** *(to be removed)* A call runs as a task only when the client asks for one. A client of the older
-generation never does, and a client of the newer generation that does not ask gets the same
-blocking call. A client that asks gets a task and polls it with `tasks/get`.
-
-**PROT-14.** *(to be removed)* The blocking call ends by itself after `live.await_cap` seconds and says to call again
-(LIVE-34). In a task there is no cap: the work answers when the person hands back, when the
-workspace's browser ends, when the server stops, or when the task is cancelled.
-
-**PROT-15.** *(to be removed: the wait is kubed-mcp's)* A waiting call sends a progress notification at once and every 15 seconds after, each
-with a value strictly greater than the one before. The message is the tool's own sentence. In a
-task it is the status message `tasks/get` reads. A client that sent no `progressToken` gets none,
-and a notification that fails to send is logged once, at WARNING, with its type only, and does
-not fail the call (kubed-mcp's `heartbeat`, quick-mcp TSK-10, TSK-11).
-
-**PROT-16.** A tool that may run as a task is declared `async`, because FastMCP refuses a task on a
-sync function when the tool is registered. The browser actions, `open_session`, `end_browser`,
-`keep_file` and `delete_flow` are sync. `save_flow`, `run_flow`, `show` and `await_control` *(to be removed)* are
-async.
-
-**PROT-17.** A task's worker has no request, only a snapshot of the submission's headers, so
-`?workspace=` and `?session=` never reach it, and its access token comes back without the caller's
-principal. The `Carry` middleware writes the caller's workspace into the private header
-`sf-carried-workspace`, the session it pins into `sf-carried-session`, and its principal's `kind`,
-`subject` and `username` as JSON into `sf-carried-principal`, as the call is submitted, for a tool
-whose own task config allows tasks. The worker names the workspace and its pin from those headers
-alone, and takes its principal from the last, so its own session and subject are the caller's
-(WS-82, WS-84).
-
-**PROT-18.** On every HTTP call, a `sf-carried-workspace`, `sf-carried-session` or
-`sf-carried-principal` header the client sent is removed, and a call on a live request never reads
-`sf-carried-principal`. A task's worker ignores the snapshot's `Sf-Workspace`, `X-Workspace` and
-`Sf-Session`. A request that names no workspace, or names it or its pin twice or in a malformed way,
-is refused at submission in the words the tool would use (`Error calling tool '<name>': <message>`),
-because the worker could not say why.
-
-**PROT-19.** Tasks run on Docket through kubed-mcp's `TasksComponent`, as `waiting.MemoryTasks`,
-always on `memory://`: a task lives in process memory and is lost with the process. It does not
-follow `store.engine`, which is kubed-mcp's rule (quick-mcp TSK-14), because a Redis Docket would
-hand a dead worker's task to the restarted server, and would keep the request snapshot, the
-caller's bearer included, at rest. `MemoryTasks.register` hands kubed-mcp's `register` the store's
-settings with the engine set to `memory`, and puts them back. It relies on kubed-mcp 0.10 reading
-the engine from `mcp._provided`, and `test_docket_stays_in_memory_under_a_redis_store` fails if
-that moves. A stray `FASTMCP_DOCKET_URL` cannot move Docket either, because kubed-mcp passes the
-URL in code (`TasksExtension(url=...)`). The worker's poll and Docket's scheduler are both
-`check_interval`, one second, set on the live worker by kubed-mcp (quick-mcp TSK-4); FastMCP's
-poll default is 50 ms and Docket's tick 0.25 s. A submitted task starts at once, because the
-worker's blocking read wakes on the write; the interval bounds only how often an idle worker
-turns. A task scheduled for later therefore starts at most a second late. Only Docket's
-cancellation listener (every 0.1 s) is fixed in Docket; with the poll and the scheduler it sets
-the idle server's floor.
-
-**PROT-20.** Docket's worker waits for the tasks it runs when it stops. A waiter nobody releases
-would hold that stop for ever. The tasks component's `before_drain` runs `waiting.release_waiters`,
-which takes the server's `Controls` from the container and calls its stop, releasing every pending
-grant and every waiter, before the worker drains (quick-mcp TSK-5). The server's own lifespan calls
-it again and finds nothing. The rest of shutdown is in `runtime.md`.
 
 ## Tool annotations
 
@@ -219,7 +139,7 @@ because the switch changes the list.
 to ask its user. They are never a security boundary, and each is declared honestly.
 
 **PROT-23.** A tool is read-only only when it changes nothing and hands the page no instruction. The
-tools are `extract`, `outline`, `network_body`, `await_control` *(to be removed)*, kubed-mcp's `list_resources` and
+tools are `extract`, `outline`, `network_body`, kubed-mcp's `list_resources` and
 `read_resource`, and `show`. `screenshot` and `print` are not, because each writes a file into the
 workspace. A tool cannot be read-only only sometimes.
 
@@ -303,7 +223,7 @@ the shell's policy allows for resources, connections and frames (SURF-26).
 
 ## What the server asks of a client
 
-**PROT-36.** The server changes its answer for a client in five ways, and in each an unknown client
+**PROT-36.** The server changes its answer for a client in four ways, and in each an unknown client
 gets the assumption in the last column:
 
 | It asks | The answer decides | Assumed when it cannot tell |
@@ -311,7 +231,6 @@ gets the assumption in the last column:
 | Whether the model reads resources, as the request resolves resources (SURF-13) | kubed-mcp's two resource tools in the listing, and the instructions' paragraph | Yes |
 | How the client gets the plugin's material, as the request resolves Via (SURF-13, SURF-16) | The instructions' last paragraph, and which of the plugin's entries the listings show | `mcp` |
 | Whether the client declares `io.modelcontextprotocol/ui` | `show` in the listing | No |
-| Whether the call asked to be a task | A task or the blocking call | The blocking call |
 | Whether the call carries a `progressToken` | Progress notifications | None sent |
 
 **PROT-37.** The server keeps no list of clients. kubed-mcp's ([quick-mcp DLV-15][delivery]) names
@@ -333,7 +252,7 @@ serve (PLG-21), and `agents/get` for an unknown agent ([plugin.md](plugin.md)).
 [delivery]: https://github.com/kubed-io/quick-mcp/wiki/delivery
 [resources]: https://github.com/kubed-io/quick-mcp/wiki/resources
 
-**PROT-42.** *(proposed)* No tool runs as an MCP task, and no task is registered for control: the
+**PROT-42.** No tool runs as an MCP task, and no task is registered for control: the
 wait is a resource read with `?wait=` (LIVE-44), the same for every client. A client with the tasks
-extension gets nothing more than one without (accepted, Dr K, 12-09). PROT-17 to PROT-20 describe a worker that runs a tool
-as a task, and are reviewed with it.
+extension gets nothing more than one without. A header a client sends that names a carried
+workspace, session or principal (`sf-carried-*`) is never read: there is no worker to carry them to.

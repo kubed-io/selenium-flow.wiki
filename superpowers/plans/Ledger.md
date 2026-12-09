@@ -906,6 +906,10 @@ Issue #262, PR #272, part of the epic #259. Design and plan:
 - Held by: [protocol](../specs/protocol.md) (PROT-8, PROT-10, PROT-15, PROT-19, PROT-20,
   PROT-41), [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-4) and
   [errors and logging](../specs/errors-and-logging.md) (ERR-30).
+- Overtaken 2026-12-09 by [control without await_control](2026-12-09-control-without-await-design.md):
+  no tool runs as a task, so the tasks component, `waiting.MemoryTasks`, `release_waiters`, `Carry`
+  and the carried headers are gone, with PROT-10 to PROT-20. `heartbeat` stays for `run_flow`'s
+  progress (SURF-24).
 
 ## 2026-12-06 Logging is kubed-mcp's
 
@@ -973,6 +977,35 @@ It absorbs #279 (kubed-mcp 0.11.0), which closes at that release. Plan:
   [browser actions](../specs/browser-actions.md) (ACT-40),
   [errors and logging](../specs/errors-and-logging.md) (ERR-13, ERR-31) and
   [protocol](../specs/protocol.md) (PROT-41).
+
+## 2026-12-09 Control without await_control
+
+Issue #281, on `issue-281`, cut from `issue-280`. Design and plan:
+[control without await_control](2026-12-09-control-without-await-design.md).
+
+- Shipped: `control` is a key of `workspace://current`, of `session://{name}/{part}` and of
+  `GET /browser`, read off `Controls`; `workspace://current/control{?wait}`,
+  `session://{name}/control{?wait}` and `GET /browser?wait=` answer when the value changes or the
+  wait ends, on kubed-mcp's `?wait=` (a local `http/wait.py` holds the grammar for HTTP, with a
+  parity test); a refusal over MCP names `workspace://current/control?wait=60s` (or the session's),
+  is returned as an `is_error` result so a gateway prefix writes it, and the next result's notice
+  says the hand-back once; `await_control`, `POST /browser/await-control`, `live.await_cap`, the
+  tasks component, Docket, `Carry` and the carried headers are gone; the skills, the explorer and
+  the README read `control`.
+- Decided: holder only, a light value, never `null`; kubed-mcp's cap (30 s) and no `wait_cap` of
+  ours; a wait ends on any change of the value, requested to held included; a wait at a stop answers
+  the value as it stands, with no sentence; an HTTP wait at shutdown may hold a stop up to
+  `server.graceful_timeout`; only the MCP `run_flow` tool names the address for a refused step,
+  through `engine.Hooks.refused`; `kubed-mcp[tasks]` stays in `pyproject.toml`; the "Progress
+  heartbeat" row stays and cites SURF-24.
+- Held by: [live view and control](../specs/live-view-and-control.md) (LIVE-22 to LIVE-24, LIVE-26,
+  LIVE-27, LIVE-29 to LIVE-34, LIVE-41 to LIVE-46),
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-5, WS-24, WS-39, WS-91,
+  WS-92), [protocol](../specs/protocol.md) (PROT-42),
+  [surfaces](../specs/surfaces.md) (SURF-2 to SURF-6), [saved flows](../specs/saved-flows.md)
+  (FLOW-7), [plugin](../specs/plugin.md) (PLG-46, PLG-47, PLG-51),
+  [errors and logging](../specs/errors-and-logging.md) (ERR-15) and
+  [runtime](../specs/runtime.md) (RUN-4, RUN-9, RUN-34).
 
 ## Saga section numbers still cited in code
 

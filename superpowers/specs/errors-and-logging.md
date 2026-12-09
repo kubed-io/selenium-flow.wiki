@@ -33,7 +33,7 @@ one entry per cause, with its status and body.
 | 4xx | The request is wrong and the same request fails again | Stop, and change the request |
 | 403 | The session named is another caller's | Name your own session, or none |
 | 404 | The browser or thing named is gone | Call `open_session`, or stop naming it |
-| 409 | A person holds the browser | Call `await_control`, then send the same request *(proposed: read the address the refusal names, with `?wait=`, or `GET /browser`, then decide again)* |
+| 409 | A person holds the browser | Read the address the refusal names, with `?wait=` (over HTTP `GET /browser`), then decide again |
 | 503 | The Grid cannot serve it now | Retry after a wait |
 | 500 | The server does not recognise it | Report it |
 
@@ -131,9 +131,8 @@ cause's first line, drops Selenium's `Message:` prefix, its `Stacktrace:` and a 
 `(Session info: ...)` line, and never returns an empty string: with no text it returns the class
 name. The documentation pointer Selenium appends on the same line stays.
 
-**ERR-15.** A refusal for a person holding the browser names who and since when, and says to call
-`await_control` (LIVE-24 has the two sentences, for held and for requested). *(proposed: it names
-the address to read, with `?wait=`, LIVE-24)*
+**ERR-15.** A refusal for a person holding the browser names who and since when, and the address
+to read, with `?wait=` (LIVE-24 has the two sentences, for held and for requested).
 
 **ERR-16.** Two notes may follow the sentence after a space, in this order: the reopen note (`The
 browser was replaced before this call: ...`, WS-23) and the page note (`This call caused <n> page
@@ -189,7 +188,7 @@ Where a result can carry both, the part that worked is returned and the part tha
 | `screenshot` | `file_error` | The capture is returned and the file was not kept, with the reason |
 | `open_session` | `recording_error` | The browser is open and its recording cannot be filed |
 | `save_site_data` | `skipped` | Which origins or storage were left out, and why |
-| `await_control` *(to be removed)* | `page_error` | The hand-back is said and the page after it could not be read, in a failed call's words |
+| Any MCP result | `page_error` | A hand-back is said and the page after it could not be read, in a failed call's words (LIVE-33) |
 | `run_flow` | A step's `ok: false` and `error` | A step failed and the run's `status` says whether it stopped |
 
 **ERR-22.** A failed `print` is the exception to ERR-21: when the file cannot be kept the call fails
