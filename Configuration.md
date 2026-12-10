@@ -197,6 +197,7 @@ What a request gets when it sends no delivery header.
 | `delivery.listed` | `DELIVERY_LISTED` | `--delivery-listed` | — | What resources/list shows, a comma string of skills, prompts and agents. |
 | `delivery.via` | `DELIVERY_VIA` | `--delivery-via` | — | How the client takes the plugins: mcp, extension or local. |
 | `delivery.max` | `DELIVERY_MAX` | `--delivery-max` | — | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
+| `delivery.show` | `DELIVERY_SHOW` | `--delivery-show` | — | Tools listed whatever the client can take, a comma string of tool names; none for none. |
 
 ---
 

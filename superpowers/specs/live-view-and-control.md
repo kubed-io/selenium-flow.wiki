@@ -212,9 +212,9 @@ on every call that would change the browser (LIVE-21, LIVE-22).
 
 Over HTTP the refusal is a 409 in the usual error shape, and the sentence ends at the time: read
 `control` from `GET /browser`, with `?wait=` (LIVE-45). Over MCP it is a tool error,
-`Error calling tool '<name>': ` and the sentence, with no notice added. It is returned as an
-`is_error` result, not raised, so that behind a gateway prefix (`sf+`) the address is written with the
-prefix and reads (`sf+workspace://current/control?wait=60s`). A flow step refused for control names
+`Error calling tool '<name>': ` and the sentence, with no notice added. It is raised as a
+`ToolError`, which kubed-mcp writes with a gateway prefix (`sf+`) as it does a result, so the address
+reads (`sf+workspace://current/control?wait=60s`). A flow step refused for control names
 the address in the run report of the MCP `run_flow` tool only: `POST /browser/run` keeps the sentence
 that ends at the time.
 
@@ -378,7 +378,8 @@ not said by it (LIVE-27). `workspace://` and `session://` are served by a resour
 route that long-polls, a flow has no step for it, and a refusal is the same
 on every call that would change the browser (LIVE-21 to LIVE-24). An HTTP caller reads `control`
 from `GET /browser`, and `GET /browser?wait=` mirrors the resource's `?wait=` (LIVE-44), its first
-`wait=` as sent, never percent-decoded, and gets the 409 of LIVE-24 on a call.
+`wait=` as sent, never percent-decoded, and answers at once when the server begins to stop, at
+kubed-mcp's stop event (`QuickMCP.stopping`). It gets the 409 of LIVE-24 on a call.
 
 **LIVE-46.** `control` (WS-91) says who holds the session's browser now:
 `{"holder": "agent"}` when no person has it or asked for it, and `{"holder": "person", "state":

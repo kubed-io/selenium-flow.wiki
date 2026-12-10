@@ -1007,6 +1007,18 @@ Issue #281, on `issue-281`, cut from `issue-280`. Design and plan:
   [errors and logging](../specs/errors-and-logging.md) (ERR-15) and
   [runtime](../specs/runtime.md) (RUN-4, RUN-9, RUN-34).
 
+## 2026-12-10 kubed-mcp 0.13.0
+
+Issue #286, downstream of kubed-io/quick-mcp#105 (its #204 made the three pieces public).
+
+- Shipped: the pins `>=0.13.0,<0.14`; `http/wait.py` imports `kubed.mcp.resources.duration` and
+  its copy and parity test go; `GET /browser?wait=` answers at `QuickMCP.stopping`, not after the
+  drain; a refusal, and a failed call that gains a notice, raise a `ToolError` again, which
+  kubed-mcp now writes with the gateway prefix; the six delivery inputs, `Sf-Show` among them, and
+  `delivery.show` on the Configuration page.
+- Held by: [live view and control](../specs/live-view-and-control.md) (LIVE-24, LIVE-45),
+  [surfaces](../specs/surfaces.md) (SURF-8, SURF-10, SURF-13, SURF-48).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
