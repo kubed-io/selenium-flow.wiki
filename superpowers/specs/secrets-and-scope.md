@@ -65,6 +65,15 @@ no catalogue: the listing and a bind are refused with a sentence saying so, and 
 resource is returned as the same object, unscanned. The listing is cached for 30 seconds and holds
 no value. Filesystem secrets are visible to every workspace.
 
+**SEC-74.** Each place secrets come from is a kind. A kind is a class registered in the entry-point
+group `secrets.selenium_flow.kubed.io`, under its `kind`. The server registers `filesystem`, one
+source per `secrets.dirs` path (SEC-2 to SEC-4), and `config`, built from `secrets.entries`
+(SEC-5 to SEC-7). A kind is a source or an overlay. A source's secrets are whole, and the first
+match wins. An overlay applies over every source's secrets, as SEC-6 says for `config`. The
+catalogue applies sources first and overlays after, each by the kind's `order` and then its
+name, and a kind's own in the order it built them. A kind registered under a name that is not its
+`kind`, or with neither role, stops the boot.
+
 ## Where a secret may be used
 
 **SEC-9.** A secret's leash is `allowed_urls`, a list of origins. A secret with no leash is

@@ -5,6 +5,17 @@
 > Dr K approved the spec on PR #295 the same day. No draft spec was on the branch, so this is the
 > first. The plan beside it is [secret kinds](2026-12-16-secret-kinds.md). Nothing has shipped yet.
 > When it ships, SEC-74 holds it, beside SEC-2 to SEC-8, which it leaves as they are.
+>
+> **Shipped (2026-12-16, PR #295).** `SecretKind`, `ROLES`, `SECRET_KINDS`, `kinds()` and the
+> `secrets.selenium_flow.kubed.io` group, with `filesystem` and `config` registered in
+> `pyproject.toml`; `ConfigEntries.apply`, `ConfigKey` and `SecretOverlay`; `from_settings` builds
+> from `kinds()`. It differed from the plan in four places. The group is spelled with an
+> underscore, because setuptools refuses a hyphen in a group name. Task 2 added five tests, not
+> six: `test_the_built_in_kinds_are_registered` was dropped, because
+> `test_kinds_in_one_role_go_by_order_then_name`, together with `Group`'s own checks, catches
+> everything it did. The directory-order test names its directories so that a sorted `build` fails
+> it. The `secret_kinds()` fallback was not needed, because importing `kubed.mcp.entrypoints` loads
+> no protocol library. SEC-74 holds it.
 
 ## Why
 

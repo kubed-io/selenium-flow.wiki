@@ -3,6 +3,17 @@
 > **History.** Drafted 2026-12-16 for #290 (PR #295), sub-issue 1 of the epic #289. The design is
 > [secret kinds](2026-12-16-secret-kinds-design.md): #290's notes as the epic confirmed them and
 > Dr K approved them, with the corrections found at plan time. Nothing has shipped yet.
+>
+> **Shipped (2026-12-16, PR #295).** `SecretKind`, `ROLES`, `SECRET_KINDS`, `kinds()` and the
+> `secrets.selenium_flow.kubed.io` group, with `filesystem` and `config` registered in
+> `pyproject.toml`; `ConfigEntries.apply`, `ConfigKey` and `SecretOverlay`; `from_settings` builds
+> from `kinds()`. It differed from the plan in four places. The group is spelled with an
+> underscore, because setuptools refuses a hyphen in a group name. Task 2 added five tests, not
+> six: `test_the_built_in_kinds_are_registered` was dropped, because
+> `test_kinds_in_one_role_go_by_order_then_name`, together with `Group`'s own checks, catches
+> everything it did. The directory-order test names its directories so that a sorted `build` fails
+> it. The `secret_kinds()` fallback was not needed, because importing `kubed.mcp.entrypoints` loads
+> no protocol library. SEC-74 holds it.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by

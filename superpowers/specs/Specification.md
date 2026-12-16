@@ -180,7 +180,7 @@ threads (RUN-12 to RUN-15), and where every piece of data lives (RUN-16 to RUN-1
 | `site_data/` | The site data snapshot, its BiDi transfer and the spare tab |
 | `live/` | The VNC tunnels, the RFB gate, control, the pages a person reaches, and the audit line |
 | `recordings/` | The collector that files each finished video from the inbox |
-| `secrets.py`, `binding.py`, `redaction.py` | The secret catalogue, the rule for binding a secret to a field, and every spelling of a value with the scanner that finds it |
+| `secrets.py`, `binding.py`, `redaction.py` | The secret catalogue and its registered kinds, the rule for binding a secret to a field, and every spelling of a value with the scanner that finds it |
 | `names.py`, `urls.py`, `errors.py`, `faults.py`, `principal.py` | Naming rules, URL and origin rules, what a failure means as a status, the package's own exceptions and messages, and the principal |
 
 `bidi/`, `capture/`, `live/`, `recordings/` and `redaction.py` import no Selenium and no protocol

@@ -1019,6 +1019,21 @@ Issue #286, downstream of kubed-io/quick-mcp#105 (its #204 made the three pieces
 - Held by: [live view and control](../specs/live-view-and-control.md) (LIVE-24, LIVE-45),
   [surfaces](../specs/surfaces.md) (SURF-8, SURF-10, SURF-13, SURF-48).
 
+## 2026-12-16 Secret kinds are an entry-point group
+
+Issue #290, PR #295, sub-issue 1 of the epic #289. Design and plan:
+[secret kinds](2026-12-16-secret-kinds-design.md).
+
+- Shipped: `SecretKind` and the `secrets.selenium_flow.kubed.io` group, with `filesystem` and
+  `config` registered; the `secrets.entries` merge moved into `ConfigEntries.apply`, with
+  `ConfigKey` owning the keys it defines, `SecretOverlay` as the overlay's interface and
+  `Catalogue(..., overlays=)` taking the overlays; `from_settings` builds from `kinds()`. The group
+  is spelled with an underscore, because setuptools refuses a hyphen in a group name.
+- Decided: one base class with two roles, source and overlay; the group read with `discover()`
+  and a synchronous `build`, not `Implementations`; the config shape unchanged, and `union`
+  deferred.
+- Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-74).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
