@@ -1034,6 +1034,32 @@ Issue #290, PR #295, sub-issue 1 of the epic #289. Design and plan:
   deferred.
 - Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-74).
 
+## 2026-12-16 Workspaces are kept, dormant or gone
+
+Issue #291, PR #296, sub-issue 2 of the epic #289. Design and plan:
+[workspace lifecycle](2026-12-16-workspace-lifecycle-design.md).
+
+- Shipped: keepers, `Keep`, `Keeper` and the `Keepers` registry in `workspace/keepers.py`, with
+  the `config`, `flows` and `files` keepers, replacing `store.kept`; the record's lifetime from
+  `Keepers.lifetime`, and `WorkspaceLayout.retained`, wired to `store.retain`, after every write
+  that adds or removes a keeper; `Workspace.used_at` and `Workspace.used`; `state`, `last_used` and
+  `kept_by` on the admin list's rows, sorted by last use, with `Configs.kept_names` and `_recency`
+  gone; `POST /admin/workspaces/{key}/open` (`Workspaces.wake`); `Workspaces.bury` and
+  `WorkspaceLayout.bury_folder`, run by the list build and by an open with no record.
+- Decided: saved site data keeps nothing; a folder goes only once untouched for `workspace.ttl`
+  too (the guard), by modification times, an unreadable folder counting as touched; a plain
+  registry, not an entry-point group; a live record nothing keeps is active, and only a kept one is
+  judged by its last use; a bury forgets the name's records only after the guard and a re-check,
+  just before the rename, so a concurrent first open loses what it seated only in that moment (a
+  tiny window remains without a lock per workspace); the `.gone-*` trash is
+  emptied after each burial; `WorkspaceLayout.workspaces` lists only names `valid_name` returns
+  unchanged.
+- Held by: [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-93 to WS-98, and
+  WS-7, WS-9, WS-57, WS-63, WS-65, WS-87 reworded), [workspace files](../specs/workspace-files.md)
+  (FILE-5), [runtime](../specs/runtime.md) (RUN-16, RUN-18), [site data](../specs/site-data.md)
+  (SITE-2), [admin UI](../specs/admin-ui.md) (UI-33) and
+  [errors and logging](../specs/errors-and-logging.md) (ERR-30).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

@@ -216,25 +216,26 @@ mounted only while shown, so leaving the tab closes a live socket or stream.
 
 ## How the page stays current
 
-**UI-33.** The workspace list is pushed. `GET /admin/workspaces` answers the rows, `live_enabled` and
-`events_url`, a signed path for the stream because `EventSource` cannot send a header (AUTH-29).
-The page opens `events_url` once, resolved against the page's base, and applies every message as
-the new list. The indicator is a dot while the stream is live, `connecting…` before it opens and
+**UI-33.** The workspace list is pushed. `GET /admin/workspaces` answers the rows, `live_enabled`
+and `events_url`, a signed path for the stream because `EventSource` cannot send a header (AUTH-29).
+The page opens `events_url` once, resolved against the page's base, and applies every message as the
+new list. The indicator is a dot while the stream is live, `connecting…` before it opens and
 `reconnecting…` after an error.
 
 The rows are workspaces only, never one session's record. Each carries `sessions`, every session
 that still has a record in list order (WS-81), as `{name, main, live, browser, last_used,
 site_data_rev}`: `main` on the head, `last_used` in epoch seconds or null before its first use. The
-row's own session fields are the head's, for the list's card. `GET /admin/workspaces/{key}/session`
-answers one session's: `{key, session, main}`, those fields and `last_used`, with `url` the
-session's page.
+row's own session fields are the head's, for the list's card. Each row also carries `state`,
+`last_used` and `kept_by` (WS-96), and `POST /admin/workspaces/{key}/open` makes a dormant workspace
+active and answers its row (WS-97). `GET /admin/workspaces/{key}/session` answers one session's:
+`{key, session, main}`, those fields and `last_used`, with `url` the session's page.
 
 A route about one session names it with `?session=`: that one, end browser (`DELETE .../session`),
 the live view and its paste, console, network and its request body, the tail, site data and the
 downloads routes (FILE-43). With no `?session=` it is a 400, `name the session with ?session=`, and
 does nothing: no route reads an absent name as the head. A name with no session is a 404 and a name
 that cannot be a session's a 400. The workspace's routes take none: the list, the stream, files
-other than downloads, flows, history, config and End all. The site data listing orders its
+other than downloads, flows, history, config, open and End all. The site data listing orders its
 hosts by that session's own pages, and the History rows carry `session`, that of the latest visit.
 `POST /admin/workspaces/{key}/end-all` ends every
 session's browser in the workspace, keeps every record, and answers `{success, key, ended}`, the
@@ -428,7 +429,7 @@ The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list
 drawing is the Penpot file *Sessions* (UI-62). Main is shown, never treated differently.
 
 **UI-79.** The workspace's masthead holds its name, a divider, its session chips, and
-`never expires` at the end when the workspace is kept. Nothing on the page shows a browser mark:
+`never expires` at the end when the workspace has a config. Nothing on the page shows a browser mark:
 the browser is a session's, and each chip names its own. The session tabs (Session, Live, Console,
 Network, Site data) follow directly below, then a divider and the workspace tabs (Files, Flows,
 History, Config). A session's state (recording, capture, its last page) is on its Session tab,
@@ -482,7 +483,7 @@ chips. Unset reads `every global flow`, and an empty list `no global flow`.
 every tab, with a way into the editor.
 
 **UI-74.** The workspaces list shows a `kept` pill on a workspace with a config, and
-the Config tab says whether the workspace is kept or expires `workspace.ttl` after its last use
+the Config tab says whether the workspace has a config or expires `workspace.ttl` after its last use
 (WS-63).
 
 **UI-75.** A URL opens a workspace's Config tab directly, and it is the `config_url` of

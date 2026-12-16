@@ -13,6 +13,9 @@ Its settings are in [session-settings.md](session-settings.md), and the headers 
 - An agent is away ten minutes and its browser waits. Away an hour, the next call reopens one
   where it was, and its result says the old one was replaced and why.
 - An operator ends a browser from the admin UI, and the caller's next `open_session()` carries on.
+- A workspace with saved flows, unused for a month, is still on the admin list as dormant, and its
+  folder is still there. One a caller tried once and left, holding only screenshots, is off the
+  list a day later, and the next list read deletes its folder.
 
 ## Naming a workspace
 
@@ -58,11 +61,11 @@ JWT, who knows a name reaches that workspace; a session in it is reached only by
 ## The record and its store
 
 **WS-7.** The store keeps two kinds of record (`store.engine`), never a browser. A workspace's
-record, under its name, holds `sessions` (WS-81), `history` and `main_moved` (WS-86). A session's
-record, under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` ("" when no browser is
-open), `opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`, `pinged_at`,
-`opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and `ended`. A session's page, `url`, is
-its top entry in the workspace's `history`.
+record, under its name, holds `sessions` (WS-81), `history`, `main_moved` (WS-86) and `used_at`
+(WS-95). A session's record, under `<workspace>/<name>`, holds `holder` (WS-84), `session_id` (""
+when no browser is open), `opened_at`, `settings`, `set_by`, `site_data`, `reopened`, `called_at`,
+`pinged_at`, `opened_by`, `grid_timeout`, `window_seen`, `sent`, `ran` and `ended`. A session's
+page, `url`, is its top entry in the workspace's `history`.
 
 **WS-8.** The backend is `memory` or `redis`, as `store.engine` says (CFG-12), and `from_settings`
 in `workspace/store.py` builds it: a `MemoryStore`, or a `RedisStore` with no client. That client is
@@ -71,11 +74,12 @@ RDS-5][redis]), and `WorkspaceStoreComponent` binds it when serving starts (RUN-
 to `SeleniumMCP` keeps the client it has. A Redis that cannot be reached fails the start (CFG-34);
 it never falls back to memory.
 
-**WS-9.** Every write of a workspace's record sets its expiry to now plus `workspace.ttl` (default
-86400 s), except a kept workspace's (WS-63); a session's record lasts as WS-87 says.
-A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries whenever
-`records()` runs, and Redis expires them with `EX`. Nothing deletes a workspace: one that is not kept expires, and
-the next call that names it starts a new record.
+**WS-9.** Every write of a workspace's record sets its expiry as WS-94 says: now plus
+`workspace.ttl` (default 86400 s) unless its keepers keep it longer. A session's record lasts as
+WS-87 says. A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries
+whenever `records()` runs, and Redis expires them with `EX`. A workspace nothing keeps expires, and
+once its folder has been untouched for `workspace.ttl` it is buried (WS-98); the next call that
+names it starts a new record.
 
 **WS-10.** Every write is a compare-and-set against the record as it is at write time. Redis
 retries under `WATCH` up to ten times, then raises `StoreConflict`. A Redis key is the store's
@@ -285,7 +289,8 @@ the window starts the pings again. A person in the live view touches the session
 stops pinging it, and the store expires a record by its TTL. The only background tasks are waits
 that end when nothing is owed: the admin broadcast while a page listens, the recordings collector
 while a recording is owed, the session monitor while a session is watched, and a Control grant's
-poll while a request waits.
+poll while a request waits. A workspace is buried (WS-98) each time the admin list is built, the
+broadcast's rebuilds included, and when an open names it; never by a loop of its own.
 
 ## One call at a time
 
@@ -515,7 +520,7 @@ call that fails leaves it for the next one. A notice is dropped when `from` leav
 to the head.
 
 **WS-87.** A session's record lasts by its place in the list. The head lasts as the
-workspace does: `workspace.ttl` after its last use, or for ever in a kept workspace (WS-9, WS-63).
+workspace does: `workspace.ttl` after its last use, or as its keepers say (WS-94).
 Every other session lasts `session.sub_ttl` after its own last use, and leaves the list when it
 expires. A session that moves takes the lifetime of its new place. Every session's call writes the
 workspace's record, and a write of the workspace's record also slides its head's expiry, so the
@@ -568,10 +573,11 @@ the file's revision (inode, size and modification time) that holds the parsed re
 so a warm read is one `stat` and an edit on disk is seen at the next read. The server's own config
 stays as it was read at start ([config.md](config.md)).
 
-**WS-63.** A workspace whose folder holds `workspace.yaml` is kept: its record, and its head
-session's (WS-87), are written with no expiry while the file exists. Saving the file drops the expiry of a record that has one,
-and removing the file sets it again (WS-9), both at once, not at the record's next write. The
-admin's list of workspaces shows a kept workspace even when it has no record.
+**WS-63.** A workspace is kept by its keepers (WS-93). `workspace.yaml`, valid or not, is the
+`config` keeper: while the file exists, the workspace's record, and its head session's (WS-87), are
+written with no expiry. Saving or removing the file, like every write that adds or removes a keeper,
+applies the expiry WS-94 says at once, not at the record's next write. The admin's list of
+workspaces shows a kept workspace even when it has no record.
 
 **WS-65.** Only the admin writes a workspace's config, with `GET`, `PUT` and
 `DELETE /admin/workspaces/{key}/config` behind the Admin door. No MCP tool and no Token-door route
@@ -583,7 +589,7 @@ no caller is named `global`, so a config there would never apply.
   deeply to parse safely, is refused with a 400 naming
   the reason, and the file stays as it was. Valid text is written whole to a new file renamed over
   the old, so no read sees half of it.
-- `DELETE` removes the file, and the workspace expires again (WS-63).
+- `DELETE` removes the file, and the config keeps the workspace no longer (WS-63).
 
 **WS-66.** `workspace://current` carries `config`, every setting the file may hold as
 `{path: {value, source}}`. `source` is `workspace` when the file sets the value and `default`
@@ -609,6 +615,127 @@ log names the workspace and the reason once for each revision of the file.
 
 **WS-69.** A config the admin saved applies from the next call that reads it, with
 nothing restarted. A call already running finishes under the config it started with.
+
+## Kept, dormant and gone
+
+The reasoning is in [the workspace lifecycle design](../plans/2026-12-16-workspace-lifecycle-design.md).
+
+**WS-93.** A workspace is kept by its keepers. A keeper (`workspace.keepers.Keeper`) answers, for a
+workspace's name, a `Keep(kind, count, until)` or nothing: `count` is how many things of its kind
+the workspace holds, and `until` the time it stops keeping, in epoch seconds, or none for ever. A
+keeper answers nothing once its `until` has passed. The server registers three in a `Keepers`,
+in this order, and `Keepers.add` registers another:
+
+| `kind` | Keeps while | `count` | `until` |
+|---|---|---|---|
+| `config` | the folder holds `workspace.yaml`, valid or not (WS-61); one `lstat` (`Configs.kept`) | 1 | none |
+| `flows` | the workspace's own library holds a flow `FlowStore.names` lists (FLOW-13) | the flows | none |
+| `files` | Files holds a file `FileStore.files` lists (FILE-4) | the files | none |
+
+- With no `data.dir` there is no `flows` or `files` keeper, and `config` keeps nothing.
+- Nothing else keeps a workspace: not its saved site data (SITE-2), downloads, screenshots,
+  recordings, history or capture.
+- `Keepers.keeps` asks every keeper in order and answers what they hold. `global` is never asked
+  and never kept.
+- A keeper that raises `InvalidName`, for a name no folder can have or a folder that is a link,
+  keeps nothing. The `flows` and `files` keepers raise a folder the store cannot open for any
+  other reason than a link (`ELOOP`) or a non-folder (`ENOTDIR`) as its `OSError`. One that raises
+  anything else is logged at WARNING by the error's type and keeps
+  for ever, `Keep(kind, 0, None)`: a flows or files keeper whose read fails never lets a record
+  lapse or a folder go. The config keeper answers False when its `lstat` fails (`Configs.kept`), and
+  the folder guard (WS-98) still protects an unreadable folder.
+
+**WS-94.** A workspace's record, and its head session's (WS-87), take their lifetime from
+`Keepers.lifetime` at every write (`_Writes._lifetime`), with the store's own time, a
+`MemoryStore`'s clock or the system's for Redis:
+
+- no expiry at the first keep with no `until`: the keepers are asked in order and stop there, so a
+  workspace with a config costs one `lstat` per write;
+- else, when a keep has an `until`, `workspace.ttl` or the seconds to the latest `until`, rounded
+  up, whichever is longer;
+- else `workspace.ttl`.
+
+Every write that can add or remove a keeper then calls `WorkspaceLayout.retained`, which the server
+sets to `store.retain`, so the record's expiry follows at once, not at its next write:
+`WorkspaceLayout.write_config` and `remove_config` (which `Configs.save` and `Configs.remove` use),
+`FlowStore.save`, `write_text` and `delete`, and `FileStore.write_file`, `create_file`, `move_in`
+and `delete_file` in Files only. They sit in the stores, so the MCP tools, the Token-door routes and
+the admin's alike call it; a flow the admin moves to another library retains both workspaces. The
+write is done by then, so a `retained` that raises is logged at WARNING by type, and the expiry
+follows at the record's next write.
+
+**WS-95.** A workspace's last use is `used_at` on its record, in epoch seconds, absent before any
+and read as WS-11 reads a time. `Workspace.visited` stamps it, and every call on a session writes
+`visited` (`Workspaces._visit`), with a page or without; the admin's open stamps it too (WS-97).
+Nothing else does: not the admin's clears, a config save or a list. `Workspace.used` answers the
+last use: `used_at`, or for a record without it, the later of its newest history entry and its
+head's `last_used` (WS-88), else 0.
+
+**WS-96.** A workspace is in one of three states, judged when the admin list is built
+(UI-33), by `Workspaces.clock`:
+
+- **active:** it has a live record and nothing keeps it; or it is kept, has a live record, and its
+  last use (WS-95) is within `workspace.ttl`;
+- **dormant:** it is kept and not active, a kept workspace with no record included (never used, or
+  a memory store after a restart);
+- **gone:** it has no live record and nothing keeps it. It is not listed, and WS-98 buries it.
+
+Each row of the list carries `state`, `"active"` or `"dormant"`; `last_used`, the last use in whole
+epoch seconds, null with no record or no use; and `kept_by`, each keep as `{kind, count, until}`,
+empty when nothing keeps it. `kept` still says the workspace has a config (UI-74). The rows are
+sorted by `last_used`, newest first, then the rows with none by key. The kept workspaces with no
+record come from one walk of `WorkspaceLayout.workspaces()` per build, which lists only the folders
+whose name `valid_name` returns unchanged, so trash (WS-98) and a folder made by hand are never
+rows. Each name there with no live record is asked of the keepers, and one nothing keeps is handed
+to `Workspaces.bury`. `global` is never listed.
+
+**WS-97.** `POST /admin/workspaces/{key}/open` (`admin_open_workspace`), behind the Admin door,
+makes a workspace active. `Workspaces.wake` writes its record through `change_shared` with
+`used_at` set to now, making the record when there is none and a keeper keeps it; a new record takes
+its lifetime from WS-94. The route answers the workspace's row as the list has it (WS-96), and marks
+the list changed (UI-34).
+
+- `global` is refused with a 400, `the shared library is not a workspace: there is nothing to
+  open`.
+- A name `valid_name` would change, such as one with a surrounding space, is refused with a 400
+  (`InvalidName`) before any keeper is asked.
+- A workspace with no record and no keeper is a 404, `no workspace called {key}: it has no record
+  and nothing keeps it`, as is one whose row cannot be read back from the store.
+
+**WS-98.** A gone workspace (WS-96) leaves no folder and no record. `Workspaces.bury` runs on the
+admin list's build, for each folder WS-96 hands it, and in an open (`Workspaces._seat`) when the
+workspace has no record, before the record is made, so a new workspace never shows a gone one's
+files. It never runs in a loop (WS-57) or inside a store write. It deletes nothing for `global`,
+with no `data.dir`, for a name `valid_name` would not return unchanged, for a live record or for
+any keeper. Otherwise `WorkspaceLayout.bury_folder`, in order:
+
+1. ends at a folder that is absent, and never follows or deletes one that is a link;
+2. **the guard:** ends at a folder that, or anything in which, was modified within
+   `workspace.ttl`. It reads modification times with `lstat` and follows no link, so a read does
+   not count. A folder that cannot be read stays too, logged at WARNING by type; one gone, another
+   burial having renamed it, ends it silently. The guard spares
+   a folder touched within `workspace.ttl`, whatever a record cannot show: a recording still owed
+   (`recordings/.pending/`), a first use under way, a memory store's workspace after a restart when
+   its folder was touched;
+3. checks the folder is still there, ending silently when another burial won while the guard
+   walked, then asks again for a keeper and, last, a live record. With either, the folder stays and
+   nothing is forgotten. With neither, it forgets the records left under the name, the workspace's
+   and every session's, and their capture (`Workspaces.forget`). The forget runs only after the
+   guard and this re-check, just before the rename, since a concurrent first open seats its records
+   only after it sees the folder gone or renamed; with no lock per workspace, an open that seats its
+   record between the record check and the forget can still lose it;
+4. renames the folder to `.gone-<uuid4 hex>` directly under `<data.dir>/workspaces/`, a name no
+   listing reads, so nothing is ever seen half deleted. A rename that finds the folder gone, another
+   burial having won, ends it silently; one that fails otherwise is logged at WARNING by type, and
+   the next list tries again;
+5. removes every `.gone-*` folder there, trash a crash or a failed removal left included. A removal
+   that fails is logged at WARNING by type and waits for the next burial.
+
+A burial is logged at INFO, `workspace {name}: gone, its folder was deleted`. A bury that stops
+before the rename forgets nothing, so records left under a name with no folder, or with no
+`data.dir`, lapse by their own TTL. So does what else a gone workspace leaves: the scrubber's parked
+forms and origins (SEC-36) and the pointer and tab keys (ACT-24, ACT-46). The config and flow-hint
+caches are keyed by a revision and never serve a gone workspace again.
 
 ## The context in parts
 

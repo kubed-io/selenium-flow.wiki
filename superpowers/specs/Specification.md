@@ -61,9 +61,12 @@ basename, ignoring case and folder, so `specs/secrets.md` would answer to the sa
 Each word below means one thing, here and in the code. The area named at a term owns its rules.
 
 - Workspace. The box a caller names, with `?workspace=` or the `Sf-Workspace` header. It holds
-  flows, files, site data, history, capture and the settings it opens browsers with. It is never
-  deleted: it expires `workspace.ttl` seconds after its last use
-  ([workspaces-and-sessions.md](workspaces-and-sessions.md)).
+  flows, files, site data, history, capture and the settings it opens browsers with. One its keepers
+  keep stays, active or dormant; one nothing keeps expires `workspace.ttl` seconds after its last
+  use, and its folder goes once untouched that long
+  ([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-96, WS-98).
+- Keeper. What keeps a workspace from going: its config, its saved flows, its kept files
+  ([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-93).
 - Session. A live browser open in a workspace, one of the workspace's ordered list (WS-81), each
   one browser at a time, started by `open_session` and ended by `end_browser`, the admin's End or
   the Grid's reaper. The session at the head of the list is main; every other is a sub-session only
@@ -169,7 +172,7 @@ threads (RUN-12 to RUN-15), and where every piece of data lives (RUN-16 to RUN-1
 |---|---|
 | `server.py`, `main.py`, `config.py`, `components.py` | Loading the config and wiring every part below into one `QuickMCP`: `main.cli`, a `kubed.mcp.Cli` composed for each call, loads the config, `create_app` builds the server from it, the `QuickMCP` first, and `run()` serves it; the components start with it and report on its probes |
 | `core/` | The browser actions (`actions.py`), the recipe, the Grid client (`browser.py`), the capability table, element probes, the pointer, keys and the page JavaScript in `js/` |
-| `workspace/` | Which browser a caller means (`workspaces.py`), the record store, session settings, the per-session turn, the call bracket (`calls.py`), the current origin and the secret scrub |
+| `workspace/` | Which browser a caller means (`workspaces.py`), the record store, what keeps a workspace (`keepers.py`), session settings, the per-session turn, the call bracket (`calls.py`), the current origin and the secret scrub |
 | `mcp/` | The MCP surface: tools, resources, where the plugin folder sits (`skill.py`), `show`, completions, progress and long waits, and the middleware for failures, control notices and scrubbed resources |
 | `http/` | The HTTP surface's shared parts: auth and doors, the one request answer, files and signed links; `http/admin/` is the admin UI's page and API |
 | `routes.py`, `spec/` | The HTTP routes for every capability and the OpenAPI document built from the same table |

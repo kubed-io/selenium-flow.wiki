@@ -9,6 +9,18 @@
 > [workspace lifecycle](2026-12-16-workspace-lifecycle.md). Nothing has shipped yet. When it ships,
 > WS-93 to WS-98 hold it, with WS-7, WS-9, WS-57, WS-63, WS-87, FILE-5, RUN-16, SITE-2 and UI-33
 > reworded to agree.
+>
+> **Shipped (2026-12-16, PR #296).** Sections 1 to 7 landed as written. Section 8 differs: `bury`
+> forgets the name's records only on the way to a burial, after the guard and a second check for a
+> keeper and a record, just before the rename (with no lock per workspace, a concurrent first open
+> that seats its record in that last moment can still lose it), so a bury that stops earlier
+> forgets nothing and records under a
+> name with no folder, or with no `data.dir`, lapse by their own TTL ("with no `data.dir`, only step
+> 3 applies" no longer holds); a rename that loses to another burial is silent; the `.gone-*` trash
+> is emptied only after a rename, not at the start of each bury; an unreadable folder counts as
+> touched. `WorkspaceLayout.workspaces` lists only names `valid_name` returns unchanged. WS-93 to
+> WS-98 hold it, with WS-7, WS-9, WS-57, WS-63, WS-65, WS-87, FILE-5, RUN-16, RUN-18, SITE-2, UI-33
+> and ERR-30 reworded, and the glossary's *Workspace* and *Keeper*.
 
 ## Why
 

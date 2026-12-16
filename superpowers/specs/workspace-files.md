@@ -43,9 +43,10 @@ was started with no DATA_DIR, so there is nowhere to keep them`. Downloads still
 recording, a kept download. Screenshots and Recordings hold what the server made until it is kept or
 cleared.
 
-**FILE-5.** No folder has an expiry, a size cap or a file-count cap. A file leaves a folder only by Keep
-(a move out of Screenshots or Recordings), a clear, or a delete (FILE-42 to FILE-44). A workspace's
-record expires after `workspace.ttl`; its folders do not.
+**FILE-5.** No folder has a size cap or a file-count cap. A file leaves a folder by Keep (a move
+out of Screenshots or Recordings), a clear or a delete (FILE-42 to FILE-44). A workspace's folder is
+deleted whole when the workspace is gone and the folder has been untouched for `workspace.ttl`
+(WS-98); a kept workspace's folder never is.
 
 **FILE-6.** Downloads belong to the Grid. The Grid offers list, read one and delete all, so the
 server offers those and no per-file delete. A download lives until the browser ends, the Grid reaps

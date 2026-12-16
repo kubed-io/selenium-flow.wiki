@@ -162,7 +162,7 @@ write is already durable.
 
 | What | Memory store | Redis store |
 |---|---|---|
-| Workspace records: settings, page, history, site data, saved reopen notice | lost | kept, for `workspace.ttl` after the last write |
+| Workspace records: settings, page, history, site data, saved reopen notice | lost | kept, for the lifetime WS-9 and WS-94 give |
 | Browsers on the Grid | alive, but nothing names them until the Grid reaps them | alive; the next call binds to its workspace's browser |
 | Pointer positions | lost | kept |
 | Flows, kept files, screenshots, recordings, recording notes under `data.dir` | kept | kept |
@@ -228,7 +228,7 @@ running at all (a test or a script).
 ## Data
 
 **RUN-16.** Everything on disk. The paths under `<data>` and `recording.dir` exist only when
-`data.dir` is set, and no folder has an expiry or a cap (FILE-5).
+`data.dir` is set, no folder has a cap, and a folder goes only as FILE-5 says.
 
 | Path | Holds | Owner |
 |---|---|---|
@@ -250,7 +250,7 @@ and anything that is not a regular file (FILE-11).
 
 | Key | Holds | Expiry | Owner |
 |---|---|---|---|
-| `<store prefix>:workspace:<workspace>` (by default `selenium-flow:workspace:<workspace>`) | the workspace record, one JSON object | `workspace.ttl` from each write | WS-7 to WS-11 |
+| `<store prefix>:workspace:<workspace>` (by default `selenium-flow:workspace:<workspace>`) | the workspace record, one JSON object | WS-9, WS-94 | WS-7 to WS-11 |
 | `<store prefix>:workspace:<workspace>/<session>` | a session's record, one JSON object | WS-87 | WS-7, WS-87 |
 | `<store prefix>:workspace:pointer:<Grid session id>` | the pointer's last position, a JSON `[x, y]` | `workspace.ttl` | ACT-24 |
 | `<store prefix>:workspace:tabs:<Grid session id>` | the browser's tabs: their ids and window handles, the current one and the next id, one JSON object | `workspace.ttl` | ACT-46 |

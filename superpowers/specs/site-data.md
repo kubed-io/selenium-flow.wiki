@@ -28,7 +28,7 @@ this file holds the routes behind them.
 
 **SITE-2.** A workspace's record has two fields for this area: `history` and `site_data`. They live
 in the workspace store (memory or Redis) and nowhere else, so they are never on this server's disk,
-and they expire with the record, `workspace.ttl` seconds after its last use.
+and they expire with the record (WS-9). Saved site data keeps no workspace (WS-93).
 
 **SITE-3.** Ending a browser keeps both fields, whether the end is `end_browser`, the admin's End or
 the Grid's reaper. Binding a new browser keeps both, except that a declined restore empties

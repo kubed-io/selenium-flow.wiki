@@ -4,6 +4,16 @@
 > [workspace lifecycle](2026-12-16-workspace-lifecycle-design.md): #291's draft spec as the parent
 > ruled it (P1 to P5) and as approved, with the corrections found at plan time. Nothing has shipped
 > yet.
+>
+> **Shipped (2026-12-16, PR #296).** Tasks 1 to 5 landed. Task 4's `bury` differs from its
+> steps: the forget runs only after the guard and a second check for a keeper and a record, just
+> before the rename, so a concurrent first open loses what it seated only in that last moment (a
+> tiny window remains without a lock per workspace); a rename that loses
+> to another burial is silent; the trash is emptied only after a rename, not first; an unreadable
+> folder counts as touched; `WorkspaceLayout.workspaces` lists only names `valid_name` returns
+> unchanged, so a whitespace-padded name is skipped too. The goldens were regenerated in Task 3's
+> commit, no test besides the golden needed `workspaces.clock` pinned, and nothing outside the
+> plan's files changed. WS-93 to WS-98 hold it, with the ids the design's header names.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
