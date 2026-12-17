@@ -3,7 +3,22 @@
 > **History.** Drafted 2026-12-17 for #293 (PR #304), sub-issue 5 of the epic #289. The design is
 > [workspace state in the admin UI](2026-12-17-workspace-state-ui-design.md): #293's draft spec as
 > the epic approved it on 2026-12-17, finished against the merged code of #291, #292 and #294, with
-> the corrections found at plan time. Nothing has shipped yet.
+> the corrections found at plan time.
+>
+> **Shipped.** Six commits built it: the list's keepers line, dormant rows and the masthead's note;
+> the one `open` a dormant page sends; the shared card with its countdown, the scope chips and
+> `SecretsBoard`; the add dialog with Move and Delete; the workspace's Secrets tab with Edit in
+> Config; the Config tab's `secrets.entries`. UI-84 to UI-89 hold it, beside UI-18, UI-25, UI-28,
+> UI-32, UI-37, UI-42, UI-44, UI-51, UI-72, UI-74, UI-79 and UI-83, rewritten. Where the code
+> differs from the body below: the countdown's one timer is set again after every fire, and a fire
+> that comes early or at the `2 ** 31 - 1` ms cap with the expiry still ahead does not reload; the
+> empty state and the chips read the entries drawn, so a listing whose temp entries have all expired
+> by the browser's clock reads `No secrets yet.`, and a picked chip whose workspace leaves is
+> forgotten; the workspace tab has no `h2`, its heading row being the button, the warning and the
+> sentence; Edit in Config keeps a history entry and scrolls once the Config tab shows, another tab
+> showing first drops the scroll; a failed listing load on the workspace tab is tried again on the
+> next push; the add dialog clears its values on every way out, and opening it clears nothing; the
+> `admin` bundle is 66.3 KB gzipped, so `ui/scripts/size.mjs` is unchanged.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
