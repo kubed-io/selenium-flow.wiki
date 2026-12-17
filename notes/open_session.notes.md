@@ -1,6 +1,6 @@
 ## Chrome or Firefox
 
-`browser` picks which, and the default is `chrome`. Both are plain W3C WebDriver, so every other
+`browser` picks which, and the default is `chrome`. Both are plain [W3C WebDriver](https://www.w3.org/TR/webdriver2/), so every other
 action behaves the same on both and only this call differs.
 
 ```json
@@ -18,7 +18,7 @@ two differently.
   asked for. Where the browser nodes scale from zero, the first open of a browser also waits while
   a node boots, for as long as the Grid does.
 - A reaped session comes back as the same browser. The choice is stored with the workspace, so the
-  reopen after the Grid expires an idle browser keeps it.
+  reopen after the Grid expires an idle browser keeps it ([Workspaces](Workspaces#when-the-browser-goes-away)).
 
 An explicit `browser` is checked strictly: `"chrom"` is an error, never Chrome. The server's default
 (`session.browser` / `SESSION_BROWSER`) and the client's (`?browser=` / `Sf-Browser`) are lenient
@@ -32,7 +32,7 @@ nothing ends, opens or is restored, and a `url` navigates.
 A `browser` or other option you pass that differs from the live browser's, or `fresh=true`, ends it
 and opens a new one.
 
-`fresh=true` starts on about:blank with your saved site data restored. With
+`fresh=true` starts on about:blank with your [saved site data](save_site_data) restored. With
 `restore_site_data=false` as well, it starts as a new user.
 
 ## A version, or a capability no option covers

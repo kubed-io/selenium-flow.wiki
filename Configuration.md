@@ -221,11 +221,16 @@ export GRID_URL=http://selenium-hub:4444
 selenium-flow --log-level DEBUG
 ```
 
-The Settings tab of the admin UI shows every value and where it came from.
+This file expects a [Redis](https://redis.io/) at `redis.example.com`, and the boot stops without
+one. Swap in your own host, or drop the `store` and `redis` sections to use the in-memory store. To
+check a file without starting the server, run `selenium-flow check` with the same `CONFIG_FILE`
+and flags: it loads everything and prints the boot line.
+
+The Settings tab of the [admin page](Administration) shows every value and where it came from.
 
 ## Bound the page load
 
-Set `session.page_load_timeout`: with no bound, one hung page holds a Grid slot until the Grid reaps
+Set `session.page_load_timeout`: with no bound, one hung page holds a [Selenium Grid](https://www.selenium.dev/documentation/grid/) slot until the Grid reaps
 it.
 
 ## Keeping a browser alive
@@ -239,20 +244,20 @@ Each browser kept alive holds one Grid slot. Where nodes run one session each an
 one node pod, so a long window can leave others waiting for a browser. `0` turns it off.
 
 Capture does not follow it: a browser opened with `capture=true` stops capturing after the Grid's
-timeout without a call, and the next call picks capture up again. A person watching in the live view
+timeout without a call, and the next call picks capture up again. A person watching in the [live view](Live-View)
 keeps a browser alive anyway, through the Grid. A node timeout of 60 seconds or less cannot be held
 reliably, because the keep-alive pings at most once a minute.
 
 ## The environment is lenient, the file is not
 
-An environment variable the server does not know is ignored, because Kubernetes injects
+An environment variable the server does not know is ignored, because [Kubernetes](https://kubernetes.io/) injects
 `<SERVICE>_PORT` variables into every pod. A key the file does not know stops the boot, because it is
 a typo. Four retired variables stop the boot too, each naming what replaces it: `REDIS_URL`,
 `REDIS_PREFIX`, `WORKSPACE_STORE` and `LIVE_AWAIT_CAP`.
 
 The exception: a Kubernetes Service named `redis` injects `REDIS_PORT=tcp://…`, which is a known
 setting and stops the boot on a value that was never meant as one. Set `enableServiceLinks: false`
-on the pod.
+on the pod ([Kubernetes](Kubernetes#the-deployment) lists the rest of what the Deployment needs).
 
 ## Lists and booleans in env and flags
 
@@ -272,7 +277,7 @@ the boot. Unset, temp secrets are kept unencrypted. See [Secrets](Secrets#sealin
 
 ## OIDC needs the token
 
-`oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on dots:
+`oidc` without `auth.token` stops the boot. [Authentication](Authentication) covers both. `oidc.roles_claim` walks objects on dots:
 `realm_access.roles` reads `{"realm_access": {"roles": [...]}}`.
 
 ## Logging
