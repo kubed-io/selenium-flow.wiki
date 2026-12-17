@@ -1,8 +1,8 @@
 # Secrets
 
 A secret is a named set of keys, such as `nextcloud` with `username` and `password`, that an operator
-put on the server, or an admin mapped for one workspace. A caller can type one and can never see
-one: no tool, resource or report returns a value.
+put on the server, or an admin mapped for one workspace or typed in for a while. A caller can type
+one and can never see one: no tool, resource or report returns a value.
 
 A password an agent holds is in its transcript, its tool call and whatever its host logs. A password
 it only names is in none of them. The exact rules are in the
@@ -30,9 +30,10 @@ https://nextcloud.example.com
 ```
 
 A secret with no `_allowed_urls` is refused: it cannot be bound, and the listing says what to fix.
-There is no wildcard. With no `SECRETS_DIRS`, no `secrets.entries` in the config file and no secret
-mapped in the workspace's own `workspace.yaml`, the feature is off for that workspace, and
-`secret://secrets` says so instead of returning an empty list.
+There is no wildcard. With no `SECRETS_DIRS`, no `secrets.entries` in the config file, no global
+temp secret, and no secret mapped in the workspace's own `workspace.yaml` or added to it as a temp
+secret, the feature is off for that workspace, and `secret://secrets` says so instead of returning
+an empty list.
 
 ## What a caller sees
 
@@ -43,6 +44,7 @@ mapped in the workspace's own `workspace.yaml`, the feature is off for that work
 | `keys` | what may be named as `key` |
 | `allowed_urls` | the only sites it may be typed on, as exact origins |
 | `scope` | `global` (the server's, seen by every workspace) or `workspace` (this workspace's own) |
+| `temp` | an admin added it, and it expires at `expires_at` unless it is used |
 | `refused` | why it cannot be used yet, and which file or setting to fix |
 
 ## Binding one
@@ -117,6 +119,65 @@ secrets:
   by hand without one refuses every call in that workspace until it is fixed.
 - A global secret of the same name wins. The save is refused, naming it. A global secret added on
   the server later leaves the workspace's listed as `refused` until it is renamed.
+
+## Temp secrets
+
+An admin can type a secret's value into the admin API, for every workspace or for one, and an agent
+can type it at once on its allowed sites. It goes away after a stretch without use. No tool adds
+one, and the server never writes one to disk.
+
+```
+POST /admin/secrets                                     # for every workspace
+POST /admin/workspaces/{key}/secrets                    # for one workspace
+
+{"name": "app", "description": "The app's admin",
+ "keys": {"username": "admin", "password": "…"},
+ "allowed_urls": ["https://app.example.com"], "ttl": 86400}
+```
+
+- `name`, `keys` and `allowed_urls` are required, and `allowed_urls` is a list of bare origins as
+  above. `description` and `ttl` are optional. The answer is the secret's listing entry, never a
+  value.
+- `ttl` is how long it lasts after it was added or last typed, in seconds: from 3600 (an hour) to
+  7776000 (90 days), 86400 (a day) by default. Only typing it with `write` or a flow step starts the
+  clock again: listing it, scrubbing with it, or opening its workspace does not. An entry's
+  `expires_at` says when it goes, as of the listing.
+- A name a mounted, configured or mapped secret already holds is refused. If one appears later, the
+  temp secret is listed `refused` and that secret stands. A global temp secret wins over a
+  workspace's of the same name the same way.
+- There is no edit. Delete it with `DELETE /admin/secrets/{name}` or
+  `DELETE /admin/workspaces/{key}/secrets/{name}` and add it again.
+- `POST /admin/workspaces/{key}/secrets/{name}/move` with `{"to": "global"}` moves a workspace's
+  temp secret to every workspace, keeping its sites and its time left.
+
+Temp secrets are kept where `store.engine` keeps workspaces ([Configuration](Configuration)). With
+`memory`, the default, a restart loses them, and replicas do not share them. With `redis` they are
+in Redis, and while Redis is down every call whose result needs scrubbing fails and no secret can be
+typed: the server will not return a result it could not check.
+
+### Sealing them
+
+Set `secrets.temp.key` in the config file to keep the values encrypted in the store with
+AES-256-GCM. It names a file or an environment variable holding 32 random bytes in base64, never the
+key itself:
+
+```sh
+openssl rand -base64 32 > /run/secrets/temp-key
+```
+
+```yaml
+secrets:
+  temp:
+    key: {file: /run/secrets/temp-key}    # or {env: TEMP_SECRETS_KEY}
+```
+
+A key that is missing or is not base64 of 32 bytes stops the boot, naming the file or the variable.
+With a key, a copy of the store shows no value, and a sealed secret whose sites, name or workspace
+were changed in the store is refused. A secret added before the key was set keeps working. One
+sealed under another key is listed `refused` and must be added again. There is no rotation: a new
+key means adding the sealed secrets again. The admin listings' `temp` block says whether the values
+are sealed, and `warn_plaintext` is true when they sit in a Redis with no key and no
+`redis.password`.
 
 ## A parameter or a secret?
 

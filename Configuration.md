@@ -265,6 +265,11 @@ on the pod.
 
 The file's `secrets.entries` section defines secrets. See [Secrets](Secrets).
 
+`secrets.temp.key` names the key that seals temp secrets in the store, as `{file: <path>}` or
+`{env: <NAME>}`, never the key itself, and only the config file sets it. The file or the variable
+holds base64 of 32 random bytes (`openssl rand -base64 32`); one that is missing or is not that stops
+the boot. Unset, temp secrets are kept unencrypted. See [Secrets](Secrets#sealing-them).
+
 ## OIDC needs the token
 
 `oidc` without `auth.token` stops the boot. `oidc.roles_claim` walks objects on dots:

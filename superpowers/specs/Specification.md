@@ -65,7 +65,7 @@ Each word below means one thing, here and in the code. The area named at a term 
   keep stays, active or dormant; one nothing keeps expires `workspace.ttl` seconds after its last
   use, and its folder goes once untouched that long
   ([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-96, WS-98).
-- Keeper. What keeps a workspace from going: its config, its saved flows, its kept files
+- Keeper. What keeps a workspace from going: its config, its saved flows, its kept files, a live temp secret
   ([workspaces-and-sessions.md](workspaces-and-sessions.md), WS-93).
 - Session. A live browser open in a workspace, one of the workspace's ordered list (WS-81), each
   one browser at a time, started by `open_session` and ended by `end_browser`, the admin's End or

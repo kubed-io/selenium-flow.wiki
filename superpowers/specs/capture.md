@@ -281,9 +281,11 @@ secrets in scope on its new origin are read, then replay masked through the same
 
 Each drop is counted in `dropped`, and none is kept raw.
 
-With a `data.dir` secrets are on even when nothing is mapped, so a page's events wait for its
-workspace's view to be built: one `lstat` of `workspace.yaml` on a scrubber thread, plus the global
-part once its 30 seconds have passed. A read in that instant can miss the newest rows by a few
+Secrets are on on every server, since the temp kinds are always built (SEC-8), so the hold applies
+everywhere, with or without a `data.dir` and with nothing configured: a page's events wait for its
+workspace's view to be built on a scrubber thread, which reads the temp tokens (two GETs on
+`redis`), one `lstat` of `workspace.yaml` with a `data.dir`, and the global part once its 30
+seconds have passed or a token moved. A read in that instant can miss the newest rows by a few
 milliseconds, and a page firing more than 200 events in it drops the oldest, counted in `dropped`.
 
 **CAP-61.** The headers `authorization`, `proxy-authorization`, `cookie` and `set-cookie` (any case)

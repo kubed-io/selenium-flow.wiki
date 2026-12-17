@@ -1,10 +1,10 @@
 # Secrets and scope
 
-An operator puts secrets on the server, an admin may map more for one workspace, and a caller types
-one into a page by name. The value never comes back to the caller. This area covers where secrets
-come from, which workspaces see each, how each names the sites it may be typed on, how one is bound
-to a write, and how every result, resource, log line and error is kept free of the values of the
-secrets allowed on the site it came from, typed or not.
+An operator puts secrets on the server, an admin may map more for one workspace or type a temp
+secret in for a while, and a caller types one into a page by name. The value never comes back to
+the caller. This area covers where secrets come from, which workspaces see each, how each names the
+sites it may be typed on, how one is bound to a write, and how every result, resource, log line and
+error is kept free of the values of the secrets allowed on the site it came from, typed or not.
 
 ## Use cases
 
@@ -21,12 +21,15 @@ secrets allowed on the site it came from, typed or not.
   it.
 - An admin maps a credential file already on the server as a secret in one workspace's
   `workspace.yaml`. That workspace's agent lists and types it, and no other workspace sees it.
+- An admin types a credential into the admin API for one workspace for an afternoon. That
+  workspace's agent types it at once on its allowed sites, and a day after its last use it is gone.
 
 ## Neighbours
 
 **SEC-1.** Who may call is in [auth-and-roles.md](auth-and-roles.md). The workspace, its record and
 the reopen are in [workspaces-and-sessions.md](workspaces-and-sessions.md), and so is the
-workspace's config, where its own secrets are mapped (WS-61). The setting names and the Settings tab
+workspace's config, where its own secrets are mapped (WS-61), and what keeps a workspace holding
+temp secrets (WS-93). The setting names and the Settings tab
 are in [config.md](config.md). Capture's buffers, caps and views are in [capture.md](capture.md);
 this file holds what capture masks and when. A flow step's `args.secret` is saved and run as
 [saved-flows.md](saved-flows.md) says. Site data is in [site-data.md](site-data.md).
@@ -43,7 +46,8 @@ by exception type, never its text.
 
 **SEC-3.** `secrets.dirs` lists the directories as `PATH` does. A name in more than one comes from
 the first directory only, and the others add nothing to that secret. A directory that cannot be
-listed counts as empty.
+listed counts as empty. A global temp secret (SEC-79) adds nothing to another secret either, but
+one whose name a directory or `secrets.entries` holds is listed refused, never dropped (SEC-77).
 
 **SEC-4.** A secret's keys are the regular files one level inside its directory, except those whose
 names start with `.` or `_`. `_description` is the description and `_allowed_urls` is the leash. A
@@ -64,50 +68,70 @@ key is read at the moment it is used. A `value` key is held as a secret string a
 listed or shown in the Settings tab.
 
 **SEC-8.** The catalogue always exists (`secrets.from_settings`). Secrets are on when it is active
-(`Catalogue.active`): some kind built something, which `secrets.dirs` or `secrets.entries` not
-empty does, and so does a `data.dir`, through the `workspace` kind (SEC-76). An inactive catalogue
-reads and scans nothing: every result and resource is returned as the same object, unscanned, and
-capture holds nothing.
+(`Catalogue.active`): some kind built something. On a server they are always on: the server always
+hands the catalogue its temp store, so the `temp` and `temp-workspace` kinds always build (SEC-79),
+because an admin can add a temp secret at any moment. `secrets.dirs` or `secrets.entries` not empty
+builds the directory and config kinds beside them, and a `data.dir` the `workspace` kind (SEC-76).
+A catalogue built without a temp store and with nothing else is inactive: it reads and scans
+nothing, every result and resource is returned as the same object, unscanned, and capture holds
+nothing.
 
-A workspace's view (SEC-75) is `off` when no global kind built anything and the workspace maps
-nothing, a refused entry included. The listing and a bind answer an `off` view with `secrets.OFF`:
-`secrets are not enabled for this workspace: the server has no secrets.dirs or secrets.entries, and
-this workspace's workspace.yaml maps none`.
+A workspace's view (SEC-75) is `off` (`View.off`) when the catalogue is `off`, the view holds no
+global secret, and the workspace holds none of its own, a refused entry included. `Catalogue.off`
+is true when no global source or overlay without a `token` was built: a temp kind can hold nothing,
+so it alone leaves the catalogue `off`, and a server with only temp secrets, none added, reads as
+off until one is. The listing and a bind answer an `off` view with `secrets.OFF`: `secrets are not
+enabled for this workspace: the server has no secrets.dirs, secrets.entries or global temp secret,
+and this workspace maps none in its workspace.yaml and has no temp secret`.
 
 A view is `empty` when it holds no usable secret. A scrub with an empty view reads nothing and
 scans only with the forms the workspace's browsers already hold (SEC-34). With none, the result is
 returned as the same object. A view that cannot be built fails the scrub closed (SEC-41).
 
-With a `data.dir` the catalogue is active even where nothing is mapped, so capture holds a page's
-events until that workspace's view is built (CAP-60): one `lstat` of `workspace.yaml` on a scrubber
-thread, plus the global part once its 30 seconds have passed.
+Since the catalogue is active on every server, capture holds a page's events until that
+workspace's view is built (CAP-60), on a scrubber thread: the temp tokens (SEC-82), which on
+`redis` are two GETs, one for `global` and one for the workspace; with a `data.dir`, one `lstat`
+of `workspace.yaml`; and the global part once its 30 seconds have passed or a token moved.
 
 The global listing is cached for 30 seconds and holds no value. SEC-75 says which workspace sees
 which secret.
 
 **SEC-74.** Each place secrets come from is a kind. A kind is a class registered in the entry-point
 group `secrets.selenium_flow.kubed.io`, under its `kind`. Its `role` is `source` or `overlay`, and
-its `scope` is `global`, the default, or `workspace`. The server registers three:
+its `scope` is `global`, the default, or `workspace`. The server registers five:
 
 - `filesystem`, global, one source per `secrets.dirs` path (SEC-2 to SEC-4);
 - `config`, a global overlay built from `secrets.entries` (SEC-5 to SEC-7);
 - `workspace` (`WorkspaceMappings`), a workspace source built when the server has a `data.dir`,
-  which reads each workspace's mappings (SEC-76).
+  which reads each workspace's mappings (SEC-76);
+- `temp` (`temp_secrets.TempSecrets`), a global source, and `temp-workspace`
+  (`temp_secrets.WorkspaceTempSecrets`), a workspace source, each built over the server's temp
+  store (SEC-79), with `order` 200, so each comes after `filesystem` or `workspace`.
 
 A source's secrets are whole, and the first match wins. An overlay applies over every global
 source's secrets, as SEC-6 says for `config`. A workspace kind is always a source: its secrets are
-whole and never merge over another (SEC-77).
+whole and never merge over another (SEC-77). A source that sets `shadowed_listed`, which only the
+temp kinds do, has an entry whose name an earlier source or an overlay holds listed refused, never
+dropped, and an overlay never applies to its entries (SEC-77).
 
 A global kind's `build` takes the settings and `config_file`, and a workspace kind's takes
-`configs` too. A workspace kind's instance answers per workspace (`WorkspaceSource`): `names`,
-`entry`, `value`, `stamp` and `token(workspace)`, which is cheap and moves whenever that
-workspace's secrets may have changed. The catalogue owns its keys through `WorkspaceOwner`, as it
-owns any source's. A global instance may have `token()`, and SEC-33 says what a token moves.
+`configs` too. A kind's `wants` names what else `build` takes from the server, as keywords: the
+temp kinds want `temp`, the temp store, and build nothing without it. A workspace kind's instance
+answers per workspace (`WorkspaceSource`): `names`, `entry`, `value`, `stamp` and
+`token(workspace)`, which is cheap and moves whenever that workspace's secrets may have changed.
+The catalogue owns its keys through `WorkspaceOwner`, as it owns any source's. A global instance
+may have `token()`, and SEC-33 says what a token moves.
+
+An instance may also answer `used`: `used(name, key)` for a global one, `used(workspace, name,
+key)` for a workspace one, which a bind calls (SEC-81). A workspace instance may answer
+`workspaces()`, the workspaces it holds secrets for: `WorkspaceMappings` the workspaces that keep a
+config (`Configs.kept_names`), `WorkspaceTempSecrets` those holding a live temp secret.
+`Catalogue.holders()` is their sorted union (SEC-78).
 
 The catalogue applies global kinds before workspace kinds; within each, sources first and overlays
 after, each by the kind's `order` and then its name, and a kind's own in the order it built them.
 
-The three built-in kinds are required. One missing stops the boot with a `RuntimeError` naming it,
+The five built-in kinds (`BUILT_IN`) are required. One missing stops the boot with a `RuntimeError` naming it,
 such as `secrets.selenium_flow.kubed.io: the built-in kind 'config' is not installed; install
 kubed-selenium-flow (pip install -e . in a checkout)`. When every kind is missing, the entry-point
 group's own error stops it first. A kind registered under a name that is not its `kind` stops the
@@ -121,14 +145,21 @@ that workspace's view alone. A workspace's view holds the global secrets and its
 another workspace's.
 
 - `Catalogue.view(workspace)` builds a `View` and takes its snapshot once: the global part, each
-  workspace source's part for that workspace, the clash check (SEC-77), and then the union.
-  `view("")` holds the global secrets alone, and the catalogue's own `entry`, `value`,
-  `unresolved`, `allows`, `revision`, `forms_for` and `leashed` answer for it.
+  workspace source's part for that workspace, the clash check (SEC-77), and then the union. An
+  empty name is refused with the `ValueError` `a secrets view needs a workspace name`, so no caller
+  reaches the global view by leaving its workspace out.
+- `Catalogue.shared_view()` is the global view: the global secrets alone, the shadowed ones listed
+  (SEC-77). The catalogue's own `entry`, `value`, `unresolved`, `allows`, `revision`, `forms_for`
+  and `leashed` answer for it, and `refuse_clash`, `listing_all` and `holder_of` read it. A scrub
+  of a read whose session key names no workspace uses it (`Scrubber._view`).
+- `binding.bind_into`, `flows.engine.resolve_step` and `Catalogue.listing` take the workspace with
+  no default.
 - A scrub, a bind (its check and its typing, in `binding.bind_into`) and a listing each build one
   view and use it throughout, so one call reads one snapshot. A value is still read from its owner
   when it is used (SEC-21): the snapshot fixes which secret and which owner.
-- A view that cannot be built, such as one whose token raises, fails its call: a scrub with
-  `ScrubFailed` (SEC-41), and a bind or a caller's listing with the error (the admin's: SEC-78). Nothing serves an older snapshot.
+- A view that cannot be built, such as one whose token raises (a temp token during a Redis outage,
+  SEC-82), fails its call: a scrub with `ScrubFailed` (SEC-41), and a bind or a caller's listing
+  with the error (the admin's: SEC-78). Nothing serves an older snapshot.
 
 **SEC-76.** A workspace maps its own secrets under `secrets.entries` in its `workspace.yaml`
 (WS-61). An entry has `allowed_urls` and `keys`, both required, an optional `description`, and a name that
@@ -180,10 +211,202 @@ one is refused whole, and the global secret is left as it is.
   within 30 seconds (SEC-8), or at once when a global token moved (SEC-33).
 - Among a workspace's own sources the first match wins, in `kinds()` order.
 
+Nothing is shadowed silently. A temp secret (SEC-79) whose name another secret holds is listed
+refused, never bound or read for the scrub, and the secret holding the name stands:
+
+- A global temp secret named as a directory's or a `secrets.entries` secret is listed in every
+  view, after the secret holding its name, with `scope: "global"`, `temp: true` and
+  `refused`, `secrets.SHADOWED`: ``a mounted or configured secret is named `<name>`: delete this
+  temp secret and add it under another name``. It is never in the entries or the owners.
+  `Catalogue._snapshot` takes the temp entries out before the overlays apply, so an overlay never
+  merges onto one, and a config entry of the same name stands as a secret only the config defines.
+  It is logged once per process at WARNING, by its name and the holder's source.
+- A workspace's temp secret named as a secret the workspace maps is listed in its own with
+  `SHADOWED`, and logged once per process at WARNING, naming the workspace and the secret.
+- A workspace's temp secret named as a global secret is a clash, refused as above, with
+  `secrets.CLASH_TEMP`: ``a global secret is named `<name>`: delete this temp secret and add it
+  under another name``. `CLASH` stays the mappings' sentence.
+- `Catalogue.refuse_clash` also refuses a save that maps a name one of that workspace's temp
+  secrets holds, with the clause `` `secrets.entries.<name>`: a temp secret in this workspace is
+  named `<name>`: delete it first`` (`secrets.TEMP_HELD`). A name a global secret holds keeps the
+  `CLASH` clause. The clauses are sorted by name and joined by `; `.
+
 This differs from flows on purpose. A workspace's own flow shadows a `global` one of the same name
 (FLOW-15). A shadowing secret would leave the global value unmasked in that workspace, and would
 make `[secret:<name>/<key>]` mean two values. With the global secret winning, the scrub stays
 complete and every marker means one secret.
+
+## Temp secrets
+
+**SEC-79.** A temp secret is one an admin typed in through the admin API (SEC-80), global or one
+workspace's own, and it goes away after a stretch without use (SEC-81). It is the only secret whose
+value the server takes, and it is kept only in the store: nothing the server does writes one to
+disk. The server builds one `temp_secrets.TempStore` at boot (`SeleniumMCP.temp_secrets`), and both
+temp kinds (SEC-74) read it: `temp` for the scope `global`, `temp-workspace` for each workspace,
+whose scope is its name. A workspace named `global` holds none.
+
+- The store's backend follows `store.engine` (CFG-12), as the workspace store's does:
+  - `memory`: `temp_secrets.MemoryKeys`, process memory with an expiry per key. Temp secrets are
+    lost on a restart, and each replica holds its own.
+  - `redis`: kubed-mcp's synchronous Redis client, the one the workspace store uses, bound when
+    serving starts (`WorkspaceStoreComponent.start`). Until then the kinds list nothing, the token
+    is a constant, and a write raises `RuntimeError`, `the temp secrets' Redis client is bound when
+    serving starts`.
+
+  Not kubed-mcp's own `Store`: it is asynchronous, with a memory engine per event loop, while the
+  catalogue reads synchronously, on scrubber and worker threads.
+- The keys are under `<store prefix>:secrets:`, the prefix being `mcp.store_prefix` (RUN-18).
+  `<scope>` is `global` or a workspace's name, and neither it nor a secret's name can hold a `:`
+  (`names.valid_name`):
+  - `temp:<scope>:<name>`: the record, expiring with it (SEC-81);
+  - `temp-gen:<scope>`: a counter that each add, delete and move increments (SEC-82);
+  - `temp-index:<scope>`: the scope's names, a name whose record is gone pruned when it is read;
+  - `temp-scopes`: the workspaces that hold one.
+
+  An add, a move and a use give the counter and the sets an expiry of `MAX_TTL`, and a delete
+  gives the counter that expiry, so none outlives its scope's last record by longer.
+- A record is JSON: `name`, `description`, `allowed_urls` (the rebuilt origins, de-duplicated and
+  sorted), `ttl`, `created_at` and `used_at` (epoch seconds, `used_at` absent until the first
+  bind), `version` (a random id per add), `cipher` (`aes-256-gcm`, absent from a plain record) and
+  `keys`, each key `{nonce, ct}` when sealed (SEC-83) or `{plain}`.
+- An entry (SEC-13) is built from the record, with `restricted: true`, `origins: [{source: "temp",
+  location: <scope>}]` and `key_sources` `{from: "temp"}` for each key. One whose leash is empty or
+  holds a line that is not a bare origin, which only a record changed in the store can have, is
+  refused with `UNPARSED` and the fix `delete this temp secret and add it again with its sites.`
+  (`Catalogue._refusal`).
+- `value` reads the record when it is called and opens the one key asked for. No value is logged,
+  listed, returned, put in an error or kept past that read.
+
+**SEC-80.** Only the admin writes a temp secret, through five routes in `http/admin/secrets.py`,
+behind the Admin door and each marked as a change to the workspace list. No tool and no Token-door
+route writes one, and no answer carries a value.
+
+| Route | Name | Answers |
+|---|---|---|
+| `POST /admin/secrets` | `admin_add_secret` | 201 `{added: true, scope: "global", entry}` |
+| `DELETE /admin/secrets/{name}` | `admin_delete_secret` | `{deleted: true, scope: "global", name}` |
+| `POST /admin/workspaces/{key}/secrets` | `admin_add_workspace_secret` | 201 `{added: true, scope: "workspace", workspace, entry}` |
+| `DELETE /admin/workspaces/{key}/secrets/{name}` | `admin_delete_workspace_secret` | `{deleted: true, scope: "workspace", workspace, name}` |
+| `POST /admin/workspaces/{key}/secrets/{name}/move` | `admin_move_secret` | `{moved: true, from, workspace: "global", name}` |
+
+`entry` is `TempStore.entry`: SEC-13's fields without `scope` and `workspace`, which the answer
+carries.
+
+The body of an add is `{name, description?, keys: {<key>: <value>}, allowed_urls: [...], ttl?}`,
+read by `temp_secrets.parse`. Each refusal is a 400 that names the field or the key, never a value,
+checked in this order:
+
+- not an object: `a temp secret is a JSON object with name, keys and allowed_urls`;
+- another field: `` `<field>` is not a field of a temp secret: it takes name, description, keys,
+  allowed_urls and ttl``;
+- `name`: `names.valid_name`'s sentence;
+- `keys` missing, not an object or empty: `` `keys` names no key: add at least one key and its
+  value``; a key name that is empty or starts with `_`: `config.key_names`' sentence; a value that
+  is not a non-empty string: ``key `<key>` has no value: each key's value is a non-empty
+  string``;
+- `allowed_urls` missing, empty or not a list of strings: `` `allowed_urls` names no site: list
+  one origin per item, such as `https://app.example.com` ``; a line that is not a bare origin:
+  `config.bare_origins`' sentence, which shows the rebuilt origin (SEC-11);
+- `ttl` not a whole number from 3600 to 7 776 000, a boolean included: `` `ttl` is a whole number
+  of seconds from 3600 (an hour) to 7776000 (90 days)``;
+- `description` not a string: `` `description` is text``.
+
+The workspace routes take their workspace from the key as the config routes do (`library`), and a
+key that can own no library is the same 400. `global` is refused with a 400, `` `global` is not a
+workspace: add a global temp secret with POST /admin/secrets``. They work with no `data.dir`.
+
+`Catalogue.holder_of(name, workspace)` names who holds a name: `a secret in secrets.dirs`, `a secret
+in secrets.entries` or `a global temp secret`, a shadowed one included, then, with a workspace,
+`a secret this workspace maps in its workspace.yaml` or `a temp secret in this workspace`, a clash
+included. Another kind's secret is `a global secret` or `a secret in this workspace`. The global
+names are checked first.
+
+- **An add** is refused with a 409 (`faults.Conflict`), ``<holder> is named `<name>`: add this one
+  under another name``, when any global secret holds the name, or, for a workspace, when the
+  workspace's own secret does. The scope's own temp secret is the store's `SET NX` to find, so two
+  adds of one name at once cannot both land.
+- **A delete** removes the scope's temp record of that name, a shadowed or clashing one included.
+  With none, a name a secret of another kind holds is a 409, ``<holder> is named `<name>`: change
+  it where it is defined``, and any other name, one only a temp secret in another scope holds
+  included, is a 404 (`faults.NotFound`), ``there is no temp secret named `<name>` here``.
+- **A move** takes `{to: "global"}`. Any other body is a 400, `` `to` is `global`: a temp secret
+  moves only to the global scope``, checked before the key. A name any global secret holds is a
+  409, ``<holder> is named `<name>`: it cannot move to global under that name``, and so is a
+  global temp secret of that name added before the write lands. A name the workspace holds no live
+  temp record of is the 404. A sealed record that does not open is a 409 (SEC-83). A move writes
+  the record under `global`, keeping its leash, `ttl`, `version`, `created_at` and `used_at`, and
+  so its time left, then deletes it from the workspace.
+
+An add, a delete and a move increment each changed scope's counter (SEC-82), and for a workspace
+call `TempStore.retained` (WS-94). Each logs at INFO the name, the action and the scope only.
+A refusal answers as `answer.refused` does. A request body is never logged.
+
+**SEC-81.** A temp secret lasts `ttl` seconds after it was added or last bound: a whole number from
+3600 (`MIN_TTL`, an hour) to 7 776 000 (`MAX_TTL`, 90 days), 86 400 (`DEFAULT_TTL`, a day) when the
+add gives none. Its record expires at `max(created_at, used_at) + ttl`, with no sweep. On `redis`
+the store drops it then; on `memory` a lapsed record reads as gone at once and its bytes are dropped
+when the key is next read. A record the store still holds past that moment reads as gone.
+
+- Only a bind slides it. Once a bind's leash check has passed and its value is read, `secrets.bind`
+  calls the view's `used(name, key)`, which calls the key's owner's `used` (SEC-74).
+  `TempStore.used` rewrites the record with `used_at` now, as `SET … XX EX ttl`, so it never brings
+  back a deleted one, gives the scope's counter and sets `MAX_TTL` again, and for a workspace calls
+  `retained` (WS-94). It moves no token and no stamp.
+- A use that fails is logged at WARNING by its type, and the bind goes on (`View.used`).
+- Nothing else slides it: not the scrub's read, a listing, an admin read, opening a workspace or a
+  move.
+- A use reads and then writes, two commands, so a delete and a re-add of the same name landing
+  between them is overwritten by the record the use read.
+- An entry's `expires_at` is as of the build that made it, in whole seconds rounded up. A use does
+  not rebuild, so a listing can understate it by the time since; a bind reads the record itself.
+
+**SEC-82.** An add, a delete, a move or an expiry is seen at the next view, on every replica that
+shares the store, and a temp secret that cannot be read fails its call closed.
+
+- A temp kind's token (SEC-33) is `TempStore.token(scope)`: the scope's counter, one GET, and an
+  epoch kept per process that steps once when the soonest `expires_at` the scope's last build saw
+  has passed. So an add, a delete, a move or an expiry moves the token, the view's revision moves,
+  the browsers' sets rebuild and their held forms are kept (SEC-34).
+- `value` reads the record live. A record that is gone or expired has no value, and the bind is
+  refused as having no readable value (SEC-19).
+- The store's errors are never caught. A token that raises fails the view (SEC-75): a scrub raises
+  `ScrubFailed` (SEC-41) and a bind is refused. A temp secret's value that cannot be read while a
+  scrub reads forms fails the scrub too (`View._forms`), where another kind's key adds nothing
+  (SEC-32): a temp secret's read can fail after its value was typed, and skipping it would leave
+  that value unmasked.
+- So on `redis` an outage fails scrubs and refuses binds on every server, since the temp kinds are
+  always built. The workspace records live in the same Redis, so calls fail then anyway. The
+  `memory` engine cannot fail this way.
+- On `redis` each view build reads two counters, `global`'s and the workspace's. A scope rebuilt
+  reads its index (`SMEMBERS`) and its records (`MGET`), then each record again for its entry and
+  its stamp.
+
+**SEC-83.** Sealing is optional. With `secrets.temp.key` set (CFG-63), each value is sealed with
+AES-256-GCM (`cryptography`'s `AESGCM`) under a fresh 12-byte nonce, and the record carries
+`cipher: "aes-256-gcm"`. With none, values are kept plain.
+
+- The associated data is the UTF-8 of the compact JSON `[scope, name, key, sorted(allowed_urls)]`
+  (`separators=(",", ":")`), the scope and the name taken from the store key, never the record's
+  fields. It is JSON, not a joined string, because a key name may hold a newline or a `/`, and a
+  joined form would let a renamed key absorb a leash line.
+- So with a key a dump of the store shows no value, and a writer to the store cannot widen a sealed
+  secret's leash, rename it or one of its keys, or copy it into another scope: none of these opens.
+- A sealed record opens only with the key it was sealed under. With no key, a wrong key, or a
+  changed scope, name, key or leash, its entry is refused with `temp_secrets.UNSEALED`: ``its value
+  cannot be decrypted with this server's key, so it cannot be used: delete it and add it again``.
+  A whole entry is refused, so building it opens one key, the first by name, and drops the
+  plaintext at once. A refused entry is never bound or read for the scrub.
+- A plain record is served with or without a key, so one added before the key was set still works.
+  Its leash is not authenticated.
+- A move to `global` opens each value with its workspace's associated data and seals it again with
+  a fresh nonce under `global`'s, in one pass, dropping each plaintext at once. A sealed record that
+  does not open, or holds no key, stays where it is: a 409, ``its value cannot be decrypted with
+  this server's key, so it cannot move: delete it and add it again``. A plain record moves as it is.
+- There is no key rotation.
+- `TempStore.flag()` is `{engine, encrypted, warn_plaintext}`: `encrypted` is whether a key is set,
+  and `warn_plaintext` is true when the engine is `redis`, no key is set and `redis.password` is
+  unset or empty. Both admin listings carry it as `temp` (SEC-78). An entry's own `encrypted` says
+  whether its record is sealed.
 
 ## Where a secret may be used
 
@@ -212,6 +435,11 @@ path or an environment variable's name, never a value, and carries `masked: fals
 scrub leaves alone. `scope` is `global` or `workspace` (SEC-75). A workspace's own entry also has
 `workspace`, the name of the workspace it belongs to.
 
+A temp secret's entry (SEC-79) also has `temp: true`, its `ttl` in seconds, `expires_at`, the
+epoch second it expires as of the build that made the entry (SEC-81), and `encrypted`, whether its
+record is sealed (SEC-83). Its `origins` is `[{source: "temp", location: <scope>}]`, its
+`key_sources` say `{from: "temp"}` for each key, and its `restricted` is always true.
+
 **SEC-14.** A refused entry carries `refused`, one sentence that names the source to fix: the
 directory's `_allowed_urls`, the config entry's `allowed_urls`, or, for an entry whose origin is a
 workspace's, `secrets.entries.<name>` in `<workspace>/workspace.yaml`. The workspace sentences are
@@ -219,7 +447,8 @@ workspace's, `secrets.entries.<name>` in `<workspace>/workspace.yaml`. The works
 per item (such as `https://app.example.com`).``, and `_WORKSPACE_UNPARSED`, ``fix
 `secrets.entries.<name>.allowed_urls` in <location>, which names no usable site.`` The parse
 refuses a mapping with no usable leash first (SEC-76), so these serve a later workspace kind. A
-workspace's entry named as a global secret carries `secrets.CLASH` (SEC-77).
+workspace's entry named as a global secret carries `secrets.CLASH` (SEC-77). A temp secret's
+sentences are SEC-79's, SEC-83's and SEC-77's.
 
 A rejected line is listed in `allowed_urls_rejected` as its rebuilt origin, with `(+ credentials
 and a path)` where something was dropped, or `<a line that is not a URL>`. Each refused secret is
@@ -235,9 +464,12 @@ reason.
 `View.listing` builds it: `count`, `workspace` and `secrets`, sorted by name, with the global entry
 first where a workspace's own has the same name (SEC-77). `secret://secrets` is the one item of the
 `secret://` library (SURF-49). With an `off` view (SEC-8) its read is the miss `secrets are not
-enabled for this workspace: …` (SURF-50), and the route's is a 400. The route is behind the server
-token when one is set. No surface returns a value, and no tool creates, changes, deletes or gets a
-single secret.
+enabled for this workspace: …` (SURF-50), and the route's is a 400, described as `No workspace
+named, two names given, or no secret is configured, mapped or added for this workspace, so there
+are none to list.` The route is behind the server token when one is set, and builds its view on a
+worker thread, since a temp token may be a network read. No surface returns a value. No tool and no
+Token-door route creates, changes, deletes or gets a single secret; only the admin adds and deletes
+a temp secret (SEC-80).
 
 ## Typing a secret
 
@@ -317,7 +549,8 @@ put in a record or returned. Only forms leave the catalogue, never a bare value.
 **SEC-32.** A workspace's view reads values on three paths besides a bind: a browser arriving on an
 origin (`forms_for`), a rotation rebuilding the current origin, and an unknown origin (`leashed`,
 every usable secret of the workspace). A key that cannot be read adds nothing and is logged by
-exception type.
+exception type, except a temp secret's, whose failed read is logged the same way and then fails
+the read, and so the scrub (SEC-82).
 
 **SEC-33.** A view's revision (`View.revision`) is a hash of the global revision and the
 workspace's together.
@@ -480,18 +713,23 @@ their routes are covered too.
 workspaces. The Console and Network tabs share an agent's read path and show markers.
 
 **SEC-78.** The admin API lists secrets on two routes behind the Admin door. Neither is scrubbed
-(SEC-59), and neither returns a value.
+(SEC-59), and neither returns a value. Both read the store on a worker thread, and both carry
+`temp`, the temp store's flag (SEC-83), on a server, which always has a temp store.
 
 - `GET /admin/secrets` (`admin_secrets`) lists every secret on the server as `{enabled, count,
-  secrets}`, `enabled` being `Catalogue.active`. `secrets` is the global entries by name, then each
-  kept workspace's own (`Configs.kept_names`), by workspace and then name, a clash included
-  (`Catalogue.listing_all`). A workspace whose view cannot be built is left out, and logged at
-  WARNING by its name and the failure's type. A failure of the global part fails the listing. With
-  the catalogue inactive it answers `{enabled: false, count: 0, secrets: []}`.
+  secrets, temp}`. `secrets` is the global entries by name, a shadowed one after the secret holding
+  its name, then the own entries of each workspace a workspace kind holds secrets for
+  (`Catalogue.holders()`: one that keeps a config, one that holds a live temp secret), by workspace
+  and then name, a clash included (`Catalogue.listing_all`). `enabled` is `not
+  shared_view().off or bool(holders)`. A workspace whose view cannot be built is left out, and
+  logged at WARNING by its name and the failure's type. A failure of the global part fails the
+  listing. With the catalogue inactive it answers `{enabled: false, count: 0, secrets: []}`, plus
+  `temp` when there is a temp store.
 - `GET /admin/workspaces/{key}/secrets` (`admin_workspace_secrets`) lists one workspace's view as
-  `{enabled, count, workspace, secrets}`: the workspace's own entries first, a clash included, then
-  the global ones, each group by name. A key that can own no library is the 400 the config routes
-  give. With no `data.dir` it answers too, with the global ones.
+  `{enabled, count, workspace, secrets, temp}`: the workspace's own entries first, a clash
+  included, then the global ones, each group by name. `enabled` is `not view.off` for that
+  workspace (SEC-8). A key that can own no library is the 400 the config routes give. With no
+  `data.dir` it answers too, with the global ones and the workspace's temp secrets.
 
 ## Capture
 

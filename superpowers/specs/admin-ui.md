@@ -345,6 +345,12 @@ description, the reason it is refused, its key pills with their source when not 
 `allowed` leash (`—` when none) and `from`, where its definition came from. The catalogue is in
 [secrets-and-scope.md](secrets-and-scope.md).
 
+The listing also carries what a temp secret's card and the plaintext warning are drawn from, which
+the tab does not show: each temp entry's `temp`, `ttl`, `expires_at` and `encrypted` (SEC-13), and
+the answer's `temp` flag, `{engine, encrypted, warn_plaintext}` (SEC-78, SEC-83), which
+`GET /admin/workspaces/{key}/secrets` carries too, beside that workspace's `enabled`. The routes
+that add, delete and move a temp secret are SEC-80's.
+
 **UI-52.** The Settings tab shows `GET /admin/settings`: a card per section, a row per setting with
 its name, value and a source pill (`default`, `config`, `env` or `args`, weakest first, which is the
 order of precedence), and an `i` that shows the setting's description. It is read-only and links to

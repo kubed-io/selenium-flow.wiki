@@ -32,7 +32,12 @@ sets logging up from the loaded `logging` section (ERR-24), calls `main.build` a
 command.
 - `serve` (`main._serve`) runs at the `build` stage. `main.build` builds the server with
   `create_app(loaded=…, components=…)`, handed the components of its call, logs one `config=` line and its warnings
-  (CFG-35, CFG-36), and returns the server's `SeleniumQuickMCP`. `_serve` runs the `SeleniumMCP`
+  (CFG-35, CFG-36), and returns the server's `SeleniumQuickMCP`. The line's `secrets=` part
+  (`main._secrets_summary`) is `<n> dir` or `<n> dirs` and `<n> from config`, then `, mapped per
+  workspace` when the `workspace` kind built something, then `, temp in <engine>` when the `temp`
+  kind built, with `, encrypted` when `secrets.temp.key` is set: `secrets=0 dirs, 0 from config,
+  temp in redis, encrypted`. It never counts or names a temp secret, and reads `off` only for a
+  catalogue no kind built anything into, which a server's never is (SEC-8). `_serve` runs the `SeleniumMCP`
   that `SeleniumQuickMCP` carries as `selenium`: its `run()` mounts `{prefix}/mcp` with its
   middleware, and `QuickMCP.run` reads the top-level `transport`, and `server.host` and
   `server.port` (CFG-37, PROT-8).
@@ -60,7 +65,8 @@ component and no server.
 2. the Grid client (no request is sent);
 3. the workspace store, a Redis one with no client yet (WS-8), then the pointer and tab stores on
    the same backend, and the `Actions`;
-4. the flow and file store over `data.dir`;
+4. the flow and file store over `data.dir`, then the temp secrets' store (SEC-79), whose key is
+   read here (CFG-63);
 5. the event bus, capture, the live view's page follower and the session monitor;
 6. control and the tunnels, the BiDi channels and the recording collector;
 7. the secrets catalogue and the workspaces object;
@@ -74,7 +80,8 @@ component and no server.
 **RUN-4.** The lifespan starts kubed-mcp's built-ins first, among them the store's ping of Redis
 when `store.engine` is `redis` (CFG-34), then this server's three components in order ([quick-mcp
 CMP-3][components], CMP-9): `WorkspaceStoreComponent`, which binds kubed-mcp's Redis client into a
-Redis workspace store that has none and then moves the records kept in the old shape (WS-90),
+Redis workspace store that has none, and the same client into a Redis temp secrets' store that has
+none (SEC-79), and then moves the records kept in the old shape (WS-90),
 and `GridComponent`, which starts nothing. The
 server's own lifespan then starts, in order, control, the bus, the monitor and the collector. Nothing is
 listening for a call before all of it has run. The stop is the reverse: the server's own lifespan,
@@ -254,17 +261,19 @@ and anything that is not a regular file (FILE-11).
 | `<store prefix>:workspace:<workspace>/<session>` | a session's record, one JSON object | WS-87 | WS-7, WS-87 |
 | `<store prefix>:workspace:pointer:<Grid session id>` | the pointer's last position, a JSON `[x, y]` | `workspace.ttl` | ACT-24 |
 | `<store prefix>:workspace:tabs:<Grid session id>` | the browser's tabs: their ids and window handles, the current one and the next id, one JSON object | `workspace.ttl` | ACT-46 |
+| `<store prefix>:secrets:temp:<scope>:<name>` | a temp secret's record, one JSON object, its values sealed or plain | its own, SEC-81 | SEC-79 |
+| `<store prefix>:secrets:temp-gen:<scope>`, `…:temp-index:<scope>`, `…:temp-scopes` | a scope's counter, a scope's names, the workspaces holding one | `MAX_TTL` from the last add, move or use (the counter also from a delete) | SEC-79, SEC-82 |
 
 The store prefix is kubed-mcp's `mcp.store_prefix`: `store.prefix`, else the server's name,
 `selenium-flow` ([quick-mcp STO-21][store]). The workspace keys add `workspace:`
-(`WORKSPACE_NAMESPACE`), so nothing kubed-mcp's own store writes under the same base meets them.
-Listing the records skips the `pointer:` and `tabs:` names (WS-10). The database and the
+(`WORKSPACE_NAMESPACE`), so nothing kubed-mcp's own store writes under the same base meets them,
+and the temp secrets' keys add `secrets:`. Listing the records skips the `pointer:` and `tabs:` names (WS-10). The database and the
 connection are the `redis` section's, `redis.db` defaulting to 0 ([quick-mcp RDS-2][redis]).
 
 **RUN-19.** What is neither on disk nor in Redis is process memory, gone at a restart, and
 listed in the last row of RUN-11. The owners: capture buffers and held connections (CAP-32), control
 episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and its workspace parts (SEC-33),
-and the parsed flow cache (FLOW-54).
+the parsed flow cache (FLOW-54), and, with `store.engine` `memory`, the temp secrets (SEC-79).
 
 ## Packaging
 

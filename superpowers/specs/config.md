@@ -61,8 +61,8 @@ the rule.
 the section from the key. A section is never named `browser` or `selenium`: `BROWSER` is the
 shell's, and `SELENIUM_FLOW_PORT` and its kind sit too close.
 
-**CFG-5.** `secrets.entries` is the one field with no environment name and no flag. It is
-structure, and only the config file can set it.
+**CFG-5.** `secrets.entries` and `secrets.temp` are the two fields with no environment name and
+no flag. They are structure, and only the config file can set them.
 
 **CFG-6.** A list given in the environment or on the command line is one string. It is split on
 `,` for `oidc.roles`, `oidc.admin_roles` and `security.frame_ancestors`, and on the platform's
@@ -113,7 +113,11 @@ it `memory` (CFG-62). kubed-mcp refuses at load an engine it has not installed, 
 a `ConfigError` reading `store.engine '<name>': workspaces are kept in memory or redis`, checked
 with the rules of CFG-29.
 
-**CFG-13.** Every setting but `secrets.entries` has a flag, and kubed-mcp parses them
+Temp secrets are kept in the same engine (SEC-79). On `memory` they live in the process: a restart
+loses them, and replicas do not share them. On `redis` they share the workspaces' Redis, and an
+outage there fails scrubs and refuses binds while it lasts (SEC-82).
+
+**CFG-13.** Every setting but `secrets.entries` and `secrets.temp` has a flag, and kubed-mcp parses them
 ([quick-mcp CFG-14][config]). Only what was typed is a flag's value, so `args` is a true answer
 about where a value came from. An abbreviated flag (`--redis-h` does not mean `--redis-host`), an
 unknown flag and a positional argument are load errors, such as `the arguments (arg --redis-h): no
@@ -124,7 +128,8 @@ it prints the commands and, built from the config's schema, each setting's path,
 environment name and default, or `sensitive` for a sensitive one, and exits 0.
 
 **CFG-14.** The process environment is read by kubed-mcp at load, and by `secrets.py` when a
-secret key names an environment variable. No other module of the package reads it
+secret key names an environment variable. The server reads `secrets.temp.key`'s variable through
+`secrets.process_environ` (CFG-63). No other module of the package reads it
 (`test_the_environment_is_read_in_one_module_only`). Everything else receives the loaded config,
 or its section of it.
 
@@ -310,6 +315,22 @@ the credentials (CFG-27).
 **CFG-44.** The file declares a secret's name, its description, its allowed sites and where each key's
 value lives (SEC-5, SEC-6). It holds no value except through `value`.
 
+**CFG-63.** `secrets.temp.key` names the key that seals temp secrets (SEC-83), as `{file: <path>}`
+or `{env: <NAME>}` (`config.TempKeyFile`, `config.TempKeyEnv`), in the config file only. It is
+never a literal: `{value}`, a `masked` and any other field are refused at load. Unset, temp secrets
+are kept plain.
+
+- The server reads it once, when it is built (`temp_secrets.read_key`), the variable through
+  `secrets.process_environ` unless the server was built with `environ=`. The text, trimmed, is
+  base64 that decodes to exactly 32 bytes.
+- A key that cannot be read stops the boot with a `ConfigError` (RUN-5), naming the file or the
+  variable and never what it holds:
+  - ``secrets.temp.key: the file <path> cannot be read (<type>)``;
+  - ``secrets.temp.key: env <NAME> is not set``, also for a blank variable;
+  - ``secrets.temp.key: the key in file <path> is not base64 of 32 bytes`` (or `in env <NAME>`), for
+    text that is not base64, not UTF-8, or not 32 bytes once decoded.
+- `selenium-flow check` builds nothing, so it does not read the key.
+
 ## Schema and the wiki
 
 **CFG-45.** The schema is the sections registered in `config.py` and kubed-mcp's built-ins. No
@@ -334,7 +355,7 @@ kubed-mcp's `store` and `redis` after `workspace`, then `logging`, `telemetry` a
 `leaves()`, which reads each setting's names, description, default and sensitivity from
 `kubed.mcp.config_schema()` ([quick-mcp CFG-15][config]). It has one table per section with the
 columns Config, Env, Flag, Default and What, marks a sensitive setting, and omits
-`secrets.entries`. A default the schema does not write, such as `session.capabilities`' and
+`secrets.entries` and `secrets.temp`. A default the schema does not write, such as `session.capabilities`' and
 `telemetry.tags`', is shown as `—`. The hand-written prose in `docs/notes/Configuration.notes.md`
 follows the tables. `tests/test_wiki.py` fails when the committed page differs from what the
 generator prints.
@@ -356,7 +377,8 @@ holds a non-empty value. No other fact about it is published.
 `grid.console_url` of `/` is shown as `/`, and `grid.url` defaults to `http://localhost:4444`
 (GRID-3).
 
-**CFG-52.** The payload has no `secrets.entries` and no env name, flag or default. The `config`
+**CFG-52.** The payload has no `secrets.entries`, no `secrets.temp` and no env name, flag or
+default. The `config`
 source carries no path; the path is the value of the `config_file` row, `config.config_file`: the
 file a value was read from, with the source `config`, or unset, with the source `default`.
 

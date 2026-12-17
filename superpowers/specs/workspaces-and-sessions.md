@@ -595,8 +595,8 @@ no caller is named `global`, so a config there would never apply.
   deeply to parse safely, is refused with a 400 naming
   the reason, and the file stays as it was. Valid text is written whole to a new file renamed over
   the old, so no read sees half of it.
-- `PUT` refuses valid text that maps a global secret's name with a 400, one clause per name, and
-  the file stays as it was (SEC-77).
+- `PUT` refuses valid text that maps a global secret's name, or a name one of the workspace's temp
+  secrets holds, with a 400, one clause per name, and the file stays as it was (SEC-77).
 - `DELETE` removes the file, and the config keeps the workspace no longer (WS-63).
 
 **WS-66.** `workspace://current` carries `config`, every setting the file may hold as
@@ -655,7 +655,7 @@ The reasoning is in [the workspace lifecycle design](../plans/2026-12-16-workspa
 **WS-93.** A workspace is kept by its keepers. A keeper (`workspace.keepers.Keeper`) answers, for a
 workspace's name, a `Keep(kind, count, until)` or nothing: `count` is how many things of its kind
 the workspace holds, and `until` the time it stops keeping, in epoch seconds, or none for ever. A
-keeper answers nothing once its `until` has passed. The server registers three in a `Keepers`,
+keeper answers nothing once its `until` has passed. The server registers four in a `Keepers`,
 in this order, and `Keepers.add` registers another:
 
 | `kind` | Keeps while | `count` | `until` |
@@ -663,8 +663,10 @@ in this order, and `Keepers.add` registers another:
 | `config` | the folder holds `workspace.yaml`, valid or not (WS-61); one `lstat` (`Configs.kept`) | 1 | none |
 | `flows` | the workspace's own library holds a flow `FlowStore.names` lists (FLOW-13) | the flows | none |
 | `files` | Files holds a file `FileStore.files` lists (FILE-4) | the files | none |
+| `temp_secrets` | the workspace holds a live temp secret (SEC-79); `TempStore.held`, one `SMEMBERS` and one `MGET`, read live (`TempKeeper`) | its live records, refused ones included | the latest `expires_at` among them |
 
-- With no `data.dir` there is no `flows` or `files` keeper, and `config` keeps nothing.
+- With no `data.dir` there is no `flows` or `files` keeper, and `config` keeps nothing. The
+  `temp_secrets` keeper is on every server.
 - Nothing else keeps a workspace: not its saved site data (SITE-2), downloads, screenshots,
   recordings, history or capture.
 - `Keepers.keeps` asks every keeper in order and answers what they hold. `global` is never asked
@@ -673,8 +675,8 @@ in this order, and `Keepers.add` registers another:
   keeps nothing. The `flows` and `files` keepers raise a folder the store cannot open for any
   other reason than a link (`ELOOP`) or a non-folder (`ENOTDIR`) as its `OSError`. One that raises
   anything else is logged at WARNING by the error's type and keeps
-  for ever, `Keep(kind, 0, None)`: a flows or files keeper whose read fails never lets a record
-  lapse or a folder go. The config keeper answers False when its `lstat` fails (`Configs.kept`), and
+  for ever, `Keep(kind, 0, None)`: a flows, files or temp secrets keeper whose read fails never
+  lets a record lapse or a folder go. The config keeper answers False when its `lstat` fails (`Configs.kept`), and
   the folder guard (WS-98) still protects an unreadable folder.
 
 **WS-94.** A workspace's record, and its head session's (WS-87), take their lifetime from
@@ -695,6 +697,16 @@ and `delete_file` in Files only. They sit in the stores, so the MCP tools, the T
 the admin's alike call it; a flow the admin moves to another library retains both workspaces. The
 write is done by then, so a `retained` that raises is logged at WARNING by type, and the expiry
 follows at the record's next write.
+
+The temp store's `TempStore.retained`, also set to `store.retain`, is called for a workspace's
+scope on an add, a delete, a move (for the workspace it left) and every use (SEC-80, SEC-81), and
+never for `global`. A workspace that holds temp secrets and nothing that keeps it for ever lasts
+`workspace.ttl` or until its last temp secret expires, whichever is longer, then falls back to
+`workspace.ttl` with no sweep. The lifetime of a workspace with a config, saved flows or kept
+files never asks the `temp_secrets` keeper, since `Keepers.lifetime` stops at the first keep with
+no `until`. During a Redis outage the `temp_secrets` keeper
+raises, so a record written by a retain that meets the outage keeps for ever (WS-93), and the next `retain` after the outage
+gives it its expiry again.
 
 **WS-95.** A workspace's last use is `used_at` on its record, in epoch seconds, absent before any
 and read as WS-11 reads a time. `Workspace.visited` stamps it, and every call on a session writes

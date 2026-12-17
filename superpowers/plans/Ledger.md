@@ -1103,6 +1103,34 @@ design's History says what changed.
 - Held by: [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-9, WS-57, WS-95 to
   WS-98).
 
+## 2026-12-17 Temp secrets an admin types in
+
+Issue #294, PR #303, sub-issue 4 of the epic #289. Design and plan:
+[temp secrets](2026-12-17-temp-secrets-design.md) and [its plan](2026-12-17-temp-secrets.md).
+
+- Shipped: the `temp` and `temp-workspace` kinds (`TempSecrets`, `WorkspaceTempSecrets`) over one
+  `TempStore` per server, in `temp_secrets.py`, with `MemoryKeys` for `memory` and the workspace
+  store's Redis client for `redis`; records with a sliding expiry, a generation counter and an
+  index per scope; an optional AES-256-GCM seal under `secrets.temp.key`, its associated data the
+  scope, the name, the key and the leash; `SecretKind.wants` and `shadowed_listed`, `SHADOWED`,
+  `CLASH_TEMP` and `TEMP_HELD`; the `used` hook a bind calls; the `temp_secrets` keeper
+  (`TempKeeper`); five admin routes that add, delete and move a temp secret
+  (`http/admin/secrets.py`); `Catalogue.holders()` and `holder_of`, the admin listings' holders,
+  per-route `enabled` and `temp` flag; the boot line's `temp in <engine>`; and no silent workspace:
+  `view("")` raises, and `shared_view()` is the global view.
+- Decided: only a bind slides the TTL; the store follows `store.engine` the way the workspace store
+  does, not kubed-mcp's async `Store`; a temp secret named as another secret is listed refused,
+  never dropped, and the other secret wins; the scope joins the associated data, so a move to
+  global seals again and a sealed record that does not open cannot move; the store's errors are
+  never caught, so a Redis outage fails scrubs and refuses binds, and a temp secret's failed read
+  fails the scrub; the catalogue is active on every server, so capture holds everywhere.
+- Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-79 to SEC-83, and SEC-1, SEC-3,
+  SEC-8, SEC-13, SEC-14, SEC-16, SEC-32, SEC-74, SEC-75, SEC-77 and SEC-78 rewritten),
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-65, WS-93, WS-94),
+  [config](../specs/config.md) (CFG-63, and CFG-5, CFG-12, CFG-13, CFG-14, CFG-47, CFG-52),
+  [capture](../specs/capture.md) (CAP-60), [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-4,
+  RUN-18, RUN-19) and [admin UI](../specs/admin-ui.md) (UI-51).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

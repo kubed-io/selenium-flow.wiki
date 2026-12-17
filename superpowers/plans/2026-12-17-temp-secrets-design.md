@@ -12,6 +12,35 @@
 > that. The plan beside it is [temp secrets](2026-12-17-temp-secrets.md). Nothing has shipped yet. When it
 > ships, SEC-79 to SEC-83 hold it, beside SEC-3, SEC-8, SEC-13, SEC-16, SEC-74, SEC-75, SEC-77 and
 > SEC-78, which it rewrites, WS-93 and WS-94, and CFG-5, CFG-13, CFG-47 and CFG-52.
+>
+> **Shipped (2026-12-17, PR #303).** The `temp` and `temp-workspace` kinds over one `TempStore`
+> per server (`temp_secrets.py`), on `MemoryKeys` or the workspace store's Redis client; records
+> with a sliding expiry, a generation counter and an index per scope; the optional AES-256-GCM seal
+> under `secrets.temp.key`, with the scope in the associated data and a move that seals again;
+> `SecretKind.wants` and `shadowed_listed`, `SHADOWED`, `CLASH_TEMP` and `TEMP_HELD`; the `used`
+> hook a bind calls; the `temp_secrets` keeper; the five admin routes; `Catalogue.holders()` and
+> `holder_of`, the listings' holders, per-route `enabled` and `temp` flag; the boot line's clause;
+> and `view("")` refused beside `shared_view()`. It differed from the plan as follows.
+> `Scrubber._view` scrubs a read whose key names no workspace with `shared_view()`, four flow-run
+> tests pass `library="a"`, and the plan's duplicate test of the shared view was dropped. A use also
+> gives the scope's index, counter and `temp-scopes` `MAX_TTL` again, without moving the counter; a
+> prune checks the names it dropped again and indexes back any re-added meanwhile; a record whose
+> expiry has passed reads as gone even while the store still holds it; and a sealed record with no
+> keys cannot move. A temp secret's value that cannot be read while the scrub reads forms fails the
+> scrub, where another kind's key is skipped, since a temp read can fail after the value was typed
+> (section 5, "Outages"). `admin.register(temp=)` came with the routes in Task 5, while
+> `/admin/secrets`' `enabled` rule came in Task 4, and `WorkspaceStoreComponent.start` binds the
+> temp store to an injected Redis store's own client. The move refuses `global` as its workspace,
+> a delete of a name only a temp secret in another scope holds is a 404, and the move route answers
+> success only for `"moved"`. `holder_of` answers `a global secret` or `a secret in this workspace`
+> for another kind's secret. The boot line says `mapped per workspace` only when the `workspace`
+> kind built something. A scope rebuilt also reads each record again for its entry and its stamp,
+> beyond section 5's `SMEMBERS` and `MGET`. The goldens could not be committed on their own,
+> because the job makes one commit per run: `openapi.json` moved in Task 3's commit, with
+> `docs/list_secrets.md`, and `admin-routes.json` in Task 5's. No capture test needed `settled()`.
+> SEC-79 to SEC-83 hold it, with SEC-1, SEC-3, SEC-8, SEC-13, SEC-14, SEC-16, SEC-32, SEC-74,
+> SEC-75, SEC-77 and SEC-78 rewritten, WS-65, WS-93, WS-94, CFG-63 with CFG-5, CFG-12, CFG-13,
+> CFG-14, CFG-47 and CFG-52, CAP-60, RUN-2, RUN-3, RUN-4, RUN-18, RUN-19 and UI-51.
 
 ## Why
 
