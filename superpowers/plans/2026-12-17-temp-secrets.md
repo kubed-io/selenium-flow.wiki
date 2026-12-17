@@ -2,8 +2,10 @@
 
 > **History.** Drafted 2026-12-17 for #294 (PR #303), sub-issue 4 of the epic #289. The design is
 > [temp secrets](2026-12-17-temp-secrets-design.md): #294's spec of record as the epic approved it,
-> with the corrections found at plan time. Correction 1 (temp secrets do not go through kubed-mcp's
-> async `Store`) waits on Dr K's yes, given with the `plan approved` label. Nothing has shipped yet.
+> with the corrections found at plan time. At plan review the same day, the orchestrator, for Dr
+> K, accepted correction 1 (temp secrets do not go through kubed-mcp's async `Store`) and put the
+> scope into the associated data, so a move to global seals again (the design's "Ruled at plan
+> review"). Nothing has shipped yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
@@ -44,6 +46,8 @@ Area files: [secrets-and-scope.md](../specs/secrets-and-scope.md),
   - `BUILT_IN = ("filesystem", "config", "workspace", "temp", "temp-workspace")`;
   - `MIN_TTL = 3600`, `MAX_TTL = 7_776_000`, `DEFAULT_TTL = 86_400`; `CIPHER = "aes-256-gcm"`; a
     12-byte nonce; a 32-byte key;
+  - the associated data: the UTF-8 of `json.dumps([scope, name, key, sorted(allowed_urls)],
+    separators=(",", ":"))`, with the scope and name from the store key;
   - the store prefix `f"{mcp.store_prefix}:secrets:"`; the keys `temp:<scope>:<name>`,
     `temp-gen:<scope>`, `temp-index:<scope>` and `temp-scopes`, each under it;
   - the keeper kind `temp_secrets`;
@@ -231,7 +235,8 @@ git commit -m "A secrets view needs a workspace name; shared_view() is the globa
 - **`TempStore` over `FlakyKeys` and a `Clock`** (`add`, `delete`, `move`, `names`, `entry`,
   `value`, `stamp`, `used`, `token`, `held`, `scopes`, `flag`): catches a value in a listing or the
   stored bytes, a sliding that moves a token, an add, delete, move or expiry that does not, a
-  sealed record that serves under a wrong key or a widened leash, an error swallowed into an empty
+  sealed record that serves under a wrong key, a widened leash or another scope, a move that
+  carries a value into the target unsealed or moves one it cannot open, an error swallowed into an empty
   answer, and a `retained` call missed or made for `global`.
 - **`temp_secrets.parse(body)`:** catches a body the store cannot keep safely, and a refusal that
   quotes a value.
@@ -261,7 +266,7 @@ git commit -m "A secrets view needs a workspace name; shared_view() is the globa
     `bound: bool`; `engine: str`; `encrypted: bool`; `retained: Callable[[str], None]` (a no-op
     until the server sets it); `flag() -> dict`; `add(scope, new: NewTempSecret) -> bool`;
     `delete(scope, name) -> bool`; `move(scope, name, to: str) -> Literal["moved", "absent",
-    "taken"]`; `names(scope) -> list[str]`; `entry(scope, name) -> dict | None`; `value(scope,
+    "taken", "unsealed"]`; `names(scope) -> list[str]`; `entry(scope, name) -> dict | None`; `value(scope,
     name, key) -> str | None`; `stamp(scope, name) -> tuple`; `used(scope, name) -> None`;
     `token(scope) -> Hashable`; `held(scope) -> tuple[int, float | None]`; `scopes() ->
     list[str]`.
@@ -352,7 +357,7 @@ def test_an_expiry_steps_the_token_once():
     assert after != before and temp.token("a") == after
 
 
-def test_a_move_keeps_the_ciphertext_the_leash_and_the_time_left():
+def test_a_move_seals_again_for_global_keeping_the_leash_and_the_time_left():
     clock = Clock()
     keys = FlakyKeys(clock)
     temp = store(clock, key=KEY, keys=keys)
@@ -360,19 +365,50 @@ def test_a_move_keeps_the_ciphertext_the_leash_and_the_time_left():
     sealed = json.loads(keys.get(RECORD))
     clock.now += 600
     assert temp.move("a", "app", "global") == "moved"
-    moved = json.loads(keys.get("sf:secrets:temp:global:app"))
-    assert (moved["keys"], moved["version"]) == (sealed["keys"], sealed["version"])
+    raw = keys.get("sf:secrets:temp:global:app")
+    moved = json.loads(raw)
+    assert b"hunter2-value" not in raw
+    assert moved["keys"] != sealed["keys"]
+    assert (moved["version"], moved["allowed_urls"]) == (sealed["version"], sealed["allowed_urls"])
     assert temp.entry("global", "app")["expires_at"] == int(clock.now) + 6600
     assert temp.value("global", "app", "password") == "hunter2-value"
     assert temp.names("a") == []
 
 
-def test_a_move_onto_a_held_name_or_of_nothing_says_so():
-    temp = store(Clock())
+def test_a_plain_record_moves_as_it_is():
+    clock = Clock()
+    keys = FlakyKeys(clock)
+    temp = store(clock, keys=keys)
+    temp.add("a", new())
+    plain = json.loads(keys.get(RECORD))["keys"]
+    assert temp.move("a", "app", "global") == "moved"
+    assert json.loads(keys.get("sf:secrets:temp:global:app"))["keys"] == plain
+
+
+def test_a_sealed_value_copied_into_another_scope_is_refused():
+    clock = Clock()
+    keys = FlakyKeys(clock)
+    temp = store(clock, key=KEY, keys=keys)
+    temp.add("a", new())
+    for other in ("sf:secrets:temp:b:app", "sf:secrets:temp:global:app"):
+        keys.set(other, keys.get(RECORD), ex=3600)
+    for scope in ("b", "global"):
+        assert temp.entry(scope, "app")["refused"] == UNSEALED
+        assert temp.value(scope, "app", "password") is None
+    assert temp.value("a", "app", "password") == "hunter2-value"
+
+
+def test_a_move_onto_a_held_name_of_nothing_or_that_will_not_open_says_so():
+    clock = Clock()
+    keys = FlakyKeys(clock)
+    store(clock, key=KEY, keys=keys).add("a", new("sealed"))
+    temp = store(clock, key=bytes(32), keys=keys)
     temp.add("a", new())
     temp.add("global", new())
-    assert temp.move("a", "app", "global") == "taken" and temp.names("a") == ["app"]
+    assert temp.move("a", "app", "global") == "taken" and temp.names("a") == ["app", "sealed"]
     assert temp.move("a", "nope", "global") == "absent"
+    assert temp.move("a", "sealed", "global") == "unsealed"
+    assert "sealed" in temp.names("a") and "sealed" not in temp.names("global")
 
 
 def test_with_a_key_the_stored_bytes_lack_the_value():
@@ -577,16 +613,19 @@ Expected: FAIL. `temp_secrets` does not exist.
     Constraints. Every command goes through `self.client`, which raises the unbound sentence.
     Before `bind`, `names` is `[]` and `token` is `("unbound",)`.
   - `add`: build the record (design section 1). Each value is sealed when a key is set: `nonce =
-    os.urandom(12)` and `AESGCM(key).encrypt(nonce, value, aad)`, with the design's associated
-    data built from the store key's name. `SET NX EX ttl`; False when it did not land. Then `SADD`
+    os.urandom(12)` and `AESGCM(key).encrypt(nonce, value, aad)`. `aad` is
+    `json.dumps([scope, name, key, sorted(allowed_urls)], separators=(",", ":")).encode()`, built
+    from the store key's scope and name, never the record's fields. `SET NX EX ttl`; False when it did not land. Then `SADD`
     the index (and `temp-scopes` for a workspace), `INCR` the generation, and `EXPIRE` all three
     to `MAX_TTL`. Then `_retain(scope)`.
   - `delete`: `DEL`; when it removed one, `SREM`, `INCR`, `_retain(scope)`. Answers whether it
     removed one.
-  - `move`: read the record (`"absent"` when gone); `SET NX` at the target with `EX =
-    ceil(expires_at - now)`, the bytes unchanged (`"taken"` when it did not land); then the
-    index, the generation and the `EXPIRE`s of the target as `add` does, then `delete(scope,
-    name)`.
+  - `move`: read the record (`"absent"` when gone). A sealed record has every key opened under
+    its scope's `aad` and sealed again with a fresh nonce under the target's; any key that will
+    not open answers `"unsealed"` and writes nothing. A plain record keeps its bytes. Each
+    plaintext is dropped as soon as it is sealed again. `SET NX` at the target with `EX =
+    ceil(expires_at - now)` (`"taken"` when it did not land); then the index, the generation and
+    the `EXPIRE`s of the target as `add` does, then `delete(scope, name)`.
   - `names`: `SMEMBERS` and `MGET`; a member whose record is gone is `SREM`ed. `entry` builds the
     design's section 4 fields. Its leash goes through `secrets.declared_origin` line by line. A
     sealed record decrypts its first key by name, to check it, and is refused `UNSEALED` on any
@@ -1256,7 +1295,7 @@ Expected: FAIL. The routes are missing.
   - **A delete:** `temp.delete` first. Then a holder means a 409, and else a 404.
   - **A move:** `to` must be `"global"` (a `ValueError` otherwise). Then `holder_of(name)`, with
     the move's sentence. Then `temp.move(workspace, name, "global")`: `"absent"` is a 404,
-    `"taken"` the 409, and `"moved"` answers.
+    `"taken"` the 409, `"unsealed"` the design's "cannot move" 409, and `"moved"` answers.
 - **`http/admin/__init__.py`:**
   - `register(…, temp=None)` mounts it when both `catalogue` and `temp` are there.
   - `admin_secrets`: in the threadpool, `holders = catalogue.holders()` and `listed =
@@ -1315,7 +1354,8 @@ Write each as the design's "Spec edits" says, in the area's voice, citing code b
   - SEC-3, SEC-8, SEC-13, SEC-16, SEC-74, SEC-75, SEC-77 and SEC-78, rewritten as listed;
   - a new section "Temp secrets" after "Where secrets come from", with SEC-79 to SEC-83 from the
     design's sections 1, 2, 5, 6 and 8. It holds the sentences verbatim, the TTL bounds, the keys,
-    the backends and why (correction 1), the outage, and the scope gap in the associated data.
+    the backends and why (correction 1), the outage, the scope in the associated data, and the
+    move that seals again.
 - **`workspaces-and-sessions.md`:** WS-93's table gains `temp_secrets` (`count`: its live records,
   refused included; `until`: the latest expiry). WS-94 names `TempStore.retained`'s calls and
   #291's keep-for-ever on a raise during an outage.

@@ -5,9 +5,11 @@
 > after #290, #291, #292 (PR #298) and #299 (PR #302) merged into `issue-289`, with Dr K's and
 > the parent's rulings folded in. Dr K approved the spec on PR #303 the same day. No draft spec was
 > on the branch, so this is the first, finished from the issue's notes and checked against the
-> code; "Corrections found at plan time" lists where it differs from them. The first correction
-> overturns the ruling that temp secrets go through kubed-mcp's `Store`, and needs Dr K's yes. The
-> plan beside it is [temp secrets](2026-12-17-temp-secrets.md). Nothing has shipped yet. When it
+> code; "Corrections found at plan time" lists where it differs from them. At plan review the same
+> day, the orchestrator, for Dr K, accepted correction 1 (not kubed-mcp's `Store`), corrections 6
+> and 8, and the running costs. It also put the scope into the associated data, so a sealed value
+> copied into another scope is refused; "Ruled at plan review" says how a move to global meets
+> that. The plan beside it is [temp secrets](2026-12-17-temp-secrets.md). Nothing has shipped yet. When it
 > ships, SEC-79 to SEC-83 hold it, beside SEC-3, SEC-8, SEC-13, SEC-16, SEC-74, SEC-75, SEC-77 and
 > SEC-78, which it rewrites, WS-93 and WS-94, and CFG-5, CFG-13, CFG-47 and CFG-52.
 
@@ -40,9 +42,9 @@ fields here).
   - Encryption is optional: AES-256-GCM with a nonce per value. The key is `secrets.temp.key`, as
     `{file}` or `{env}`, set in the config file only. It is base64 that decodes to exactly 32
     bytes. A bad key stops the boot, naming its source and never its content. The associated data
-    is `<name>/<key>` plus the sorted allowed origins, without the scope. A plain record from
-    before the key was set is still served, and a record that won't decrypt is refused. There is
-    no key rotation and no Redis auth in this issue.
+    is the scope, `<name>/<key>` and the sorted allowed origins (the scope was added at plan
+    review). A plain record from before the key was set is still served, and a record that won't
+    decrypt is refused. There is no key rotation and no Redis auth in this issue.
   - The flag is `temp: {engine, encrypted, warn_plaintext}`. `warn_plaintext` means the engine is
     redis, there is no key, and `redis.password` is unset.
   - `token()` is one cheap GET, and its errors propagate, so the view fails closed. `value()`
@@ -95,23 +97,27 @@ fields here).
   - ``secrets.temp.key: env {NAME} is not set``;
   - ``secrets.temp.key: the key in {file {path}|env {NAME}} is not base64 of 32 bytes``.
 - **Sealing.** Each value is sealed with AES-256-GCM (`cryptography`'s `AESGCM`) and a fresh 96-bit
-  nonce. The associated data is the UTF-8 of
-  `name + "/" + key + "\n" + "\n".join(sorted(allowed_urls))`. The name is the one in the store
-  key, never the record's own field. The scope is not part of it, so a move keeps the ciphertext.
-  Nothing edits a leash, so nothing is ever sealed again.
+  nonce.
+  - The associated data is the UTF-8 of the compact JSON
+    `[scope, name, key, sorted(allowed_urls)]` (`separators=(",", ":")`).
+  - The scope and the name are the ones in the store key, never the record's own fields.
+  - JSON, not a joined string: a key name may hold a newline or a `/`, and a joined form would let
+    a renamed key absorb a leash line.
+  - Nothing edits a leash. Only a move changes the scope, and a move seals again (section 8).
+    Nothing else is ever sealed twice.
 - **Reading.**
   - A sealed record decrypts.
-  - With no key, a wrong key, or a tampered name, key or leash, it is listed `refused` with
+  - With no key, a wrong key, or a tampered scope, name, key or leash, it is listed `refused` with
     `UNSEALED`: ``its value cannot be decrypted with this server's key, so it cannot be used:
     delete it and add it again``. A whole entry is refused, so building the entry decrypts one key
     (the first by name) and drops the plaintext at once, and the answer is kept with the entry.
   - A plain record is served. Its leash is not authenticated, which is what `warn_plaintext`
     reports.
   - A refused entry is never bound and never read for the scrub.
-- **What it protects.** With a key, a Redis dump or a reader of its volume sees no value, and a
-  writer cannot widen a sealed secret's leash. One gap is stated: the scope is outside the
-  associated data, as ruled. So a writer to Redis can copy a sealed workspace secret into another
-  workspace's scope, and it decrypts there.
+- **What it protects.** With a key, a Redis dump or a reader of its volume sees no value. A writer
+  to Redis cannot widen a sealed secret's leash, and cannot copy one into another scope, another
+  workspace or `global`: each is refused as `UNSEALED`. A plain record has no associated data, so
+  none of this holds for it, which is what `warn_plaintext` reports.
 - **The flag.** `TempStore.flag()` is `{engine, encrypted, warn_plaintext}`.
   - `warn_plaintext` is `engine == "redis" and not encrypted and not redis_auth`.
   - `redis_auth` is `settings.redis.password` set and non-empty.
@@ -295,8 +301,14 @@ All are behind the Admin door (`@guarded`) and marked `@changes`, live in a new
   - `to` other than `"global"` is a 400: ``\`to\` is \`global\`: a temp secret moves only to the
     global scope``;
   - a name the workspace holds no temp record of is a 404;
-  - it writes then deletes, like `admin_move_flow`, keeping the ciphertext, the leash, `ttl`,
-    `version`, `created_at`, `used_at` and so the remaining time;
+  - a sealed record is sealed again for `global`: each value is opened with its workspace's
+    associated data and sealed with a fresh nonce under `global`'s, in one pass, the plaintext
+    dropped at once. A plain record moves as it is;
+  - a sealed record that will not open (no key, a wrong key, or tampered) is not moved: a 409,
+    ``its value cannot be decrypted with this server's key, so it cannot move: delete it and add
+    it again``;
+  - it writes then deletes, like `admin_move_flow`, keeping the leash, `ttl`, `version`,
+    `created_at`, `used_at` and so the remaining time;
   - it bumps both generations and retains the workspace.
 - **Logging and storage.** Request bodies are never logged. A log line carries the name, the scope
   and the action only, at INFO. A store error answers as `answer.refused` does.
@@ -424,6 +436,27 @@ These came from reading the code against #294's spec of record.
    routes refuse it themselves, as the config routes do (WS-65).
 10. **`GET /secrets` builds its view on the event loop.** It moves into a thread.
 11. **`_refusal` reads any origin but `config` as a directory.** A temp entry gets its own branch.
+
+## Ruled at plan review
+
+The orchestrator, reviewing for Dr K on PR #303:
+
+- **Accepted:**
+  - correction 1: not kubed-mcp's `Store`; the workspace store's shape, in the configured engine,
+    under `<store_prefix>:secrets:`, expiring natively, with nothing written to disk by our code;
+  - corrections 6 (the delete) and 8 (the `OFF` text, with its golden and page);
+  - the running costs in section 5.
+- **Changed: the scope is in the associated data.** A sealed value copied into another scope fails
+  to decrypt and is refused, which is the rule for any value that does not decrypt. With no key
+  there is no associated data, and nothing changes.
+- **How a move meets it.** The ruling's premise that temp secrets never change scope does not
+  hold: a workspace temp secret moves to `global` (section 8). So a move seals again for its new
+  scope, which needs the key: a sealed record the server cannot open cannot move. The parent's
+  earlier reason for leaving the scope out was only that a move would then need no re-sealing.
+  Re-sealing on a move costs one decrypt and one encrypt per key, on an admin action, which is
+  cheaper than the gap.
+- **The associated data is canonical JSON,** not the joined string the spec wrote. Found while
+  adding the scope: a key name may hold a newline, so a renamed key could absorb a leash line.
 
 ## Left to siblings
 
