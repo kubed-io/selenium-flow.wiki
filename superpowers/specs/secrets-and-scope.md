@@ -242,20 +242,25 @@ complete and every marker means one secret.
 - what `secrets.temp.key` names, its `env` name or its file (the temp-secret key);
 - anything under `/var/run/secrets/kubernetes.io/serviceaccount` (the service-account token).
 
+Anything under `/proc` is refused too (the server's environment). It is how the two env items stay
+denied: `/proc/self/environ`, or any process's `environ`, holds `AUTH_TOKEN` and an `{env}` temp
+key, and a mapping of it would name them as surely as `env:` does.
+
 The list is built once at boot (`workspace.config.server_credentials`, a `Denied`) and handed to
 `Configs`, so a cached read is never unchecked. An env name matches exactly. A file is compared
 after `Path.resolve()` against the working directory, and a file inside a denied directory counts,
-so a symlink, `..` or a relative path cannot slip past. A file whose path cannot be resolved, such
-as one holding a NUL byte or a symlink loop, is not refused: the server cannot open it either. The
-list names the credentials, not every file that holds a copy of one: `/proc/self/environ` (or
-another process's `environ`) holds the environment, `AUTH_TOKEN` and an `{env}` temp key included;
-`/proc/self/cmdline` holds `--auth-token` when the token is passed so; and the server's config file
-holds `auth.token` when it is set there. A mapping of any of them is not refused. A denied mapping
+so a symlink, `..` or a relative path cannot slip past. The denied paths are kept as configured and
+resolved at each check, not at boot: a Kubernetes Secret volume reaches its file through `..data`,
+which an update of the Secret points at a new folder. A file whose path cannot be resolved, such as
+one holding a NUL byte or a symlink loop, is not refused: the server cannot open it either. The
+list names the credentials, not every file that holds a copy of one: the server's config file
+holds `auth.token` when it is set there, and a mapping of it is not refused. A denied mapping
 is refused on save (`PUT /admin/workspaces/{key}/config` answers 400 and the file stays) and on load
 (the file is invalid, WS-68, and maps nothing). The reason has one clause per key, sorted by entry
 then key and joined by `; `, and never a value or a path: `` `secrets.entries.<name>.keys.<key>`: it
 names one of the server's own credentials (<which>), so a workspace cannot map it``, where `<which>`
-is `the server token`, `the temp-secret key` or `the service-account token`. Global
+is `the server token`, `the temp-secret key`, `the service-account token` or `the server's
+environment`. Global
 `secrets.entries` in the server's config is not checked.
 
 ## Temp secrets

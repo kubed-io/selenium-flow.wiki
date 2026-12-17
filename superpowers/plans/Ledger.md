@@ -1177,6 +1177,9 @@ History says what changed.
   `live.password_file` and `REDIS_PASSWORD`.
 - Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-84, with SEC-76 reworded) and
   [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-68 reworded).
+- Corrected on the epic's PR #297: a file under `/proc` is refused (the server's environment),
+  since `/proc/self/environ` read `AUTH_TOKEN` past the env denial; and the denied paths are
+  resolved at each check, so a temp key on a Kubernetes Secret volume stays denied after an update.
 
 ## 2026-12-17 kubed-mcp 0.15.0 and Python 3.15
 

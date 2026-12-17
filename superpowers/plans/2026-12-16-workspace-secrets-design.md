@@ -42,6 +42,11 @@
 > **Corrected (2026-12-17, #305, PR #307).** A mapping may no longer name the server's own
 > credentials: `AUTH_TOKEN`, what `secrets.temp.key` names, or the service-account token. It is
 > refused on save and on load. SEC-84 holds it, with SEC-76 and WS-68 reworded.
+>
+> **Corrected (2026-12-18, the epic's review on PR #297).** A file under `/proc` is refused too:
+> `/proc/self/environ` holds `AUTH_TOKEN` and an `{env}` temp key, so mapping it bypassed the env
+> denial. The denied paths are resolved at each check, not at boot, so a key on a Kubernetes Secret
+> volume stays denied after the Secret is updated. SEC-84 holds both.
 
 ## Why
 
