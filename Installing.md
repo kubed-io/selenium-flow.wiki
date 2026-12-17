@@ -1,9 +1,72 @@
 # Installing
 
-Connecting a client. For running the server itself, see [Deployment](Deployment).
+Connecting a client. For running the server itself, see [Deployment](Deployment), or run it on
+your machine [over stdio](#on-your-machine-over-stdio).
 
 Every client needs the server's URL and, if auth is on, its token. [Administration](Administration)
 says where the token comes from and how to send it.
+
+## On your machine, over stdio
+
+The server is also a command an MCP client launches and talks to over stdio, with no URL and no
+token. It is `io.kubed/selenium-flow` in the [MCP Registry](https://registry.modelcontextprotocol.io),
+which lists the two packages below. Each way needs one setting:
+
+| Variable | Required | Is |
+|---|---|---|
+| `GRID_URL` | yes | The Selenium Grid the browsers run on. Unset, it is `http://localhost:4444`, so the server starts, but every browser call fails without a Grid there |
+
+Every other setting is optional; [Configuration](Configuration) lists them.
+
+### pip
+
+```bash
+pip install kubed-selenium-flow
+GRID_URL=http://localhost:4444 selenium-flow
+```
+
+The package installs the command twice, as `selenium-flow` and as `kubed-selenium-flow`. It needs
+Python 3.11 or later and nothing else.
+
+### uvx
+
+```bash
+GRID_URL=http://localhost:4444 uvx kubed-selenium-flow
+```
+
+[uv](https://docs.astral.sh/uv/) fetches the package into a cached environment and runs it, so
+nothing is installed first. `uvx kubed-selenium-flow@0.4.0` pins a release.
+
+### Docker
+
+```bash
+docker run -i --rm -e GRID_URL=http://host.docker.internal:4444 kubed/selenium-flow --transport stdio
+```
+
+The image serves HTTP by default, so `--transport stdio` is what makes it a stdio server, and `-i`
+keeps its stdin open. `localhost` inside the container is the container itself: reach a Grid on
+your machine as `host.docker.internal`, or run with `--network host` on Linux.
+
+### In a client
+
+Claude Code's `.mcp.json`, with uvx; any other way goes in `command` and `args` the same:
+
+```json
+{
+  "mcpServers": {
+    "selenium-flow": {
+      "command": "uvx",
+      "args": ["kubed-selenium-flow"],
+      "env": {
+        "GRID_URL": "http://localhost:4444"
+      }
+    }
+  }
+}
+```
+
+On stdio the workspace is `stdio`, the transport's own: a stdio client has no URL or headers to
+name another. To serve several clients, run it over HTTP instead, as the rest of this page does.
 
 ## The URL, and what you can put on it
 
