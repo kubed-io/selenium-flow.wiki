@@ -1,17 +1,20 @@
 # Secrets
 
-A secret is a named set of keys, such as `nextcloud` with `username` and `password`, that an operator
-put on the server, or an admin mapped for one workspace or typed in for a while. A caller can type
-one and can never see one: no tool, resource or report returns a value.
+On this page you put a password on the server so an agent can type it into a page without ever
+seeing it. A secret is a named set of keys, such as `nextcloud` with `username` and `password`. An
+operator puts it on the server, or an admin maps one for a workspace or types one in for a while.
+A caller can type a secret and can never read one: no tool, resource or report returns a value.
 
-A password an agent holds is in its transcript, its tool call and whatever its host logs. A password
-it only names is in none of them. The exact rules are in the
-[secrets spec](https://github.com/kubed-io/selenium-flow/wiki/secrets-and-scope).
+That matters because a password an agent holds is in its transcript, its tool call and whatever its
+host logs. A password it only names is in none of them. The [secrets spec][secrets-spec] has the
+exact rules.
+
+To use a secret in a saved sequence, see [Flows](Flows#typing-a-secret).
 
 ## Putting secrets on the server
 
 Set `SECRETS_DIRS` to a directory, or several separated like `PATH`. Inside, put one directory per
-secret and one file per key, the shape Kubernetes mounts a `Secret` in:
+secret and one file per key, the shape [Kubernetes][] mounts a `Secret` in:
 
 ```
 /secrets/
@@ -92,7 +95,7 @@ keys:
 A `file` or `env` key is read when it is bound and never cached. Prefer those: `value` writes the
 secret into the config file itself. [Configuration](Configuration) has the file's other keys.
 
-The Secrets tab in the admin UI flags a secret that cannot be used yet (`unusable until fixed`), a key
+The Secrets tab in the admin page ([Administration](Administration)) flags a secret that cannot be used yet (`unusable until fixed`), a key
 whose file or variable is missing (`key unresolved`), and an `inline value`. A temp secret carries a
 `temp` pill and a countdown, `expires in 18 h`.
 
@@ -100,7 +103,7 @@ whose file or variable is missing (`key unresolved`), and an `inline value`. A t
 
 An admin can map a file or an environment variable already on the server as a secret for one
 workspace, under `secrets.entries` in that workspace's `workspace.yaml`. No other workspace sees it.
-It is written in the admin UI's Config tab, or with `PUT /admin/workspaces/{key}/config`; no tool
+It is written in the admin page's Config tab, or with `PUT /admin/workspaces/{key}/config`; no tool
 writes one, and it needs the server's `data.dir`.
 
 ```yaml
@@ -131,10 +134,9 @@ An admin can type a secret's value into the admin API, for every workspace or fo
 can type it at once on its allowed sites. It goes away after a stretch without use. No tool adds
 one, and the server never writes one to disk.
 
-In the admin UI, **Add temp secret** on the Secrets tab adds one for every workspace, and the same
-button on a workspace's own Secrets tab adds one for that workspace. A workspace's temp secret has
-**Move to global** and **Delete**, and a global one has **Delete** on the Secrets tab. No value is ever shown. The API below is what
-those buttons call.
+In the admin page, **Add temp secret** on the Secrets tab adds one for every workspace, and the same
+button on a workspace's own Secrets tab adds one for that workspace. A workspace's temp secret has **Move to global** and **Delete**, and a global one has **Delete**.
+No value is ever shown. The API below is what those buttons call.
 
 ```
 POST /admin/secrets                                     # for every workspace
@@ -162,7 +164,7 @@ POST /admin/workspaces/{key}/secrets                    # for one workspace
 
 Temp secrets are kept where `store.engine` keeps workspaces ([Configuration](Configuration)). With
 `memory`, the default, a restart loses them, and replicas do not share them. With `redis` they are
-in Redis, and while Redis is down every call whose result needs scrubbing fails and no secret can be
+in [Redis][], and while Redis is down every call whose result needs scrubbing fails and no secret can be
 typed: the server will not return a result it could not check.
 
 ### Sealing them
@@ -175,6 +177,9 @@ key itself:
 openssl rand -base64 32 > /run/secrets/temp-key
 ```
 
+That path needs a mounted `/run/secrets` or root. Write the file anywhere the server can read and
+name that path below.
+
 ```yaml
 secrets:
   temp:
@@ -186,7 +191,7 @@ With a key, a copy of the store shows no value, and a sealed secret whose sites,
 were changed in the store is refused. A secret added before the key was set keeps working. One
 sealed under another key is listed `refused` and must be added again. There is no rotation: a new
 key means adding the sealed secrets again. The admin listings' `temp` block says whether the values
-are sealed, and `warn_plaintext` is true when they sit in a Redis with no key and no
+are sealed, and `warn_plaintext` is true when they sit in a [Redis][] with no key and no
 `redis.password`.
 
 ## A parameter or a secret?
@@ -196,4 +201,10 @@ address is a parameter. Its password is a secret.
 
 ---
 
-[Flows](Flows) · [`write`](write) · [Deployment](Deployment)
+See also: [Flows](Flows) for typing a secret in a saved sequence · [`write`](write) for the argument
+· [Administration](Administration) for the Secrets tab · [Workspaces](Workspaces) for what a
+workspace's own library holds
+
+[Kubernetes]: https://kubernetes.io/
+[Redis]: https://redis.io/
+[secrets-spec]: https://github.com/kubed-io/selenium-flow/wiki/secrets-and-scope
