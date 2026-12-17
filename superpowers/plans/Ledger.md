@@ -1158,24 +1158,6 @@ Issue #293, PR #304, sub-issue 5 of the epic #289. Design and plan:
 - Held by: [admin UI](../specs/admin-ui.md) (UI-84 to UI-89, and UI-18, UI-25, UI-28, UI-32,
   UI-37, UI-42, UI-44, UI-51, UI-72, UI-74, UI-79 and UI-83 rewritten).
 
-<<<<<<< wiki/issue-300
-## 2026-12-17 kubed-mcp 0.14.0 and Python 3.15
-
-Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
-[kubed-mcp 0.14](2026-12-17-kubed-mcp-0-14.md).
-
-- Shipped: the pins `>=0.14.0,<0.15` (the `tasks` dependency and the `redis` and `telemetry`
-  extras), the 3.15 classifier, `PY_VERSION` 3.15 in the `Dockerfile` and `docker-compose.yaml`, and
-  the interpreter hold gone from `renovate.json`; the workflows' pins, as Dr K committed them: a
-  pull request tests 3.11 and 3.15, a push sweeps 3.11 to 3.15 in five legs; the docs that state
-  the range or the pin.
-- Decided: a pull request runs 3.11 and 3.15, and the 3.15 leg posts the coverage comment.
-  `.pyroscope.yaml` is still the 3.14 one: it is only ever the output of
-  `python -m kubed.mcp.pyroscope --write kubed-selenium-flow` inside the image, so it is regenerated
-  from a 3.15 image (Task 3) or left to #297, and is not claimed here.
-- Held by: [protocol](../specs/protocol.md) (PROT-41), [runtime](../specs/runtime.md)
-  (RUN-20, RUN-21, RUN-23).
-=======
 ## 2026-12-17 A workspace mapping may not name the server's own credentials
 
 Issue #305 (a bug), PR #307, part of the epic #289. No design or plan of its own: the bug report's
@@ -1195,7 +1177,23 @@ History says what changed.
   `live.password_file` and `REDIS_PASSWORD`.
 - Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-84, with SEC-76 reworded) and
   [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-68 reworded).
->>>>>>> wiki/issue-289
+
+## 2026-12-17 kubed-mcp 0.14.0 and Python 3.15
+
+Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
+[kubed-mcp 0.14](2026-12-17-kubed-mcp-0-14.md).
+
+- Shipped: the pins `>=0.14.0,<0.15` (the `tasks` dependency and the `redis` and `telemetry`
+  extras), the 3.15 classifier, `PY_VERSION` 3.15 in the `Dockerfile` and `docker-compose.yaml`, and
+  the interpreter hold gone from `renovate.json`; the workflows' pins, as Dr K committed them: a
+  pull request tests 3.11 and 3.15, a push sweeps 3.11 to 3.15 in five legs; the docs that state
+  the range or the pin.
+- Decided: a pull request runs 3.11 and 3.15, and the 3.15 leg posts the coverage comment.
+  `.pyroscope.yaml` is still the 3.14 one: it is only ever the output of
+  `python -m kubed.mcp.pyroscope --write kubed-selenium-flow` inside the image, so it is regenerated
+  from a 3.15 image (Task 3) or left to #297, and is not claimed here.
+- Held by: [protocol](../specs/protocol.md) (PROT-41), [runtime](../specs/runtime.md)
+  (RUN-20, RUN-21, RUN-23).
 
 ## Saga section numbers still cited in code
 
