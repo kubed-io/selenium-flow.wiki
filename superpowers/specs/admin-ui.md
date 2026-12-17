@@ -113,7 +113,7 @@ and on every `hashchange`:
 | `#/` and anything unknown | the workspace list |
 | `#/console`, `#/secrets`, `#/settings` | that top tab |
 | `#/workspaces/<key>` | a workspace, on Session |
-| `#/workspaces/<key>/<tab>` | a workspace tab: `session`, `files`, `flows`, `site-data`, `history`, `console`, `network` or `live` |
+| `#/workspaces/<key>/<tab>` | a workspace tab: `session`, `files`, `flows`, `secrets`, `site-data`, `history`, `console`, `network` or `live` |
 | `#/workspaces/<key>/flows/<name>` | Flows with that flow open |
 | `#/workspaces/<key>/site-data/<host>` | Site data with that host open |
 | `#/workspaces/<key>/network/<id>` | Network with that request open |
@@ -148,15 +148,17 @@ anywhere on it opens the workspace. A card shows:
 
 - the name pill: the workspace's name, else its owner, else `workspace`;
 - a state pill (UI-83): `<n> open`, `idle`, `no sessions`, or `unknown` when the Grid could not be
-  listed;
+  listed; a `dormant` pill in its place on a dormant workspace;
 - a capture pill when capture was asked for: `● capture` while entries are arriving, `capture
-  paused` otherwise;
+  paused` otherwise; a dormant card has none;
 - a meta line: browser and version, counts per file kind (zero counts left out), the age of the
-  start, the node, and `by <opener>` (`token` or the OIDC username);
+  start, the node, and `by <opener>` (`token` or the OIDC username), then what keeps the workspace
+  (UI-74);
 - the last page's URL;
-- its sessions (UI-83).
+- its sessions (UI-83); a dormant card lists none.
 
-The meta line and the last page are the head's.
+The meta line and the last page are the head's. A dormant card is drawn at half strength and a click
+on it still only opens the workspace (UI-84).
 
 **UI-26.** A workspace opens on its masthead (UI-79) and a row of tabs. The masthead is blank until
 the workspace's row arrives.
@@ -174,7 +176,8 @@ session's browser is live, whose confirmation names the session and lists that s
 
 ## A workspace's tabs
 
-**UI-28.** The tabs, in order (UI-79), each routed by UI-18, with a divider after Site data:
+**UI-28.** The tabs, in order (UI-79), each routed by UI-18, with a divider after Site data. Secrets is a
+workspace tab like Files and Flows and does not follow the session chips:
 
 | Tab | What it is for | Count | Routes and rules |
 |---|---|---|---|
@@ -185,6 +188,7 @@ session's browser is live, whose confirmation names the session and lists that s
 | Site data | What is saved per host | hosts | [site-data.md](site-data.md) |
 | Files | Downloads, Screenshots, Recordings and Files | files in the row | [workspace-files.md](workspace-files.md) |
 | Flows | The saved flows and the open one | flows, or `off` | [saved-flows.md](saved-flows.md) |
+| Secrets | The secrets the workspace's agent can type, its own then the global ones | secrets | UI-88 |
 | History | Where the workspace has been | hosts | [site-data.md](site-data.md) |
 | Config | The workspace's config | none | UI-71 |
 
@@ -210,7 +214,7 @@ is left out.
   (`args 3 · prefs 6`), never its values. With none sent it says `Nothing sent yet: no browser has
   been opened in this workspace since this server kept it.`
 
-**UI-32.** Which panes stay mounted: Session, Files, Flows, Site data and History stay mounted and
+**UI-32.** Which panes stay mounted: Session, Files, Flows, Secrets, Site data and History stay mounted and
 are hidden when another tab is up, so a folded section stays folded. Live, Console and Network are
 mounted only while shown, so leaving the tab closes a live socket or stream.
 
@@ -266,6 +270,8 @@ nothing for the tab costs nothing:
 
 - Files reloads when `files_rev` changes.
 - Flows reloads when `flows_rev` changes, which covers the workspace's flows and the shared ones.
+- Secrets reloads when `config_rev` changes or the row's `temp_secrets` keep (UI-74) changes, and
+  after its own add, move or delete (UI-88).
 - Site data and History both reload when either revision changes, or any session's own
   `site_data_rev` does, since each reads the other and History counts every session's snapshot.
 
@@ -292,7 +298,8 @@ nothing to show says so in one sentence. The sentences:
 | Files | `Nothing here yet — prints land here, and anything you keep.` |
 | Flows | `Flows are off: this server was started with no DATA_DIR.`, `No flows yet.` |
 | Site data | `Nothing saved — an agent calls save_site_data after signing in.` |
-| Secrets | `No secrets are configured on this server.` |
+| Secrets | `No secrets yet.` |
+| A workspace's Secrets | `No secrets for this workspace yet.` |
 | Console, Network | `No messages since the last navigation`, `No requests since the last navigation` |
 
 **UI-43.** A destructive action opens one confirm box, never two. The box names what goes and,
@@ -312,6 +319,10 @@ open and shows the error in an alert, so an edit is not lost. Only one box is op
 - Delete a flow: that it is removed from the folder it lives in, and that a global flow goes for
   every workspace.
 - Move a flow: which library it moves to and that other workspaces stop or start seeing it.
+- Move a temp secret: that it moves into the global scope, where every workspace's agent can use it,
+  and keeps its sites and its time left, then `<workspace> / <name>`.
+- Delete a temp secret: that it is removed from the store for good and has no undo, then
+  `global / <name>` or `<workspace> / <name>`.
 
 End browser uses the browser's `confirm`, not the box.
 
@@ -339,17 +350,18 @@ page (not on first paint or a route change), and is zero under `prefers-reduced-
 ## Secrets and Settings
 
 **UI-51.** The Secrets tab shows `GET /admin/secrets` under a heading and one sentence, one card per
-secret: its name, warning pills (`unusable until fixed`, `key unresolved`, `inline value`), its
-description, the reason it is refused, its key pills with their source when not a file and
-`unmasked` for a key set `masked: false`, its
-`allowed` leash (`—` when none) and `from`, where its definition came from. The catalogue is in
-[secrets-and-scope.md](secrets-and-scope.md).
+secret: its name, a scope pill, for a temp secret a `temp` pill and its countdown, warning pills
+(`unusable until fixed`, `key unresolved`, `inline value`), its description, the reason it is
+refused, its key pills with their source when not a file or temp and `unmasked` for a key set
+`masked: false`, its `allowed` leash (`—` when none) and `from`, where its definition came from. The
+tab's filter, actions and countdown are UI-85, its dialog UI-86 and its warning UI-87. The catalogue
+is in [secrets-and-scope.md](secrets-and-scope.md).
 
-The listing also carries what a temp secret's card and the plaintext warning are drawn from, which
-the tab does not show: each temp entry's `temp`, `ttl`, `expires_at` and `encrypted` (SEC-13), and
-the answer's `temp` flag, `{engine, encrypted, warn_plaintext}` (SEC-78, SEC-83), which
-`GET /admin/workspaces/{key}/secrets` carries too, beside that workspace's `enabled`. The routes
-that add, delete and move a temp secret are SEC-80's.
+The listing carries what a temp secret's card and the plaintext warning are drawn from: each temp
+entry's `temp`, `ttl`, `expires_at` and `encrypted` (SEC-13), and the answer's `temp` flag,
+`{engine, encrypted, warn_plaintext}` (SEC-78, SEC-83), which `GET /admin/workspaces/{key}/secrets`
+carries too, beside that workspace's `enabled`. The routes that add, delete and move a temp secret
+are SEC-80's.
 
 **UI-52.** The Settings tab shows `GET /admin/settings`: a card per section, a row per setting with
 its name, value and a source pill (`default`, `config`, `env` or `args`, weakest first, which is the
@@ -434,11 +446,12 @@ resolves it (WS-82), and names it, as a pill, when it is a sub-session.
 The reasoning is in [the sessions-list design](../plans/2026-11-27-sessions-list-design.md), and the
 drawing is the Penpot file *Sessions* (UI-62). Main is shown, never treated differently.
 
-**UI-79.** The workspace's masthead holds its name, a divider, its session chips, and
-`never expires` at the end when the workspace has a config. Nothing on the page shows a browser mark:
+**UI-79.** The workspace's masthead holds its name, a divider, its session chips, and at the end the
+first note that holds, as text and never a pill: `never expires` when the workspace has a config,
+`dormant` while it is dormant, `kept until <time>` when only temp secrets keep it, else nothing. Nothing on the page shows a browser mark:
 the browser is a session's, and each chip names its own. The session tabs (Session, Live, Console,
 Network, Site data) follow directly below, then a divider and the workspace tabs (Files, Flows,
-History, Config). A session's state (recording, capture, its last page) is on its Session tab,
+Secrets, History, Config). A session's state (recording, capture, its last page) is on its Session tab,
 never in the masthead.
 
 **UI-80.** The chips appear whenever the workspace's list holds a session, even only one, in list
@@ -464,7 +477,9 @@ both.
 
 **UI-83.** A workspace's card in the list shows no browser mark, lists its sessions in
 list order (name, live dot, browser and age), counts live browsers in its state pill (`2 open`,
-`idle`), and reads `no sessions` when its list is empty.
+`idle`), and reads `no sessions` when its list is empty. A dormant workspace's card is marked dormant
+and drawn at half strength, with a `dormant` pill in place of the state pill, and shows no capture
+pill and no sessions.
 
 ## Flow tags and the workspace's config
 
@@ -483,14 +498,23 @@ A saved change takes effect without a restart (WS-69).
 
 **UI-72.** Each row of the Config tab shows its value and a source pill, `default` or
 `workspace`, as the Settings tab's rows do. A `flows.global` row shows its filter as rows of tag
-chips. Unset reads `every global flow`, and an empty list `no global flow`.
+chips. Unset reads `every global flow`, and an empty list `no global flow`. A `secrets.entries` row
+reads `no workspace secrets` when unset. Otherwise it shows one block per secret: its name and
+description, a pill per key, `<key> · file <path>` or `<key> · env <name>` and ` · unmasked` for a key
+set `masked: false`, and `allowed` with its origins, or `—`. It never shows a value. The section's
+sentence is `The secrets this workspace maps from files or env vars on the server.`
 
 **UI-73.** A workspace whose config is refused (WS-68) shows the reason in a banner on
 every tab, with a way into the editor.
 
-**UI-74.** The workspaces list shows a `kept` pill on a workspace with a config, and
-the Config tab says whether the workspace has a config or expires `workspace.ttl` after its last use
-(WS-63).
+**UI-74.** A workspace's card in the list ends its meta line with what keeps the workspace, joined by
+` · ` to the facts before it: `kept by ` and each keeper in order, `config`, `N flows`, `N kept
+files`, `N temp secrets` (singular for one, the bare words `flows`, `kept files` and `temp secrets`
+for a keeper whose count is 0, and the kind's own name for one the page does not know). When every
+keeper has an expiry, the line ends with `expires in <time left>` of the latest. A workspace with no
+keeper says nothing. The `kept` pill is not drawn. The Config tab's top line says `This workspace has
+a config, so it never expires: dormant when unused, never gone.` with a config, and otherwise that the
+workspace expires `workspace.ttl` after its last use (WS-63).
 
 **UI-75.** A URL opens a workspace's Config tab directly, and it is the `config_url` of
 WS-66.
@@ -504,3 +528,66 @@ line endings included. A flow written as a flow-style mapping is refused, saying
 
 **UI-77.** A `global` flow the workspace's filter does not offer (WS-67) is listed dimmed
 with a `not offered here` pill. The admin can still open and edit it.
+
+## Workspace state and temp secrets
+
+Drawn in the Penpot file *Admin* (UI-62).
+
+**UI-84.** Opening a dormant workspace makes it active, and nothing more. The page sends `POST
+/admin/workspaces/{key}/open` only when the workspace's row says `state: 'dormant'`, once while the
+page is open, and never before the row has arrived, so a deep link waits for it like any other tab.
+It never sends it for an active workspace. Its answer is applied as the
+workspace's row. A failure shows the server's sentence under the masthead and the page renders as
+ever. Picking a dormant card in the list only navigates.
+
+**UI-85.** The Secrets tab's heading row holds `Secrets`, **Add temp secret** and the warning (UI-87),
+and under it `What flows can type without anyone seeing it: names, keys and where each may be used,
+never a value.` Its scope chips are drawn only while an entry is drawn: `all`, the default, `global` only when a
+global entry is drawn, and each workspace that has an entry drawn, sorted, one pressed at a time; a pressed workspace no longer drawn is forgotten and the
+list reads `all`. A card's scope pill is `global` in grey or the entry's workspace in green. A temp
+entry has a `temp` pill and `expires in <time left>`, redrawn every 30 seconds. A temp entry whose
+`expires_at` has passed by the browser's clock is not drawn, and neither the chips nor the empty
+state count it. One timer is set for the soonest expiry still ahead, never for longer than `2 ** 31 -
+1` ms, and is set again after every fire; only a fire that finds an expiry passed reloads the
+listing, so an entry the server still lists after its expiry stays hidden. The
+actions: a global temp secret has **Delete**; a workspace's temp secret has **Move to global** and
+**Delete**; a mounted, configured or mapped secret has none. Each asks first (UI-44), then reloads,
+and a refusal alerts the server's sentence and leaves the box open (UI-43). The MCP App draws the
+same card with no actions (UI-60).
+
+**UI-86.** **Add temp secret** opens the page's one modal, `Add temp secret`, confirm `Add`. Its fields
+are `Name`; `Description`, optional; key rows, each a key name and a value in a password field that
+does not autofill, with **+ key** to add a row and a remove button on each row while there is more than
+one; `Allowed sites`, an empty textarea with the hint `Required. One origin per line: scheme, host
+and port, no path.` and the placeholder `https://app.example.com`; and `Expires after unused for`:
+`1 hour`, `24 hours` (selected), `7 days`, `30 days` or `90 days`. The scope line reads `Global:
+every workspace can use it.`, which sends `POST /admin/secrets`, or `Only <workspace> can use it.`,
+which sends `POST /admin/workspaces/{key}/secrets` (SEC-80). The body is `{name, description, keys,
+allowed_urls, ttl}`, with the name, description and key names trimmed, each value as typed, and each
+non-blank line of the sites trimmed. Before anything is sent the dialog says `Fill in a name, at
+least one key with its value, and at least one allowed site.` when one is missing, and ``Two keys are
+named `<key>`.`` when two rows share a name; the server checks everything else. A 400 or a 409 keeps
+the dialog open with what was typed and the server's sentence under the fields; any other failure
+alerts and keeps it open (UI-43). The values are cleared when the add succeeds, on Cancel, Escape, a
+click on the backdrop, when another box replaces the dialog and when the page goes, and never reach
+the address, the history, a log, an alert or any field outside the dialog. A successful add reloads
+the listing.
+
+**UI-87.** When a Secrets listing's `temp.warn_plaintext` is true, the heading row shows `Temp secret
+values are stored unencrypted on this server.` in the warning colour. It shows nothing when the flag
+is false or absent, reads no other field of `temp`, opens no modal and leaves **Add temp secret**
+enabled. Each view reads the `temp` of its own listing.
+
+**UI-88.** A workspace has a Secrets tab between Flows and History, counting the listing's `count`,
+at `#/workspaces/<key>/secrets`. It lists `GET /admin/workspaces/{key}/secrets` in the server's order,
+the workspace's own then the global ones, with no scope filter, under **Add temp secret**, the
+warning (UI-87) and `What this workspace's agent can type: its own secrets, then the global ones.
+Never a value.` An empty listing reads `No secrets for this workspace yet.` with the button still
+offered. The cards are UI-85's and the dialog is UI-86's, scoped to the workspace. Its own temp
+secret has **Move to global** and **Delete**; a global one has no action; its own mapping has **Edit in
+Config** (UI-89). The listing loads when the workspace opens, after the tab's own add, move or delete,
+at a countdown's zero and as UI-37 says, and a failed load is tried again on the next push.
+
+**UI-89.** **Edit in Config** on a mapping's card switches to the Config tab and scrolls the
+`secrets.entries` row (UI-72) into view. It does not open the editor. The hash changes, so Back returns
+to the Secrets tab.

@@ -93,7 +93,8 @@ A `file` or `env` key is read when it is bound and never cached. Prefer those: `
 secret into the config file itself. [Configuration](Configuration) has the file's other keys.
 
 The Secrets tab in the admin UI flags a secret that cannot be used yet (`unusable until fixed`), a key
-whose file or variable is missing (`key unresolved`), and an `inline value`.
+whose file or variable is missing (`key unresolved`), and an `inline value`. A temp secret carries a
+`temp` pill and a countdown, `expires in 18 h`.
 
 ## A workspace's own secrets
 
@@ -125,6 +126,11 @@ secrets:
 An admin can type a secret's value into the admin API, for every workspace or for one, and an agent
 can type it at once on its allowed sites. It goes away after a stretch without use. No tool adds
 one, and the server never writes one to disk.
+
+In the admin UI, **Add temp secret** on the Secrets tab adds one for every workspace, and the same
+button on a workspace's own Secrets tab adds one for that workspace. A workspace's temp secret has
+**Move to global** and **Delete**, and a global one has **Delete** on the Secrets tab. No value is ever shown. The API below is what
+those buttons call.
 
 ```
 POST /admin/secrets                                     # for every workspace
