@@ -34,7 +34,7 @@ _This action takes no parameters._
 
 | Status | Means |
 |---|---|
-| `400` | No workspace named, two names given, or no secret is configured on the server or mapped in this workspace, so there are none to list. |
+| `400` | No workspace named, two names given, or no secret is configured, mapped or added for this workspace, so there are none to list. |
 | `401` | Missing or wrong bearer token. |
 | `403` | The session this call names is held by another caller. Name your own session, or leave `session` out. |
 | `500` | Something failed that this server did not expect. |
