@@ -1,6 +1,6 @@
 # Kubernetes
 
-On this page you run the server in a [Kubernetes][] cluster, beside its [Selenium Grid][]: what the
+Run the server in a [Kubernetes][] cluster, beside its [Selenium Grid][]. This covers what the
 Deployment needs, how to put the Grid and the server on one host, and how to register the server
 behind [agentgateway][]. For the other ways to run it, see [Deployment](Deployment).
 

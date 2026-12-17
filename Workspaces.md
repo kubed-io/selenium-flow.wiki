@@ -1,7 +1,7 @@
 # Workspaces
 
-On this page you learn what a workspace and a session are, how to name yours, and what comes back
-when a browser goes away. The short version: name your workspace, and the browser that belongs to
+What a workspace and a session are, how to name yours, and what comes back when a browser goes
+away. The short version: name your workspace, and the browser that belongs to
 that name is yours. The [workspaces spec][workspaces-spec] has the exact rules.
 
 - A workspace is what you name, and it lasts. It holds your [flows](Flows), your [files](Files),

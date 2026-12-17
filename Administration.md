@@ -1,7 +1,7 @@
 # Administration
 
-On this page you find your way around the admin page: the workspace list, ending a browser by hand,
-and the Files and Secrets tabs. The server serves it at its root, so on a local run it is
+A tour of the admin page: the workspace list, ending a browser by hand, and the Files and Secrets
+tabs. The server serves it at its root, so on a local run it is
 `http://localhost:8000`. The [admin page spec][admin-spec] holds the rules behind it.
 
 The tabs at the top are Workspaces, Secrets, Settings and the [Selenium Grid][]'s own console,

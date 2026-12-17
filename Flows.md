@@ -1,7 +1,7 @@
 # Flows
 
-On this page you save a sequence of steps under a name and replay it in one call. A flow is a list
-of tool calls. [`run_flow`](run_flow) runs the whole list on the server, in order, in the browser you
+Save a sequence of steps under a name and replay it in one call. A flow is a list of tool
+calls. [`run_flow`](run_flow) runs the whole list on the server, in order, in the browser you
 already have, so a twelve-step form becomes one call and each run repeats a sequence somebody got
 right instead of working out the selectors again.
 
@@ -21,15 +21,18 @@ steps:
 - tool: write
   id: email
   args:
-    selector: {css: "#email"}
+    selector:
+      css: "#email"
     text: a@example.com
 - tool: interact
   args:
     action: click
-    selector: {css: "button[type=submit]"}
+    selector:
+      css: "button[type=submit]"
 - tool: extract
   args:
-    selector: {css: h1}
+    selector:
+      css: h1
   return: true
 ```
 
@@ -60,15 +63,18 @@ parameters:
   type: object
   required: [site, email]
   properties:
-    site: {type: string}
-    email: {type: string}
+    site:
+      type: string
+    email:
+      type: string
 steps:
 - tool: navigate
   args:
     url: ${site}/join
 - tool: write
   args:
-    selector: {css: "#email"}
+    selector:
+      css: "#email"
     text: ${email}
 ```
 
@@ -88,7 +94,8 @@ its length, as `text=18 chars`. For a password, use a secret.
 ```yaml
 - tool: write
   args:
-    selector: {css: "#password"}
+    selector:
+      css: "#password"
     secret:
       name: nextcloud
       key: password

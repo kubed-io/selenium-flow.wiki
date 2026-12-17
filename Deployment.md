@@ -1,7 +1,7 @@
 # Deployment
 
-On this page you run the server yourself: over stdio, over HTTP, in Docker, with recordings. Each
-one is a choice of where the server runs and how it reaches its [Selenium Grid][], because the
+Run the server yourself: over stdio, over HTTP, in Docker, with recordings. Each one is a
+choice of where the server runs and how it reaches its [Selenium Grid][], because the
 server drives a Grid and does nothing without one. `grid.url` defaults to `http://localhost:4444`.
 
 Every setting can come from a YAML config file, the environment or a flag;

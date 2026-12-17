@@ -1,7 +1,7 @@
 # Files
 
-On this page you find a download, a screenshot, a print or a recording, keep the ones you want,
-and share one by link. A workspace gets files four ways: the site downloads one, you make one with
+Find a download, a screenshot, a print or a recording, keep the ones you want, and share one by
+link. A workspace gets files four ways: the site downloads one, you make one with
 [`screenshot`](screenshot) or [`print`](print), you [`keep_file`](keep_file) one, or a browser opened
 with `open_session(record=true)` leaves its video. Each kind has its own section, and no listing
 merges them. [`workspace://files`](list_files) lists Files and names two folders beside it,

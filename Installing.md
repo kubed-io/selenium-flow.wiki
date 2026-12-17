@@ -1,7 +1,7 @@
 # Installing
 
-On this page you install the server, point your client at it, and check that it answers. The server
-runs three ways: as a command your client launches (stdio), as a Docker container, or as a service
+Install the server, point your client at it, and check that it answers. The server runs three
+ways: as a command your client launches (stdio), as a Docker container, or as a service
 you reach by URL. Pick the one that matches where your [MCP][] client runs.
 
 | Way | Command | Good for |

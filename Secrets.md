@@ -1,7 +1,6 @@
 # Secrets
 
-On this page you put a password on the server so an agent can type it into a page without ever
-seeing it. A secret is a named set of keys, such as `nextcloud` with `username` and `password`. An
+Put a password on the server and an agent can type it into a page without ever seeing it. A secret is a named set of keys, such as `nextcloud` with `username` and `password`. An
 operator puts it on the server, or an admin maps one for a workspace or types one in for a while.
 A caller can type a secret and can never read one: no tool, resource or report returns a value.
 
@@ -87,9 +86,12 @@ A key is one of three kinds:
 
 ```yaml
 keys:
-  password: {file: /run/secrets/nextcloud/password}
-  token: {env: AUTH_TOKEN}
-  username: {value: demo}
+  password:
+    file: /run/secrets/nextcloud/password
+  token:
+    env: AUTH_TOKEN
+  username:
+    value: demo
 ```
 
 A `file` or `env` key is read when it is bound and never cached. Prefer those: `value` writes the
@@ -113,8 +115,11 @@ secrets:
       description: The app's admin          # optional
       allowed_urls: [https://app.example.com]
       keys:
-        password: {file: /mnt/app/password}
-        token: {env: APP_TOKEN, masked: false}
+        password:
+          file: /mnt/app/password
+        token:
+          env: APP_TOKEN
+          masked: false
 ```
 
 - Each key is `file` or `env`, never `value`: a workspace never holds a secret's value. The key is
@@ -183,7 +188,8 @@ name that path below.
 ```yaml
 secrets:
   temp:
-    key: {file: /run/secrets/temp-key}    # or {env: TEMP_SECRETS_KEY}
+    key:
+      file: /run/secrets/temp-key    # or env: TEMP_SECRETS_KEY
 ```
 
 A key that is missing or is not base64 of 32 bytes stops the boot, naming the file or the variable.

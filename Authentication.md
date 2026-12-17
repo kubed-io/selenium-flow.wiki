@@ -1,8 +1,8 @@
 # Authentication
 
-On this page you turn on the server's token, use it from a client, rotate it, and let people sign in
-to the admin page with [OIDC][]. The token guards every surface at once; OIDC is an extra door for
-people at the admin page. Who may drive which browser is on [Workspaces](Workspaces#name-it). The
+Turn on the server's token, use it from a client, rotate it, and let people sign in to the admin
+page with [OIDC][]. The token guards every surface at once. OIDC is an extra door for people at the
+admin page. Who may drive which browser is on [Workspaces](Workspaces#name-it). The
 exact rules are in the [auth spec][auth-spec].
 
 ## The token

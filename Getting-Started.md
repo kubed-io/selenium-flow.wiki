@@ -1,8 +1,7 @@
 # Getting started
 
-On this page you run the server and a browser on your own machine, drive the browser over HTTP,
-watch it live, and hand it to an agent. You need [Docker](https://docs.docker.com/get-started/) with
-Compose, and `git`.
+Run the server and a browser on your own machine, drive the browser over HTTP, watch it live, and
+hand it to an agent. You need [Docker](https://docs.docker.com/get-started/) with Compose, and `git`.
 
 ## 1. Start the server and a Grid
 
