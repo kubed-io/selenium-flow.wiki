@@ -1,8 +1,9 @@
 # Authentication
 
-The server's token, and signing in with [OIDC](https://openid.net/developers/how-connect-works/).
-Who may drive which browser is on [Workspaces](Workspaces#name-it). The rules are in the [auth
-spec](https://github.com/kubed-io/selenium-flow/wiki/auth-and-roles).
+On this page you turn on the server's token, use it from a client, rotate it, and let people sign in
+to the admin page with [OIDC][]. The token guards every surface at once; OIDC is an extra door for
+people at the admin page. Who may drive which browser is on [Workspaces](Workspaces#name-it). The
+exact rules are in the [auth spec][auth-spec].
 
 ## The token
 
@@ -20,17 +21,20 @@ Any long random string works. Keep it alphanumeric so it survives being pasted i
 openssl rand -hex 32
 ```
 
-In Kubernetes, let External Secrets generate it so no value is ever written by hand; see
-[Kubernetes](Kubernetes#the-deployment).
+Put the output in `AUTH_TOKEN` on the server. In [Kubernetes](Kubernetes#the-deployment), let
+[External Secrets][] generate it so no one writes a value by hand.
 
 ### Using it
+
+Send the token on every request:
 
 ```
 Authorization: Bearer <token>
 ```
 
 The HTTP routes, `/admin/*` included, also accept the bare token as the whole header value. `/mcp`
-needs `Bearer`.
+needs `Bearer`. [Installing](Installing) shows where each client puts the header, and
+[HTTP API](HTTP-API) shows it in a `curl`.
 
 `/health`, `/started` and `/ready` at the root, `/info` at the root and under `ROUTE_PREFIX`, and
 `/openapi.yaml`, `/openapi.json`, the admin page and its `/live.js` need no token, so a kubelet or a
@@ -45,18 +49,32 @@ Every other route needs a token, a signature or a sign-in.
 3. Update every client. Anything holding the old token now gets a 401, and every signed file link
    stops working.
 
-## Signing in to the admin UI with OIDC
+## Signing in to the admin page with OIDC
 
-For people to sign in to the admin UI with the issuer, add a client for it in the realm:
-`selenium-flow-admin`, *Client authentication* off (public), *Standard flow* only, PKCE `S256`,
-*Valid redirect URIs* the UI's own URL (`https://selenium.example.com/flow/`), *Web origins* `+`,
-and the client scope that puts the [MCP](https://modelcontextprotocol.io/) audience and the `roles`
-claim in a token as a default scope. Then set `oidc.client_id: selenium-flow-admin` and
-`oidc.admin_roles: [admin]`. The page shows *Sign in with OIDC* under the token field, and a person
-without an admin role is told so. Do not set `oidc.audience` to the client id: the admin door would
-then accept an ID token.
+With OIDC on, people sign in to [the admin page](Administration) with your identity provider
+instead of pasting the token. The token still works beside it. Do these in the provider's realm and
+in the server's config:
+
+1. Add a client for the page named `selenium-flow-admin`. Set *Client authentication* off (public)
+   and *Standard flow* only, with PKCE `S256`.
+2. Set *Valid redirect URIs* to the page's own URL (`https://selenium.example.com/flow/`) and *Web
+   origins* to `+`.
+3. Give the client a scope that puts the [MCP][] audience and the `roles` claim in a token as a
+   default scope.
+4. In the server's config, set `oidc.client_id: selenium-flow-admin` and `oidc.admin_roles: [admin]`.
+
+The page now shows *Sign in with OIDC* under the token field, and a person without an admin role is
+told so. Do not set `oidc.audience` to the client id: the admin door would then accept an ID token.
+For the server to verify tokens from agents too, see [Behind
+agentgateway](Kubernetes#behind-agentgateway).
 
 ---
 
-See also: [Administration](Administration) · [Workspaces](Workspaces#name-it) ·
-[Kubernetes](Kubernetes)
+See also: [Installing](Installing) for where each client sends the token · [Administration](Administration)
+for the page you sign in to · [Kubernetes](Kubernetes) for the gateway setups · [Configuration](Configuration)
+for the `oidc.*` settings
+
+[auth-spec]: https://github.com/kubed-io/selenium-flow/wiki/auth-and-roles
+[External Secrets]: https://external-secrets.io/
+[MCP]: https://modelcontextprotocol.io/
+[OIDC]: https://openid.net/developers/how-connect-works/
