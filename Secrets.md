@@ -117,8 +117,9 @@ secrets:
 - Each key is `file` or `env`, never `value`: a workspace never holds a secret's value. The key is
   read when it is used, and may name any file or variable the server's process can read, but not
   the server's own credentials: `AUTH_TOKEN`, what `secrets.temp.key` names, or the service-account
-  token, nor any file under `/proc`, which holds the server's environment. Such a mapping is refused when it is saved, and a file edited by hand that names one
-  refuses every call in that workspace until it is fixed.
+  token, nor any file under `/proc`, which holds the server's environment. Such a mapping is
+  refused when it is saved, and a file edited by hand that names one refuses every call in that
+  workspace until it is fixed.
 - `allowed_urls` is required: a mapping without one is refused when it is saved, and a file edited
   by hand without one refuses every call in that workspace until it is fixed.
 - A global secret of the same name wins. The save is refused, naming it. A global secret added on
