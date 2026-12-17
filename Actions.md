@@ -91,4 +91,4 @@ a session id; see [Workspaces](Workspaces).
 
 ---
 
-[Installing](Installing) · [Deployment](Deployment) · [Administration](Administration)
+[Installing](Installing) · [HTTP API](HTTP-API) · [Deployment](Deployment)

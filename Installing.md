@@ -27,7 +27,7 @@ stdio](#on-your-machine-over-stdio) has the detail.
 Connecting a client. For running the server itself, see [Deployment](Deployment), or run it on
 your machine [over stdio](#on-your-machine-over-stdio).
 
-Every client needs the server's URL and, if auth is on, its token. [Administration](Administration)
+Every client needs the server's URL and, if auth is on, its token. [Authentication](Authentication)
 says where the token comes from and how to send it.
 
 ## On your machine, over stdio
@@ -198,19 +198,6 @@ of the result's `file` in the reply: n8n's chat renders markdown images, so `![s
 
 Anything that speaks MCP Streamable HTTP works with the URL and a bearer token. If the client cannot
 read resources, add `?resources=off`.
-
-## No MCP at all
-
-Every action is also a plain endpoint. [Actions](Actions) has each one, and `GET /openapi.yaml` on a
-running server is the machine-readable contract. The contract and the health probes need no token.
-
-```bash
-curl -X POST https://selenium.example.com/browser/extract \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -H "Sf-Workspace: my-workspace" \
-  -d '{"selector": {"xpath": "//h1"}}'
-```
 
 ## Checking it worked
 

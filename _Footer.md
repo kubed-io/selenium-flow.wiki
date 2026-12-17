@@ -1,3 +1,1 @@
-The action pages are generated from the server's tool schemas, so they describe the version that shipped.
-
-[selenium-flow](https://github.com/kubed-io/selenium-flow) · MIT
+[Home](Home) · [Repository](https://github.com/kubed-io/selenium-flow) · [Issues](https://github.com/kubed-io/selenium-flow/issues) · Siblings: [kubed-mcp](https://github.com/kubed-io/quick-mcp/wiki) · [mcp-kb](https://github.com/kubed-io/mcp-kb/wiki) · [Hotline](https://github.com/kubed-io/hotline/wiki) · MIT

@@ -51,7 +51,7 @@ and `PUT /files/{folder}/{name}/kept` keeps one. Every call names its workspace 
 `Sf-Workspace` header or `?workspace=<name>`.
 
 Every entry also carries a signed URL that opens in a browser for a while, so you can show a
-screenshot to someone. Set `PUBLIC_BASE_URL` for absolute links. [Administration](Administration#sharing-a-file)
+screenshot to someone. Set `PUBLIC_BASE_URL` for absolute links. [Sharing a file](#sharing-a-file)
 says how the links work and how to revoke them.
 
 ## What a deployment needs
@@ -66,6 +66,20 @@ Downloads need `SE_NODE_ENABLE_MANAGED_DOWNLOADS=true` on the Grid node.
 Recording needs `RECORDING_ENABLED=true` and the Grid's videos delivered into `RECORDING_DIR`; see
 [Deployment](Deployment#recordings). A recording is filed once the Grid's recorder has finished it.
 Reading one returns its entry, whose signed `url` plays the video.
+
+## Sharing a file
+
+A file is often wanted where no token can go: an `<img>` tag, a markdown image in a chat, a link for a
+colleague. Those URLs are authorised by a signature:
+
+```
+/kept/{workspace}/{name}?exp=1788931047&sig=f2235d5d072cea12…
+```
+
+The signature covers the path and the expiry, so a link opens one file until it expires, and editing
+the query breaks it. `workspace://files` and the admin UI hand these out already signed, and
+rotating `AUTH_TOKEN` invalidates all of them. The spec's
+[files area](https://github.com/kubed-io/selenium-flow/wiki/workspace-files) lists the routes.
 
 ---
 
