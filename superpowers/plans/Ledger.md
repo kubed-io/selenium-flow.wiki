@@ -1178,20 +1178,24 @@ History says what changed.
 - Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-84, with SEC-76 reworded) and
   [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-68 reworded).
 
-## 2026-12-17 kubed-mcp 0.14.0 and Python 3.15
+## 2026-12-17 kubed-mcp 0.15.0 and Python 3.15
 
 Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
 [kubed-mcp 0.14](2026-12-17-kubed-mcp-0-14.md).
 
-- Shipped: the pins `>=0.14.0,<0.15` (the `tasks` dependency and the `redis` and `telemetry`
+- Shipped: the pins `>=0.15.0,<0.16` (the `tasks` dependency and the `redis` and `telemetry`
   extras), the 3.15 classifier, `PY_VERSION` 3.15 in the `Dockerfile` and `docker-compose.yaml`, and
   the interpreter hold gone from `renovate.json`; the workflows' pins, as Dr K committed them: a
   pull request tests 3.11 and 3.15, a push sweeps 3.11 to 3.15 in five legs; the docs that state
   the range or the pin.
 - Decided: a pull request runs 3.11 and 3.15, and the 3.15 leg posts the coverage comment.
+  The plan pinned 0.14.0. 0.15.0 was released the same day and Dr K moved the pin to it (#308,
+  closed into this pull request), since its only change is to `kubed.mcp.rules`, which this server
+  does not use.
   `.pyroscope.yaml` is still the 3.14 one: it is only ever the output of
-  `python -m kubed.mcp.pyroscope --write kubed-selenium-flow` inside the image, so it is regenerated
-  from a 3.15 image (Task 3) or left to #297, and is not claimed here.
+  `python -m kubed.mcp.pyroscope --write kubed-selenium-flow` inside the image. No image of this
+  branch was built, so it is left to #297, which commits it from its first image build after the
+  family merges. A stale file only affects Pyroscope's source links.
 - Held by: [protocol](../specs/protocol.md) (PROT-41), [runtime](../specs/runtime.md)
   (RUN-20, RUN-21, RUN-23).
 
