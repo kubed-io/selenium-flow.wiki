@@ -1,12 +1,13 @@
 # Flows
 
-A flow is a list of tool calls saved under a name. `run_flow` replays the whole list on the server,
-in order, in the browser you already have. A twelve-step form becomes one call, and each run replays
-a sequence somebody already got right instead of working out the selectors again.
+On this page you save a sequence of steps under a name and replay it in one call. A flow is a list
+of tool calls. [`run_flow`](run_flow) runs the whole list on the server, in order, in the browser you
+already have, so a twelve-step form becomes one call and each run repeats a sequence somebody got
+right instead of working out the selectors again.
 
-Flows need somewhere to live: set `DATA_DIR`, and a workspace's flows are kept in
-`DATA_DIR/workspaces/<name>/flows`. Without it they are off. The rules for documents, runs and
-places are in the [flows spec](https://github.com/kubed-io/selenium-flow/wiki/saved-flows).
+Flows need somewhere to live. Set `DATA_DIR`, and a workspace's flows are kept in
+`DATA_DIR/workspaces/<name>/flows`. Without it they are off ([Deployment](Deployment) shows where
+it goes). The [flows spec][flows-spec] has the rules for documents, runs and places.
 
 ## A step is a tool call
 
@@ -25,7 +26,7 @@ steps:
 - tool: interact
   args:
     action: click
-    selector: {css: button[type=submit]}
+    selector: {css: "button[type=submit]"}
 - tool: extract
   args:
     selector: {css: h1}
@@ -42,9 +43,9 @@ may also carry:
 | `onError` | `abort` (default) or `continue` past a failure |
 | `return` | include this step's full result in the report |
 
-A flow runs in the browser the caller already holds, so `open_session` and `end_browser` are not
-steps. Neither are `outline` or `network_body`, which are for working a flow out. A run cannot wait for
-a person: a step refused for control stops the run.
+A flow runs in the browser the caller already holds, so [`open_session`](open_session) and
+[`end_browser`](end_browser) are not steps. Neither are [`outline`](outline) or [`network_body`](network_body), which are for working a flow
+out. A run cannot wait for a person ([Live view](Live-View)): a step refused for control stops the run.
 
 [`flow://schema`](flow_schema) lists every tool that may be a step and what each takes.
 [`save_flow`](save_flow) checks a flow against the same schemas and reports every problem at once, so
@@ -71,7 +72,7 @@ steps:
     text: ${email}
 ```
 
-Then `run_flow(name="sign-up", params={"site": "https://demo.example.com", "email": "a@example.com"})`.
+Then call `run_flow(name="sign-up", params={"site": "https://demo.example.com", "email": "a@example.com"})`.
 
 A parameter is text, and `${name}` may sit anywhere in any argument of any step, mid-string
 included. A value you supply is never scanned again, and `$${` writes a literal `${`. Saving
@@ -94,8 +95,8 @@ its length, as `text=18 chars`. For a password, use a secret.
 ```
 
 The step's line in the report reads `text=[secret:nextcloud/password]`. A secret's name may not come
-from a parameter, so whoever runs a flow cannot choose which credential it types.
-[Secrets](Secrets#binding-one) has the rest.
+from a parameter, so whoever runs a flow cannot choose which credential it types. [Secrets](Secrets)
+covers how a secret gets onto the server.
 
 ## Where a flow applies
 
@@ -122,7 +123,7 @@ help a caller find a flow: a flow runs wherever the browser is.
 
 The shared library is called `global`, and no workspace may take that name. Every workspace lists
 and runs what is in it and none can change it, because a flow rewritten or deleted mid-run would
-change under another caller. Only the admin moves a flow into `global`, from the admin UI. Name
+change under another caller. Only the admin moves a flow into `global`, from the admin page ([Administration](Administration)). Name
 your workspace before you save anything: without a name `save_flow` refuses and says so.
 
 Where a name exists in both, yours wins, and [`flow://flows`](list_flows) marks each entry
@@ -146,4 +147,8 @@ scrubbed and is not a real address. Do not navigate back to it.
 
 ---
 
-[Actions](Actions) · [Files](Files) · [Secrets](Secrets) · [Workspaces](Workspaces)
+See also: [`save_flow`](save_flow) and [`run_flow`](run_flow) for the arguments · [Secrets](Secrets)
+for typing a password · [HTTP API](HTTP-API) for running a flow over HTTP · [Workspaces](Workspaces)
+for what a name keeps
+
+[flows-spec]: https://github.com/kubed-io/selenium-flow/wiki/saved-flows
