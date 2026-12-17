@@ -263,8 +263,8 @@ connection are the `redis` section's, `redis.db` defaulting to 0 ([quick-mcp RDS
 
 **RUN-19.** What is neither on disk nor in Redis is process memory, gone at a restart, and
 listed in the last row of RUN-11. The owners: capture buffers and held connections (CAP-32), control
-episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and the parsed flow cache
-(FLOW-54).
+episodes (LIVE-14), the secrets catalogue's listing cache (SEC-8) and its workspace parts (SEC-33),
+and the parsed flow cache (FLOW-54).
 
 ## Packaging
 
@@ -359,7 +359,7 @@ owner.
 | Flow document; flow name; run; flows named in a result | 1 MiB; 64 characters; 120 s; 10 | none | FLOW-4; FLOW-4; FLOW-33; FLOW-25 |
 | Parsed-flow cache | 4 MiB of YAML | none | FLOW-54 |
 | Recording: wait; poll; settle; idle filing | 600 s, at least 30; 1000 ms, at least 200; 10 s; 60 s | `recording.wait`, `.poll`, `.settle` | FILE-50; FILE-58 |
-| Secrets catalogue cache | 30 s | none | SEC-8 |
+| Secrets catalogue cache; workspace parts | 30 s; 1024 | none | SEC-8; SEC-33 |
 | Skill name; description | 64; 1024 characters | none | PLG-10 |
 
 ## Browsers

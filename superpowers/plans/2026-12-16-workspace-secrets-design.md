@@ -10,6 +10,34 @@
 > [workspace secrets](2026-12-16-workspace-secrets.md). Nothing has shipped yet. When it ships,
 > SEC-75 to SEC-78 hold it, beside SEC-8, SEC-13, SEC-14, SEC-16, SEC-26, SEC-33 and SEC-74, which
 > it rewrites, and WS-61, WS-65 and WS-66.
+>
+> **Shipped (2026-12-17, PR #298).** `Catalogue.view(workspace)` and `View`, one snapshot per
+> scrub, bind or listing, with the clash check and the workspace parts; `SecretKind.scope`,
+> `SCOPES`, the required `BUILT_IN` kinds, `WorkspaceSource`, `WorkspaceOwner` and the `workspace`
+> kind (`WorkspaceMappings`); `secrets.entries` in `workspace.yaml`, its WS-66 row,
+> `Configs.guard` and `Configs.kept_names`; a catalogue that always exists, with `active` and `off`;
+> `scope` and `workspace` on listing entries, `Catalogue.listing_all` and `GET
+> /admin/workspaces/{key}/secrets`; the global token hook. It differed from the plan as follows.
+> An unknown field in a secret's entry is refused with its own sentence (`is not a field of a
+> workspace secret`), and a `file`, `env` or `masked` of the wrong type, or a key that is not a
+> mapping, gets the "is exactly one of" sentence. `secrets.entries: {}` reads as the default row.
+> A workspace part's revision also hashes where each usable key is read from, so a key moved to
+> another file or variable moves it. The goldens could not be committed on their own, because the
+> job makes one commit per run: `openapi.json` moved in Task 2's and Task 5's commits,
+> `admin-routes.json` in Task 5's. With a `data.dir` the catalogue is active even when nothing is
+> mapped, so capture holds a page's events until its workspace's view is built ("Found while
+> building"); the capture tests read through a bounded `settled()` wait (`tests/capture_events.py`),
+> and `test_show`'s `chatty` sets `capture.heard = None`. `Catalogue.listing_all` leaves out a
+> workspace whose view cannot be built, logged by name and type, and a failure of the global part
+> fails the listing. The admin UI's Secrets tab (`SecretsPane`) and the MCP app's secrets view
+> (`SecretsView`) key entries on scope, workspace and name, so a clash's two entries both show, and
+> the tab says `No secrets are configured on this server.` for an empty list too: the plan left
+> `ui/` alone. A missing built-in kind raises its `RuntimeError` whenever any kind is
+> installed; with all missing, the entry-point group's own error comes first. `_refusal` picks the
+> workspace sentences for any entry whose origin is a workspace's, and the parse refuses a missing
+> or empty leash first. No shipped kind defines `token()` yet; #294's will. SEC-75 to SEC-78 hold
+> it, with SEC-1, SEC-8, SEC-13, SEC-14, SEC-16, SEC-19, SEC-26, SEC-33, SEC-34 and SEC-74
+> rewritten, WS-61, WS-65, WS-66, CAP-60, SITE-53, RUN-19 and RUN-25.
 
 ## Why
 
@@ -345,6 +373,16 @@ These came from reading the code against #292's notes.
 - **Goldens:** `openapi.json` moves (`SecretEntry`'s two fields and the 400 text), and
   `admin-routes.json` gains the new route. Both are regenerated and committed on their own. The
   wiki's `list_secrets.md` is regenerated too.
+
+## Found while building
+
+- **The capture hold.** With a `data.dir` the catalogue is active even when nothing is mapped,
+  because the `workspace` kind is built. So capture holds a page's events until that workspace's
+  view build lands: one `lstat` of `workspace.yaml` on a scrubber thread, plus the global part when
+  its 30 seconds have passed. A read in the same instant can miss the newest rows by a few
+  milliseconds. A page firing more than `PENDING_EVENTS` events in that window drops the oldest,
+  counted in `dropped`. Dr K has not ruled; the default is to accept it and document it, in SEC-8
+  and CAP-60.
 
 ## Left to siblings
 

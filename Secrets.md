@@ -1,8 +1,8 @@
 # Secrets
 
 A secret is a named set of keys, such as `nextcloud` with `username` and `password`, that an operator
-put on the server. A caller can type one and can never see one: no tool, resource or report returns
-a value.
+put on the server, or an admin mapped for one workspace. A caller can type one and can never see
+one: no tool, resource or report returns a value.
 
 A password an agent holds is in its transcript, its tool call and whatever its host logs. A password
 it only names is in none of them. The exact rules are in the
@@ -30,8 +30,9 @@ https://nextcloud.example.com
 ```
 
 A secret with no `_allowed_urls` is refused: it cannot be bound, and the listing says what to fix.
-There is no wildcard. With no `SECRETS_DIRS` and no `secrets.entries` in the config file, the
-feature is off, and `secret://secrets` says so instead of returning an empty list.
+There is no wildcard. With no `SECRETS_DIRS`, no `secrets.entries` in the config file and no secret
+mapped in the workspace's own `workspace.yaml`, the feature is off for that workspace, and
+`secret://secrets` says so instead of returning an empty list.
 
 ## What a caller sees
 
@@ -41,6 +42,7 @@ feature is off, and `secret://secrets` says so instead of returning an empty lis
 |---|---|
 | `keys` | what may be named as `key` |
 | `allowed_urls` | the only sites it may be typed on, as exact origins |
+| `scope` | `global` (the server's, seen by every workspace) or `workspace` (this workspace's own) |
 | `refused` | why it cannot be used yet, and which file or setting to fix |
 
 ## Binding one
@@ -90,6 +92,31 @@ secret into the config file itself. [Configuration](Configuration) has the file'
 
 The Secrets tab in the admin UI flags a secret that cannot be used yet (`unusable until fixed`), a key
 whose file or variable is missing (`key unresolved`), and an `inline value`.
+
+## A workspace's own secrets
+
+An admin can map a file or an environment variable already on the server as a secret for one
+workspace, under `secrets.entries` in that workspace's `workspace.yaml`. No other workspace sees it.
+It is written in the admin UI's Config tab, or with `PUT /admin/workspaces/{key}/config`; no tool
+writes one, and it needs the server's `data.dir`.
+
+```yaml
+secrets:
+  entries:
+    app:
+      description: The app's admin          # optional
+      allowed_urls: [https://app.example.com]
+      keys:
+        password: {file: /mnt/app/password}
+        token: {env: APP_TOKEN, masked: false}
+```
+
+- Each key is `file` or `env`, never `value`: a workspace never holds a secret's value. The key is
+  read when it is used, and may name any file or variable the server's process can read.
+- `allowed_urls` is required: a mapping without one is refused when it is saved, and a file edited
+  by hand without one refuses every call in that workspace until it is fixed.
+- A global secret of the same name wins. The save is refused, naming it. A global secret added on
+  the server later leaves the workspace's listed as `refused` until it is renamed.
 
 ## A parameter or a secret?
 

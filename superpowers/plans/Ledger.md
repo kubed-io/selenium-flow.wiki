@@ -1060,6 +1060,33 @@ Issue #291, PR #296, sub-issue 2 of the epic #289. Design and plan:
   (SITE-2), [admin UI](../specs/admin-ui.md) (UI-33) and
   [errors and logging](../specs/errors-and-logging.md) (ERR-30).
 
+## 2026-12-17 Secrets are global or a workspace's own
+
+Issue #292, PR #298, sub-issue 3 of the epic #289. Design and plan:
+[workspace secrets](2026-12-16-workspace-secrets-design.md) and
+[its plan](2026-12-16-workspace-secrets.md).
+
+- Shipped: `Catalogue.view(workspace)` and `View`, one snapshot per scrub, bind or listing, with
+  the global part, the workspace parts (`PARTS`, keyed by source and workspace) and the clash check;
+  `SecretKind.scope`, `SCOPES` and the required `BUILT_IN` kinds, with `WorkspaceSource`,
+  `WorkspaceOwner` and the `workspace` kind, `WorkspaceMappings`, registered in `pyproject.toml`;
+  `secrets.entries` in `workspace.yaml` (`WorkspaceSecrets`, `WorkspaceSecret`), its WS-66 row,
+  `Configs.guard` and `Configs.kept_names`; `from_settings` always returns a catalogue, with
+  `Catalogue.active` and `View.off` in place of `catalogue is None` as the test for secrets being on; `scope` and `workspace`
+  on listing entries, `Catalogue.listing_all` behind `GET /admin/secrets`, and `GET
+  /admin/workspaces/{key}/secrets`.
+- Decided: a global secret wins a clash, refused whole in the workspace, at save time a 400,
+  unlike a flow's shadowing (FLOW-15), so the scrub stays complete and every marker means one
+  secret; a catalogue always exists, and "off" is a view's; one view per call; a global kind may
+  have `token()` and a workspace kind has `token(workspace)`, for #294's temp secrets; with a
+  `data.dir` capture holds a page's events until its workspace's view is built, accepted and
+  documented.
+- Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-75 to SEC-78, and SEC-1, SEC-8,
+  SEC-13, SEC-14, SEC-16, SEC-19, SEC-26, SEC-33, SEC-34, SEC-74 rewritten),
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-61, WS-65, WS-66),
+  [capture](../specs/capture.md) (CAP-60), [site data](../specs/site-data.md) (SITE-53) and
+  [runtime](../specs/runtime.md) (RUN-19, RUN-25).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

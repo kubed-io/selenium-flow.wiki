@@ -562,11 +562,15 @@ stay where they are: they are the workspace's (WS-54).
 The reasoning is in [the workspace config design](../plans/2026-11-14-workspace-config-design.md).
 
 **WS-61.** A workspace can have a config: the file `workspace.yaml` in the root of its
-folder, `<data.dir>/workspaces/<name>/`. It is a YAML mapping, and a JSON object reads too. Its one
-key is `flows`, which holds `global` (WS-67). Any other key, at any level, is refused naming it, so
-the file never holds a secret's value: no key takes one. With no `data.dir` there is no folder and no
-config, and the admin API's config routes answer 409, `this server keeps no workspace folders:
-data.dir is unset`.
+folder, `<data.dir>/workspaces/<name>/`. It is a YAML mapping, and a JSON object reads too. Its
+keys are `flows`, which holds `global` (WS-67), and `secrets`, which holds `entries`, the
+workspace's own secrets (SEC-76). Any other key, at any level, is refused naming it: `` `<path>` is
+not a setting workspace.yaml holds: it holds flows.global, secrets.entries``, or, for a field of a
+secret's entry, `` `secrets.entries.<name>.<field>` is not a field of a workspace secret: it takes
+description, allowed_urls and keys`` (a key's own fields: SEC-76). The file never holds a secret's value: a secret's key names a
+file or a variable, and no key takes a value. With no `data.dir` there is no folder and no config,
+and the admin API's config routes answer 409, `this server keeps no workspace folders: data.dir is
+unset`.
 
 **WS-62.** The config is read while the server runs. A read goes through a cache keyed by
 the file's revision (inode, size and modification time) that holds the parsed result, valid or not,
@@ -589,12 +593,38 @@ no caller is named `global`, so a config there would never apply.
   deeply to parse safely, is refused with a 400 naming
   the reason, and the file stays as it was. Valid text is written whole to a new file renamed over
   the old, so no read sees half of it.
+- `PUT` refuses valid text that maps a global secret's name with a 400, one clause per name, and
+  the file stays as it was (SEC-77).
 - `DELETE` removes the file, and the config keeps the workspace no longer (WS-63).
 
 **WS-66.** `workspace://current` carries `config`, every setting the file may hold as
 `{path: {value, source}}`. `source` is `workspace` when the file sets the value and `default`
 otherwise, as the Settings tab's rows say where theirs came from (UI-72). It also carries
 `config_url`, the admin UI's view of this workspace's config, when the server knows its public URL.
+
+The `secrets.entries` row's value is each mapping by name, in the file's order:
+
+```json
+"secrets.entries": {
+  "value": {
+    "app": {
+      "description": "The app's admin",
+      "allowed_urls": ["https://app.example.com"],
+      "keys": {
+        "password": {"from": "file", "path": "/mnt/app/password"},
+        "token": {"from": "env", "name": "APP_TOKEN", "masked": false}
+      }
+    }
+  },
+  "source": "workspace"
+}
+```
+
+- `description` is there only when set, and so is `masked: false`. Keys keep the file's order.
+- The row is `{"value": null, "source": "default"}` when the file maps none, `secrets.entries: {}`
+  included.
+- It never holds a value. A clash with a global secret is not shown here: it is the listing's
+  `refused` (SEC-77).
 
 **WS-67.** `flows.global` is a tag filter (FLOW-55) over the `global` library.
 - Unset, the workspace is offered every `global` flow.

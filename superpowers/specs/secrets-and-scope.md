@@ -1,9 +1,10 @@
 # Secrets and scope
 
-An operator puts secrets on the server, and a caller types one into a page by name. The value never
-comes back to the caller. This area covers where secrets come from, how each names the sites it may
-be typed on, how one is bound to a write, and how every result, resource, log line and error is
-kept free of the values of the secrets allowed on the site it came from, typed or not.
+An operator puts secrets on the server, an admin may map more for one workspace, and a caller types
+one into a page by name. The value never comes back to the caller. This area covers where secrets
+come from, which workspaces see each, how each names the sites it may be typed on, how one is bound
+to a write, and how every result, resource, log line and error is kept free of the values of the
+secrets allowed on the site it came from, typed or not.
 
 ## Use cases
 
@@ -18,15 +19,17 @@ kept free of the values of the secrets allowed on the site it came from, typed o
   the new value, and the old one stays masked until the browser ends.
 - An operator sees a secret with no leash listed as refused, with the sentence that says how to fix
   it.
+- An admin maps a credential file already on the server as a secret in one workspace's
+  `workspace.yaml`. That workspace's agent lists and types it, and no other workspace sees it.
 
 ## Neighbours
 
-**SEC-1.** Who may call is in [auth-and-roles.md](auth-and-roles.md). The workspace, its record and the
-reopen are in [workspaces-and-sessions.md](workspaces-and-sessions.md). The setting names and the
-Settings tab are in [config.md](config.md). Capture's buffers, caps and views are in
-[capture.md](capture.md); this file holds what capture masks and when. A flow step's `args.secret`
-is saved and run as [saved-flows.md](saved-flows.md) says. Site data is in
-[site-data.md](site-data.md).
+**SEC-1.** Who may call is in [auth-and-roles.md](auth-and-roles.md). The workspace, its record and
+the reopen are in [workspaces-and-sessions.md](workspaces-and-sessions.md), and so is the
+workspace's config, where its own secrets are mapped (WS-61). The setting names and the Settings tab
+are in [config.md](config.md). Capture's buffers, caps and views are in [capture.md](capture.md);
+this file holds what capture masks and when. A flow step's `args.secret` is saved and run as
+[saved-flows.md](saved-flows.md) says. Site data is in [site-data.md](site-data.md).
 
 ## Where secrets come from
 
@@ -60,19 +63,127 @@ directory provides, and anything else stops the boot. A key name cannot be empty
 key is read at the moment it is used. A `value` key is held as a secret string and is never logged,
 listed or shown in the Settings tab.
 
-**SEC-8.** Secrets are on when `secrets.dirs` or `secrets.entries` is not empty. With neither set there is
-no catalogue: the listing and a bind are refused with a sentence saying so, and every result and
-resource is returned as the same object, unscanned. The listing is cached for 30 seconds and holds
-no value. Filesystem secrets are visible to every workspace.
+**SEC-8.** The catalogue always exists (`secrets.from_settings`). Secrets are on when it is active
+(`Catalogue.active`): some kind built something, which `secrets.dirs` or `secrets.entries` not
+empty does, and so does a `data.dir`, through the `workspace` kind (SEC-76). An inactive catalogue
+reads and scans nothing: every result and resource is returned as the same object, unscanned, and
+capture holds nothing.
+
+A workspace's view (SEC-75) is `off` when no global kind built anything and the workspace maps
+nothing, a refused entry included. The listing and a bind answer an `off` view with `secrets.OFF`:
+`secrets are not enabled for this workspace: the server has no secrets.dirs or secrets.entries, and
+this workspace's workspace.yaml maps none`.
+
+A view is `empty` when it holds no usable secret. A scrub with an empty view reads nothing and
+scans only with the forms the workspace's browsers already hold (SEC-34). With none, the result is
+returned as the same object. A view that cannot be built fails the scrub closed (SEC-41).
+
+With a `data.dir` the catalogue is active even where nothing is mapped, so capture holds a page's
+events until that workspace's view is built (CAP-60): one `lstat` of `workspace.yaml` on a scrubber
+thread, plus the global part once its 30 seconds have passed.
+
+The global listing is cached for 30 seconds and holds no value. SEC-75 says which workspace sees
+which secret.
 
 **SEC-74.** Each place secrets come from is a kind. A kind is a class registered in the entry-point
-group `secrets.selenium_flow.kubed.io`, under its `kind`. The server registers `filesystem`, one
-source per `secrets.dirs` path (SEC-2 to SEC-4), and `config`, built from `secrets.entries`
-(SEC-5 to SEC-7). A kind is a source or an overlay. A source's secrets are whole, and the first
-match wins. An overlay applies over every source's secrets, as SEC-6 says for `config`. The
-catalogue applies sources first and overlays after, each by the kind's `order` and then its
-name, and a kind's own in the order it built them. A kind registered under a name that is not its
-`kind`, or with neither role, stops the boot.
+group `secrets.selenium_flow.kubed.io`, under its `kind`. Its `role` is `source` or `overlay`, and
+its `scope` is `global`, the default, or `workspace`. The server registers three:
+
+- `filesystem`, global, one source per `secrets.dirs` path (SEC-2 to SEC-4);
+- `config`, a global overlay built from `secrets.entries` (SEC-5 to SEC-7);
+- `workspace` (`WorkspaceMappings`), a workspace source built when the server has a `data.dir`,
+  which reads each workspace's mappings (SEC-76).
+
+A source's secrets are whole, and the first match wins. An overlay applies over every global
+source's secrets, as SEC-6 says for `config`. A workspace kind is always a source: its secrets are
+whole and never merge over another (SEC-77).
+
+A global kind's `build` takes the settings and `config_file`, and a workspace kind's takes
+`configs` too. A workspace kind's instance answers per workspace (`WorkspaceSource`): `names`,
+`entry`, `value`, `stamp` and `token(workspace)`, which is cheap and moves whenever that
+workspace's secrets may have changed. The catalogue owns its keys through `WorkspaceOwner`, as it
+owns any source's. A global instance may have `token()`, and SEC-33 says what a token moves.
+
+The catalogue applies global kinds before workspace kinds; within each, sources first and overlays
+after, each by the kind's `order` and then its name, and a kind's own in the order it built them.
+
+The three built-in kinds are required. One missing stops the boot with a `RuntimeError` naming it,
+such as `secrets.selenium_flow.kubed.io: the built-in kind 'config' is not installed; install
+kubed-selenium-flow (pip install -e . in a checkout)`. When every kind is missing, the entry-point
+group's own error stops it first. A kind registered under a name that is not its `kind` stops the
+boot. So does a `TypeError` for a kind with no known role or scope, or a workspace kind that is an
+overlay: `secrets.selenium_flow.kubed.io: '<kind>' is a workspace kind with role 'overlay'; a
+workspace kind is a source, and never merges over another secret`.
+
+**SEC-75.** A secret is global or a workspace's own, and its listing entry says which (`scope`). A
+global secret comes from a global kind and is in every workspace's view. A workspace's own is in
+that workspace's view alone. A workspace's view holds the global secrets and its own, never
+another workspace's.
+
+- `Catalogue.view(workspace)` builds a `View` and takes its snapshot once: the global part, each
+  workspace source's part for that workspace, the clash check (SEC-77), and then the union.
+  `view("")` holds the global secrets alone, and the catalogue's own `entry`, `value`,
+  `unresolved`, `allows`, `revision`, `forms_for` and `leashed` answer for it.
+- A scrub, a bind (its check and its typing, in `binding.bind_into`) and a listing each build one
+  view and use it throughout, so one call reads one snapshot. A value is still read from its owner
+  when it is used (SEC-21): the snapshot fixes which secret and which owner.
+- A view that cannot be built, such as one whose token raises, fails its call: a scrub with
+  `ScrubFailed` (SEC-41), and a bind or a caller's listing with the error (the admin's: SEC-78). Nothing serves an older snapshot.
+
+**SEC-76.** A workspace maps its own secrets under `secrets.entries` in its `workspace.yaml`
+(WS-61). An entry has `allowed_urls` and `keys`, both required, an optional `description`, and a name that
+follows `names.valid_name`.
+
+- A key is exactly one of `{file: <path>}` and `{env: <NAME>}`, with an optional strict boolean
+  `masked`. It is read at the moment it is used. A mapping never holds a value.
+- The leash is required, and SEC-9 to SEC-12 stand, with no wildcard. A line that is not a bare
+  origin is refused with SEC-11's sentence, which shows the rebuilt origin only.
+- A mapping may name any file or variable the server's process can read. An admin who can write a
+  workspace's config can point a secret at anything the server can open.
+- Only an admin writes one, through the config routes (WS-65). No tool writes one.
+- With no `data.dir` there is no `workspace.yaml`, and so no mapping. A `workspace.yaml` that is
+  refused (WS-68), or a workspace name that cannot be a folder, maps nothing.
+
+Each mapping is a whole secret, built as `ConfigEntries` builds an entry no directory has, with
+the same `key_sources`, `keys_unresolved` and `masked`. Its `origins` is `[{source: "workspace",
+location: "<workspace>/workspace.yaml"}]`.
+
+A bad entry makes the whole file invalid (WS-68). Each clause names the entry and the key, never a
+value:
+
+- a key with `value`: ``key `<key>` takes `file` or `env`: a workspace never holds a secret's
+  value``;
+- a key with neither `file` nor `env`, such as a lone `{masked}`: ``key `<key>` names no `file` or
+  `env`: a workspace secret has no directory to provide one``;
+- a key with both, with any other field, with a `file`, `env` or `masked` of the wrong type, or
+  that is not a mapping: ``key `<key>` is exactly one of `{file: <path>}` and `{env: <NAME>}`, with
+  an optional `masked` ``;
+- no `allowed_urls`: pydantic's `Field required`; an empty one: ``names no site: list one origin
+  per item, such as `https://app.example.com` ``;
+- no `keys`: pydantic's `Field required`; an empty one: ``names no key: add at least one under
+  `keys` ``;
+- a field an entry does not take: `` `secrets.entries.<name>.<field>` is not a field of a
+  workspace secret: it takes description, allowed_urls and keys``.
+
+**SEC-77.** A name in both scopes is the global secret's. A workspace's secret named as a global
+one is refused whole, and the global secret is left as it is.
+
+- The refused entry is still listed in that workspace's listings, with `scope: "workspace"` and
+  `refused`, `secrets.CLASH`: ``a global secret is named `<name>`: rename this one in the
+  workspace's config``. It is never bound or read for the scrub. It is logged once per process at
+  WARNING, naming the workspace and the secret. The workspace's other secrets keep working.
+- `PUT /admin/workspaces/{key}/config` refuses a text that maps a global secret's name with a 400
+  (`Catalogue.refuse_clash`, through `Configs.guard`), and the file stays as it was. The reason has
+  one clause per clashing name, sorted and joined by `; `: `` `secrets.entries.<name>`: a global
+  secret is named `<name>`: rename this one in the workspace's config``.
+- A global secret added later refuses the workspace's entry once the global listing refreshes,
+  within 30 seconds (SEC-8), or at once when a global token moved (SEC-33).
+- Among a workspace's own sources the first match wins, in `kinds()` order.
+
+This differs from flows on purpose. A workspace's own flow shadows a `global` one of the same name
+(FLOW-15). A shadowing secret would leave the global value unmasked in that workspace, and would
+make `[secret:<name>/<key>]` mean two values. With the global secret winning, the scrub stays
+complete and every marker means one secret.
 
 ## Where a secret may be used
 
@@ -95,27 +206,38 @@ origin, and when any line of it is rejected, whether or not the others parse. `a
 config is declared and allows nowhere, so the secret is refused.
 
 **SEC-13.** Each listing entry has `name`, `keys`, `description`, `allowed_urls`, `restricted`,
-`origins` and `key_sources`. `restricted` says whether a leash was declared. `origins` lists each
-source the entry was assembled from. `key_sources` says where each key is read from, as a path or
-an environment variable's name, never a value, and carries `masked: false` for a key the scrub leaves
-alone.
+`origins`, `key_sources` and `scope`. `restricted` says whether a leash was declared. `origins`
+lists each source the entry was assembled from. `key_sources` says where each key is read from, as a
+path or an environment variable's name, never a value, and carries `masked: false` for a key the
+scrub leaves alone. `scope` is `global` or `workspace` (SEC-75). A workspace's own entry also has
+`workspace`, the name of the workspace it belongs to.
 
 **SEC-14.** A refused entry carries `refused`, one sentence that names the source to fix: the
-directory's `_allowed_urls` or the config entry's `allowed_urls`. A rejected line is listed in
-`allowed_urls_rejected` as its rebuilt origin, with `(+ credentials and a path)` where something
-was dropped, or `<a line that is not a URL>`. Each refused secret is logged once per process at
-WARNING, naming it and the reason.
+directory's `_allowed_urls`, the config entry's `allowed_urls`, or, for an entry whose origin is a
+workspace's, `secrets.entries.<name>` in `<workspace>/workspace.yaml`. The workspace sentences are
+`_WORKSPACE_UNLEASHED`, ``add `allowed_urls` to `secrets.entries.<name>` in <location>, one origin
+per item (such as `https://app.example.com`).``, and `_WORKSPACE_UNPARSED`, ``fix
+`secrets.entries.<name>.allowed_urls` in <location>, which names no usable site.`` The parse
+refuses a mapping with no usable leash first (SEC-76), so these serve a later workspace kind. A
+workspace's entry named as a global secret carries `secrets.CLASH` (SEC-77).
+
+A rejected line is listed in `allowed_urls_rejected` as its rebuilt origin, with `(+ credentials
+and a path)` where something was dropped, or `<a line that is not a URL>`. Each refused secret is
+logged once per process at WARNING, naming it and the reason, and a workspace's own names its
+workspace too.
 
 **SEC-15.** An entry carries `keys_unresolved` when a config key's file is missing or its variable
 is unset, or a settings-only key that no directory provides (`no directory provides it`), and
 `inline_keys` when a key is a `value`. A bind of an unresolved key is refused with the
 reason.
 
-**SEC-16.** `secret://secrets` and `GET /secrets` return `count`, `workspace` and `secrets`, sorted
-by name. `secret://secrets` is the one item of the `secret://` library (SURF-49); with no secrets
-configured its read is the miss `secrets are not enabled on this server: …` (SURF-50). The route is
-behind the server token when one is set. No surface returns a value, and no tool creates, changes,
-deletes or gets a single secret.
+**SEC-16.** `secret://secrets` and `GET /secrets` return the caller's view (SEC-75), as
+`View.listing` builds it: `count`, `workspace` and `secrets`, sorted by name, with the global entry
+first where a workspace's own has the same name (SEC-77). `secret://secrets` is the one item of the
+`secret://` library (SURF-49). With an `off` view (SEC-8) its read is the miss `secrets are not
+enabled for this workspace: …` (SURF-50), and the route's is a 400. The route is behind the server
+token when one is set. No surface returns a value, and no tool creates, changes, deletes or gets a
+single secret.
 
 ## Typing a secret
 
@@ -127,9 +249,11 @@ as the one that can take one, and `upload_file` is refused with "not yet".
 `text`, and navigating first would check the leash against the page being left. Navigation is its
 own call.
 
-**SEC-19.** A bind is refused, before the page is read, when the catalogue is off, the name is
-unknown, the key is not in the entry, or the entry is refused. Each refusal is a `ValueError` and
-so a 400. The refusal of a refused entry is also logged at WARNING with the secret's name and key.
+**SEC-19.** A bind is refused, before the page is read, when the workspace's view is off (SEC-8),
+the name is unknown in it, the key is not in the entry, or the entry is refused. `secrets.check` and
+`secrets.bind` take the view `binding.bind_into` built once for both (SEC-75). Each refusal is a
+`ValueError` and so a 400. The refusal of a refused entry is also logged at WARNING with the
+secret's name and key.
 
 **SEC-20.** The leash is checked against the page the browser is on at the moment of the write, read inside
 the browser's turn.
@@ -163,9 +287,10 @@ checked against the page the step read first. A step's line shows `text=[secret:
 
 ## The secrets in scope
 
-**SEC-26.** A secret is in scope on an origin when its `allowed_urls` holds that origin. The scrub
-looks for the values of every key of every secret in scope, typed or not, except a key set
-`masked: false`. A masked value is scrubbed even when it equals or contains an unmasked one. Nothing remembers what was typed, so a
+**SEC-26.** A workspace's usable secrets are the global ones plus its own (SEC-75). A secret is in
+scope on an origin when its `allowed_urls` holds that origin. The scrub looks for the values of
+every key of every secret in scope, typed or not, except a key set `masked: false`. A masked value
+is scrubbed even when it equals or contains an unmasked one. Nothing remembers what was typed, so a
 restart or a reap loses nothing that matters.
 
 **SEC-27.** Each workspace's browser has a current origin, held in memory and compared on every
@@ -189,28 +314,42 @@ URL with no host. It is known and has no secret in scope, and nothing is read fo
 **SEC-31.** Forms are held in process memory for that workspace's browser. They are never written, logged,
 put in a record or returned. Only forms leave the catalogue, never a bare value.
 
-**SEC-32.** The catalogue reads values on three paths besides a bind: a browser arriving on an
+**SEC-32.** A workspace's view reads values on three paths besides a bind: a browser arriving on an
 origin (`forms_for`), a rotation rebuilding the current origin, and an unknown origin (`leashed`,
-every usable secret). A key that cannot be read adds nothing and is logged by exception type.
+every usable secret of the workspace). A key that cannot be read adds nothing and is logged by
+exception type.
 
-**SEC-33.** The catalogue's revision is a hash of each usable secret's key-file stamps and its
-leash, recomputed with the 30-second listing. A stamp is key, inode, modification time and size
-from `os.stat`, which follows a Kubernetes `..data` swap. A `file` config key is stamped the same
-way, and an `env` or `value` key is fixed for the process's life.
+**SEC-33.** A view's revision (`View.revision`) is a hash of the global revision and the
+workspace's together.
 
-**SEC-34.** When the revision moves, the next scrub keeps the forms the browser held as kept
+- The global revision is a hash of each usable global secret's key-file stamps and its leash,
+  recomputed with the 30-second listing, and of the global tokens when a global instance has
+  `token()` (SEC-74). A token is read once per view build, and one that moved rebuilds the global
+  part at once.
+- A workspace part's revision is a hash of its usable entries' stamps, their leashes and where each
+  key is read from (paths and variable names, never a value). A part is rebuilt when its
+  `token(workspace)` moves, which for a mapping is every write of `workspace.yaml`, and re-stamped
+  after 30 seconds. The catalogue keeps 1024 parts (`PARTS`), one per workspace source and
+  workspace, the least recently viewed going first.
+
+A stamp is key, inode, modification time and size from `os.stat`, which follows a Kubernetes
+`..data` swap. A `file` config key, or a mapping's, is stamped the same way, and an `env` or `value`
+key is fixed for the process's life.
+
+**SEC-34.** When the view's revision moves, the next scrub keeps the forms the browser held as kept
 forms, clears its sets and rebuilds the current origin's. Kept forms mask until the browser ends.
-Adding an origin to a leash is a rotation.
+Adding an origin to a leash is a rotation, and so is a saved mapping that moves a key or its
+leash.
 
 **SEC-35.** One browser holds each workspace's slot in the scrubber and in the origins. It takes
 a free slot on its first call or is given it by `open_session`. A reopen that keeps the pages
 carries the reaped browser's forms to the new one. A browser that is ended, replaced or not
 given the slot is stale.
 
-**SEC-36.** A stale call is scrubbed with everything the workspace holds and every usable secret,
-and installs and builds nothing. An ended browser parks its forms for its workspace until a reopen
-claims them, a fresh `open_session` discards them, or the TTL drops them. A browser ending, by
-`end_browser` or the `session.ended` event, drops its origin and its forms.
+**SEC-36.** A stale call is scrubbed with everything the workspace holds and every usable secret of
+the workspace, and installs and builds nothing. An ended browser parks its forms for its workspace
+until a reopen claims them, a fresh `open_session` discards them, or the TTL drops them. A browser
+ending, by `end_browser` or the `session.ended` event, drops its origin and its forms.
 
 ## What a result is scrubbed with
 
@@ -219,20 +358,20 @@ whichever surface carried the call. The scrub first makes sure the sets for the 
 call and the origin the result's URL names are built. It then uses every set built for this
 browser, the kept forms included, so the origins the browser left stay masked.
 
-**SEC-38.** Where the scrub cannot place the page, it uses every usable secret. That is a result
-with no URL, an origin with no build done or under way for this browser, a stale browser, and a
-selected frame. A build that fails is retried as the every-usable-secret read, and one that fails
-twice is `ScrubFailed`.
+**SEC-38.** Where the scrub cannot place the page, it uses every usable secret of the workspace.
+That is a result with no URL, an origin with no build done or under way for this browser, a stale
+browser, and a selected frame. A build that fails is retried as the every-usable-secret read, and
+one that fails twice is `ScrubFailed`.
 
 **SEC-39.** A selected frame is unknown. A `frame` result with `in_frame: true` makes it so, and a
 result with `in_frame: false` clears it. A browser that took its slot without being opened is
 unknown until a result says which.
 
-**SEC-40.** A call that raises is scrubbed with every usable secret, since its page is unknown.
-`network_body` is scrubbed with every usable secret too, because a body comes from the request's
-origin, which the browser may never have been on.
-A `tab` result, and any result that carries `opened`, is scrubbed with every usable secret too,
-because it carries the pages of tabs the call was not on.
+**SEC-40.** A call that raises is scrubbed with every usable secret of the workspace, since its page
+is unknown. `network_body` is scrubbed with every usable secret of the workspace too, because a body
+comes from the request's origin, which the browser may never have been on. A `tab` result, and any
+result that carries `opened`, is scrubbed with every usable secret of the workspace too, because it
+carries the pages of tabs the call was not on.
 
 **SEC-41.** A scrub waits at most 10 seconds for a read. Anything that fails or runs out of time
 raises `faults.ScrubFailed`, a 500, and the call answers a fixed sentence: the result could not be
@@ -254,10 +393,10 @@ hold it, and the workspace's clock still slides.
 **SEC-45.** A new browser or a reopen records the page it landed on unless it carries the value of
 a secret in scope there or one the workspace holds. A check that fails counts as carrying one.
 
-**SEC-46.** In a flow, a step's result, line, error, landed page and progress line are scrubbed
-with the run's typed values and the secrets in scope where the step ran, or every usable secret
-when the step raised. A progress line whose scrub fails shows only the tool's name. A step whose
-scrub fails stops the run with the fixed sentence, whatever its `onError` says.
+**SEC-46.** In a flow, a step's result, line, error, landed page and progress line are scrubbed with
+the run's typed values and the secrets in scope where the step ran, or every usable secret of the
+workspace when the step raised. A progress line whose scrub fails shows only the tool's name. A step
+whose scrub fails stops the run with the fixed sentence, whatever its `onError` says.
 
 **SEC-47.** A run keeps every value it has typed for its whole length, so a later step cannot echo
 one. The run's URL is withheld when the scrubbed page carried one.
@@ -308,11 +447,11 @@ other string in the result is swept of the forms, whatever field it is in.
 ## Resources and routes
 
 **SEC-55.** Every text read of an MCP resource is scrubbed in one middleware, so a client's own
-reader, `read_resource` and `show` see the same text. A resource read has no before and after, so
-it is scrubbed with what the workspace holds and every usable secret. A library folder's rows are
-scrubbed where they are listed, with the secrets its read would use, since a
-`resources/directory/read` and a `completion/complete` are not reads: a file's or a download's
-name and a flow's description say what the folder's `_index.json` says.
+reader, `read_resource` and `show` see the same text. A resource read has no before and after, so it
+is scrubbed with what the workspace holds and every usable secret of the workspace. A library
+folder's rows are scrubbed where they are listed, with the secrets its read would use, since a
+`resources/directory/read` and a `completion/complete` are not reads: a file's or a download's name
+and a flow's description say what the folder's `_index.json` says.
 
 **SEC-56.** These resources are not scrubbed, because this server wrote their text: `skill://`,
 `prompt://`, `agent://`, `ui://`, `flow://schema` and `secret://secrets`. A read that fails to
@@ -340,18 +479,33 @@ their routes are covered too.
 **SEC-59.** The admin API and the admin UI are not scrubbed. They are the operator's view across
 workspaces. The Console and Network tabs share an agent's read path and show markers.
 
+**SEC-78.** The admin API lists secrets on two routes behind the Admin door. Neither is scrubbed
+(SEC-59), and neither returns a value.
+
+- `GET /admin/secrets` (`admin_secrets`) lists every secret on the server as `{enabled, count,
+  secrets}`, `enabled` being `Catalogue.active`. `secrets` is the global entries by name, then each
+  kept workspace's own (`Configs.kept_names`), by workspace and then name, a clash included
+  (`Catalogue.listing_all`). A workspace whose view cannot be built is left out, and logged at
+  WARNING by its name and the failure's type. A failure of the global part fails the listing. With
+  the catalogue inactive it answers `{enabled: false, count: 0, secrets: []}`.
+- `GET /admin/workspaces/{key}/secrets` (`admin_workspace_secrets`) lists one workspace's view as
+  `{enabled, count, workspace, secrets}`: the workspace's own entries first, a clash included, then
+  the global ones, each group by name. A key that can own no library is the 400 the config routes
+  give. With no `data.dir` it answers too, with the global ones.
+
 ## Capture
 
-**SEC-60.** Capture is wired to the origin source only while secrets are configured. It masks each captured
-row once, at capture, with the marker, so a row that is tailed or kept is the same masked row. How
-a context's events wait for the forms of its new origin is CAP-60.
+**SEC-60.** Capture is wired to the origin source only while secrets are on (SEC-8). It masks each
+captured row once, at capture, with the marker, so a row that is tailed or kept is the same masked
+row. How a context's events wait for the forms of its new origin is CAP-60.
 
-**SEC-61.** A context that nothing navigated waits on `""` after a first attach, and on every usable secret
-after a hold again or a lost event, since a navigation may have gone unheard.
+**SEC-61.** A context that nothing navigated waits on `""` after a first attach, and on every usable
+secret of the workspace after a hold again or a lost event, since a navigation may have gone
+unheard.
 
 **SEC-62.** A top-level `""` is known-empty. A child context whose origin is `""`, such as
 `about:blank` or `srcdoc`, inherits what its parent or its opener waits on. One with neither waits
-for every usable secret.
+for every usable secret of the workspace.
 
 **SEC-63.** See CAP-60 for what a wait drops, and when.
 
@@ -371,7 +525,8 @@ result. `screenshot` returns pixels, and a result's `image` is set aside from th
 back. The tool's description says a field that is not a password field shows its value.
 
 **SEC-67.** The console and network views read from capture are scrubbed where they are built with
-every usable secret and what the workspace holds. `network_body` is scrubbed as CAP-73 says.
+every usable secret of the workspace and what the workspace holds. `network_body` is scrubbed as
+CAP-73 says.
 
 ## Not scrubbed, and the limits that stand
 

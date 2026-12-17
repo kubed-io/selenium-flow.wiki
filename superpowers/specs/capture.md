@@ -271,15 +271,20 @@ URL, status text, MIME type, error text, header names and values.
 Each is masked wherever it appears, in every spelling an echo gives it. A catalogued secret shows
 its marker `[secret:<name>/<key>]` (SEC-51), and anything else shows `•••` (SEC-64).
 
-**CAP-60.** With secrets configured, a context's events wait, raw and unbuilt, while the secrets in scope on
-its new origin are read, then replay masked through the same handlers.
+**CAP-60.** While secrets are on (SEC-8), a context's events wait, raw and unbuilt, until the
+secrets in scope on its new origin are read, then replay masked through the same handlers.
 
 - At most 200 events wait per context and about 32 MiB per browser, oldest first out.
 - An event older than 10 seconds is dropped when the next arrives, since nothing runs a timer.
-- A read that fails is retried once as every usable secret (SEC-38), and the events land masked
+- A read that fails is retried once as every usable secret of the workspace (SEC-38), and the events land masked
   with it. When that fails too, what waited is dropped.
 
 Each drop is counted in `dropped`, and none is kept raw.
+
+With a `data.dir` secrets are on even when nothing is mapped, so a page's events wait for its
+workspace's view to be built: one `lstat` of `workspace.yaml` on a scrubber thread, plus the global
+part once its 30 seconds have passed. A read in that instant can miss the newest rows by a few
+milliseconds, and a page firing more than 200 events in it drops the oldest, counted in `dropped`.
 
 **CAP-61.** The headers `authorization`, `proxy-authorization`, `cookie` and `set-cookie` (any case)
 show `•••` whatever their value. A password in a URL's userinfo shows `•••`, in the URL and in a

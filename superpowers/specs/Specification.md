@@ -109,9 +109,10 @@ Each word below means one thing, here and in the code. The area named at a term 
 - Site data, history. Site data is the cookies, localStorage and sessionStorage a workspace keeps
   for the sites it used, saved by `save_site_data` and restored before a new browser's first page.
   History is the pages its browsers reached, kept with it ([site-data.md](site-data.md)).
-- Secret, leash, scrub, marker. A secret is a directory of files, one per key, or an entry in the
-  config file. Its leash, `allowed_urls`, is the origins it may be typed on. An agent types one
-  with `write(secret={"name": ..., "key": ...})` and never sees a value. The scrub checks every
+- Secret, leash, scrub, marker. A secret is global, defined on the server (a directory of files,
+  one per key, or an entry in the config file) and in every workspace's view, or a workspace's own,
+  mapped in its `workspace.yaml`. Its leash, `allowed_urls`, is the origins it may be typed on. An
+  agent types one with `write(secret={"name": ..., "key": ...})` and never sees a value. The scrub checks every
   result, error and resource for the values in scope and replaces a find with the marker
   `[secret:<name>/<key>]` ([secrets-and-scope.md](secrets-and-scope.md)).
 - Capture. The console and network traffic of a browser opened with `capture=true`, masked and kept

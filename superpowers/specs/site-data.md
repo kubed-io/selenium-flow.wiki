@@ -280,7 +280,7 @@ secrets}`, so a host two sessions visited is two rows:
 - `session`, the session that went there;
 - `saved`, the `{cookies, local, session}` counts of that session's own snapshot for the host (WS-59),
   or null, as it is once that session's record is gone;
-- `secrets`, those allowed there, as `{name, description, keys}`.
+- `secrets`, those of the workspace's view (SEC-75) allowed there, as `{name, description, keys}`.
 
 With no record all lists are empty.
 
