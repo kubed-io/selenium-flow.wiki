@@ -93,7 +93,8 @@ A `file` or `env` key is read when it is bound and never cached. Prefer those: `
 secret into the config file itself. [Configuration](Configuration) has the file's other keys.
 
 The Secrets tab in the admin UI flags a secret that cannot be used yet (`unusable until fixed`), a key
-whose file or variable is missing (`key unresolved`), and an `inline value`.
+whose file or variable is missing (`key unresolved`), and an `inline value`. A temp secret carries a
+`temp` pill and a countdown, `expires in 18 h`.
 
 ## A workspace's own secrets
 
@@ -114,7 +115,10 @@ secrets:
 ```
 
 - Each key is `file` or `env`, never `value`: a workspace never holds a secret's value. The key is
-  read when it is used, and may name any file or variable the server's process can read.
+  read when it is used, and may name any file or variable the server's process can read, but not
+  the server's own credentials: `AUTH_TOKEN`, what `secrets.temp.key` names, or the service-account
+  token. Such a mapping is refused when it is saved, and a file edited by hand that names one
+  refuses every call in that workspace until it is fixed.
 - `allowed_urls` is required: a mapping without one is refused when it is saved, and a file edited
   by hand without one refuses every call in that workspace until it is fixed.
 - A global secret of the same name wins. The save is refused, naming it. A global secret added on
@@ -125,6 +129,11 @@ secrets:
 An admin can type a secret's value into the admin API, for every workspace or for one, and an agent
 can type it at once on its allowed sites. It goes away after a stretch without use. No tool adds
 one, and the server never writes one to disk.
+
+In the admin UI, **Add temp secret** on the Secrets tab adds one for every workspace, and the same
+button on a workspace's own Secrets tab adds one for that workspace. A workspace's temp secret has
+**Move to global** and **Delete**, and a global one has **Delete** on the Secrets tab. No value is ever shown. The API below is what
+those buttons call.
 
 ```
 POST /admin/secrets                                     # for every workspace

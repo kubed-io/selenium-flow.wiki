@@ -1131,6 +1131,53 @@ Issue #294, PR #303, sub-issue 4 of the epic #289. Design and plan:
   [capture](../specs/capture.md) (CAP-60), [runtime](../specs/runtime.md) (RUN-2, RUN-3, RUN-4,
   RUN-18, RUN-19) and [admin UI](../specs/admin-ui.md) (UI-51).
 
+## 2026-12-17 Workspace state in the admin UI
+
+Issue #293, PR #304, sub-issue 5 of the epic #289. Design and plan:
+[workspace state in the admin UI](2026-12-17-workspace-state-ui-design.md) and
+[its plan](2026-12-17-workspace-state-ui.md).
+
+- Shipped: the workspace list says what keeps each workspace (`kept by config, 3 flows`, and
+  `expires in …` when every keep has an expiry), greys dormant rows and drops the `kept` pill; the
+  masthead says `never expires`, `dormant` or `kept until …`; a dormant workspace's page sends
+  `POST /admin/workspaces/{key}/open` once; the top-level Secrets tab has scope chips, the shared
+  `SecretCard` with its scope, `temp` and countdown pills, **Add temp secret**, Move to global and
+  Delete, and the plaintext warning; a workspace has a Secrets tab of its own with **Edit in Config**
+  on its mappings; the Config tab shows `secrets.entries`. `SecretsBoard` is the one board both tabs
+  draw. The `admin` bundle is 66.3 KB gzipped, so its 70 KB budget stands.
+- Decided: opening is the only write a dormant card's page makes, and an active workspace is never
+  opened; the page never pre-fills allowed sites and the server refuses them; a countdown's one timer
+  is set again after every fire and only an expiry that has passed reloads, once; the empty state and
+  the scope chips read the entries drawn, so a listing whose temp entries have all expired by the
+  browser's clock reads `No secrets yet.`; a picked chip whose workspace leaves the list is
+  forgotten; the workspace tab has no heading, the tab names it; Edit in Config keeps a history
+  entry and scrolls only once the Config tab shows; a failed listing load on the workspace tab is
+  tried again on the next push; the add dialog clears its values on every way out; a card's key
+  includes the temp flag, since a temp secret shadowed by another of its name is listed beside it;
+  a temp key is drawn bare, because the `temp` pill says it.
+- Held by: [admin UI](../specs/admin-ui.md) (UI-84 to UI-89, and UI-18, UI-25, UI-28, UI-32,
+  UI-37, UI-42, UI-44, UI-51, UI-72, UI-74, UI-79 and UI-83 rewritten).
+
+## 2026-12-17 A workspace mapping may not name the server's own credentials
+
+Issue #305 (a bug), PR #307, part of the epic #289. No design or plan of its own: the bug report's
+notes are the spec, and the [workspace secrets design](2026-12-16-workspace-secrets-design.md)'s
+History says what changed.
+
+- Shipped: `Denied` and `server_credentials` in `workspace/config.py`, handed to `Configs` at
+  construction; a save that maps a denied env name or file is a 400 and the file stays, and a file
+  on disk that does is invalid (WS-68) and maps nothing.
+- Decided: exactly three credentials, the ones Dr K named: `AUTH_TOKEN`, what `secrets.temp.key`
+  names, and the service-account token. `live.password_file` and `REDIS_PASSWORD` are left out
+  pending his word. The list is fixed at boot so the revision-keyed cache stays right. The
+  service-account entry is its directory, so everything inside is refused. A path that cannot be
+  resolved is not refused, since the server cannot open it either; and the list does not cover
+  files that hold a copy of the token (`/proc/self/environ`, `/proc/self/cmdline` with
+  `--auth-token`, the server's config file with an inline `auth.token`), left to Dr K with
+  `live.password_file` and `REDIS_PASSWORD`.
+- Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-84, with SEC-76 reworded) and
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-68 reworded).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

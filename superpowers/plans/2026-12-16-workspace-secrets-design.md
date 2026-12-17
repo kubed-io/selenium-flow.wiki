@@ -38,6 +38,10 @@
 > or empty leash first. No shipped kind defines `token()` yet; #294's will. SEC-75 to SEC-78 hold
 > it, with SEC-1, SEC-8, SEC-13, SEC-14, SEC-16, SEC-19, SEC-26, SEC-33, SEC-34 and SEC-74
 > rewritten, WS-61, WS-65, WS-66, CAP-60, SITE-53, RUN-19 and RUN-25.
+>
+> **Corrected (2026-12-17, #305, PR #307).** A mapping may no longer name the server's own
+> credentials: `AUTH_TOKEN`, what `secrets.temp.key` names, or the service-account token. It is
+> refused on save and on load. SEC-84 holds it, with SEC-76 and WS-68 reworded.
 
 ## Why
 
