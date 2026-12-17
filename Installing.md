@@ -1,5 +1,29 @@
 # Installing
 
+PyPI
+
+```sh
+pip install kubed-selenium-flow
+selenium-flow
+```
+
+uvx
+
+```sh
+uvx kubed-selenium-flow
+```
+
+Docker Hub
+
+```sh
+docker run -i --rm -e GRID_URL kubed/selenium-flow --transport stdio
+```
+
+MCP Registry · [io.kubed/selenium-flow](https://registry.modelcontextprotocol.io/v0.1/servers/io.kubed%2Fselenium-flow/versions/latest)
+
+Each needs `GRID_URL`, the Selenium Grid the browsers run on; [over
+stdio](#on-your-machine-over-stdio) has the detail.
+
 Connecting a client. For running the server itself, see [Deployment](Deployment), or run it on
 your machine [over stdio](#on-your-machine-over-stdio).
 
