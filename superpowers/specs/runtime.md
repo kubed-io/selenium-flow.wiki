@@ -278,7 +278,7 @@ the parsed flow cache (FLOW-54), and, with `store.engine` `memory`, the temp sec
 ## Packaging
 
 **RUN-20.** The distribution is `kubed-selenium-flow`, versioned from git tags by `setuptools_scm`
-(`/info` reports it), for Python 3.11 to 3.14 and MIT licensed. Its one console script is
+(`/info` reports it), for Python 3.11 to 3.15 and MIT licensed. Its one console script is
 `selenium-flow`, `kubed.selenium_flow.main:cli` (RUN-2), which `python -m kubed.selenium_flow`
 runs too. It serves `stdio` unless `transport` names an HTTP transport, and then listens on
 `0.0.0.0:8000` unless configured (CFG-37).
@@ -287,7 +287,7 @@ runs too. It serves `stdio` unless `transport` names an HTTP transport, and then
 already pulls in, kept so `kubed-selenium-flow[redis]` still installs), `telemetry` (kubed-mcp's
 telemetry packages, needed only for a signal `telemetry` switches on; RUN-30), `build` and `test`.
 Every install therefore has the `redis` package. The runtime dependencies are the behavioural
-contract: `kubed-mcp` 0.10 with its tasks extra, the shared platform that brings FastMCP 4 and loads
+contract: `kubed-mcp` 0.14 with its tasks extra, the shared platform that brings FastMCP 4 and loads
 the config (PROT-41), Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography`
 (VNC's DES), `cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
 
@@ -301,10 +301,10 @@ without it installs and runs, and the UI's URL answers a placeholder.
 **RUN-23.** The image has three stages:
 
 1. A Node stage builds the UI once on the build host.
-2. A Python 3.14 stage installs the runtime dependencies and the `redis` and `telemetry` extras
+2. A Python 3.15 stage installs the runtime dependencies and the `redis` and `telemetry` extras
    into a virtualenv at `/opt/venv`, installs the project, copies the UI into the package and
    removes `pip`.
-3. The runtime stage is Python 3.14 slim. It copies `/opt/venv` to the same path, checks at build
+3. The runtime stage is Python 3.15 slim. It copies `/opt/venv` to the same path, checks at build
    that the server, `pyroscope` and the OpenTelemetry SDK import, sets `SERVICE_REPOSITORY` to
    `https://github.com/kubed-io/selenium-flow` and `SERVICE_GIT_REF` to the `GIT_SHA` build
    argument, which build-image sets and a local build leaves empty, and sets `EXPOSE 8000`,

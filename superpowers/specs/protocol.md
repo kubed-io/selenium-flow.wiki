@@ -86,12 +86,12 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.12.0,<0.13`, the Epic 11 release, held within
-one minor because a 0.x minor may break. The `redis` and `telemetry` extras carry the same pin, and
-`test_packaging` holds the three equal. It has resource libraries (`Library`, `collection`, `item`,
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.14.0,<0.15`, held within one minor because a
+0.x minor may break. The `redis` and `telemetry` extras carry the same pin, and `test_packaging`
+holds the three equal. It has resource libraries (`Library`, `collection`, `item`,
 `Entry` with `meta`, `NotFound` with a reason, `QuickMCP.add_library`; [quick-mcp RES-2][resources]
 to RES-14, RES-22 to RES-25), whose `ResourceContent` and `ResourceResult` the server imports
-through the facade (SURF-49). It brings FastMCP `>=4.2.7,<5`, which resolves a `resources/read` URI
+through the facade (SURF-49). It brings FastMCP `>=4.2.8,<5`, which resolves a `resources/read` URI
 before the middleware runs, so a templated read's URI reaches the middleware percent-encoded
 (ERR-19). It has the built-in `server`, `logging`, `redis` and `store` sections and the top-level
 `transport` (quick-mcp CMP-9, CMP-10), `server.openapi` (quick-mcp OAS-16; with it on, a server's
