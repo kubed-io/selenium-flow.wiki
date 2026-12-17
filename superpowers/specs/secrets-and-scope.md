@@ -169,8 +169,8 @@ follows `names.valid_name`.
   `masked`. It is read at the moment it is used. A mapping never holds a value.
 - The leash is required, and SEC-9 to SEC-12 stand, with no wildcard. A line that is not a bare
   origin is refused with SEC-11's sentence, which shows the rebuilt origin only.
-- A mapping may name any file or variable the server's process can read. An admin who can write a
-  workspace's config can point a secret at anything the server can open.
+- A mapping may name any file or variable the server's process can read, except the server's own
+  credentials (SEC-84).
 - Only an admin writes one, through the config routes (WS-65). No tool writes one.
 - With no `data.dir` there is no `workspace.yaml`, and so no mapping. A `workspace.yaml` that is
   refused (WS-68), or a workspace name that cannot be a folder, maps nothing.
@@ -235,6 +235,28 @@ This differs from flows on purpose. A workspace's own flow shadows a `global` on
 (FLOW-15). A shadowing secret would leave the global value unmasked in that workspace, and would
 make `[secret:<name>/<key>]` mean two values. With the global secret winning, the scrub stays
 complete and every marker means one secret.
+
+**SEC-84.** A workspace mapping may not name the server's own credentials:
+
+- the env `AUTH_TOKEN` (the server token);
+- what `secrets.temp.key` names, its `env` name or its file (the temp-secret key);
+- anything under `/var/run/secrets/kubernetes.io/serviceaccount` (the service-account token).
+
+The list is built once at boot (`workspace.config.server_credentials`, a `Denied`) and handed to
+`Configs`, so a cached read is never unchecked. An env name matches exactly. A file is compared
+after `Path.resolve()` against the working directory, and a file inside a denied directory counts,
+so a symlink, `..` or a relative path cannot slip past. A file whose path cannot be resolved, such
+as one holding a NUL byte or a symlink loop, is not refused: the server cannot open it either. The
+list names the credentials, not every file that holds a copy of one: `/proc/self/environ` (or
+another process's `environ`) holds the environment, `AUTH_TOKEN` and an `{env}` temp key included;
+`/proc/self/cmdline` holds `--auth-token` when the token is passed so; and the server's config file
+holds `auth.token` when it is set there. A mapping of any of them is not refused. A denied mapping
+is refused on save (`PUT /admin/workspaces/{key}/config` answers 400 and the file stays) and on load
+(the file is invalid, WS-68, and maps nothing). The reason has one clause per key, sorted by entry
+then key and joined by `; `, and never a value or a path: `` `secrets.entries.<name>.keys.<key>`: it
+names one of the server's own credentials (<which>), so a workspace cannot map it``, where `<which>`
+is `the server token`, `the temp-secret key` or `the service-account token`. Global
+`secrets.entries` in the server's config is not checked.
 
 ## Temp secrets
 

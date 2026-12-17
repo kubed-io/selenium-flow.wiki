@@ -642,8 +642,9 @@ folder's `resources/directory/read` and a `completion/complete` too, except a re
 the embedded skill (`skill://`), which holds no workspace data and says how to guide a person to
 the fix (PLG-62). The refusal is
 a 409: `this workspace's config is invalid: <reason>. An admin fixes it in the admin UI`, followed
-by `config_url` when there is one. The admin UI and API still read, edit and delete the file. The
-log names the workspace and the reason once for each revision of the file.
+by `config_url` when there is one. The admin UI and API still read, edit and delete the file. A mapping
+that names one of the server's own credentials (SEC-84) is one of the reasons a config is invalid.
+The log names the workspace and the reason once for each revision of the file.
 
 **WS-69.** A config the admin saved applies from the next call that reads it, with
 nothing restarted. A call already running finishes under the config it started with.

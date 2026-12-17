@@ -1158,6 +1158,7 @@ Issue #293, PR #304, sub-issue 5 of the epic #289. Design and plan:
 - Held by: [admin UI](../specs/admin-ui.md) (UI-84 to UI-89, and UI-18, UI-25, UI-28, UI-32,
   UI-37, UI-42, UI-44, UI-51, UI-72, UI-74, UI-79 and UI-83 rewritten).
 
+<<<<<<< wiki/issue-300
 ## 2026-12-17 kubed-mcp 0.14.0 and Python 3.15
 
 Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
@@ -1174,6 +1175,27 @@ Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
   from a 3.15 image (Task 3) or left to #297, and is not claimed here.
 - Held by: [protocol](../specs/protocol.md) (PROT-41), [runtime](../specs/runtime.md)
   (RUN-20, RUN-21, RUN-23).
+=======
+## 2026-12-17 A workspace mapping may not name the server's own credentials
+
+Issue #305 (a bug), PR #307, part of the epic #289. No design or plan of its own: the bug report's
+notes are the spec, and the [workspace secrets design](2026-12-16-workspace-secrets-design.md)'s
+History says what changed.
+
+- Shipped: `Denied` and `server_credentials` in `workspace/config.py`, handed to `Configs` at
+  construction; a save that maps a denied env name or file is a 400 and the file stays, and a file
+  on disk that does is invalid (WS-68) and maps nothing.
+- Decided: exactly three credentials, the ones Dr K named: `AUTH_TOKEN`, what `secrets.temp.key`
+  names, and the service-account token. `live.password_file` and `REDIS_PASSWORD` are left out
+  pending his word. The list is fixed at boot so the revision-keyed cache stays right. The
+  service-account entry is its directory, so everything inside is refused. A path that cannot be
+  resolved is not refused, since the server cannot open it either; and the list does not cover
+  files that hold a copy of the token (`/proc/self/environ`, `/proc/self/cmdline` with
+  `--auth-token`, the server's config file with an inline `auth.token`), left to Dr K with
+  `live.password_file` and `REDIS_PASSWORD`.
+- Held by: [secrets and scope](../specs/secrets-and-scope.md) (SEC-84, with SEC-76 reworded) and
+  [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-68 reworded).
+>>>>>>> wiki/issue-289
 
 ## Saga section numbers still cited in code
 
