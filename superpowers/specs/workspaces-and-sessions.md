@@ -76,7 +76,8 @@ it never falls back to memory.
 
 **WS-9.** Every write of a workspace's record sets its expiry as WS-94 says: now plus
 `workspace.ttl` (default 86400 s) unless its keepers keep it longer. A session's record lasts as
-WS-87 says. A read never moves it. Memory treats a lapsed entry as absent and purges lapsed entries
+WS-87 says. A read never moves it, and the admin's End and End all write no workspace record, so
+they do not move it either. Memory treats a lapsed entry as absent and purges lapsed entries
 whenever `records()` runs, and Redis expires them with `EX`. A workspace nothing keeps expires, and
 once its folder has been untouched for `workspace.ttl` it is buried (WS-98); the next call that
 names it starts a new record.
@@ -289,8 +290,9 @@ the window starts the pings again. A person in the live view touches the session
 stops pinging it, and the store expires a record by its TTL. The only background tasks are waits
 that end when nothing is owed: the admin broadcast while a page listens, the recordings collector
 while a recording is owed, the session monitor while a session is watched, and a Control grant's
-poll while a request waits. A workspace is buried (WS-98) each time the admin list is built, the
-broadcast's rebuilds included, and when an open names it; never by a loop of its own.
+poll while a request waits. A workspace is buried (WS-98) when a page loads the admin list
+(`GET /admin/workspaces`), when the admin's open names it (that name only), and when an open names
+it; never on the broadcast's rebuilds, a header, or a loop of its own.
 
 ## One call at a time
 
@@ -696,10 +698,13 @@ follows at the record's next write.
 
 **WS-95.** A workspace's last use is `used_at` on its record, in epoch seconds, absent before any
 and read as WS-11 reads a time. `Workspace.visited` stamps it, and every call on a session writes
-`visited` (`Workspaces._visit`), with a page or without; the admin's open stamps it too (WS-97).
-Nothing else does: not the admin's clears, a config save or a list. `Workspace.used` answers the
-last use: `used_at`, or for a record without it, the later of its newest history entry and its
-head's `last_used` (WS-88), else 0.
+`visited` (`Workspaces._visit`), with a page or without: the caller's `end_browser` and an open
+replacing a browser included. The admin's open of a dormant workspace stamps it too (WS-97). Nothing
+else does: not a keep-alive ping, which slides the workspace's expiry and its head's (WS-87) and
+stamps `pinged_at` (WS-70) but no use; not the admin's End or End all, which write no workspace
+record (WS-9); not the admin's clears, a config save, a list or a header. `Workspace.used` answers
+the last use: `used_at`, or for a record without it, the later of its newest history entry and its
+head's `opened_at` and `called_at`, never its `pinged_at`, else 0.
 
 **WS-96.** A workspace is in one of three states, judged when the admin list is built
 (UI-33), by `Workspaces.clock`:
@@ -716,14 +721,16 @@ empty when nothing keeps it. `kept` still says the workspace has a config (UI-74
 sorted by `last_used`, newest first, then the rows with none by key. The kept workspaces with no
 record come from one walk of `WorkspaceLayout.workspaces()` per build, which lists only the folders
 whose name `valid_name` returns unchanged, so trash (WS-98) and a folder made by hand are never
-rows. Each name there with no live record is asked of the keepers, and one nothing keeps is handed
-to `Workspaces.bury`. `global` is never listed.
+rows. Each name there with no live record is asked of the keepers, and one nothing keeps is not a
+row. The build hands no name to `Workspaces.bury`: the list GET does, before it builds (WS-98).
+`global` is never listed.
 
 **WS-97.** `POST /admin/workspaces/{key}/open` (`admin_open_workspace`), behind the Admin door,
-makes a workspace active. `Workspaces.wake` writes its record through `change_shared` with
-`used_at` set to now, making the record when there is none and a keeper keeps it; a new record takes
-its lifetime from WS-94. The route answers the workspace's row as the list has it (WS-96), and marks
-the list changed (UI-34).
+makes a workspace active. It first hands its own name, and no other, to `Workspaces.bury` (WS-98).
+`Workspaces.wake` answers an active workspace's record unchanged and writes nothing. A dormant one's
+record it writes through `change_shared` with `used_at` set to now, making the record when there is
+none and a keeper keeps it; a new record takes its lifetime from WS-94. The route answers the
+workspace's row as the list has it (WS-96), and marks the list changed (UI-34).
 
 - `global` is refused with a 400, `the shared library is not a workspace: there is nothing to
   open`.
@@ -733,11 +740,12 @@ the list changed (UI-34).
   and nothing keeps it`, as is one whose row cannot be read back from the store.
 
 **WS-98.** A gone workspace (WS-96) leaves no folder and no record. `Workspaces.bury` runs on the
-admin list's build, for each folder WS-96 hands it, and in an open (`Workspaces._seat`) when the
-workspace has no record, before the record is made, so a new workspace never shows a gone one's
-files. It never runs in a loop (WS-57) or inside a store write. It deletes nothing for `global`,
-with no `data.dir`, for a name `valid_name` would not return unchanged, for a live record or for
-any keeper. Otherwise `WorkspaceLayout.bury_folder`, in order:
+admin list's GET (`GET /admin/workspaces`, a page load), for each folder's name before the list is
+answered; on the admin's open, for its own name (WS-97); and in an open (`Workspaces._seat`) when
+the workspace has no record, before the record is made, so a new workspace never shows a gone one's
+files. It never runs on the broadcast's rebuilds, a header, in a loop (WS-57) or inside a store
+write. It deletes nothing for `global`, with no `data.dir`, for a name `valid_name` would not return
+unchanged, for a live record or for any keeper. Otherwise `WorkspaceLayout.bury_folder`, in order:
 
 1. ends at a folder that is absent, and never follows or deletes one that is a link;
 2. **the guard:** ends at a folder that, or anything in which, was modified within
@@ -757,7 +765,7 @@ any keeper. Otherwise `WorkspaceLayout.bury_folder`, in order:
 4. renames the folder to `.gone-<uuid4 hex>` directly under `<data.dir>/workspaces/`, a name no
    listing reads, so nothing is ever seen half deleted. A rename that finds the folder gone, another
    burial having won, ends it silently; one that fails otherwise is logged at WARNING by type, and
-   the next list tries again;
+   the next list GET tries again;
 5. removes every `.gone-*` folder there, trash a crash or a failed removal left included. A removal
    that fails is logged at WARNING by type and waits for the next burial.
 

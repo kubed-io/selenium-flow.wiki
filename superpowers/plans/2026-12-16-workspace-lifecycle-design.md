@@ -21,6 +21,14 @@
 > touched. `WorkspaceLayout.workspaces` lists only names `valid_name` returns unchanged. WS-93 to
 > WS-98 hold it, with WS-7, WS-9, WS-57, WS-63, WS-65, WS-87, FILE-5, RUN-16, RUN-18, SITE-2, UI-33
 > and ERR-30 reworded, and the glossary's *Workspace* and *Keeper*.
+>
+> **Corrected (2026-12-17, #299, PR #302).** A second review found four places where what shipped
+> broke §4's "only a call is a use" and WS-57's "nothing sweeps". A keep-alive ping slides the
+> expiry but no longer stamps `used_at`. An admin End or End all writes no workspace record. `bury`
+> sweeps only on the list GET (`bury_unkept`), and the admin's open buries only its own name; the
+> broadcast and the files tab's header never bury. `wake` writes nothing for an active workspace,
+> by the same `dormant` rule as the row's `state`. `Workspace.used` falls back to the head's
+> `max(opened_at, called_at)`, never its ping. WS-9, WS-57 and WS-95 to WS-98 hold it.
 
 ## Why
 

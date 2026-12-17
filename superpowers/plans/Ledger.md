@@ -1087,6 +1087,22 @@ Issue #292, PR #298, sub-issue 3 of the epic #289. Design and plan:
   [capture](../specs/capture.md) (CAP-60), [site data](../specs/site-data.md) (SITE-53) and
   [runtime](../specs/runtime.md) (RUN-19, RUN-25).
 
+## 2026-12-17 Only a call is a use
+
+Issue #299 (a bug), PR #302, part of the epic #289. No design or plan of its own: the bug report's
+notes are the spec, and the [workspace lifecycle](2026-12-16-workspace-lifecycle-design.md)
+design's History says what changed.
+
+- Shipped: `Workspace.visited(use=False)`, taken by `pinged`; the admin's End and End all write no
+  workspace record; `dormant()`, shared by the row's `state` and `wake`, which writes nothing for
+  an active workspace; `bury_unkept`, run by the list GET before it answers, so the broadcast and
+  the files tab's header never bury, and the admin's open buries only its own name;
+  `Workspace.used` falls back to the head's `max(opened_at, called_at)`.
+- Decided: an admin's End does not slide the workspace's expiry either, since looking at a
+  workspace or ending its browser from the UI must not keep an unkept one alive.
+- Held by: [workspaces and sessions](../specs/workspaces-and-sessions.md) (WS-9, WS-57, WS-95 to
+  WS-98).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this
