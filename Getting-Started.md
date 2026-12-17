@@ -28,7 +28,7 @@ back. The answer names the browser, its version and the page it is on.
 
 ## 3. Watch it
 
-Open `http://localhost:8000` in your own browser. That's the [admin UI](Administration). Open the
+Open `http://localhost:8000` in your own browser. That's the [admin page](Administration). Open the
 `demo` workspace and its Live tab: you're looking at the Grid's browser, on example.com.
 
 ## 4. Read the page
