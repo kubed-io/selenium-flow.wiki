@@ -212,12 +212,9 @@ Neither needs credentials.
 - `/ready` says the server can take a call. It reports the Grid as `components.grid`: `ok` with
   the number of open sessions, such as `{"status": "ok", "detail": "3 browsers on the Grid"}`, or
   `failed` with the reason, and then `/ready` answers 503. The count is `0` when nothing is open.
+  A Grid whose slots are all in use is still `ok`.
   With `STORE_ENGINE=redis` it also reports [Redis][] as `components.store`, and a Redis that does
   not answer fails it too. It answers 503 until the server has finished starting.
-
-A Grid with no free slot reports itself not ready. On a Grid with one browser, `/ready` answers 503
-`the Grid is not ready` while that browser is open, and `ok` again once it ends. That is by design,
-not a fault: the Grid is full. Probe `/health` for "is the server up".
 
 ---
 
