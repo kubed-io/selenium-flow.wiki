@@ -58,8 +58,8 @@ prefix can be handled two ways:
 The admin page works either way, since it derives everything from its own path. `/health`,
 `/started` and `/ready` answer at the root only, whatever the prefix, so a probe does not depend on
 the choice. `/info` answers at the root and under the prefix. `/ready` answers 503 while the Grid
-has no free slot, so use `/health` for a liveness probe ([Installing](Installing#checking-it-worked)
-says why).
+is unreachable or has no node up, which restarting this server does not fix, so use `/health` for a
+liveness probe ([Installing](Installing#checking-it-worked) says what each reports).
 
 ## Behind agentgateway
 

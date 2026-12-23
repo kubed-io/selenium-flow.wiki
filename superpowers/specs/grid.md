@@ -125,10 +125,18 @@ and keep it alive. The admin's browser list reads the same payload for each sess
 `availability` and `maxSessions` and each slot's `stereotype.browserName`; a node without
 `availability` counts as up, and one without `maxSessions` has no cap.
 
-**GRID-13.** `/ready` (SURF-34) asks the Grid through `GridComponent.ready`: `value.ready` from
-`GET /status`, asked once with a 5 s timeout (`SHOWN_TIMEOUT`, no retry), and `sessionCount` from
-`POST /graphql`. A Grid that is reachable and not ready makes `components.grid`
-`{"status": "failed", "detail": "the Grid is not ready"}`, and `/ready` answers 503 (RUN-7).
+**GRID-13.** `/ready` (SURF-34) asks the Grid through `GridComponent.ready`: `GET /status`, asked
+once with a 5 s timeout (`SHOWN_TIMEOUT`, no retry), and `sessionCount` from `POST /graphql`.
+`components.grid` is `ok` when any of these holds:
+
+- `value.ready` is true. The Grid sets it while a node that is up has room for a new browser, so it
+  is false on a full Grid. A Grid that lists no nodes passes on it alone.
+- A node's `availability` is `UP` or absent (GRID-12), with or without a free slot.
+- A `DRAINING` node has a slot with a `session`: it refuses new browsers and still serves the ones
+  it runs.
+
+A `DOWN` node never counts. When none holds, `components.grid` is
+`{"status": "failed", "detail": "the Grid has no node up"}`, and `/ready` answers 503 (RUN-7).
 
 ## Timeouts
 
