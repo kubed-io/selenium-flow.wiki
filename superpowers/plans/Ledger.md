@@ -1202,6 +1202,19 @@ Issue #300, PR #306, sub-issue 6 of the epic #289. Plan:
 - Held by: [protocol](../specs/protocol.md) (PROT-41), [runtime](../specs/runtime.md)
   (RUN-20, RUN-21, RUN-23).
 
+## 2026-12-23 kubed-mcp 0.16.0
+
+Issue #318, PR #320. No design or plan of its own: the issue's notes are the brief.
+
+- Shipped: the pins `>=0.16.0,<0.17` (the `tasks` dependency and the `redis` and `telemetry`
+  extras); the plugin goldens regenerated, since each skill's `resources/list` row and Skills entry
+  now names its plugin in `_meta["io.kubed/skill"]`; a changelog line for `initialize`, which reports
+  this server's version where it reported FastMCP's; the spec lines that state the range.
+- Decided: the issue's Endpoints bullet does not apply. This wiki has no Endpoints page, and its curl
+  lines come from this repo's `scripts/generate_wiki.py`. `.pyroscope.yaml` still names quick-mcp
+  `v0.15.0` and is left to an image build, as it was for 0.15.0.
+- Held by: [protocol](../specs/protocol.md) (PROT-41) and [runtime](../specs/runtime.md) (RUN-21).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

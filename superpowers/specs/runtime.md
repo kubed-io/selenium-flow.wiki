@@ -287,7 +287,7 @@ runs too. It serves `stdio` unless `transport` names an HTTP transport, and then
 already pulls in, kept so `kubed-selenium-flow[redis]` still installs), `telemetry` (kubed-mcp's
 telemetry packages, needed only for a signal `telemetry` switches on; RUN-30), `build` and `test`.
 Every install therefore has the `redis` package. The runtime dependencies are the behavioural
-contract: `kubed-mcp` 0.15 with its tasks extra, the shared platform that brings FastMCP 4 and loads
+contract: `kubed-mcp` 0.16 with its tasks extra, the shared platform that brings FastMCP 4 and loads
 the config (PROT-41), Selenium 4, `websockets`, `watchfiles` (the recording inbox), `cryptography`
 (VNC's DES), `cachetools`, `pyyaml`, `python-multipart`, `sse-starlette` and `requests`.
 

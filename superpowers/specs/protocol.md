@@ -86,7 +86,7 @@ the server at registration. The HTTP routes, the flow runs,
 the workspaces and the admin hold the same instance, handed to them at build, so overriding
 `Actions` in the container reaches the tools alone.
 
-**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.15.0,<0.16`, held within one minor because a
+**PROT-41.** The dependency is `kubed-mcp[tasks]>=0.16.0,<0.17`, held within one minor because a
 0.x minor may break. The `redis` and `telemetry` extras carry the same pin, and `test_packaging`
 holds the three equal. It has resource libraries (`Library`, `collection`, `item`,
 `Entry` with `meta`, `NotFound` with a reason, `QuickMCP.add_library`; [quick-mcp RES-2][resources]
