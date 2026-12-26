@@ -1232,6 +1232,26 @@ Issue #324, PR #330, sub-issue 1 of the epic #327. Plan: [ruff format](2026-12-2
   formatting, and the formatting commit is pure `ruff format .` output, as
   `.git-blame-ignore-revs` needs.
 
+## 2026-12-26 The held UI and test updates
+
+Issue #326, PR #331, sub-issue 2 of the epic #327. Plan:
+[the held UI and test updates](2026-12-26-held-ui-updates.md).
+
+- Shipped: the eight exact pins in `ui/package.json`, with their lock:
+  `@modelcontextprotocol/ext-apps` 2.2.0, `marked` 18.4.4, `@sveltejs/vite-plugin-svelte` 7.4.0,
+  `globals` 17.15.1, `svelte` 5.63.0, `svelte-check` 4.8.2, `typescript-eslint` 8.77.0 and `vite`
+  8.4.5 (`3e2f986`); the 16 `class:` directives as `class={[...]}` in seven files (`225cac0`); the
+  22 `{@const}` tags as `{const x = $derived(...)}` in eleven files, by `sv migrate const`;
+  `a11y_autoplay` added to the Lightbox video's `svelte-ignore`. No size budget moved: admin 66.4 of
+  70, app 118.8 of 120 and live 56.8 of 64 KB gzipped. `redis:8.12.2` in `integration.yml`, which Dr
+  K commits since the agent does not edit `.github/`.
+- Decided: `class:` went first, on svelte 5.61, because 5.62 warns `class_directive_deprecated`
+  and `npm run check` fails on any warning; the array form works since 5.16. `{@const}`, deprecated
+  by 5.62 too and not foreseen by the plan, moved in the same commit as 5.63, since its new form
+  needs 5.62 (`migrate-declaration-tags`). The App keeps passing `availableDisplayModes`, which
+  ext-apps 2.2 deprecates, since hosts still read it (`keep-capability`). The Lightbox's video
+  keeps its sound, with the warning ignored and its reason given (`ignore-with-reason`).
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

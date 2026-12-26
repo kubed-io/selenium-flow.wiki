@@ -6,6 +6,15 @@
 > was checked against `issue-326` the same day. Node was not on the planning runner, so nothing was
 > built or measured. No spec row holds it: UI-2 names the UI's runtime packages but not their
 > versions, and nothing a person sees changes.
+>
+> **Shipped (2026-12-26, PR #331).** Tasks 1 to 3: the `class:` migration on 5.61 (`225cac0`); the
+> eight pins, the `{@const}` migration and `a11y_autoplay` in the Lightbox's `svelte-ignore`
+> (`3e2f986`); and the Ledger entry. Dr K commits `redis:8.12.2`. No budget moved: app measured
+> 118.8 of 120 KB. Task 2 Step 7 ran in part: a Grid browser reached the runner and `/admin` signed
+> in and drew its workspace list, but with no Grid behind the local server no workspace's tabs were
+> opened, and the App was not tried in a real host. What differed: svelte 5.62 also deprecates
+> `{@const}`, which the plan did not foresee; the epic ruled it migrated in Task 2, which became its
+> Step 3. No spec row holds it.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
