@@ -41,6 +41,10 @@ signed links, and a session held by one subject. Two chores go with it: the code
   keeps passing its display modes as capabilities, which hosts still read under ext-apps 2.2, and
   the Lightbox's autoplaying video keeps its sound, with the svelte 5.63 warning ignored for a
   stated reason.
+- **#326's third call** (the epic's agent, 2026-12-26): svelte 5.62 also deprecates `{@const}`, in
+  22 places in 11 files. They become declaration tags, `{const x = $derived(...)}`, in the same
+  commit that takes svelte 5.63, since that form exists only from 5.62 on. It changes markup only,
+  and neither ignoring the warning nor holding svelte back leaves #213 settled.
 
 ## Rulings on #325 (Dr K, 2026-12-26)
 
