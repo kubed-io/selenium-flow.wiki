@@ -332,25 +332,27 @@ holding for the admin door (AUTH-58).
 area's words, so nothing the server shows or stores changes. kubed-mcp's `token` principal is
 `admin`: `{"kind": "admin"}` in AUTH-19, `by token` in AUTH-20, the viewer `admin` in AUTH-22. Its
 `anonymous` principal, the caller of an open server or over stdio, is no principal: `principal` is
-`null`, the subject is `default` and the viewer is `open`. An `oidc` principal keeps its subject,
-username and roles. A request the Token door or the admin door admits by the token has the `admin`
+`null`, the subject is `default` and the viewer is `open`. An `oidc` principal keeps its username and
+roles, and its subject as AUTH-57 says. A request the Token door or the admin door admits by the token has the `admin`
 principal. Replaces, when built, AUTH-17's two kinds and AUTH-18.
 
-**AUTH-57.** *(proposed)* A JWT's subject is kubed-mcp's: its `sub` when that is a non-empty string,
-else `preferred_username:<name>`. On `/mcp` kubed-mcp refuses a JWT with neither, one whose `sub` is
-not a string, and one whose `sub` is `anonymous` or `admin` or starts with `preferred_username:`. A
-JWT whose `sub` is `default` gets in as the subject `default`, which only the callers of an open
-server otherwise have; OIDC needs the token (AUTH-46), so the two meet only in sessions opened while
-the server was open. Its own name still passes over `default`, as WS-82 says, so without a valid
-username it names a session or pins one. The token's subject stays `admin` and no principal's stays `default`, so every
-session opened before the change is held by the same subject after it (WS-84), except one held by a
-JWT whose `sub` was `anonymous`, which no caller reaches until the admin ends it. Replaces, when
-built, the reserved subjects of WS-82 and AUTH-49.
+**AUTH-57.** *(proposed)* A JWT's subject starts as kubed-mcp's: its `sub` when that is a non-empty
+string, else `preferred_username:<name>`. On `/mcp` kubed-mcp refuses a JWT with neither, one whose `sub` is
+not a string, and one whose `sub` is `anonymous` or `admin` or starts with `preferred_username:`.
+The subject `default` is the `anonymous` principal's alone: where the server reads kubed-mcp's
+caller, on `/mcp` and on the admin door alike, a JWT whose `sub` is `default` becomes an `oidc`
+principal with the subject `oidc:default`, and that subject is the one its holder (WS-84), its
+`principal` (AUTH-19) and, when it has no username, its viewer (AUTH-22) use. So it never reaches a session opened while the
+server was open. A JWT's own name still passes over `default`, as WS-82 says.
+The token's subject stays `admin` and no principal's stays `default`, so every session opened
+before the change is held by the same subject after it (WS-84), except one held by a JWT whose
+`sub` was `anonymous`, which no caller reaches until the admin ends it. Replaces, when built, the
+reserved subjects of WS-82 and AUTH-49.
 
 **AUTH-58.** *(proposed)* The admin door checks an admin-UI JWT itself, in AUTH-15's order: AUTH-11's
 checks 1 to 4, AUTH-12 to AUTH-14, and the refusals of a JWT with no subject or with a `sub` AUTH-57 says
 kubed-mcp refuses, with a verifier of its own that shares no JWKS cache with `/mcp`. It admits as an
-`oidc` principal of kubed-mcp's. Replaces, when built, AUTH-16's one shared verifier.
+`oidc` principal of kubed-mcp's, with AUTH-57's subject. Replaces, when built, AUTH-16's one shared verifier.
 
 **AUTH-59.** *(proposed)* The live view's socket is served with `public=True`, so kubed-mcp checks
 nothing at its handshake and the socket admits as AUTH-31 and AUTH-32 say. Every other route the

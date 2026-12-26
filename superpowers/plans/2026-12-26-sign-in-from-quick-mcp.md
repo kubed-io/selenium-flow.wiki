@@ -26,41 +26,39 @@ signed links, and a session held by one subject. Two chores go with it: the code
 - **Nothing shown or stored changes** (the goal): kubed-mcp's `token` and `anonymous` principals
   are read as `admin` and as no principal (AUTH-56), and the subjects `admin` and `default` stay
   (AUTH-57), so a session opened before the upgrade keeps its holder. The one exception is a
-  session held by a JWT whose `sub` was `anonymous`, which kubed-mcp now refuses.
+  session held by a JWT whose `sub` was `anonymous`, which kubed-mcp now refuses. A JWT whose `sub`
+  is `default`, refused until now, gets a subject of its own (ruling 1 below).
 - **Formatting in a commit of its own** (Dr K, 2026-12-26, after kubed-io/quick-mcp#259): listed in
-  `.git-blame-ignore-revs`, and merged with a merge commit, never a squash. The same holds for the
-  epic's pull request into `main`, or the listed commit is not the one `main` has.
-- **No commit by an agent touches `.github/`.** Two edits there are Dr K's, given below.
+  `.git-blame-ignore-revs`, and merged with a merge commit, never a squash. The flow merges a
+  sub-issue that way. The epic's pull request into `main` is merged so too, or the listed commit is
+  not the one `main` has.
+- **No commit by an agent touches `.github/`.** Dr K commits the two edits there on the
+  sub-issue's branch, after its last task and before its review; that task gives the exact edit.
+- **A sub-issue starts when Dr K labels it:** #324 now, #326 once #324 has merged.
 
-## Open, for Dr K
+## Rulings on #325 (Dr K, 2026-12-26)
 
-All three are #325's, so none holds up waves 1 and 2. The rows say the recommended answer until
-he gives his.
+1. **A JWT whose `sub` is `default`** (AUTH-57) gets in, but never as the subject `default`, which
+   is what a caller without sign-in gets: its sessions from before sign-in was turned on would be
+   this caller's. Where selenium-flow reads kubed-mcp's caller, `default` goes to the `anonymous`
+   kind alone, and such a JWT gets the subject `oidc:default`, on `/mcp` and on the admin door.
+   The holder, the shown `principal` and the live viewer all take that subject. That is no check
+   on `/mcp`, and no session is held by such a JWT today, since it was refused.
+2. **The admin door keeps its own JWT check** (AUTH-58).
+3. **The Token door keeps its own compare of the token** (AUTH-59), so a bare
+   `Authorization: <token>` still works on the HTTP routes, as `Authentication.md` tells people.
+   This is the one token check selenium-flow keeps beside the admin page's.
 
-1. **A JWT whose `sub` is `default`** (AUTH-57). kubed-mcp lets it in, where selenium-flow refused it.
-   Recommended: let it in as the subject `default`. OIDC needs the token, so it meets an open
-   server's callers only in sessions opened while the server was open, and its own name still
-   passes over `default` (WS-82), so without a valid username it must name a session. The other
-   answer refuses it where a session is reached, a check of selenium-flow's own whose status and
-   wording are still to write.
-2. **The admin door's JWT** (AUTH-58). Recommended: the admin door keeps a verifier of its own, as
-   #325's "stays" and the epic's "beyond the admin page's" say, and nobody notices; the cost is a
-   second JWKS cache and the verifier's code. The other answer takes the caller from kubed-mcp's
-   `principal()` and checks only `azp` and `oidc.admin_roles`: no verifier stays, but `oidc.roles`
-   then gates the admin page too.
-3. **The Token door's token** (AUTH-59). Recommended: it keeps its own compare, so a bare
-   `Authorization: <token>` still works on the HTTP routes, as `Authentication.md` tells people. The
-   other answer admits only a caller kubed-mcp signed in as `token`, which needs `Bearer`, and
-   leaves no token compare but the admin page's. The epic's "no token or JWT check of its own,
-   beyond the admin page's" holds to the letter only with that answer.
+Open: a JWT whose `sub` is literally `oidc:default` has that subject too, and so shares it, and
+any session it holds, with a JWT whose `sub` is `default`.
 
 ## The waves
 
 | Wave | Sub-issue | Requirements | Starts when |
 |---|---|---|---|
-| 1 | #324 Format the code with ruff, and check it in CI | none | now, with no other branch open |
-| 2 | #326 Take the held front-end and test updates | none | #324 has merged into `issue-327` |
-| 3 | #325 Take sign-in from quick-mcp in place of our own | AUTH-55 to AUTH-61 | #326 has merged, and quick-mcp is released with kubed-io/quick-mcp#261, kubed-io/quick-mcp#269 included |
+| 1 | #324 Format the code with ruff, and check it in CI | none | Dr K labels it, with no other branch open |
+| 2 | #326 Take the held front-end and test updates | none | Dr K labels it, once #324 has merged into `issue-327` |
+| 3 | #325 Take sign-in from quick-mcp in place of our own | AUTH-55 to AUTH-61 | Dr K labels it, once #326 has merged and quick-mcp is released with kubed-io/quick-mcp#261, kubed-io/quick-mcp#269 included |
 
 None of the three overtakes another open issue. #66 (roles for a workspace and for each tool)
 builds on #325 and comes after this epic. #213 is Renovate's dashboard and stays open.
@@ -86,8 +84,6 @@ and the lint and unit suite as before.
   step of `test`, whose legs the required check `Test results` gathers, so the format check sits
   beside it and blocks a merge as the lint does. The sub-issue's last task gives the exact diff in
   its comment.
-- **Dr K merges its pull request** with a merge commit. Its approval from the epic's agent is held
-  back for that.
 
 ## Wave 2: #326, the held updates
 
@@ -103,9 +99,9 @@ UI's tests and the unit suite passing.
 - When a size budget no longer fits, it moves by the rule in `ui/scripts/size.mjs`, as the
   2026-11-27 UI round did.
 - No changelog line unless a person would notice a change; dependency work takes `no changelog`.
-- **Dr K's edit:** the Redis image for the integration tests is in `.github/workflows/integration.yml`:
-  `image: redis:8.12.0` becomes `image: redis:8.12.2`. The sub-issue's comment gives the diff, or
-  Dr K approves Renovate's own pull request for it in #213.
+- **Dr K's edit**, on the branch before the review: the Redis image for the integration tests is in
+  `.github/workflows/integration.yml`, and `image: redis:8.12.0` becomes `image: redis:8.12.2`, or
+  whatever #213 lists then. The sub-issue's last task gives the exact edit in its comment.
 
 ## Wave 3: #325, sign-in from quick-mcp
 
@@ -125,22 +121,30 @@ kubed-io/quick-mcp#261 with its last wave, kubed-io/quick-mcp#269, which adds `p
   `scripts/generate_wiki.py`.
 - **The principal** (AUTH-56, AUTH-57). `principal.py` keeps only what maps kubed-mcp's `Principal`
   to selenium-flow's words: `subject_of`, the status `workspace://current` and `GET /browser` show,
-  and the `opened_by` value. `Caller` carries kubed-mcp's principal, read in `mcp/clients.py` with
-  `principal()`. Every importer of the old `Principal` and `ADMIN` follows.
-- **The doors** (AUTH-58, AUTH-59). `http/auth.py` loses `ServerTokenVerifier`, `PrincipalToken`, the
-  `MultiAuth` it built and `provider()`. What stays depends on Dr K's two answers. The live socket in
-  `http/admin/live.py` is declared `public=True`.
+  and the `opened_by` value. The `oidc:default` subject of ruling 1 is made in one place, where the
+  caller is read, so `subject_of`, the status and `live/audit.py`'s `viewer_of` (which reads the
+  subject itself) all see it. `Caller` carries the principal read in `mcp/clients.py` with
+  `principal()`; the admin door's verifier goes through the same mapping. Every importer of the old
+  `Principal` and `ADMIN` follows.
+- **The doors** (AUTH-58, AUTH-59). `http/auth.py` loses `ServerTokenVerifier`, `PrincipalToken`,
+  the `MultiAuth` it built and `provider()`. The Token door's compare of the token, `AdminDoor` and
+  the admin door's own JWT verifier stay (rulings 2 and 3); the verifier builds an `oidc` principal
+  of kubed-mcp's. The live socket in `http/admin/live.py` is declared `public=True`.
 - **Logs** (AUTH-61). The `/mcp` refusals come from kubed-mcp's logger; `tests/test_oidc_http.py`
   reads them there.
 - **Tests.** Those that test what kubed-mcp now owns go: the `/mcp` token and JWT checks in
   `tests/test_auth.py`, and `tests/test_principal.py` beyond the mapping. Those for the admin door,
   signed links, the live socket and holders stay, and a test proves a session record written with
   each holder (`admin`, `default`, a `sub`, a `preferred_username:`) is reached by the same caller
-  after the change, and that one held by the `sub` `anonymous` is reached by no JWT.
+  after the change, that one held by the `sub` `anonymous` is reached by no JWT, and that a JWT whose
+  `sub` is `default` reaches no session held by `default`, shows the subject `oidc:default`, and
+  with no username has a live viewer identity (AUTH-22) other than that of a person whose username
+  is `default`.
 - **Docs.** AUTH-55 to AUTH-61 lose *(proposed)*, and the rows they replace become pointers or
   change as they say. AUTH-11's opening names `OidcVerifier`, whose rule is
   then the admin door's alone. Other places that cite what moves: AUTH-4's `/mcp` row (AUTH-8), AUTH-10
-  (AUTH-17), AUTH-49's reserved `sub`, WS-82's reserved subjects, ERR-34 and ERR-35 (AUTH-49);
+  (AUTH-17), AUTH-17's subject rule, AUTH-49's reserved `sub`, WS-82's subject and reserved
+  subjects (its rule that an own name passes over `admin` and `default` stays), ERR-34 and ERR-35 (AUTH-49);
   `config.md`'s OIDC rules, which name `oidc_problem`, `http_auth.doors` and why no root validator is
   used; and `runtime.md`'s limits row for the `nbf` leeway and the JWKS floor. kubed-mcp's plan
   (its decision 13) says FastMCP refuses an `nbf` more than 30 seconds ahead before any check of
@@ -158,8 +162,8 @@ kubed-io/quick-mcp#261 with its last wave, kubed-io/quick-mcp#269, which adds `p
 
 - A deployment upgrades without touching its config, and sessions keep their holders but for the
   `anonymous` exception in AUTH-57.
-- selenium-flow has no token or JWT check of its own on `/mcp`. Off it, it keeps only what Dr K's
-  answers to questions 2 and 3 leave.
+- selenium-flow has no token or JWT check of its own on `/mcp`. Off it, it keeps the admin door's
+  JWT check and the compare of the token, which the Token door and the admin door share.
 - No update is left waiting in #213 without a reason.
 - CI checks the formatting.
 - The epic's pull request into `main` is merged with a merge commit, so `.git-blame-ignore-revs`
