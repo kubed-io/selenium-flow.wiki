@@ -35,7 +35,7 @@ shipping are in CONTRIBUTING.md.
 | [Runtime](runtime.md) | RUN | Startup and shutdown, the probes, what survives a restart, the concurrency map, data on disk and in Redis, packaging, every limit, Chrome and Firefox |
 
 Work not built yet is in a `## Proposed:` section at the end of an area file: tabs in a flow in
-FLOW, and ownership and roles (deferred) in AUTH and SURF.
+FLOW, sign-in from kubed-mcp in AUTH, and ownership and roles (deferred) in AUTH and SURF.
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/secrets.md` would answer to the same address as

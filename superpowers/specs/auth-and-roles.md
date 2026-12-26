@@ -315,6 +315,61 @@ starts with `preferred_username:`, WS-82), `no allowed role`, `not the admin UI'
 A refusal FastMCP makes (signature, `iss`, `aud`, `exp`) is logged by FastMCP. None of this area's
 lines carries a token or a claim other than `sub`.
 
+## Proposed: sign-in from kubed-mcp
+
+Not built. The order, the rulings and the questions still open are in
+[the sign-in round's plan](../plans/2026-12-26-sign-in-from-quick-mcp.md). The rules this section
+hands over are in kubed-mcp's own spec, its [auth area](https://github.com/kubed-io/quick-mcp/wiki/auth).
+
+**AUTH-55.** *(proposed)* `/mcp` signs a caller in with kubed-mcp's `TokenAuth` and `OidcAuth`.
+Which bearer gets in and in which order, the compare of the token, a JWT's checks with `oidc.roles`,
+the roles claim and the JWKS fetch are kubed-mcp's rules there, and selenium-flow checks no bearer
+on `/mcp` itself. A caller sends and gets back what AUTH-7 says. Replaces, when built, AUTH-8, and
+AUTH-11 to AUTH-14 for `/mcp`: there each becomes a pointer to kubed-mcp's rules, and they keep
+holding for the admin door (AUTH-58).
+
+**AUTH-56.** *(proposed)* A call's principal is the one kubed-mcp's `principal()` gives, read in this
+area's words, so nothing the server shows or stores changes. kubed-mcp's `token` principal is
+`admin`: `{"kind": "admin"}` in AUTH-19, `by token` in AUTH-20, the viewer `admin` in AUTH-22. Its
+`anonymous` principal, the caller of an open server or over stdio, is no principal: `principal` is
+`null`, the subject is `default` and the viewer is `open`. An `oidc` principal keeps its subject,
+username and roles. A request the Token door or the admin door admits by the token has the `admin`
+principal. Replaces, when built, AUTH-17's two kinds and AUTH-18.
+
+**AUTH-57.** *(proposed)* A JWT's subject is kubed-mcp's: its `sub` when that is a non-empty string,
+else `preferred_username:<name>`. On `/mcp` kubed-mcp refuses a JWT with neither, one whose `sub` is
+not a string, and one whose `sub` is `anonymous` or `admin` or starts with `preferred_username:`. A
+JWT whose `sub` is `default` gets in as the subject `default`, which only the callers of an open
+server otherwise have; OIDC needs the token (AUTH-46), so the two meet only in sessions opened while
+the server was open. Its own name still passes over `default`, as WS-82 says, so without a valid
+username it names a session or pins one. The token's subject stays `admin` and no principal's stays `default`, so every
+session opened before the change is held by the same subject after it (WS-84), except one held by a
+JWT whose `sub` was `anonymous`, which no caller reaches until the admin ends it. Replaces, when
+built, the reserved subjects of WS-82 and AUTH-49.
+
+**AUTH-58.** *(proposed)* The admin door checks an admin-UI JWT itself, in AUTH-15's order: AUTH-11's
+checks 1 to 4, AUTH-12 to AUTH-14, and the refusals of a JWT with no subject or with a `sub` AUTH-57 says
+kubed-mcp refuses, with a verifier of its own that shares no JWKS cache with `/mcp`. It admits as an
+`oidc` principal of kubed-mcp's. Replaces, when built, AUTH-16's one shared verifier.
+
+**AUTH-59.** *(proposed)* The live view's socket is served with `public=True`, so kubed-mcp checks
+nothing at its handshake and the socket admits as AUTH-31 and AUTH-32 say. Every other route the
+server serves is one kubed-mcp does not check, so each door in AUTH-4 but `/mcp` stays this area's.
+The Token door and the admin door's step 2 compare the token themselves, as AUTH-2 and AUTH-9 say,
+so a bare token still opens them.
+
+**AUTH-60.** *(proposed)* The `auth` section is kubed-mcp's, and the `oidc` section is kubed-mcp's
+extended with `client_id` and `admin_roles`. Every key, environment variable and argument keeps its
+name, default and meaning, so a config that started the server before starts it after. A blank
+`auth.token` in the file, the environment or an argument is still unset (AUTH-3). AUTH-45's
+rules are kubed-mcp's, refused in its words, which name what is missing:
+`missing oidc.audience and oidc.jwks_uri: issuer, audience and jwks_uri are set together or not at
+all`. AUTH-46 to AUTH-48 stay this area's. Replaces, when built, AUTH-45's message.
+
+**AUTH-61.** *(proposed)* kubed-mcp logs `/mcp`'s refusals in AUTH-49's form, on its own logger, and
+one line at start naming what is set. The admin door logs its own refusals as AUTH-49 says.
+Replaces, when built, AUTH-49 for `/mcp`.
+
 ## Proposed: ownership and roles
 
 Not built. The reasoning, and the questions still open, are in
