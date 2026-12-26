@@ -107,8 +107,9 @@ UI's tests and the unit suite passing.
   svelte. The display modes and the Lightbox's video follow #326's two calls under Rulings.
 - `marked` draws the document view and `ext-apps` is the MCP App's host bridge (UI-2, UI-60), so
   these two get a look in a browser: a document renders, and the App opens and shows a session.
-- When a size budget no longer fits, it moves by the rule in `ui/scripts/size.mjs`, as the
-  2026-11-27 UI round did.
+- When a size budget no longer fits, it moves by the 2026-11-27 UI round's rule
+  ([its design](2026-11-27-ui-deps-follow-up.md), item 3): the smallest multiple of 5 KB that is
+  at least the measured gzip size plus 3 KB. `ui/scripts/size.mjs` holds only the budgets.
 - No changelog line unless a person would notice a change; dependency work takes `no changelog`.
 - **Dr K's edit**, on the branch before the review: the Redis image for the integration tests is in
   `.github/workflows/integration.yml`, and `image: redis:8.12.0` becomes `image: redis:8.12.2`, or
