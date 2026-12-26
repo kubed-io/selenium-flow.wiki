@@ -1215,6 +1215,23 @@ Issue #318, PR #320. No design or plan of its own: the issue's notes are the bri
   `v0.15.0` and is left to an image build, as it was for 0.15.0.
 - Held by: [protocol](../specs/protocol.md) (PROT-41) and [runtime](../specs/runtime.md) (RUN-21).
 
+## 2026-12-26 ruff format
+
+Issue #324, PR #330, sub-issue 1 of the epic #327. Plan: [ruff format](2026-12-26-ruff-format.md).
+
+- Shipped: ruff pinned `>=0.17.8,<0.18` in the `test` extra; `[tool.ruff.format]`, which leaves
+  Markdown and `docs/` alone; `ruff format .` over the whole repository as one commit, `b730e09`
+  (205 of 303 Python files), listed in `.git-blame-ignore-revs`; the `Format` step
+  (`ruff format --check .`) after `Lint` in `test.yml`'s `test` job, which Dr K commits since the
+  agent does not edit `.github/`.
+- Decided: the check is a step of `test.yml`, not `lint.yml` as in hotline, because `lint.yml` runs
+  no ruff here, and `test`'s legs feed the required check `Test results`, so the format check blocks
+  a merge as the lint does. A prep commit came before the formatting: ruff would have moved two
+  `noqa` comments off the line they guard (`test_libraries.py`, `test_site_data_save.py`), so one
+  went on its own line and the other became a `def`. `ruff check .` stays green after the
+  formatting, and the formatting commit is pure `ruff format .` output, as
+  `.git-blame-ignore-revs` needs.
+
 ## Saga section numbers still cited in code
 
 The code cited sections of the four saga chapters as `§F1.27`. The chapters are deleted, and this

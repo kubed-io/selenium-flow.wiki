@@ -7,6 +7,12 @@
 > foresee: a prep commit before the formatting (Task 1), because the formatting moves two `noqa`
 > comments and turns `ruff check .` red. No spec row holds this: it changes how the code is laid
 > out, not what the server does.
+>
+> **Shipped (2026-12-26, PR #330).** Tasks 1 to 3, and the workflow commit Dr K makes: the ruff pin
+> `>=0.17.8,<0.18` and `[tool.ruff.format]` with the two test edits (`62128f3`), `ruff format .`
+> alone (`b730e09`, 205 files, checked pure against its parent and listed in
+> `.git-blame-ignore-revs`), the CONTRIBUTING rows and the Ledger entry. No spec row holds it.
+> Nothing differed from the plan: the counts measured at plan time held at every step.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task by
