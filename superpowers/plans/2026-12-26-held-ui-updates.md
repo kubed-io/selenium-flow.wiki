@@ -50,7 +50,7 @@ The ninth, `redis` 8.12.0 → 8.12.2, is `.github/workflows/integration.yml:73`,
 - **`class:` goes first, on today's svelte.** svelte 5.62 warns `class_directive_deprecated` once
   per element that uses one, and `npm run check` is `svelte-check --fail-on-warnings`, so the
   update alone turns CI's UI job red. The array form works since Svelte 5.16, so Task 1 stands on
-  5.61 and Task 2 changes no markup but the Lightbox's comment.
+  5.61 and Task 2 changes no markup but the Lightbox's comment and the `{@const}` tags below.
 - **Display modes stay capabilities** (`keep-capability`). ext-apps 2.2 deprecates
   `availableDisplayModes` among the App's capabilities in favour of the UI resource, and hosts still
   read the old field when the resource declares none. `ui/src/App.svelte:174` and its test in
@@ -59,6 +59,10 @@ The ninth, `redis` 8.12.0 → 8.12.2, is `.github/workflows/integration.yml:73`,
 - **The Lightbox's video keeps its sound** (`ignore-with-reason`). svelte 5.63 warns about an
   autoplaying `<video>` without `muted`; `ui/src/lib/Lightbox.svelte:76` has one, opened by the
   user's click. Its warning code joins the `svelte-ignore` above it, with a reason. No `muted`.
+- **`{@const}` becomes a declaration tag in Task 2** (`migrate-declaration-tags`, ruled after Task 1).
+  svelte 5.62 warns `const_tag_deprecated` at each of the 22 `{@const}` tags, which the planning
+  round did not foresee. Their new form, `{const x = $derived(...)}`, needs 5.62, so it lands with
+  svelte 5.63 in Task 2, by `npx sv migrate const`, rather than first on 5.61 as `class:` did.
 - **No changelog line:** the pull request takes `no changelog`. A Ledger entry says what shipped.
 
 **What was found** (`issue-326` at `32453bf`):
@@ -68,6 +72,10 @@ The ninth, `redis` 8.12.0 → 8.12.2, is `.github/workflows/integration.yml:73`,
   `:493`, `:495` (`muted` each); `ui/src/admin/RequestPane.svelte:49` and `:67` (`warn` each);
   `ui/src/admin/LivePane.svelte:85` (`full`, shorthand), `:99` (`dim`), `:110` (`connecting`,
   `connected`, `control` shorthand, `down`).
+- 22 `{@const}` tags, in `Markdown.svelte` (4), `MarkdownInline.svelte` (5), `WorkspaceList.svelte`
+  (3), `CaptureList.svelte` (2), `ConfigPane.svelte` (2), and one each in `App.svelte`,
+  `FlowView.svelte`, `FilesPane.svelte`, `HistoryPane.svelte`, `SiteDataPane.svelte` and
+  `WorkspaceDetail.svelte` (found by Task 2, at `225cac0`).
 - No `use:`, `on:`, `<slot>`, `let:`, `{@debug}` or `<svelte:component>` in `ui/src`, so svelte
   5.63's other deprecations do not apply.
 - marked 18.4.4 is 18.4.3 re-released (marked's release notes, read for the issue); one of its fixes keeps trailing spaces and tabs in a
@@ -91,8 +99,8 @@ assertion.
 3. **A document renders differently under marked 18.4.4.** `Markdown.test.ts` and
    `DocumentView.test.ts` cover it.
 4. **The App's host bridge under ext-apps 2.2.** `App.test.ts` drives a fake `Host`; a real host is
-   checked only by hand, in Task 2 Step 6, or by Dr K.
-5. **The bundle grew past a budget.** `npm --prefix ui run size` decides; Task 2 Step 5 says how
+   checked only by hand, in Task 2 Step 7, or by Dr K.
+5. **The bundle grew past a budget.** `npm --prefix ui run size` decides; Task 2 Step 6 says how
    a budget moves.
 
 ## For Dr K: the Redis image
@@ -159,6 +167,7 @@ rest of each view.
 **Files:**
 - Modify: `ui/package.json`, `ui/package-lock.json`
 - Modify: `ui/src/lib/Lightbox.svelte:75`
+- Modify: the 22 `{@const}` lines, in the eleven files under "What was found"
 - Modify, only if a budget no longer fits: `ui/scripts/size.mjs:5-9`
 
 **Seams:** none new. `Markdown.test.ts` and `DocumentView.test.ts` cover marked; `App.test.ts`
@@ -173,18 +182,24 @@ suite, check and lint cover svelte, vite and the tooling.
   typescript-eslint@8.77.0 vite@8.4.5`. Then `git diff ui/package.json`: exactly the eight version
   strings of "The updates" changed, with no `^` or `~`, and nothing else.
 
-- [ ] **Step 3: Read the new warning.** Run: `npm --prefix ui run check`. Expected: one warning,
+- [ ] **Step 3: Migrate the `{@const}` tags.** From `ui/`, run: `npx sv migrate const
+  --no-git-check --confirm --no-install` (the check only refuses a tree with Steps 1-2's changes).
+  Then read the whole diff: it may touch only the 22 `{@const}` lines, each becoming
+  `{const x = $derived(...)}` with the same expression in the same place, so the same scope.
+  Revert anything else it changes. `grep -rn '{@const' ui/src --include=*.svelte`: no output.
+
+- [ ] **Step 4: Read the new warning.** Run: `npm --prefix ui run check`. Expected: one warning,
   at `Lightbox.svelte`'s `<video>`. A `class_directive_deprecated` means Task 1 missed one. Any
   other warning or error: stop and say which, with svelte's message, since the design did not
   foresee it.
 
-- [ ] **Step 4: Ignore it with its reason.** In `ui/src/lib/Lightbox.svelte`, the comment above the
+- [ ] **Step 5: Ignore it with its reason.** In `ui/src/lib/Lightbox.svelte`, the comment above the
   `<video>` becomes `<!-- svelte-ignore a11y_media_has_caption <code> (a video plays at the user's
-  click, with its sound, as before) -->`, where `<code>` is Step 3's warning code, comma-separated
+  click, with its sound, as before) -->`, where `<code>` is Step 4's warning code, comma-separated
   as `Lightbox.svelte:57` lists two. The `<video>` line does not change. `FileView.svelte:50`'s
   video does not autoplay and keeps its comment.
 
-- [ ] **Step 5: Check.** Run "The checks". Expected: each passes, and `npm --prefix ui run check`
+- [ ] **Step 6: Check.** Run "The checks". Expected: each passes, and `npm --prefix ui run check`
   reports 0 warnings. If `size` prints `OVER`, raise only that surface's budget, by the 2026-11-27
   UI round's rule ([its design](2026-11-27-ui-deps-follow-up.md), item 3): the smallest multiple of
   5 KB that is at least the measured gzip size plus 3 KB; `live` moves only if it is over 64 KB.
@@ -192,7 +207,7 @@ suite, check and lint cover svelte, vite and the tooling.
   `// app raised 120 -> 125 KB: svelte 5.63 and ext-apps 2.2 (#326).`, run `size` again, and keep
   the measured size and the new budget for Task 3's Ledger entry.
 
-- [ ] **Step 6: Look in a browser, where one can reach this runner.** Run the server with the
+- [ ] **Step 7: Look in a browser, where one can reach this runner.** Run the server with the
   build (`TRANSPORT=http AUTH_TOKEN=dev python -m kubed.selenium_flow`, from CONTRIBUTING's "Run
   it") and, with the
   selenium-flow tools, open `/admin`: the workspace list draws, and a workspace's Live, Console and
@@ -218,15 +233,16 @@ suite, check and lint cover svelte, vite and the tooling.
   ```
 
   then a `- Shipped:` bullet (the eight pins with their versions, the `class:` migration in seven
-  files, the Lightbox's ignore with its warning code, any budget raised with its measured size and new
-  budget, and `redis:8.12.2` in
-  `integration.yml`, which Dr K commits since the agent does not edit `.github/`) and a `- Decided:` bullet (`class:` first, on 5.61, and why; the two rulings from
-  "The design"). No "Held by" line. `<n>` is the pull request's number, from `.issue/pr.md`, or
-  `gh pr list --head issue-326 --json number`.
+  files, the 22 `{@const}` tags as declaration tags, the Lightbox's ignore with its warning code,
+  any budget raised with its measured size and new budget, and `redis:8.12.2` in `integration.yml`,
+  which Dr K commits since the agent does not edit `.github/`) and a `- Decided:` bullet (`class:`
+  first, on 5.61, and why; `{@const}` migrated with svelte 5.63, and why; the two rulings from "The
+  design"). No "Held by" line. `<n>` is the pull request's number, from `.issue/pr.md`, or `gh pr
+  list --head issue-326 --json number`.
 
 - [ ] **Step 2: History header.** Add a **Shipped** paragraph to this plan's header, as
   [ruff format](2026-12-26-ruff-format.md) has: what shipped, the warning code, any budget moved,
-  whether Task 2 Step 6 ran, and what differed from the plan, or that nothing did.
+  whether Task 2 Step 7 ran, and what differed from the plan, or that nothing did.
 
 - [ ] **Step 3: Check.** Run: `pytest`. Expected: passes. Run: `git diff --name-only HEAD --
   .github`. Expected: no output.
