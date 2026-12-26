@@ -185,10 +185,12 @@ suite, check and lint cover svelte, vite and the tooling.
   video does not autoplay and keeps its comment.
 
 - [ ] **Step 5: Check.** Run "The checks". Expected: each passes, and `npm --prefix ui run check`
-  reports 0 warnings. If `size` prints `OVER`, raise only that surface's budget, to a whole number
-  of KB a little above what it printed, with a comment line in the existing form, such as
-  `// app raised 120 -> 125 KB: svelte 5.63 and ext-apps 2.2 (#326).`, and run `size` again. No
-  rule fixes the step: the file's history has steps of 5 and 10 KB.
+  reports 0 warnings. If `size` prints `OVER`, raise only that surface's budget, by the 2026-11-27
+  UI round's rule ([its design](2026-11-27-ui-deps-follow-up.md), item 3): the smallest multiple of
+  5 KB that is at least the measured gzip size plus 3 KB; `live` moves only if it is over 64 KB.
+  Add a comment line in the existing form, such as
+  `// app raised 120 -> 125 KB: svelte 5.63 and ext-apps 2.2 (#326).`, run `size` again, and keep
+  the measured size and the new budget for Task 3's Ledger entry.
 
 - [ ] **Step 6: Look in a browser, where one can reach this runner.** Run the server with the
   build (`TRANSPORT=http AUTH_TOKEN=dev python -m kubed.selenium_flow`, from CONTRIBUTING's "Run
@@ -216,7 +218,8 @@ suite, check and lint cover svelte, vite and the tooling.
   ```
 
   then a `- Shipped:` bullet (the eight pins with their versions, the `class:` migration in seven
-  files, the Lightbox's ignore with its warning code, any budget raised, and `redis:8.12.2` in
+  files, the Lightbox's ignore with its warning code, any budget raised with its measured size and new
+  budget, and `redis:8.12.2` in
   `integration.yml`, which Dr K commits since the agent does not edit `.github/`) and a `- Decided:` bullet (`class:` first, on 5.61, and why; the two rulings from
   "The design"). No "Held by" line. `<n>` is the pull request's number, from `.issue/pr.md`, or
   `gh pr list --head issue-326 --json number`.
