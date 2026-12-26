@@ -8,7 +8,7 @@
 > comments and turns `ruff check .` red. No spec row holds this: it changes how the code is laid
 > out, not what the server does.
 >
-> **Shipped (2026-12-26, PR #330).** Tasks 1 to 3, and the workflow commit Dr K makes: the ruff pin
+> **Shipped (2026-12-26, PR #330).** Tasks 1 to 3, and the workflow commit Dr K made (`28c19ae`): the ruff pin
 > `>=0.17.8,<0.18` and `[tool.ruff.format]` with the two test edits (`62128f3`), `ruff format .`
 > alone (`b730e09`, 205 files, checked pure against its parent and listed in
 > `.git-blame-ignore-revs`), the CONTRIBUTING rows and the Ledger entry. No spec row holds it.

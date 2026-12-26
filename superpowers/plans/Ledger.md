@@ -1222,7 +1222,7 @@ Issue #324, PR #330, sub-issue 1 of the epic #327. Plan: [ruff format](2026-12-2
 - Shipped: ruff pinned `>=0.17.8,<0.18` in the `test` extra; `[tool.ruff.format]`, which leaves
   Markdown and `docs/` alone; `ruff format .` over the whole repository as one commit, `b730e09`
   (205 of 303 Python files), listed in `.git-blame-ignore-revs`; the `Format` step
-  (`ruff format --check .`) after `Lint` in `test.yml`'s `test` job, which Dr K commits since the
+  (`ruff format --check .`) after `Lint` in `test.yml`'s `test` job, which Dr K committed since the
   agent does not edit `.github/`.
 - Decided: the check is a step of `test.yml`, not `lint.yml` as in hotline, because `lint.yml` runs
   no ruff here, and `test`'s legs feed the required check `Test results`, so the format check blocks

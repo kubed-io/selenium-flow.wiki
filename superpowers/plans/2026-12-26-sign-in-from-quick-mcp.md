@@ -1,10 +1,12 @@
 # Sign-in from quick-mcp, and a cleanup round
 
-> **History.** Planned 2026-12-26 for the epic #327, with its sub-issues #324, #326 and #325. Not
-> built. The sign-in's requirements are AUTH-55 to AUTH-61, *(proposed)*, in
+> **History.** Planned 2026-12-26 for the epic #327, with its sub-issues #324, #326 and #325. The
+> sign-in is not built. Its requirements are AUTH-55 to AUTH-61, *(proposed)*, in
 > [auth and roles](../specs/auth-and-roles.md). The two chores have no requirements. The epic is
 > one of four that share kubed-io/quick-mcp#261's sign-in: kubed-io/quick-mcp#261 builds it, and
 > this epic, kubed-io/hotline#142 and kubed-io/mcp-kb#186 take it after a quick-mcp release.
+>
+> **Wave 1 shipped (2026-12-26, PR #330):** #324, as [its plan](2026-12-26-ruff-format.md) says.
 
 ## Goal
 
@@ -34,7 +36,11 @@ signed links, and a session held by one subject. Two chores go with it: the code
   not the one `main` has.
 - **No commit by an agent touches `.github/`.** Dr K commits the two edits there on the
   sub-issue's branch, after its last task and before its review; that task gives the exact edit.
-- **A sub-issue starts when Dr K labels it:** #324 now, #326 once #324 has merged.
+- **A sub-issue starts when Dr K labels it:** #324 first, #326 once #324 has merged.
+- **#326's two calls** (the epic's agent, 2026-12-26, by the goal that nobody notices): the App
+  keeps passing its display modes as capabilities, which hosts still read under ext-apps 2.2, and
+  the Lightbox's autoplaying video keeps its sound, with the svelte 5.63 warning ignored for a
+  stated reason.
 
 ## Rulings on #325 (Dr K, 2026-12-26)
 
@@ -43,14 +49,16 @@ signed links, and a session held by one subject. Two chores go with it: the code
    this caller's. Where selenium-flow reads kubed-mcp's caller, `default` goes to the `anonymous`
    kind alone, and such a JWT gets the subject `oidc:default`, on `/mcp` and on the admin door.
    The holder, the shown `principal` and the live viewer all take that subject. That is no check
-   on `/mcp`, and no session is held by such a JWT today, since it was refused.
+   on `/mcp`, and no session is held by such a JWT today, since it was refused; ruling 4 is the one case
+   that meets it.
 2. **The admin door keeps its own JWT check** (AUTH-58).
 3. **The Token door keeps its own compare of the token** (AUTH-59), so a bare
    `Authorization: <token>` still works on the HTTP routes, as `Authentication.md` tells people.
    This is the one token check selenium-flow keeps beside the admin page's.
-
-Open: a JWT whose `sub` is literally `oidc:default` has that subject too, and so shares it, and
-any session it holds, with a JWT whose `sub` is `default`.
+4. **A JWT whose `sub` is literally `oidc:default`** has that subject too, and so shares it, and
+   any session it holds, with a JWT whose `sub` is `default`. Accepted: nobody has such a `sub`,
+   and escaping every `sub` that starts with `oidc:` would change who holds sessions today. No
+   test is wanted for it.
 
 ## The waves
 
@@ -94,6 +102,9 @@ UI's tests and the unit suite passing.
   `marked` 18.4.4, `@sveltejs/vite-plugin-svelte` 7.4.0, `svelte` 5.63.0, `typescript-eslint`
   8.77.0 and `@modelcontextprotocol/ext-apps` 2.2.0, or whatever #213 lists when it starts. An
   update it does not take gets a written reason in the pull request and in the Ledger entry.
+- svelte 5.62 deprecates `class:` directives, and `svelte-check --fail-on-warnings` fails on the
+  warning, so the 16 of them become the `class={[..., { name: cond }]}` form first, on today's
+  svelte. The display modes and the Lightbox's video follow #326's two calls under Rulings.
 - `marked` draws the document view and `ext-apps` is the MCP App's host bridge (UI-2, UI-60), so
   these two get a look in a browser: a document renders, and the App opens and shows a session.
 - When a size budget no longer fits, it moves by the rule in `ui/scripts/size.mjs`, as the

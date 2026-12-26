@@ -342,8 +342,10 @@ not a string, and one whose `sub` is `anonymous` or `admin` or starts with `pref
 The subject `default` is the `anonymous` principal's alone: where the server reads kubed-mcp's
 caller, on `/mcp` and on the admin door alike, a JWT whose `sub` is `default` becomes an `oidc`
 principal with the subject `oidc:default`, and that subject is the one its holder (WS-84), its
-`principal` (AUTH-19) and, when it has no username, its viewer (AUTH-22) use. So it never reaches a session opened while the
-server was open. A JWT's own name still passes over `default`, as WS-82 says.
+`principal` (AUTH-19) and, when it has no username, its viewer (AUTH-22) use. So it never
+reaches a session opened while the server was open. A JWT whose `sub` is literally `oidc:default`
+has the same subject, and the two share the sessions either holds. A JWT's own name still passes
+over `default`, as WS-82 says.
 The token's subject stays `admin` and no principal's stays `default`, so every session opened
 before the change is held by the same subject after it (WS-84), except one held by a JWT whose
 `sub` was `anonymous`, which no caller reaches until the admin ends it. Replaces, when built, the
